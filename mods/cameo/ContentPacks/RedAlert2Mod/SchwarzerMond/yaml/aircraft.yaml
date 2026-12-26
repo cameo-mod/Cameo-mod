@@ -294,7 +294,7 @@ schwarzermond_blackbomb:
 		BuildPaletteOrder: 100
 		Prerequisites: ~schwarzermond_airfield, schwarzermond_techcenter
 		Queue: Aircraft, RAAircraft
-		Description: actor_nax_piercer.description
+		Description: actor_schwarzermond_blackbomb_role.description
 	Health:
 		HP: 37500
 	ChangesHealth@SelfHealing:
@@ -324,7 +324,7 @@ schwarzermond_blackbomb:
 		Weapon: DemoTruckTargeting
 	AutoTarget:
 		DynamicWeaponPriority: true
-		InitialStance: Defend
+		InitialStance: HoldFire
 		InitialStanceAI: AttackAnything
 		ScanRadius: 10
 	SpawnActorOnDeath:

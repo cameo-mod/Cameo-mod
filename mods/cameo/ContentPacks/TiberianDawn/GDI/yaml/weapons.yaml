@@ -956,7 +956,7 @@ td_gdi_mlrs_227mmamt:
 	Inherits@2: ^AMTProjectile
 	Projectile: Missile
 		VerticalRateOfTurn: 12
-		Inaccuracy: 800
+		Inaccuracy: 400
 
 td_gdi_orca_orcamissiles:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
@@ -5220,7 +5220,7 @@ td_gdi_mlrs_227mm:
 	Inherits@w72: ^Projectile_Missile_Medium
 	Projectile: Missile
 		ContrailStartColor: FF884400
-		Inaccuracy: 800
+		Inaccuracy: 480
 		MinimumLaunchAngle: 125
 		MaximumLaunchAngle: 125
 		ContrailEndColor: 000000FF

@@ -146,6 +146,9 @@ asianalliance_pelican:
 		MuzzlePalette: ra2effect
 		PauseOnCondition: ammo < 2
 		RequiresCondition: asianalliance_doctrine_asianphalanx && rank-elite
+	ReloadAmmoDelayMultiplier@MissileRack:
+		RequiresCondition: !asianalliance_doctrine_asianphalanx
+		Modifier: 72
 	ReloadAmmoDelayMultiplier@asianalliance_doctrine_asianphalanx:
 		RequiresCondition: asianalliance_doctrine_asianphalanx
 		Modifier: 50

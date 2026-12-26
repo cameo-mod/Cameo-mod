@@ -395,7 +395,7 @@ naxis_skymage:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@OstfrontExperience: ^OstfrontExperience
 	Valued:
-		Cost: 1200
+		Cost: 1000
 	Tooltip:
 		Name: Sky Mage
 	UpdatesPlayerStatistics:

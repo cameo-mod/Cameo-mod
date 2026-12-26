@@ -223,6 +223,10 @@ ra2_allies_tankdestroyer:
 
 ra2_allies_ifv:
 	Inherits: ^IFVBase
+	-Armament@lightsniper:
+	GrantCondition@SniperPassenger:
+		Condition: ifv-ra1_allies_sniper
+		RequiresCondition: ifv-lightsniper
 	Inherits@RA2AlliedCompositeArmorPlatings: ^RA2AlliedCompositeArmorPlatings
 	Inherits@RA2AlliedReflectiveArmorPlatings: ^RA2AlliedReflectiveArmorPlatings
 	Inherits@RA2AlliedChromiumIonPulsePlatings: ^RA2AlliedChromiumIonPulsePlatings

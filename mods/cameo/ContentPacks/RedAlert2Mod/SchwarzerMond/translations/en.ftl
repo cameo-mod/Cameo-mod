@@ -184,3 +184,8 @@ actor_schwarzermond_moondairyfarm =
 
 actor_schwarzermond_neojagdpanzer_role =
    .description = Heavy tank destroyer. Attacks ground and naval targets.
+
+actor_schwarzermond_blackbomb_role =
+   .description = Single-use demolition aircraft. Starts on Hold Fire.
+      Attack or deploy to detonate. Keep away from allies.
+      Drops three bombs if destroyed in flight.

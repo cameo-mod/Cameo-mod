@@ -1530,7 +1530,7 @@ TSMLRSMissile:
 	Projectile: Bullet
 		Speed: 256
 		Arm: 2
-		Inaccuracy: 1600
+		Inaccuracy: 1050
 		Image: d2k_missile2
 		Palette: d2keffect
 		TrailImage: large_trail
@@ -1550,7 +1550,7 @@ TSChemMLRSMissile:
 	Projectile: Bullet
 		Speed: 256
 		Arm: 2
-		Inaccuracy: 1600
+		Inaccuracy: 1050
 		Image: d2k_missile2
 		Palette: d2keffect
 		TrailImage: large_trail

@@ -147,6 +147,10 @@ futuretech_plasmastrider:
 
 futuretech_salamanderifv:
 	Inherits: ^IFVBase
+	-Armament@lightsniper:
+	GrantCondition@SniperPassenger:
+		Condition: ifv-ra1_allies_sniper
+		RequiresCondition: ifv-lightsniper
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@announce: ^AnnounceOnBuild
 	Inherits@FutureTechEqualizerUpgrades: ^FutureTechEqualizerUpgrades

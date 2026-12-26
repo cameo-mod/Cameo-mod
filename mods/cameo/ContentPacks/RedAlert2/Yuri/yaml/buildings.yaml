@@ -254,8 +254,10 @@ yuri_psychicsensor:
 	SupportPowerChargeBar:
 	RevealsShroudMultiplier@yuri_upgrade_psychicvision:
 		Modifier: 150
+		RequiresCondition: yuri_upgrade_psychicvision && !disabled
 	DetectCloakedMultiplier@yuri_upgrade_psychicvision:
 		Modifier: 150
+		RequiresCondition: yuri_upgrade_psychicvision && !disabled
 	CameoRangedGpsProvider:
 		Range: 20000
 		RequiresCondition: !disabled && !yuri_upgrade_psychicvision

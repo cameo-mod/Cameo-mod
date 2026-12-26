@@ -231,6 +231,7 @@ terran_siegetank:
 		Condition: terran_upgrade_advancedsiegemode
 		Prerequisites: terran_upgrade_advancedsiegemode
 	AttackTurretedCharged:
+		ChargeLevel: 10
 		Turrets: primary,deployed
 		Armaments: primary,deployed
 		PauseOnCondition: disabled

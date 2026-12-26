@@ -53,8 +53,9 @@ actor_nax_kubel =
       Can attack air.
 
 actor_nax_litt =
-   .description = Commando armed with a gun that creates black holes.
-      Black holes damage nearby enemies and can be targeted
+   .description = Flying infantry with a burst-fire cannon.
+      Attacks ground and naval targets. Detects cloaked units.
+      Vulnerable to anti-air fire.
 
 actor_nax_merc =
    .description = Sniper Infantry with long range.

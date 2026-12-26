@@ -5,6 +5,7 @@
 
 Player:
 	BaseBuilderBotModuleCA@generic:
+		OpeningTechBeforeDuplicatesFactions: scrin
 		BuildingIntervals:
 			scrin_extractor: 1500
 			scrin_portal: 1500
@@ -61,6 +62,7 @@ Player:
 		UnitIntervals:
 			scrin_drone_ship: 2500
 		UnitsToBuild:
+			scrin_buzzers: 5
 			scrin_disintegrator: 7
 			scrin_assimilator: 1
 			scrin_shock_trooper: 5

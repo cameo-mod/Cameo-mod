@@ -223,11 +223,11 @@ ra2_soviets_conscript:
 	FirepowerMultiplier@ra2_soviets_conscript:
 		Modifier: 19
 	Armament@PRIMARY:
-		Weapon: ra2_soviets_conscript_carbine
+		Weapon: ConscriptFieldCarbine
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: ra2_soviets_conscript_carbine_elite
+		Weapon: ConscriptFieldCarbineElite
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
@@ -723,7 +723,7 @@ ra2_soviets_irontrooper:
 	Voiced:
 		VoiceSet: IronTrooperVoice
 	Armament@primary:
-		Weapon: CurtainRifle
+		Weapon: SovietTimedCurtain
 		LocalOffset: 512,0,384
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
@@ -737,7 +737,7 @@ ra2_soviets_irontrooper:
 		PauseOnCondition: chronodisabled
 		RequiresCondition: !rank-elite
 	Armament@elite:
-		Weapon: CurtainRifleE
+		Weapon: SovietTimedCurtainElite
 		LocalOffset: 512,0,384
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
@@ -752,7 +752,7 @@ ra2_soviets_irontrooper:
 		RequiresCondition: rank-elite
 	Armament@opentopped:
 		Name: opentopped
-		Weapon: CurtainRifle
+		Weapon: SovietTimedCurtain
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
 		TargetRelationships: Ally
@@ -766,7 +766,7 @@ ra2_soviets_irontrooper:
 		RequiresCondition: !rank-elite
 	Armament@elite-opentopped:
 		Name: opentopped
-		Weapon: CurtainRifleE
+		Weapon: SovietTimedCurtainElite
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
 		TargetRelationships: Ally
@@ -780,7 +780,7 @@ ra2_soviets_irontrooper:
 		RequiresCondition: rank-elite
 	Armament@garrisoned:
 		Name: garrisoned
-		Weapon: UCCurtainRifle
+		Weapon: SovietTimedCurtainGarrison
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
 		TargetRelationships: Ally
@@ -794,7 +794,7 @@ ra2_soviets_irontrooper:
 		RequiresCondition: !rank-elite
 	Armament@elite-garrisoned:
 		Name: garrisoned
-		Weapon: UCCurtainRifle
+		Weapon: SovietTimedCurtainGarrison
 		Cursor: iron-curtain
 		OutsideRangeCursor: iron-curtain
 		TargetRelationships: Ally
