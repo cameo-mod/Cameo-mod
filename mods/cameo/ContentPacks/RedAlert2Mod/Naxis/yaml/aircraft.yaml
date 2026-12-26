@@ -257,7 +257,7 @@ naxis_me262:
 		PauseOnCondition: ammo < 5
 		RequiresCondition: rank-elite
 	FirepowerMultiplier@DualWeapon:
-		Modifier: 50
+		Modifier: 70
 	AmmoPool:
 		Ammo: 40
 		AmmoCondition: ammo

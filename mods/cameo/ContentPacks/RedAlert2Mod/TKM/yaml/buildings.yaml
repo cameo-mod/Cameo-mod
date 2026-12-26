@@ -339,3 +339,11 @@ tkm_trenchtruckdeployed:
 		DeathPaletteIsPlayerPalette: true
 	BaseProvider:
 		Range: 8c0
+	DamageMultiplier@RANK-1:
+		RequiresCondition: rank-veteran == 1
+	DamageMultiplier@RANK-2:
+		RequiresCondition: rank-veteran == 2
+	DamageMultiplier@RANK-3:
+		RequiresCondition: rank-veteran == 3
+	RevealsShroudMultiplier@RANK-ELITE:
+		RequiresCondition: rank-elite

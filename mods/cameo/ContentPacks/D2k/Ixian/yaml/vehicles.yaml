@@ -579,6 +579,9 @@ ixian_shockraider:
 		Image: ordos_stealthraider
 	ActorStatValues:
 		Upgrades: ixian_upgrade_generalpurposearmor, ixian_upgrade_advancedixiantechnology
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
 
 ixian_mongoose:
 	Inherits: ^Vehicle
@@ -1009,6 +1012,9 @@ ixian_stormraider:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ixian_upgrade_generalpurposearmor, ixian_upgrade_advancedixiantechnology
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
 
 ixian_heavy_rocket_raider:
 	Inherits@D2KV: ^D2KVehicle
@@ -1350,6 +1356,7 @@ ixian_ixprojector:
 		RevokeAll: false
 		IsCyclic: false
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	Targetable:
 		TargetTypes: Ground, Jammer, Vehicle

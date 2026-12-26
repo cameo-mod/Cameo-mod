@@ -2734,11 +2734,11 @@ LatinSmokerCannon:
 			ARMOR: 70
 			Shield: 147
 			Wood: 150
-			Scout: 144
-			Light: 129
-			Medium: 128
+			Scout: 180
+			Light: 174
+			Medium: 191
 			None: 127
-			Heavy: 111
+			Heavy: 190
 			Steel: 107
 			Fighter: 98
 			Concrete: 92

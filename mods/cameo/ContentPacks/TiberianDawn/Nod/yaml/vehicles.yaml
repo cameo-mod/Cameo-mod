@@ -410,7 +410,7 @@ td_nod_ssmlauncher:
 		Name: SSM Launcher
 	Buildable:
 		BuildPaletteOrder: 100
-		Prerequisites: ~td_nod_airstrip, td_nod_templeofnod, ~!td_nod_promotion_chemicalssmlauncher
+		Prerequisites: ~td_nod_airstrip, td_nod_templeofnod, ~!td_nod_promotion_chemicalssmlauncher_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_mssm.description
 		Icon: icon

@@ -789,3 +789,114 @@ HarkonnenGunshipCannon:
 	Inherits: OrniGun
 	Projectile: InstantHit
 		InaccuracyType: Maximum
+
+
+^HarkonnenFlameTankSprayEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 25135
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 67
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 225
+		None: 200
+		Wood: 199
+		AntiAirInfantry: 179
+		Flak: 161
+		Steel: 159
+		CyborgLight: 141
+		ShipLight: 141
+		AntiAirBuilding: 127
+		CyborgMedium: 126
+		Plate: 123
+		AntiAirShip: 119
+		ShipHeavy: 112
+		ShipSuperheavy: 104
+		FlyingInfantry: 103
+		Concrete: 102
+		Scout: 101
+		Light: 100
+		ShipMedium: 100
+		CyborgHeavy: 99
+		AntiAirVehicle: 99
+		Medium: 98
+		SubmarineLight: 89
+		SubmarineHeavy: 87
+		Heavy: 79
+		Fighter: 77
+		Bomber: 75
+		Superheavy: 68
+		Helicopter: 67
+		CyborgHeroic: 65
+		Heroic: 62
+		Spaceship: 61
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageScale: 3183
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Wood: 19
+		AntiAirInfantry: 19
+		Flak: 18
+		Steel: 17
+		Plate: 16
+		AntiAirBuilding: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipLight: 15
+		Heroic: 14
+		CyborgMedium: 14
+		AntiAirShip: 14
+		Scout: 13
+		CyborgHeavy: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		Light: 12
+		ShipSuperheavy: 12
+		Medium: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirVehicle: 11
+		SubmarineLight: 11
+		SubmarineHeavy: 11
+		Heavy: 10
+		Superheavy: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+HarkonnenFlameTankSpray:
+	Inherits: HarkonnenFlameTurret
+	Warhead@Flame_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^HarkonnenFlameTankSprayEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^HarkonnenFlameTankSprayEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^HarkonnenFlameTankSprayEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^HarkonnenFlameTankSprayEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Light: 68
+			Medium: 53
+			Heavy: 40
+			Superheavy: 29

@@ -18,7 +18,7 @@ ra1_soviets_katyusha:
 		AddToArmyValue: true
 	Buildable:
 		BuildPaletteOrder: 70
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_doctrine_heavyarmor
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_doctrine_heavyarmor_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_v1truck.description
 	Mobile:
@@ -496,6 +496,7 @@ ra1_soviets_gorynychtank:
 		Weapon: ra1_soviets_gorynychtank_bigflamer
 		LocalOffset: 512,128,42, 512,-128,42
 	AttackTurreted:
+		PauseOnCondition: disabled
 	FireWarheadsOnDeath:
 		Weapon: FlametankExplode
 

@@ -789,3 +789,9 @@ yuri_cosmonaut:
 		PlayerPalette: playerra2
 	ActorStatValues:
 		Upgrades: yuri_doctrine_psioniclegion, yuri_doctrine_psionicfanatics, yuri_doctrine_psionicelite, yuri_upgrade_bioengineering, yuri_upgrade_geneticmodificationboost, yuri_upgrade_psychicvision, yuri_upgrade_gravitondrive, yuri_upgrade_psionicplasmabeams
+	ProductionCostMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering
+	ProductionTimeMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering

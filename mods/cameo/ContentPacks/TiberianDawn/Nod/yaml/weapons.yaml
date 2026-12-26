@@ -239,6 +239,7 @@ td_nod_ssmlauncher_honestjohn:
 
 td_nod_ballisticmissilesubmarine_honestjohn:
 	Inherits: HonestJohn
+	Range: 10600
 	Warhead@MissileFire_Heavy:
 		PercentageDenominator: 10000
 		PercentageScale: 10000
@@ -4125,8 +4126,9 @@ td_nod_attacksubmarine_nodtorptubeblackmarket:
 		Palette: cloak
 		MaximumLaunchAngle: 0
 		CruiseAltitude: 0
-	Warhead@MissileHE_Heavy:
-		Damage: 16000
+	Warhead@MissileHE_Heavy: AreaDamage
+		Spread: 250
+		Damage: 20000
 		ValidTargets: Water, Underwater, Bridge, Structure
 
 td_nod_lasercorvette_corvettelaserobelisk:
@@ -4555,3 +4557,9 @@ td_nod_buggy_machinegun_escort:
 		Versus:
 			Flak: 211
 			None: 235
+
+
+BlackHandFieldJet:
+	Inherits: td_nod_blackhandflamer_blackhandflamer
+	Projectile: Bullet
+		Speed: 220

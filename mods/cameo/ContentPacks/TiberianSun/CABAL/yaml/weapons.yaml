@@ -5933,3 +5933,12 @@ CabalCyborgSweepingGun:
 	TargetActorCenter: false
 	Projectile: InstantHitWithFakeBullets
 		Inaccuracy: 0
+
+
+CabalHeavyReaperTrapGround:
+	Inherits: CabalReaperTrapGround
+	Range: 6085
+
+CabalHeavyReaperTrapAir:
+	Inherits: CabalReaperTrapAir
+	Range: 9130

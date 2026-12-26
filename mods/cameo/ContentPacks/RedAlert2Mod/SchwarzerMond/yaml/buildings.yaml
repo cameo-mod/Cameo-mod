@@ -140,6 +140,12 @@ schwarzermond_radar:
 		Produces: Upgrades
 	ProductionBar@Upgrades:
 		ProductionType: Upgrades
+	GrantConditionOnPrerequisite@Replacementlunartiger:
+		Prerequisites: schwarzermond_promotion_lunartiger
+		Condition: promoted-lunartiger
+	ProvidesPrerequisite@Replacementlunartiger:
+		Prerequisite: schwarzermond_promotion_lunartiger_available
+		RequiresCondition: promoted-lunartiger && !(powerdown || infiltrated)
 
 schwarzermond_airfield:
 	Inherits: ^RA2Defense
@@ -342,6 +348,12 @@ schwarzermond_techcenter:
 		Dimensions: 4,3
 	Production@Research:
 		Produces: Research
+	GrantConditionOnPrerequisite@Replacementhaunebuiii:
+		Prerequisites: schwarzermond_promotion_haunebuiii
+		Condition: promoted-haunebuiii
+	ProvidesPrerequisite@Replacementhaunebuiii:
+		Prerequisite: schwarzermond_promotion_haunebuiii_available
+		RequiresCondition: promoted-haunebuiii && !(powerdown || infiltrated)
 
 schwarzermond_warfactory:
 	Inherits: ^RA2DefaultWeap

@@ -2105,7 +2105,7 @@ NaxiShrek:
 	-Warhead@MissileAP_Medium:
 	Warhead@MissileHE_Medium: AreaDamage
 		Versus:
-			None: 106
+			None: 58
 			Light: 162
 			Medium: 161
 			Heavy: 125
@@ -2115,7 +2115,7 @@ NaxiShrek:
 			Concrete: 99
 			Wood: 194
 			Steel: 127
-			Flak: 66
+			Flak: 42
 			Heroic: 35
 			Bomber: 104
 			Fighter: 122
@@ -2465,7 +2465,7 @@ NaxiShrek_elite:
 		ContrailEndColor: FFFFFF
 	Warhead@MissileHE_Medium: AreaDamage
 		Versus:
-			None: 106
+			None: 58
 			Light: 162
 			Medium: 161
 			Heavy: 125
@@ -2475,7 +2475,7 @@ NaxiShrek_elite:
 			Concrete: 99
 			Wood: 194
 			Steel: 127
-			Flak: 66
+			Flak: 42
 			Heroic: 35
 			Bomber: 104
 			Fighter: 122

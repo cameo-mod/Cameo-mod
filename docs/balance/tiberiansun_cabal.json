@@ -7173,10 +7173,26 @@
       "reloaddelay": "250",
       "slot": "Armament@TRAP",
       "versus_templates": [
-       "^ts_cabal_set6"
+       "CabalReaperTrapGround"
       ],
       "warheads": [],
-      "weapon": "CabalHeavyReaperTrap",
+      "weapon": "CabalHeavyReaperTrapGround",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "9130",
+      "reloaddelay": "250",
+      "slot": "Armament@TRAPAIR",
+      "versus_templates": [
+       "CabalReaperTrapAir"
+      ],
+      "warheads": [],
+      "weapon": "CabalHeavyReaperTrapAir",
       "weapon_class_source": "none"
      }
     ],
@@ -7332,7 +7348,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "950"
     },
     "design": {
      "category": "Vehicles",
@@ -8066,7 +8082,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "v": "1150"
     },
     "design": {
      "category": "Vehicles",

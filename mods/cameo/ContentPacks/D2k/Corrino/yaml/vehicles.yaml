@@ -281,6 +281,7 @@ corrino_missiletank:
 		Weapon: mtank_pri
 		LocalOffset: -128,128,171, -128,-128,171
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	AutoTarget:
 		DynamicWeaponPriority: true
@@ -326,9 +327,10 @@ corrino_siegetank:
 		TurnSpeed: 4
 		Locomotor: wheeled
 	Armament:
-		Weapon: D2K_155mm
+		Weapon: CorrinoSiegeHowitzer
 		LocalOffset: 0,-85,256
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	SpawnActorOnDeath:
 		Actor: corrino_siege_tank_husk

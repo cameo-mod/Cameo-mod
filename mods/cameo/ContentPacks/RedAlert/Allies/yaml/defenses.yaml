@@ -217,6 +217,8 @@ ra1_allies_pillbox:
 		ReloadDelay: 48
 		Range: 6570
 		Upgrades: ra1_allies_upgrade_advancedradarsystems, ra1_allies_upgrade_reinforcedstructures, ra1_allies_upgrade_lasertargetingsystems, ra1_allies_upgrade_gpssatellitesupport
+	Sellable:
+		RefundPercent: 10
 
 ra1_allies_gunturret:
 	Inherits: ^Defense
@@ -406,6 +408,8 @@ ra1_allies_camopillbox:
 		ReloadDelay: 50
 		Range: 7640
 		Upgrades: ra1_allies_upgrade_advancedradarsystems, ra1_allies_upgrade_reinforcedstructures, ra1_allies_upgrade_lasertargetingsystems, ra1_allies_upgrade_gpssatellitesupport
+	Sellable:
+		RefundPercent: 20
 
 ra1_allies_bastionartillerybunker:
 	Inherits: ^Defense

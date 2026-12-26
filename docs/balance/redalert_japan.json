@@ -4758,7 +4758,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "1100"
     },
     "design": {
      "category": "Vehicles",

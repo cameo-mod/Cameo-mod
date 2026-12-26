@@ -146,7 +146,7 @@ forgotten_mutantsniper:
 		Step: 10
 	FirepowerMultiplier@MutantFieldWeapon:
 		Types: primary
-		Modifier: 333
+		Modifier: 580
 	Armament@PRIMARY:
 		Weapon: TSSniper
 		LocalOffset: 128,0,256

@@ -3963,3 +3963,27 @@ AlliedIFVMultiThunderboltMissile_AA_elite:
 		TrailImage: red_smokey
 		TrailInterval: 1
 		Palette: d2keffect
+
+
+AlliedIonPulseMark:
+	Inherits: IonPulseDischarge
+	Warhead@Condition1: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition2: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition3: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition4: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air

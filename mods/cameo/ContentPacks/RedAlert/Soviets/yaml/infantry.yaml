@@ -403,7 +403,7 @@ ra1_soviets_dragunovantimaterialsniper:
 	Tooltip:
 		Name: Dragunov Anti Material Sniper
 	Valued:
-		Cost: 420
+		Cost: 500
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:

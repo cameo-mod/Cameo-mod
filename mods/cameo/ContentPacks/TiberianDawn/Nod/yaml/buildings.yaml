@@ -383,6 +383,18 @@ td_nod_templeprime:
 		PlayerPalette: player_rgba
 	WithDeathAnimation:
 		DeathSequencePalette: player_rgba
+	GrantConditionOnPrerequisite@Replacementlasercommando:
+		Prerequisites: td_nod_promotion_upgradeupnodvenomname
+		Condition: promoted-lasercommando
+	ProvidesPrerequisite@Replacementlasercommando:
+		Prerequisite: td_nod_promotion_upgradeupnodvenomname_available
+		RequiresCondition: promoted-lasercommando && !(powerdown || infiltrated)
+	GrantConditionOnPrerequisite@Replacementchemicalssmlauncher:
+		Prerequisites: td_nod_promotion_chemicalssmlauncher
+		Condition: promoted-chemicalssmlauncher
+	ProvidesPrerequisite@Replacementchemicalssmlauncher:
+		Prerequisite: td_nod_promotion_chemicalssmlauncher_available
+		RequiresCondition: promoted-chemicalssmlauncher && !(powerdown || infiltrated)
 
 td_nod_gunturret:
 	Inherits: ^TDDefense

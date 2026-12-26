@@ -599,7 +599,7 @@
     "name": "Haunebu II",
     "prerequisites": [
      "~schwarzermond_airfield",
-     "~!schwarzermond_promotion_haunebuiii"
+     "~!schwarzermond_promotion_haunebuiii_available"
     ],
     "queue": [
      "Aircraft",
@@ -8598,7 +8598,7 @@
     "name": "Lunar Panzer",
     "prerequisites": [
      "~schwarzermond_warfactory",
-     "~!schwarzermond_promotion_lunartiger"
+     "~!schwarzermond_promotion_lunartiger_available"
     ],
     "queue": [
      "Vehicle",

@@ -2940,6 +2940,34 @@
         "spread": "300",
         "tag": "Flame_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/weapons.yaml",
@@ -2949,14 +2977,12 @@
       "reloaddelay": "50",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "HarkonnenFlameTurret"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "HarkonnenFlameTurret",
+      "weapon": "HarkonnenFlameTankSpray",
       "weapon_class_source": "template"
      }
     ],

@@ -354,7 +354,7 @@ naxis_kingtigerheavytank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 2000
+		Cost: 1700
 	Tooltip:
 		Name: King Tiger Heavy Tank
 	Buildable:
@@ -761,7 +761,7 @@ naxis_jagdpanzer:
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Inherits@MassOpticsIntegration: ^MassOpticsIntegration
 	Valued:
-		Cost: 2000
+		Cost: 1650
 	Tooltip:
 		Name: Jagdpanzer
 	Buildable:
@@ -1182,7 +1182,7 @@ naxis_oldtank:
 	Inherits@bot: ^BotAutoDeployEvacuateCargo
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Valued:
-		Cost: 2000
+		Cost: 1650
 	Tooltip:
 		Name: Old Tank
 	UpdatesPlayerStatistics:

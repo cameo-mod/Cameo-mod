@@ -221,7 +221,7 @@ td_nod_commando:
 		BuildLimit: 1
 		BuildPaletteOrder: 50
 		Queue: Infantry, RAInfantry
-		Prerequisites: ~td_nod_handofnod, td_nod_templeofnod, ~!td_nod_promotion_upgradeupnodvenomname
+		Prerequisites: ~td_nod_handofnod, td_nod_templeofnod, ~!td_nod_promotion_upgradeupnodvenomname_available
 		Description: Elite commando unit.\n  Strong vs Infantry, Buildings\n  Can detect cloaked units
 	Mobile:
 		Speed: 65
@@ -424,7 +424,7 @@ td_nod_blackhandflamer:
 	Mobile:
 		Speed: 66
 	Armament@PRIMARY:
-		Weapon: td_nod_blackhandflamer_blackhandflamer
+		Weapon: BlackHandFieldJet
 		LocalOffset: 384,0,256
 		FireDelay: 5
 	Armament@Garrison:

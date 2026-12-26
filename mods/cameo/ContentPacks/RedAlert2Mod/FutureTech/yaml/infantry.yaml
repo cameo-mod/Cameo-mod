@@ -641,12 +641,12 @@ futuretech_scoutdroid:
 	Armor@Scout:
 		Type: Scout
 	Armament@PRIMARY:
-		Weapon: Future_Wheel_MG
+		Weapon: FutureScoutPatrol
 		LocalOffset: 200,200,600, 200,-200,600
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: Future_Wheel_MG_elite
+		Weapon: FutureScoutPatrol_elite
 		LocalOffset: 200,200,600, 200,-200,600
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite

@@ -10775,9 +10775,45 @@ SteelCloneGunResonanceField:
 	Inherits@Field: ^SteelCloneFieldProfile
 	Warhead@Bullet_Medium_Flat:
 		ValidTargets: Air, Water, Structure, Infantry
+	Warhead@shrapnel: FireShrapnel
+		Weapon: SteelCloneGunResonanceBounce1Field
 
 SteelCloneGunResonance_eliteField:
 	Inherits: SteelCloneGunResonance_elite
 	Inherits@Field: ^SteelCloneFieldProfile
 	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Air, Water, Structure, Infantry
+	Warhead@shrapnel: FireShrapnel
+		Weapon: SteelCloneGunResonanceBounce1_eliteField
+
+
+SteelCloneGunResonanceBounce1Field:
+	Inherits: SteelCloneGunResonanceBounce1
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+	Warhead@shrapnel: FireShrapnel
+		Weapon: SteelCloneGunResonanceBounce2Field
+
+
+SteelCloneGunResonanceBounce2Field:
+	Inherits: SteelCloneGunResonanceBounce2
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+SteelCloneGunResonanceBounce1_eliteField:
+	Inherits: SteelCloneGunResonanceBounce1_elite
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+	Warhead@shrapnel: FireShrapnel
+		Weapon: SteelCloneGunResonanceBounce2_eliteField
+
+
+SteelCloneGunResonanceBounce2_eliteField:
+	Inherits: SteelCloneGunResonanceBounce2_elite
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Air, Water, Structure, Infantry

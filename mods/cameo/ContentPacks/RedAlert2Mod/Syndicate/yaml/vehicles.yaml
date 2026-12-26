@@ -971,7 +971,7 @@ latinsyndicate_missiletruck:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 80
-		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_latinempradar, ~!latinsyndicate_promotion_burritos
+		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_latinempradar, ~!latinsyndicate_burritos_active
 		Description: actor_mssm.description
 	Valued:
 		Cost: 1000

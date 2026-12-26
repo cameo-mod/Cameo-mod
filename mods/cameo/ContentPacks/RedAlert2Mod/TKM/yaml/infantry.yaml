@@ -238,6 +238,7 @@ tkm_thermonaut:
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@AntiInf: ^PrioritizeInfantry
 	Inherits@infantryweapon: ^TKMUpgradeInfantryUpgrade
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
 	Valued:
 		Cost: 500
 	Tooltip:
@@ -284,7 +285,7 @@ tkm_thermonaut:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_natoarsenalupgrade
 	ActorStatValues:
-		Upgrades: tkm_upgrade_natoarsenalupgrade, tkm_upgrade_infantryupgrade
+		Upgrades: tkm_upgrade_natoarsenalupgrade, tkm_upgrade_infantryupgrade, ra1_soviets_upgrade_scorchedearth
 	Selectable:
 		Class: tkm_thermonaut
 	Voiced:

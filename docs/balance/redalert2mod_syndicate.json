@@ -6851,7 +6851,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicatefactory",
      "latinsyndicate_latinempradar",
-     "~!latinsyndicate_promotion_burritos"
+     "~!latinsyndicate_burritos_active"
     ],
     "queue": [
      "Vehicle",

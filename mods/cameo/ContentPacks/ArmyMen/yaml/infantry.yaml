@@ -78,6 +78,7 @@ army_mortar:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@anim: ^RA2Infantry
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
 	BotRoles:
 		Roles: guerrilla
 	Valued:
@@ -107,6 +108,8 @@ army_mortar:
 		VoiceSet: Armymen_Grunt
 	RenderSprites:
 		PlayerPalette: player_rgba
+	ActorStatValues:
+		Upgrades: yuri_upgrade_infantrystealthsuits, ra1_soviets_upgrade_scorchedearth
 army_grenadier:
 	Inherits: ^Soldier
 	Inherits@Template: ^GrenadierInfantryTemplate
@@ -185,6 +188,9 @@ army_sniper:
 	RenderSprites:
 		PlayerPalette: player_rgba
 	Cloak:
+	FirepowerMultiplier@FieldMarksman:
+		Types: primary
+		Modifier: 155
 army_machinegunner:
 	Inherits: ^Soldier
 	Inherits@Template: ^HeavyInfantryTemplate

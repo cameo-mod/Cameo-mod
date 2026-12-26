@@ -217,11 +217,11 @@ Future_Cryocopter_Rocket:
 			Medium: 161
 			Light: 146
 			Spaceship: 124
-			Helicopter: 123
+			Helicopter: 185
 			Scout: 114
-			Bomber: 112
+			Bomber: 160
 			Concrete: 82
-			Fighter: 75
+			Fighter: 120
 			Plate: 64
 			Steel: 55
 			Wood: 53
@@ -4572,6 +4572,9 @@ GuardianTankCannon:
 		Speed: 782
 	Warhead@CannonHE_Medium:
 		Damage: 12000
+		Versus:
+			Medium: 176
+			Heavy: 154
 GuardianTankCannon_elite:
 	Inherits@xGuardianTankCannon0: ^Warhead_CannonHE_Medium
 	Inherits@xGuardianTankCannon1: ^Projectile_Shell_Medium
@@ -4583,6 +4586,9 @@ GuardianTankCannon_elite:
 		Speed: 782
 	Warhead@CannonHE_Medium:
 		Damage: 12000
+		Versus:
+			Medium: 176
+			Heavy: 154
 	Burst: 2
 	BurstDelays: 3
 	Warhead@Concrete:
@@ -4606,16 +4612,19 @@ Future_MBT_DebuffLaser:
 	Range: 7820
 	Report: ra2m_shared_sounds|AUGuard_beamLoopa.wav, ra2m_shared_sounds|AUGuard_beamLoopb.wav, ra2m_shared_sounds|AUGuard_beamLoopc.wav
 	TargetActorCenter: true
-	ValidTargets: Ground, Water, Structure, wall
+	ValidTargets: lockable
+	InvalidTargets: Air
 	Projectile: LaserZap
 		Duration: 22
 		Width: 0c64
 		Color: 83B9FC
 	Warhead@2Con: GrantExternalCondition
-		Condition: SonicDebuff
+		Condition: lockon
 		Duration: 22
 		Range: 172
-		ValidTargets: Ground, Water, Structure, wall
+		ValidTargets: lockable
+		InvalidTargets: Air
+		ValidRelationships: Enemy
 	Warhead@Validation: TargetDamage
 
 Future_MBT_DebuffLaser_elite:
@@ -4623,16 +4632,19 @@ Future_MBT_DebuffLaser_elite:
 	Range: 8820
 	Report: ra2m_shared_sounds|AUGuard_beamLoopa.wav, ra2m_shared_sounds|AUGuard_beamLoopb.wav, ra2m_shared_sounds|AUGuard_beamLoopc.wav
 	TargetActorCenter: true
-	ValidTargets: Ground, Water, Structure, wall
+	ValidTargets: lockable
+	InvalidTargets: Air
 	Projectile: LaserZap
 		Duration: 22
 		Width: 0c64
 		Color: 83B9FC
 	Warhead@2Con: GrantExternalCondition
-		Condition: SonicDebuff
+		Condition: lockon
 		Duration: 22
 		Range: 172
-		ValidTargets: Ground, Water, Structure, wall
+		ValidTargets: lockable
+		InvalidTargets: Air
+		ValidRelationships: Enemy
 	Warhead@Validation: TargetDamage
 FutureTankCannons:
 	Inherits@4: ^TeslaWeapon
@@ -5799,3 +5811,217 @@ EnforcerFieldShotgunDeployed_elite:
 			Medium: 64
 			Heavy: 48
 			Superheavy: 40
+
+
+^FutureScoutPatrolEnemyHit:
+	Damage: 4000
+	PercentageScale: 9975
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 52
+		Wood: 98
+		Bomber: 62
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 54
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 40
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 7
+		Wood: 14
+		Light: 13
+		Bomber: 8
+		Steel: 11
+		Medium: 10
+		Helicopter: 6
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 4
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+FutureScoutPatrol:
+	Inherits: Future_Wheel_MG
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^FutureScoutPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^FutureScoutPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^FutureScoutPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^FutureScoutPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 45
+			Heavy: 30
+			Superheavy: 22
+
+
+^FutureScoutPatrol_eliteEnemyHit:
+	Damage: 4000
+	PercentageScale: 9975
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 52
+		Wood: 98
+		Bomber: 62
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 54
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 40
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 7
+		Wood: 14
+		Light: 13
+		Bomber: 8
+		Steel: 11
+		Medium: 10
+		Helicopter: 6
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 4
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+FutureScoutPatrol_elite:
+	Inherits: Future_Wheel_MG_elite
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^FutureScoutPatrol_eliteEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^FutureScoutPatrol_eliteEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^FutureScoutPatrol_eliteEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^FutureScoutPatrol_eliteEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 45
+			Heavy: 30
+			Superheavy: 22

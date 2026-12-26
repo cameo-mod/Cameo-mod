@@ -222,6 +222,12 @@ japan_imperialscoutsman_rifle_waveforce:
 	-Warhead@Bullet_Medium:
 	Warhead@Railgun_Heavy:
 		Damage: 15000
+		Versus:
+			Medium: 110
+			Heavy: 85
+		PercentageVersus:
+			Medium: 14
+			Heavy: 12
 		ValidTargets: Ground, Water, Air
 	Projectile: Bullet
 		Image: 50CAL

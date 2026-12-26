@@ -417,6 +417,8 @@ army_pillbox:
 		ReloadDelay: 48
 		Range: 6570
 		Upgrades: ra1_allies_upgrade_advancedradarsystems, ra1_allies_upgrade_reinforcedstructures, ra1_allies_upgrade_lasertargetingsystems, ra1_allies_upgrade_gpssatellitesupport
+	Sellable:
+		RefundPercent: 10
 army_aa_turret:
 	Inherits: ^Defense
 	Inherits@exp: ^GainsExperienceRABuilding

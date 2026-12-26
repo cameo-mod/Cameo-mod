@@ -393,6 +393,7 @@ ts_gdi_juggernautmkii:
 	# 	TurnSpeed: 14 #3
 	# 	Offset: -45,0,392
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary

@@ -830,7 +830,7 @@ japan_chihaheavytank:
 		Prerequisites: ~japan_japanesewarfactory, ~japan_promotion_heavychihaheavytank
 		Description: template_mbt.description
 	Valued:
-		Cost: 1200
+		Cost: 1100
 	Tooltip:
 		Name: Chi-Ha Heavy Tank
 	UpdatesPlayerStatistics:

@@ -1620,14 +1620,12 @@
       "reloaddelay": "46",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "td_nod_blackhandflamer_blackhandflamer"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "td_nod_blackhandflamer_blackhandflamer",
+      "weapon": "BlackHandFieldJet",
       "weapon_class_source": "template"
      },
      {
@@ -2142,7 +2140,7 @@
     "prerequisites": [
      "~td_nod_handofnod",
      "td_nod_templeofnod",
-     "~!td_nod_promotion_upgradeupnodvenomname"
+     "~!td_nod_promotion_upgradeupnodvenomname_available"
     ],
     "queue": [
      "Infantry",
@@ -3323,9 +3321,9 @@
       "burstdelays": "8",
       "damage_warheads": [
        {
-        "damage": "16000",
+        "damage": "20000",
         "falloff": "100, 45, 15, 0",
-        "spread": "200",
+        "spread": "250",
         "tag": "MissileHE_Heavy",
         "type": "AreaDamage"
        }
@@ -3436,7 +3434,7 @@
       "design_weapon_class": 1.25,
       "minrange": "1790",
       "pricing": true,
-      "range": "8940",
+      "range": "10600",
       "reloaddelay": "225",
       "slot": "Armament",
       "versus_templates": [
@@ -6473,7 +6471,7 @@
     "prerequisites": [
      "~td_nod_airstrip",
      "td_nod_templeofnod",
-     "~!td_nod_promotion_chemicalssmlauncher"
+     "~!td_nod_promotion_chemicalssmlauncher_available"
     ],
     "queue": [
      "Vehicle",

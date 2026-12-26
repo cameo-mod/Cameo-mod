@@ -484,6 +484,9 @@ LunarPanzerCannon:
 		Speed: 512
 	Warhead@CannonHE_Medium:
 		Damage: 10000
+		Versus:
+			Medium: 177
+			Heavy: 150
 LunarPanzerCannon_elite:
 	Inherits@xLunarPanzerCannon0: ^Warhead_CannonHE_Medium
 	Inherits@xLunarPanzerCannon1: ^Projectile_Shell_Medium
@@ -495,6 +498,9 @@ LunarPanzerCannon_elite:
 		Speed: 512
 	Warhead@CannonHE_Medium:
 		Damage: 10000
+		Versus:
+			Medium: 177
+			Heavy: 150
 	Burst: 2
 	BurstDelays: 3
 	Warhead@Concrete:

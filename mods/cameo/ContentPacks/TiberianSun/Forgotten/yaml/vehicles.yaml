@@ -213,7 +213,7 @@ forgotten_raidercar:
 		TurnSpeed: 36
 		Offset: 0,0,1
 	Armament:
-		Weapon: TSRaiderCarCannon
+		Weapon: ForgottenRaiderPatrol
 		Recoil: 64
 		RecoilRecovery: 26
 		LocalOffset: 0,121,271, 0,-121,271
@@ -548,7 +548,7 @@ forgotten_closhtank:
 		Name: actor_forgotten_closhtank.name
 	Buildable:
 		BuildPaletteOrder: 60
-		Prerequisites: ~forgotten_warfactory, forgotten_radar, ~!forgotten_promotion_flametank
+		Prerequisites: ~forgotten_warfactory, forgotten_radar, ~!forgotten_promotion_flametank_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_forgotten_closhtank.description
 	Mobile:
@@ -786,7 +786,7 @@ forgotten_tankkiller:
 		Name: actor_forgotten_tankkiller.name
 	Buildable:
 		BuildPaletteOrder: 80
-		Prerequisites: ~forgotten_warfactory, forgotten_radar, ~!forgotten_promotion_warriortank
+		Prerequisites: ~forgotten_warfactory, forgotten_radar, ~!forgotten_promotion_warriortank_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_forgotten_tankkiller.description
 	Mobile:

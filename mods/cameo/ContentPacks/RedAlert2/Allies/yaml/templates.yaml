@@ -147,15 +147,25 @@
 	DamageMultiplier@ra2_allies_upgrade_ionpulseplating:
 		RequiresCondition: ra2_allies_upgrade_ionpulseplating
 		Modifier: 90
+	GrantTimedCondition@ionPulseWindow:
+		Condition: ionPulseWindow
+		Duration: 3
+		RevokeAfterDurationOnly: true
+		RequiresCondition: ionpulseplating && !ionpulseplatingcooldown && EnemyInMaxProximity && !IonPulseDischargeCooldown
+	GrantConditionAfterDelay@ionPulseWindow:
+		Condition: ionPulseWindowSpent
+		Delay: 1
+		ShowSelectionBar: false
+		RequiresCondition: ionPulseWindow
 	GrantTimedCondition@IonPulseDischargeCooldown:
 		Condition: IonPulseDischargeCooldown
-		Duration: 40
+		Duration: 123
 		RevokeAfterDurationOnly: true
-		RequiresCondition: ionpulseplating && !ionpulseplatingcooldown && EnemyInMaxProximity
+		RequiresCondition: ionPulseWindowSpent
 	FireWarheads@IonPulseDischarge:
-		Weapons: IonPulseDischarge
+		Weapons: AlliedIonPulseMark
 		Interval: 125
-		RequiresCondition: ionpulseplating && !ionpulseplatingcooldown && !IonPulseDischargeCooldown && EnemyInMaxProximity
+		RequiresCondition: ionPulseWindow && !disabled && ra2_allies_upgrade_ionpulseplating
 	GrantTimedCondition@ionpulseplatingcooldown:
 		RequiresCondition: ionpulseplating
 		PauseOnCondition: !ionpulseplating
@@ -170,7 +180,7 @@
 		PhysicalStateName: EnemyProximity
 		Amount: -10000
 		Delay: 1
-		RequiresCondition: ionpulseplating && !ionpulseplatingcooldown && !IonPulseDischargeCooldown && EnemyInMaxProximity
+		RequiresCondition: ionPulseWindow && !disabled && ra2_allies_upgrade_ionpulseplating
 	PhysicalStateAuraConsumer@EnemyProximity:
 		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	PhysicalStateBar@EnemyProximity:
@@ -230,16 +240,26 @@
 
 ^RA2AlliedPrismaticBarrier:
 	Inherits@EnemyInProximity: ^EnemyInProximity
+	GrantTimedCondition@prismWindow:
+		Condition: prismWindow
+		Duration: 3
+		RevokeAfterDurationOnly: true
+		RequiresCondition: prismaticbarrier && !prismaticbarriercooldown && EnemyInMaxProximity && !shroudedcooldown
+	GrantConditionAfterDelay@prismWindow:
+		Condition: prismWindowSpent
+		Delay: 1
+		ShowSelectionBar: false
+		RequiresCondition: prismWindow
 	GrantTimedCondition@shroudedcooldown:
 		Condition: shroudedcooldown
-		Duration: 40
+		Duration: 123
 		RevokeAfterDurationOnly: true
-		RequiresCondition: prismaticbarrier && !prismaticbarriercooldown && EnemyInMaxProximity
+		RequiresCondition: prismWindowSpent
 	GrantTimedCondition@prismaticbarrier:
-		Condition: shrouded
+		Condition: prismActive
 		Duration: 40
 		RevokeAfterDurationOnly: true
-		RequiresCondition: prismaticbarrier && !prismaticbarriercooldown && !shroudedcooldown && EnemyInMaxProximity
+		RequiresCondition: prismWindow
 	GrantTimedCondition@prismaticbarriercooldown:
 		RequiresCondition: prismaticbarrier
 		PauseOnCondition: !prismaticbarrier
@@ -254,7 +274,7 @@
 		PhysicalStateName: EnemyProximity
 		Amount: -10000
 		Delay: 1
-		RequiresCondition: prismaticbarrier && !prismaticbarriercooldown && !shroudedcooldown && EnemyInMaxProximity
+		RequiresCondition: prismWindow
 	PhysicalStateAuraConsumer@EnemyProximity:
 		RequiresCondition: ra2_allies_upgrade_ionpulseplating || ra2_allies_upgrade_prismaticbarrier
 	PhysicalStateBar@EnemyProximity:
@@ -266,6 +286,14 @@
 		Prerequisites: ra2_allies_upgrade_prismaticbarrier
 	ActorStatValues:
 		Upgrades: ra2_allies_upgrade_prismaticbarrier
+	GrantConditionOnAttack@BreakPrism:
+		ArmamentNames: primary, secondary, deployed, garrisoned
+		Condition: prismBroken
+		RevokeDelay: 50
+		RequiresCondition: prismActive
+	GrantCondition@PrismCover:
+		RequiresCondition: prismActive && !prismBroken && !disabled && ra2_allies_upgrade_prismaticbarrier
+		Condition: shrouded
 
 ^RA2AlliedChronoEngine:
 	SpeedMultiplier@ra2_allies_upgrade_chronoengine:

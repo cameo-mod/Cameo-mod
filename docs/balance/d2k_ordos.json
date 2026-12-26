@@ -134,6 +134,10 @@
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#ChangesHealth.Step",
      "v": "50"
     },
+    "shield_condition": {
+     "src": "inherited",
+     "v": "!disabled && (ordos_upgrade_shields || shieldgen || shielded)"
+    },
     "shield_flat": {
      "src": "inherited",
      "v": "0"

@@ -2867,17 +2867,44 @@
         "spread": null,
         "tag": "CollapsedD2K_155mmDemolition_LightPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "10000",
       "reloaddelay": "74",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^D2K155mmLegacy"
+       "D2K_155mm"
       ],
       "warheads": [
        "^Warhead_Demolition_Light",
@@ -2885,7 +2912,7 @@
        "^Warhead_Concussion_Medium",
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "D2K_155mm",
+      "weapon": "CorrinoSiegeHowitzer",
       "weapon_class_source": "illegal_mix"
      }
     ],

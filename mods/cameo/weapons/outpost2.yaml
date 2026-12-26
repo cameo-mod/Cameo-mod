@@ -3712,7 +3712,7 @@ plymouthRPG:
 		ValidTargets: Vehicle
 		InvalidTargets: Infantry, Air, Water, Structure
 		Spread: 128
-		Damage: 9000
+		Damage: 15000
 		Versus:
 			Light: 90
 			Medium: 110
@@ -3756,7 +3756,7 @@ plymouthTigerRPG:
 		ValidTargets: Vehicle
 		InvalidTargets: Infantry, Air, Water, Structure
 		Spread: 128
-		Damage: 9000
+		Damage: 15000
 		Versus:
 			Light: 90
 			Medium: 110
@@ -5029,7 +5029,7 @@ plymouth_Tiger_EMP:
 	Inherits@fx: ^op2_outpost2_set1
 	ReloadDelay: 40
 	Warhead@2Ext: GrantExternalCondition
-		InvalidTargets: Air
+		InvalidTargets: Air, Shielded
 		Condition: empdisable
 		Duration: 150
 		Range: 768

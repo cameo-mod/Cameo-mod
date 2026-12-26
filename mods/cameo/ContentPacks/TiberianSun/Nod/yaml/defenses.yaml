@@ -348,6 +348,9 @@ ts_nod_stealthgenerator:
 		PlayerPalette: playerra2
 	ActorStatValues:
 		Upgrades: ts_nod_upgrade_stealthfieldsimprovements
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 ts_nod_obeliskoflight:
 	Inherits: ^Defense

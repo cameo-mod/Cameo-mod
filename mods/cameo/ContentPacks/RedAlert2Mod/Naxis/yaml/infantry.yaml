@@ -141,9 +141,9 @@ naxis_sssoldier:
 	Mobile:
 		Speed: 55
 	Health:
-		HP: 63000
+		HP: 54000
 	ChangesHealth@SelfHealing:
-		Step: 63
+		Step: 54
 	Armament@PRIMARY:
 		Weapon: naxis_sssoldier_smg
 		LocalOffset: 500,0,400

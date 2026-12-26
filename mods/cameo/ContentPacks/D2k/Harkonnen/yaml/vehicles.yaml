@@ -503,6 +503,7 @@ harkonnen_flametank:
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@D2KSprite: ^D2KPaletteRender
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
 	BotRoles:
 		Roles: guerrilla
 	Buildable:
@@ -523,9 +524,10 @@ harkonnen_flametank:
 		Speed: 65
 		TurnSpeed: 13
 	Armament:
-		Weapon: HarkonnenFlameTurret
+		Weapon: HarkonnenFlameTankSpray
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeLarge
@@ -538,6 +540,8 @@ harkonnen_flametank:
 		VoiceSet: D2KVehicleVoice
 	MapEditorData:
 		Categories: Vehicle
+	ActorStatValues:
+		Upgrades: ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_scorchedearth
 
 harkonnen_buzzsaw:
 	Inherits@D2KT: ^D2KTank
@@ -567,6 +571,7 @@ harkonnen_buzzsaw:
 		Weapon: HarkonnenSawCannon
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeLarge
@@ -608,6 +613,7 @@ harkonnen_inkvine:
 		Weapon: harkonnen_inkvine_weapon
 		LocalOffset: 512,0,320
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 10
 		TargetFrozenActors: true
 	AutoTarget:
@@ -657,6 +663,7 @@ harkonnen_adp:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	FireWarheadsOnDeath:

@@ -384,6 +384,12 @@ latinsyndicate_defensebureau:
 		Modifier: 50
 	RevealsShroud:
 		Range: 10000
+	GrantConditionOnPrerequisite@BurritoReplacement:
+		Prerequisites: latinsyndicate_promotion_burritos
+		Condition: burritos-promoted
+	ProvidesPrerequisite@BurritoReplacement:
+		Prerequisite: latinsyndicate_burritos_active
+		RequiresCondition: burritos-promoted
 
 latinsyndicate_recyclingcenter:
 	Inherits: ^RA2Building

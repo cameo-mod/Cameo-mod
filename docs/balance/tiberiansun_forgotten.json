@@ -3989,7 +3989,7 @@
     "firepower_multiplier": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
      "trait": "FirepowerMultiplier@MutantFieldWeapon",
-     "v": 3.33
+     "v": 5.8
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Health.HP",
@@ -4018,7 +4018,7 @@
       "types": []
      },
      {
-      "modifier": 333,
+      "modifier": 580,
       "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
       "trait": "FirepowerMultiplier@MutantFieldWeapon",
       "types": [
@@ -4163,7 +4163,7 @@
       "types": []
      },
      {
-      "modifier": 333,
+      "modifier": 580,
       "src": "inherited",
       "trait": "FirepowerMultiplier@MutantFieldWeapon",
       "types": [
@@ -4308,7 +4308,7 @@
       "types": []
      },
      {
-      "modifier": 333,
+      "modifier": 580,
       "src": "inherited",
       "trait": "FirepowerMultiplier@MutantFieldWeapon",
       "types": [
@@ -7672,7 +7672,7 @@
     "prerequisites": [
      "~forgotten_warfactory",
      "forgotten_radar",
-     "~!forgotten_promotion_flametank"
+     "~!forgotten_promotion_flametank_available"
     ],
     "queue": [
      "Vehicle",
@@ -8780,6 +8780,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -8789,14 +8817,12 @@
       "reloaddelay": "20",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "TSRaiderCarCannon"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "TSRaiderCarCannon",
+      "weapon": "ForgottenRaiderPatrol",
       "weapon_class_source": "template"
      }
     ],
@@ -9587,7 +9613,7 @@
     "prerequisites": [
      "~forgotten_warfactory",
      "forgotten_radar",
-     "~!forgotten_promotion_warriortank"
+     "~!forgotten_promotion_warriortank_available"
     ],
     "queue": [
      "Vehicle",

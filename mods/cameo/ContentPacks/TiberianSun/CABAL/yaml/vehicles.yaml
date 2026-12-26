@@ -226,7 +226,7 @@ cabal_laserspider:
 	Inherits@REINFORCED: ^CabalUpgradeReinforcedChassis
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServosVehicle
 	Valued:
-		Cost: 1200
+		Cost: 950
 	Tooltip:
 		Name: Laser Spider
 	Buildable:
@@ -741,7 +741,7 @@ cabal_spidercnc4:
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServosVehicle
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Valued:
-		Cost: 1500
+		Cost: 1150
 	Tooltip:
 		Name: Spider CNC4
 	Buildable:
@@ -822,7 +822,9 @@ cabal_heavyreaper:
 	Armament@SECONDARY:
 		Weapon: CabalHeavyReaperMissiles_AA
 	Armament@TRAP:
-		Weapon: CabalHeavyReaperTrap
+		Weapon: CabalHeavyReaperTrapGround
+	Armament@TRAPAIR:
+		Weapon: CabalHeavyReaperTrapAir
 	Voiced:
 		VoiceSet: TSReaper
 	UpdatesPlayerStatistics:
@@ -885,6 +887,7 @@ cabal_avatar:
 		Weapon: CabalAvatarLaser
 		LocalOffset: 0, 250, 550
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 12
 		Voice: Attack
 	HitShape:
@@ -945,6 +948,7 @@ cabal_widow:
 		MuzzleSequence: muzzle
 	WithMuzzleOverlay:
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 512
 	Voiced:
 		VoiceSet: TSCABALVehicles

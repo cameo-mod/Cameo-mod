@@ -72,6 +72,7 @@ schwarzermond_dalek:
 	FirepowerMultiplier@MultiWeapon:
 		Modifier: 50
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	AnnounceOnKill:
 	Voiced:
@@ -203,7 +204,7 @@ schwarzermond_lunarpanzer:
 		Name: Lunar Panzer
 	Buildable:
 		BuildPaletteOrder: 40
-		Prerequisites: ~schwarzermond_warfactory, ~!schwarzermond_promotion_lunartiger
+		Prerequisites: ~schwarzermond_warfactory, ~!schwarzermond_promotion_lunartiger_available
 		Queue: Vehicle, RAVehicle
 		Description: template_mbt.description
 	Mobile:

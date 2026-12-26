@@ -1182,6 +1182,9 @@ EDEN_LIGHT_TOWER:
 		Prerequisites: ~eden_factory_structure
 		Queue: Defence, RADefence
 		Description: eden_light_tower.description
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 EDEN_MINE_COMMON:
 	Inherits: ^OP2BaseMineCommon
@@ -1813,6 +1816,7 @@ EDEN_LYNX_ACIDCLOUD:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -1988,6 +1992,7 @@ EDEN_LYNX_THORSHAMMER:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 
@@ -2027,6 +2032,7 @@ EDEN_TIGER_THORSHAMMER:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 
@@ -2368,6 +2374,9 @@ PLYMOUTH_LIGHT_TOWER:
 		Prerequisites: ~plymouth_structure_factory
 		Queue: Defence, RADefence
 		Description: plymouth_light_tower.description
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 PLYMOUTH_MINE_COMMON:
 	Inherits: ^OP2BaseMineCommon
@@ -2853,6 +2862,7 @@ PLYMOUTH_LYNX_MICROWAVE:
 		Weapon: plymouthMobileMicrowave
 		LocalOffset: 171,0,85
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -2928,6 +2938,7 @@ PLYMOUTH_LYNX_RPG:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3003,6 +3014,7 @@ PLYMOUTH_LYNX_EMP:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3078,6 +3090,7 @@ PLYMOUTH_LYNX_STICKYFOAM:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3151,6 +3164,7 @@ PLYMOUTH_LYNX_ESG:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:

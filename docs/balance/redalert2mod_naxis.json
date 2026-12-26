@@ -620,7 +620,7 @@
     "firepower_multiplier": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#FirepowerMultiplier@DualWeapon.Modifier",
      "trait": "FirepowerMultiplier@DualWeapon",
-     "v": 0.5
+     "v": 0.7
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Health.HP",
@@ -651,7 +651,7 @@
       "types": []
      },
      {
-      "modifier": 50,
+      "modifier": 70,
       "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#FirepowerMultiplier@DualWeapon.Modifier",
       "trait": "FirepowerMultiplier@DualWeapon",
       "types": []
@@ -6186,7 +6186,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "63000"
+     "v": "54000"
     },
     "name": "SS Soldier",
     "prerequisites": [
@@ -6213,7 +6213,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "63"
+     "v": "54"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8728,7 +8728,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1650"
     },
     "design": {
      "category": "Vehicles",
@@ -8867,7 +8867,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1700"
     },
     "design": {
      "category": "Tanks",
@@ -9712,7 +9712,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1650"
     },
     "design": {
      "category": "Vehicles",

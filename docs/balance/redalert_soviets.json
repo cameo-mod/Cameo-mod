@@ -4850,7 +4850,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/infantry.yaml#Valued.Cost",
-     "v": "420"
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -10511,7 +10511,7 @@
     "prerequisites": [
      "~ra1_soviets_warfactory",
      "ra1_soviets_radardome",
-     "~!ra1_soviets_doctrine_heavyarmor"
+     "~!ra1_soviets_doctrine_heavyarmor_available"
     ],
     "queue": [
      "Vehicle",

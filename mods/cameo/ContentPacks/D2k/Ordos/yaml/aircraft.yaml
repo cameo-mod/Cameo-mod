@@ -850,6 +850,7 @@ ordos_advancedcarryall:
 	Inherits@D2KSprite: ^D2KPaletteRender
 	Inherits@selection: ^SelectableEconomicUnit
 	Inherits@LaserGuns: ^Ordos_LaserGuns
+	Inherits@VehicleShieldsUpgradeOrdos: ^VehicleShieldsUpgradeOrdos
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Buildable:
 		Factions: ordos
@@ -927,8 +928,12 @@ ordos_advancedcarryall:
 		Weapon: OrdosCarryallCartridge
 		LocalOffset: 128,-213,-85, 128,213,-85
 		RequiresCondition: ordos_upgrade_lasercartridges
+	Shielded:
+		RegenAmount: 160
+	ChangesShield@shielddischarge:
+		Delay: 25
 	ActorStatValues:
-		Upgrades: ordos_upgrade_lasercartridges
+		Upgrades: ordos_upgrade_lasercartridges, ordos_upgrade_shields, ordos_upgrade_stealthtechnology
 ordos_carryall_husk:
 	Inherits: ^PlaneHusk
 	Tooltip:
