@@ -1,4 +1,6 @@
 {
+  "Player.BotLimits.AdaptiveCounterWeight": "docs/DESIGN.md §19.1, NOOB-TIER-01 final ruling and tier table: noob spends 0% of combat picks on adaptive counters.",
+  "Player.BotLimits.InitialAttackDelay": "docs/DESIGN.md §19.1, InitialAttackDelay row: the main army delay falls by 750 ticks per rank to 0 at cameogod.",
   "Player.BotLimits.CapturerInfantryLimitPct": "Opus noob cap exception, PROD-IDLE_PLAN_04 section 3 row 5: the 0..10 capturer cap retains noob zero.",
   "Player.BotLimits.WaveMinUnits": "USER rule WAVE-MIN-01 (2026-11-23, via Opus): noob has no wave minimum (0 = no limit); the line is 2.4 units per rank up to 24.",
   "Player.BotLimits.WaveMinValue": "USER rule WAVE-MIN-01 (2026-11-23, via Opus): noob has no wave minimum (0 = no limit); the line is 1200 credits per rank up to 12000."

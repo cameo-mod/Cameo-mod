@@ -1072,7 +1072,7 @@ steelconsortium_barracuda:
 		Speed: 80
 		TurnSpeed: 16
 	Health:
-		HP: 40000
+		HP: 55000
 	Repairable:
 		HpPerStep: 2000
 	ChangesHealth@SelfHealing:
@@ -1209,7 +1209,7 @@ steelconsortium_megalodon:
 		Step: 180
 	Armament@PRIMARY:
 		Weapon: SteelMegaSword
-		RequiresCondition: !rank-elite
+		RequiresCondition: !rank-elite && !steelconsortium_upgrade_quantumweaponpower
 	Armament@ELITE:
 		Weapon: SteelMegaSword_EMP
 		RequiresCondition: !rank-elite && steelconsortium_upgrade_quantumweaponpower

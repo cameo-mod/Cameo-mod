@@ -49,6 +49,8 @@ naxis_tuboat:
 		VoiceSet: NaxiTankVoice
 	RenderSprites:
 		PlayerPalette: playerra2
+	ReloadDelayMultiplier@TorpedoCycle:
+		Modifier: 85
 
 naxis_muboat:
 	Inherits: ^BoatUnit

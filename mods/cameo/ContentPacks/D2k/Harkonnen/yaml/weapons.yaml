@@ -5,8 +5,12 @@
 	Report: MEDTANK1.WAV  # W7MAT w8-repin
 	Warhead@CannonHE_Medium:
 		Damage: 8000
+		Versus:
+			Medium: 215
+			Heavy: 204
+			Superheavy: 194
 		PercentageScale: 2500
-	ReloadDelay: 55
+	ReloadDelay: 38
 
 HarkonnenFlameTurret:
 	Inherits@wh: ^Warhead_Flame_Medium
@@ -388,3 +392,400 @@ PlasmaExplosion:
 		DamageCalculationType: ClosestTargetablePosition
 
 	Inherits@fx: ^d2k_harkonnen_plasmaexplosion
+
+
+HarkonnenSawCannon:
+	ValidTargets: Ground, Water
+	ReloadDelay: 90
+	Range: 4352
+	TargetActorCenter: true
+	Warhead@CannonHE_Medium: AreaDamage
+		ValidRelationships: Ally, Neutral
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground, Water
+		Spread: 300
+		Damage: 10250
+		Falloff: 100, 50, 20, 0
+		Versus:
+			HAZMAT: 71
+			COMPOSITE: 98
+			BLAST: 40
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 147
+			Wood: 181
+			Scout: 172
+			ShipLight: 164
+			Light: 148
+			Medium: 147
+			AntiAirVehicle: 147
+			CyborgLight: 146
+			None: 145
+			AntiAirShip: 140
+			Heavy: 122
+			SubmarineLight: 120
+			ShipMedium: 119
+			ShipHeavy: 119
+			Steel: 116
+			CyborgMedium: 114
+			AntiAirInfantry: 113
+			AntiAirBuilding: 106
+			SubmarineHeavy: 105
+			Fighter: 104
+			ShipSuperheavy: 103
+			CyborgHeavy: 98
+			FlyingInfantry: 97
+			Concrete: 96
+			Superheavy: 92
+			Flak: 88
+			CyborgHeroic: 79
+			Plate: 78
+			Bomber: 75
+			Heroic: 67
+			Helicopter: 60
+			Spaceship: 34
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 2500
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			Scout: 20
+			Wood: 19
+			Light: 18
+			ShipLight: 18
+			Steel: 17
+			AntiAirVehicle: 17
+			Medium: 16
+			AntiAirBuilding: 16
+			AntiAirShip: 16
+			Concrete: 15
+			CyborgLight: 15
+			ShipMedium: 15
+			ShipHeavy: 15
+			ShipSuperheavy: 15
+			Heavy: 14
+			SubmarineLight: 14
+			SubmarineHeavy: 14
+			Superheavy: 13
+			CyborgMedium: 13
+			None: 12
+			CyborgHeavy: 12
+			Flak: 11
+			FlyingInfantry: 11
+			CyborgHeroic: 11
+			AntiAirInfantry: 11
+			Plate: 10
+			Heroic: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
+	Warhead@OutsideGround: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Water, Infantry, Structure
+		Spread: 300
+		Damage: 10250
+		Falloff: 100, 50, 20, 0
+		Versus:
+			HAZMAT: 71
+			COMPOSITE: 98
+			BLAST: 40
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 147
+			Wood: 181
+			Scout: 172
+			ShipLight: 164
+			Light: 148
+			Medium: 147
+			AntiAirVehicle: 147
+			CyborgLight: 146
+			None: 145
+			AntiAirShip: 140
+			Heavy: 122
+			SubmarineLight: 120
+			ShipMedium: 119
+			ShipHeavy: 119
+			Steel: 116
+			CyborgMedium: 114
+			AntiAirInfantry: 113
+			AntiAirBuilding: 106
+			SubmarineHeavy: 105
+			Fighter: 104
+			ShipSuperheavy: 103
+			CyborgHeavy: 98
+			FlyingInfantry: 97
+			Concrete: 96
+			Superheavy: 92
+			Flak: 88
+			CyborgHeroic: 79
+			Plate: 78
+			Bomber: 75
+			Heroic: 67
+			Helicopter: 60
+			Spaceship: 34
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 2500
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			Scout: 20
+			Wood: 19
+			Light: 18
+			ShipLight: 18
+			Steel: 17
+			AntiAirVehicle: 17
+			Medium: 16
+			AntiAirBuilding: 16
+			AntiAirShip: 16
+			Concrete: 15
+			CyborgLight: 15
+			ShipMedium: 15
+			ShipHeavy: 15
+			ShipSuperheavy: 15
+			Heavy: 14
+			SubmarineLight: 14
+			SubmarineHeavy: 14
+			Superheavy: 13
+			CyborgMedium: 13
+			None: 12
+			CyborgHeavy: 12
+			Flak: 11
+			FlyingInfantry: 11
+			CyborgHeroic: 11
+			AntiAirInfantry: 11
+			Plate: 10
+			Heroic: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
+	Warhead@OrdinaryGround: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		Spread: 300
+		Damage: 10250
+		Falloff: 100, 50, 20, 0
+		Versus:
+			HAZMAT: 71
+			COMPOSITE: 98
+			BLAST: 40
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 147
+			Wood: 181
+			Scout: 172
+			ShipLight: 164
+			Light: 148
+			Medium: 147
+			AntiAirVehicle: 147
+			CyborgLight: 146
+			None: 145
+			AntiAirShip: 140
+			Heavy: 122
+			SubmarineLight: 120
+			ShipMedium: 119
+			ShipHeavy: 119
+			Steel: 116
+			CyborgMedium: 114
+			AntiAirInfantry: 113
+			AntiAirBuilding: 106
+			SubmarineHeavy: 105
+			Fighter: 104
+			ShipSuperheavy: 103
+			CyborgHeavy: 98
+			FlyingInfantry: 97
+			Concrete: 96
+			Superheavy: 92
+			Flak: 88
+			CyborgHeroic: 79
+			Plate: 78
+			Bomber: 75
+			Heroic: 67
+			Helicopter: 60
+			Spaceship: 34
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 2500
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			Scout: 20
+			Wood: 19
+			Light: 18
+			ShipLight: 18
+			Steel: 17
+			AntiAirVehicle: 17
+			Medium: 16
+			AntiAirBuilding: 16
+			AntiAirShip: 16
+			Concrete: 15
+			CyborgLight: 15
+			ShipMedium: 15
+			ShipHeavy: 15
+			ShipSuperheavy: 15
+			Heavy: 14
+			SubmarineLight: 14
+			SubmarineHeavy: 14
+			Superheavy: 13
+			CyborgMedium: 13
+			None: 12
+			CyborgHeavy: 12
+			Flak: 11
+			FlyingInfantry: 11
+			CyborgHeroic: 11
+			AntiAirInfantry: 11
+			Plate: 10
+			Heroic: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
+		InvalidTargets: Water, Vehicle, Infantry, Structure
+	Warhead@Vehicle: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle
+		Spread: 300
+		Damage: 10250
+		Falloff: 100, 50, 20, 0
+		Versus:
+			HAZMAT: 71
+			COMPOSITE: 98
+			BLAST: 40
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 147
+			Wood: 181
+			Scout: 172
+			ShipLight: 164
+			Light: 148
+			Medium: 310
+			AntiAirVehicle: 147
+			CyborgLight: 146
+			None: 145
+			AntiAirShip: 140
+			Heavy: 280
+			SubmarineLight: 120
+			ShipMedium: 119
+			ShipHeavy: 119
+			Steel: 116
+			CyborgMedium: 114
+			AntiAirInfantry: 113
+			AntiAirBuilding: 106
+			SubmarineHeavy: 105
+			Fighter: 104
+			ShipSuperheavy: 103
+			CyborgHeavy: 98
+			FlyingInfantry: 97
+			Concrete: 96
+			Superheavy: 92
+			Flak: 88
+			CyborgHeroic: 79
+			Plate: 78
+			Bomber: 75
+			Heroic: 67
+			Helicopter: 60
+			Spaceship: 34
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 2500
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			Scout: 20
+			Wood: 19
+			Light: 18
+			ShipLight: 18
+			Steel: 17
+			AntiAirVehicle: 17
+			Medium: 16
+			AntiAirBuilding: 16
+			AntiAirShip: 16
+			Concrete: 15
+			CyborgLight: 15
+			ShipMedium: 15
+			ShipHeavy: 15
+			ShipSuperheavy: 15
+			Heavy: 14
+			SubmarineLight: 14
+			SubmarineHeavy: 14
+			Superheavy: 13
+			CyborgMedium: 13
+			None: 12
+			CyborgHeavy: 12
+			Flak: 11
+			FlyingInfantry: 11
+			CyborgHeroic: 11
+			AntiAirInfantry: 11
+			Plate: 10
+			Heroic: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
+		InvalidTargets: Water, Structure, Infantry
+	Projectile: Bullet
+		Image: d2k_120mm
+		InaccuracyPercentage: 1
+		ProjectileSpeedPercentage: 10
+		Shadow: true
+		Speed: 640
+		Inaccuracy: 16
+		InaccuracyType: PerCellIncrement
+		Palette: d2keffect
+	Warhead@Glow: GlowImpact
+		Color: FFB84D
+		Scale: 0.55
+		FadeFrames: 10
+	Warhead@Smudge: LeaveSmudge
+		SmudgeType: SandCrater, RockCrater
+		InvalidTargets: Vehicle, Structure
+	Warhead@DuneRock: LeaveSmudge
+		SmudgeType: RockCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@DuneSand: LeaveSmudge
+		SmudgeType: SandCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@RA2Crater: LeaveSmudge
+		SmudgeType: RA2Crater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@Effect: CreateEffect
+		Explosions: d2k_small_napalm
+		ImpactSounds: EXPLSML2.WAV
+		ValidTargets: Ground, Ship
+		ExplosionPalette: effect75alpha
+		ImpactActors: false
+	Warhead@EffectWater: CreateEffect
+		Explosions: med_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Warhead@EffectAir: CreateEffect
+		Explosions: med_explosion_air
+		ImpactSounds: EXPLMD2.WAV
+		ImpactActors: false
+		ValidTargets: Air
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 10
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_shell_hit1.wav, shielded_shell_hit2.wav, shielded_shell_hit3.wav, shielded_shell_hit4.wav
+		ValidTargets: Shielded
+	Warhead@Concrete: DamagesConcrete
+		Damage: 1000
+	StartBurstReport: d2k_harkonnen_sounds|d2k_buzzsaw_att.wav
+	Burst: 2
+	BurstDelays: 0
+
+
+HarkonnenGunshipCannon:
+	Inherits: OrniGun
+	Projectile: InstantHit
+		InaccuracyType: Maximum

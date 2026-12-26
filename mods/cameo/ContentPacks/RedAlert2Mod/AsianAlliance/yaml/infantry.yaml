@@ -36,11 +36,11 @@ asianalliance_militia:
 	FirepowerMultiplier@asianalliance_militia:
 		Modifier: 83
 	Armament@PRIMARY:
-		Weapon: asianalliance_asianmilitia_shotgun
+		Weapon: asianalliance_asianmilitia_shotgun_field
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: asianalliance_asianmilitia_shotgun_elite
+		Weapon: MilitiaEliteFieldShotgun
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GRENADE:

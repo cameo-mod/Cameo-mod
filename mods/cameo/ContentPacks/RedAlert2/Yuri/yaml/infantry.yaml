@@ -244,7 +244,7 @@ yuri_virus:
 	Armament@PRIMARY:
 		Weapon: RA2Virusgun
 		LocalOffset: 0,0,427
-		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus
+		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo
 	Armament@PRIMARY2:
 		Weapon: RA2Virusgun2
 		LocalOffset: 0,0,427
@@ -260,7 +260,7 @@ yuri_virus:
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: RA2Virusgun
-		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus
+		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo
 	Armament@GARRISONED2:
 		Name: garrisoned
 		Weapon: RA2Virusgun2

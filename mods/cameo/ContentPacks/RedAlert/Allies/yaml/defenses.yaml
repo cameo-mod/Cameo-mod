@@ -170,6 +170,8 @@ ra1_allies_pillbox:
 		Name: Pillbox
 	Building:
 		BuildSounds: placbldg.aud, build5.aud
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 40
@@ -227,6 +229,8 @@ ra1_allies_gunturret:
 	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@LaserTargetingSystems: ^LaserTargetingSystems
 	Inherits@ReinforcedStructures: ^ReinforcedStructures
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 70
@@ -277,6 +281,8 @@ ra1_allies_aagun:
 	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@ReinforcedStructures: ^ReinforcedStructures
 	Inherits@LaserTargetingSystems: ^LaserTargetingSystems
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 90
@@ -348,6 +354,8 @@ ra1_allies_camopillbox:
 		Name: Camo Pillbox
 	Building:
 		BuildSounds: placbldg.aud, build5.aud
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 50
@@ -413,6 +421,8 @@ ra1_allies_bastionartillerybunker:
 	Inherits@ReinforcedStructures: ^ReinforcedStructures
 	Inherits@LaserTargetingSystems: ^LaserTargetingSystems
 	Inherits@CryoMissiles: ^CryoMissiles
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 90

@@ -225,7 +225,7 @@ ts_nod_submarine:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@sub: ^Submarine
 	Valued:
-		Cost: 1600
+		Cost: 1400
 	Tooltip:
 		Name: Strike Submarine
 	UpdatesPlayerStatistics:

@@ -117,7 +117,7 @@ ts_gdi_amphibiousapc:
 	Inherits@cargo: ^CargoVehicle
 	Inherits@FieldMaintenance: ^FieldMaintenance
 	Valued:
-		Cost: 1640
+		Cost: 3484
 	Tooltip:
 		Name: Amphibious APC
 	UpdatesPlayerStatistics:
@@ -308,7 +308,7 @@ ts_gdi_titanmkii:
 	Inherits@MechEngineering: ^MechEngineering
 	Inherits@RailgunWeaponry: ^RailgunWeaponry
 	Valued:
-		Cost: 1600
+		Cost: 1500
 	Tooltip:
 		Name: Titan MK II
 	Buildable:
@@ -584,7 +584,7 @@ ts_gdi_hovermlrs:
 	Turreted:
 		TurnSpeed: 16
 	Armament:
-		Weapon: TSHoverMissile
+		Weapon: TSHoverFieldMissile
 		LocalOffset: 0,121,271, 0,-121,271
 	AttackTurreted:
 	SelectionDecorations:
@@ -642,12 +642,12 @@ ts_gdi_wolverine:
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: TSAssaultCannon
+		Weapon: TSWolverineFieldCannon
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: !ts_gdi_upgrade_sonicweaponry
 	Armament@Upgrade:
 		Name: secondary
-		Weapon: TSAssaultCannonSonic
+		Weapon: TSWolverineFieldSonic
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: ts_gdi_upgrade_sonicweaponry
 	QuantizeFacingsFromSequence:
@@ -708,7 +708,7 @@ ts_gdi_wolverinemkii:
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: TSAssaultCannonTal
+		Weapon: TSWolverineMkIIField
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: !ts_gdi_upgrade_sonicweaponry
 	Armament@Upgrade:

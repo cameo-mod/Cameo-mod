@@ -96,10 +96,10 @@ harkonnen_gunship:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
-		Weapon: OrniGun
+		Weapon: HarkonnenGunshipCannon
 		LocalOffset: 0,0,-128
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 48
 	AmmoPool:
 		Ammo: 10
 		ReloadCount: 10
@@ -124,7 +124,7 @@ harkonnen_advancedcarryall:
 	Tooltip:
 		Name: actor_harkonnen_advancedcarryall.name
 	Valued:
-		Cost: 800
+		Cost: 600
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 30
@@ -132,7 +132,7 @@ harkonnen_advancedcarryall:
 		Description: actor_harkonnen_advancedcarryall.description
 		IconPalette: d2kunit
 	Health:
-		HP: 50000
+		HP: 65000
 	Armor:
 		Type: Light
 	Aircraft:

@@ -40,11 +40,11 @@ light_inf:
 	Mobile:
 		Speed: 54
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: DuneFieldInfantryLMG
 		LocalOffset: 128,0,256
 		RequiresCondition: !ixian_upgrade_tungstenneedleguns
 	Armament@Upgrade:
-		Weapon: light_inf_lmg_upgrade
+		Weapon: DuneFieldTungstenLMG
 		LocalOffset: 128,0,256
 		RequiresCondition: ixian_upgrade_tungstenneedleguns
 	Armament@GARRISONED:

@@ -197,3 +197,6 @@ faction_td_gdi =
       - APC: amphibious infantry transport with anti-air capability
       - Humvee: fast scout with multiple weapon variants
       - Commando: elite infantry that one-shots buildings with C4
+
+actor_td_gdi_defenserig_role =
+   .description = Deployable armored rig with point-defense lasers.

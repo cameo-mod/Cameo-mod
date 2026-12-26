@@ -432,7 +432,7 @@ wc2_humans_sunwell:
 		Prerequisites: ~wc2_humans_townhall, wc2_humans_church
 		BuildLimit: 1
 		Queue: Building, RABuilding
-		Description: Increases Speed, Damage Resistance, Firepower and Rate of Fire by 10% and gives addtional Regeneration.
+		Description: Increases Speed, Damage Resistance, Firepower and Rate of Fire by 10% and gives additional Regeneration.
 	ProximityExternalCondition@PropagandaEffect:
 		Range: 12345
 		ValidRelationships: Ally

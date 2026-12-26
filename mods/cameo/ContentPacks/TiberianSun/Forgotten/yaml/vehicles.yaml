@@ -416,7 +416,7 @@ forgotten_warriortank:
 	Inherits@EMP: ^TurretEMP
 	Inherits@vo: ^AttackTurretedVoice
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
-	# Inherits@ChemicalWeapons: ^ChemicalWeapons
+	Inherits@ChemicalWeapons: ^ChemicalWeapons
 	Inherits@ChemicalFuel: ^ChemicalFuel
 	Inherits@MyPet: ^MyPetLarge
 	Inherits@JunkArmor: ^JunkArmor
@@ -774,7 +774,7 @@ forgotten_tankkiller:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^FrontalEMP
 	Inherits@vo: ^AttackFrontalVoice
-	# Inherits@ChemicalWeapons: ^ChemicalWeapons
+	Inherits@ChemicalWeapons: ^ChemicalWeapons
 	Inherits@ChemicalFuel: ^ChemicalFuel
 	Inherits@MyPet: ^MyPetMedium
 	Inherits@JunkArmor: ^JunkArmor
@@ -1143,7 +1143,7 @@ forgotten_apctruck:
 	Inherits@TiberiumBoosters: ^TiberiumBoosters
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 1260
+		Cost: 1380
 	Tooltip:
 		Name: actor_forgotten_apctruck.name
 	UpdatesPlayerStatistics:

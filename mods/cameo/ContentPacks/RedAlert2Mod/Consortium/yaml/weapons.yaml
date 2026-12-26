@@ -10652,3 +10652,128 @@ SteelCargoshipCannons:
 
 	Warhead@Effect:
 		Explosions: steel_bluepiffs
+
+^SteelCloneDirectHit:
+	Damage: 6000
+	PercentageScale: 9984
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+
+^SteelCloneFieldProfile:
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^SteelCloneDirectHit
+		ValidTargets: Ground
+		InvalidTargets: Infantry, Vehicle, Air, Water, Structure
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^SteelCloneDirectHit
+		ValidTargets: Vehicle
+		InvalidTargets: Infantry, Air, Water, Structure
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^SteelCloneDirectHit
+		ValidTargets: Vehicle
+		InvalidTargets: Infantry, Air, Water, Structure
+		ValidRelationships: Enemy
+		Versus:
+			Scout: 24
+			Light: 20
+
+SteelCloneGunField:
+	Inherits: SteelCloneGun
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Air, Water, Structure, Infantry
+
+SteelCloneGun_eliteField:
+	Inherits: SteelCloneGun_elite
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Air, Water, Structure, Infantry
+
+SteelCloneGunResonanceField:
+	Inherits: SteelCloneGunResonance
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Air, Water, Structure, Infantry
+
+SteelCloneGunResonance_eliteField:
+	Inherits: SteelCloneGunResonance_elite
+	Inherits@Field: ^SteelCloneFieldProfile
+	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Air, Water, Structure, Infantry

@@ -390,7 +390,7 @@ terran_dropship:
 	Tooltip:
 		Name: Dropship
 	Valued:
-		Cost: 3600
+		Cost: 6032
 	Power:
 		Amount: -180
 	UpdatesPlayerStatistics:
@@ -550,7 +550,7 @@ terran_medivac:
 	Tooltip:
 		Name: Medivac
 	Valued:
-		Cost: 5000
+		Cost: 7412
 	Power:
 		Amount: -250
 	UpdatesPlayerStatistics:

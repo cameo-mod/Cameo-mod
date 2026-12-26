@@ -33,7 +33,7 @@ td_nod_minigunner:
 		Queue: Infantry, RAInfantry
 		Description: actor_e1.description
 	Armament@PRIMARY:
-		Weapon: td_nod_minigunner_minigun
+		Weapon: td_nod_minigunner_minigun_field
 		RequiresCondition: !td_nod_upgrade_blackmarketupgrades
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -41,7 +41,7 @@ td_nod_minigunner:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !td_nod_upgrade_blackmarketupgrades
 	Armament@Upgrade:
-		Weapon: td_nod_minigunner_minigun_laser
+		Weapon: NodMinigunnerFieldLaser
 		LocalOffset: 300,0,200
 		FireDelay: 5
 		RequiresCondition: td_nod_upgrade_blackmarketupgrades
@@ -77,7 +77,7 @@ td_nod_rocketsoldier:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_tiberiuminfusion, td_nod_upgrade_cyberneticmodifications
 
 	Armament@PRIMARY:
-		Weapon: td_nod_rocketsoldier_rockets
+		Weapon: NodAntiTankRocket
 	Armament@GARRISONED:
 		Weapon: td_nod_rocketsoldier_rockets
 td_nod_flamethrower:

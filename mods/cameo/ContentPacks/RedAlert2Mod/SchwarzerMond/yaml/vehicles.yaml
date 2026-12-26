@@ -372,7 +372,7 @@ schwarzermond_neojagdpanzer:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_techcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_schwarzermond_neojagdpanzer_role.description
 	Mobile:
 		Locomotor: hover
 		Speed: 45
@@ -436,14 +436,14 @@ schwarzermond_lunargrille:
 	Inherits@PUpgrade: ^NaxiVrilPoweredWeapons
 	Inherits@Helium3: ^NaxiHelium3
 	Valued:
-		Cost: 600
+		Cost: 800
 	Tooltip:
 		Name: Lunar Grille
 	Buildable:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_nax_grille.description
 	Mobile:
 		Locomotor: hover
 		Speed: 90

@@ -116,7 +116,7 @@ tkm_as42:
 		AmmoUsage: 2
 		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade
 	Armament@PRIMARYNATO:
-		Weapon: tkmcryorockets
+		Weapon: AS42EMPRockets
 		LocalOffset: -160,-276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
@@ -192,7 +192,7 @@ tkm_technical:
 		TurnSpeed: 35
 		Offset: -160,0,200
 	Armament:
-		Weapon: tkmtechmg
+		Weapon: TKMTechnicalFieldMG
 		LocalOffset: 171,0,285
 		MuzzleSequence: muzzle
 		RequiresCondition: !tkm_upgrade_titanarmorpiercingbulletsupgrade
@@ -265,10 +265,10 @@ tkm_technicaltank:
 	Armament@missiles:
 		Weapon: tkmtwinrocketstechnicaltank
 		LocalOffset: 500,0,400
-		RequiresCondition: tkm_upgrade_twinrocketsupgrade
-	GrantConditionOnPrerequisite@tkm_upgrade_twinrocketsupgrade:
-		Condition: tkm_upgrade_twinrocketsupgrade
-		Prerequisites: tkm_upgrade_twinrocketsupgrade
+		RequiresCondition: tkm_upgrade_technicaltankrocketaddon
+	GrantConditionOnPrerequisite@tkm_upgrade_technicaltankrocketaddon:
+		Condition: tkm_upgrade_technicaltankrocketaddon
+		Prerequisites: tkm_upgrade_technicaltankrocketaddon
 	WithMuzzleOverlay:
 	AttackTurreted:
 	SelectionDecorations:
@@ -279,7 +279,7 @@ tkm_technicaltank:
 	Voiced:
 		VoiceSet: TSVehicle
 	ActorStatValues:
-		Upgrades: tkm_upgrade_twinrocketsupgrade, tkm_upgrade_heavytitanplating
+		Upgrades: tkm_upgrade_technicaltankrocketaddon, tkm_upgrade_heavytitanplating
 	DamageMultiplier:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_heavytitanplating
@@ -799,7 +799,7 @@ tkm_repairtruck:
 		BuildPaletteOrder: 26
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_repairtruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_repairtruck.description
 	Armament@repair:
 		Name: repair
 		Weapon: RA2IFVRepair
@@ -808,6 +808,7 @@ tkm_repairtruck:
 		LocalOffset: 240,160,240
 		PauseOnCondition: !ammo
 	AmmoPool:
+		Armaments: repair
 		Ammo: 10
 		AmmoCondition: ammo
 	ReloadAmmoPool:
@@ -862,7 +863,7 @@ tkm_medictruck:
 		BuildPaletteOrder: 27
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_medictruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_medictruck.description
 	Armament@Heal:
 		Weapon: TKMMedicHeal
 		TargetRelationships: Ally
@@ -1390,7 +1391,7 @@ tkm_flakbus:
 		BuildPaletteOrder: 25
 		Prerequisites: ~tkm_warfactory, tkm_techcenter, ~tkm_promotion_flakbus
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_flakbus.description
 	Transforms:
 		IntoActor: tkmratflakdeployed
 		Offset: 0,0
@@ -1461,7 +1462,7 @@ tkm_bigshiee:
 		LocalOffset: -160,-276,232, -160,276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
-		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !uptitanarsenalupgrade
+		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade
 	# Armament@SECONDARY:
 	# 	Weapon: SandmarineTusk
 	# 	LocalOffset: -160,276,232

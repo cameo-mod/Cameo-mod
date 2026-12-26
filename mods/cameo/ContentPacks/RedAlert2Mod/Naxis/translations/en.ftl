@@ -135,3 +135,11 @@ faction_ra2_naxis =
       - Strong early-game defense, weak mid-game transition
       - Industrial aesthetic with clanking heavy machinery
       - Satirical WWII-era parody faction
+
+
+actor_naxis_promotion_partisans =
+   .description = Opens the Shrek promotion.
+
+actor_naxis_promotion_shrek =
+   .description = Opens the Horten Bomber Strike promotion.
+      Panzerschreck infantry require the Naxis Academy.

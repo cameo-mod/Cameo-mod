@@ -587,6 +587,13 @@ ra1_soviets_su57attackbomber:
 		MuzzleSequence: muzzlemissile
 		PauseOnCondition: !ammo
 		RequiresCondition: !ra1_soviets_upgrade_thermobaricrockets
+	Armament@ConventionalAA:
+		Weapon: Su57ConventionalAA
+		LocalOffset: -250,-750,0, -250,750,0
+		LocalYaw: 64, -64
+		MuzzleSequence: muzzlemissile
+		PauseOnCondition: !ammo
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 	Armament@HE:
 		Weapon: ra1_soviets_su57attackbomber_missile_thermobaric
 		LocalOffset: -250,-750,0, -250,750,0

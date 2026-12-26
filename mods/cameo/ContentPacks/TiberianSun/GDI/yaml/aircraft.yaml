@@ -61,7 +61,7 @@ ts_gdi_orcafighter:
 		Ammo: 4
 		AmmoCondition: ammo
 	ReloadAmmoPool:
-		Delay: 64
+		Delay: 56
 		Count: 1
 	SpawnActorOnDeath:
 		Actor: ts_gdi_orcafighter_husk
@@ -136,7 +136,7 @@ ts_gdi_zoneorcafighter:
 		Ammo: 4
 		AmmoCondition: ammo
 	ReloadAmmoPool:
-		Delay: 64
+		Delay: 48
 		Count: 1
 	SpawnActorOnDeath:
 		Actor: ts_gdi_orcafighter_husk
@@ -165,7 +165,7 @@ ts_gdi_hammerhead:
 		BuildPaletteOrder: 20
 		Prerequisites: ~ts_gdi_helipad, ~ts_gdi_promotion_hammerhead
 		Queue: Aircraft, RAAircraft
-		Description: Fast assault gunship with\ndual missile launchers.\n  Strong vs Aircraft, Vehicles
+		Description: actor-ts-gdi-hammerhead.description
 	Aircraft:
 		Speed: 140
 		TurnSpeed: 28

@@ -714,6 +714,7 @@ steelconsortium_bfg10000:
 		AllowMultiple: true
 		PauseOnCondition: disabled || reload1 || reload2 || reload3 || reload4
 		ArmamentName: superweapon
+		Prerequisites:
 			1: ~techlevel.superweapons
 		Cursor: nuke
 		IconImage: steelconsortium_bfg10000

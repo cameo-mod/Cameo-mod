@@ -33,7 +33,7 @@ naxis_naxiriflesoldier:
 	FirepowerMultiplier@naxis_naxiriflesoldier:
 		Modifier: 100
 	Armament@PRIMARY:
-		Weapon: naxis_naxiriflesoldier_rifle
+		Weapon: NaxisFieldRifle
 		LocalOffset: 500,0,400
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
@@ -1040,7 +1040,7 @@ naxis_coneheadsknights:
 	Mobile:
 		Speed: 90
 	Health:
-		HP: 20000
+		HP: 26000
 	ChangesHealth@SelfHealing:
 		Step: 10
 	Armament:
@@ -1059,7 +1059,7 @@ naxis_coneheadsknights:
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite
 	AttackFrontal:
-		FacingTolerance: 0
+		FacingTolerance: 8
 	Voiced:
 		VoiceSet: NaxiEngVoice
 	ActorStatValues:

@@ -982,6 +982,10 @@ ordos_facedancer:
 	die2:
 		Scale: 1
 		Start: 181
+	die3:
+		Scale: 1
+		Start: 181
+		Length: 15
 	shoot:
 		Scale: 1
 		Start: 196

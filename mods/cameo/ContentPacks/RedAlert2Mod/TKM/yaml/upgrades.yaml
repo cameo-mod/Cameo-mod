@@ -72,7 +72,7 @@ tkm_upgrade_twinrocketsupgrade:
 	Buildable:
 		BuildPaletteOrder: 80
 		Queue: Upgrades
-		Description: ChangesRocket Arsenals to modified dual RPGs.
+		Description: Changes Rocket Arsenals to modified dual RPGs.
 		Prerequisites: ~tkm_observationvan, ~!tkm_upgrade_twinrocketsupgrade, tkm_upgrade_berezkaarsenalupgrade
 	ProvidesPrerequisite:
 	RenderSprites:

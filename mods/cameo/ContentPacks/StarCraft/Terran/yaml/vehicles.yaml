@@ -526,11 +526,11 @@ terran_goliath:
 		TurnSpeed: 18
 		Offset: 0,0,0
 	Armament@G1:
-		Weapon: GoliathMG
+		Weapon: GoliathFieldMG
 		MuzzleSequence: muzzle
 		LocalOffset: 400,400,300
 	Armament@G2:
-		Weapon: GoliathMG
+		Weapon: GoliathFieldMG
 		MuzzleSequence: muzzle
 		LocalOffset: 400,-400,300
 	Armament@A1:
@@ -597,11 +597,11 @@ terran_goliathmk2:
 		TurnSpeed: 15
 		Offset: 0,0,0
 	Armament@G1:
-		Weapon: GoliathMk2MG
+		Weapon: GoliathMk2FieldMG
 		MuzzleSequence: muzzle
 		LocalOffset: 400,400,300
 	Armament@G2:
-		Weapon: GoliathMk2MG
+		Weapon: GoliathMk2FieldMG
 		MuzzleSequence: muzzle
 		LocalOffset: 400,-400,300
 	Armament@A1:

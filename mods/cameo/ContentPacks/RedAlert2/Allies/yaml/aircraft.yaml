@@ -82,7 +82,13 @@ ra2_allies_harrier:
 	RenderSprites:
 		PlayerPalette: playerra2
 	ActorStatValues:
-		Upgrades: ra2_allies_upgrade_advancedaeronautics, ra2_allies_upgrade_thunderboltmissiles
+		Upgrades: ra2_allies_upgrade_advancedaeronautics, ra2_allies_upgrade_thunderboltmissiles, ra2_allies_upgrade_compositearmorplating
+	GrantConditionOnPrerequisite@ra2_allies_upgrade_compositearmorplating:
+		Condition: ra2_allies_upgrade_compositearmorplating
+		Prerequisites: ra2_allies_upgrade_compositearmorplating
+	DamageMultiplier@ra2_allies_upgrade_compositearmorplating:
+		RequiresCondition: ra2_allies_upgrade_compositearmorplating
+		Modifier: 80
 
 ra2_allies_blackeagle:
 	Inherits: ^RANeutralPlane
@@ -179,7 +185,13 @@ ra2_allies_blackeagle:
 	RenderSprites:
 		PlayerPalette: playerra2
 	ActorStatValues:
-		Upgrades: ra2_allies_upgrade_advancedaeronautics, ra2_allies_upgrade_thunderboltmissiles
+		Upgrades: ra2_allies_upgrade_advancedaeronautics, ra2_allies_upgrade_thunderboltmissiles, ra2_allies_upgrade_compositearmorplating
+	GrantConditionOnPrerequisite@ra2_allies_upgrade_compositearmorplating:
+		Condition: ra2_allies_upgrade_compositearmorplating
+		Prerequisites: ra2_allies_upgrade_compositearmorplating
+	DamageMultiplier@ra2_allies_upgrade_compositearmorplating:
+		RequiresCondition: ra2_allies_upgrade_compositearmorplating
+		Modifier: 80
 
 ra2_allies_nighthawk:
 	Inherits: ^Helicopter
@@ -260,3 +272,11 @@ ra2_allies_nighthawk:
 	DeathSounds:
 	FirepowerMultiplier@FirerateCompensation:
 		Modifier: 50
+	ActorStatValues:
+		Upgrades: ra2_allies_upgrade_compositearmorplating
+	GrantConditionOnPrerequisite@ra2_allies_upgrade_compositearmorplating:
+		Condition: ra2_allies_upgrade_compositearmorplating
+		Prerequisites: ra2_allies_upgrade_compositearmorplating
+	DamageMultiplier@ra2_allies_upgrade_compositearmorplating:
+		RequiresCondition: ra2_allies_upgrade_compositearmorplating
+		Modifier: 80

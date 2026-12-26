@@ -94,7 +94,7 @@ ts_nod_subterraneanapc:
 		BuildPaletteOrder: 60
 		Prerequisites: ~ts_nod_warfactory, ts_nod_radar
 		Queue: Vehicle, RAVehicle
-		Description: Troop transport that can move\nunderground to avoid detection.\n  Unarmed
+		Description: Troop transport that can move\nunderground to avoid detection.\n  Armed with missiles.
 	Mobile:
 		Locomotor: subterranean
 		PauseOnCondition: loading || being-captured || disabled
@@ -126,7 +126,7 @@ ts_nod_subterraneanapc:
 		VoiceSet: TSVehicle
 	Cargo:
 		Types: Infantry, Hacker, Fremen
-		MaxWeight: 5
+		MaxWeight: 6
 		UnloadTerrainTypes: Clear, ClearTemperat, ClearWinter, ClearJungle, ClearSnow, ClearDesert, ClearInterior, Rough, Road, Beach, ClearDune, Dune, Concrete, Sand, SpiceSand, Spice
 		InitialUnits: ts_nod_lightinfantry, ts_nod_lightinfantry, ts_nod_lightinfantry, ts_nod_rocketinfantry, ts_nod_rocketinfantry, ts_nod_elitecadre
 	Targetable@garrisoned:
@@ -172,14 +172,14 @@ ts_nod_attackbuggy:
 	ChangesHealth@SelfHealing:
 		Step: 12
 	Armament@PRIMARY:
-		Weapon: TSRaiderCannon
+		Weapon: TSNodBuggyFieldCannon
 		LocalOffset: 0,-30,250, 0,30,250
 		Recoil: 64
 		RecoilRecovery: 26
 		MuzzleSequence: muzzle
 		RequiresCondition: !ts_nod_upgrade_tiberiumlenses
 	Armament@UPGRADE:
-		Weapon: TSLaserRaiderCannon
+		Weapon: TSBuggyFieldLaser
 		LocalOffset: 0,-30,250, 0,30,250
 		Recoil: 64
 		RecoilRecovery: 24
@@ -328,7 +328,8 @@ ts_nod_mobilerepairvehicle:
 	Voiced:
 		VoiceSet: TSVehicle
 	AutoTargetPriority@DEFAULT:
-		ValidTargets: Vehicles
+		ValidTargets: Repairing, Repair, lockdowned, plagued, ivanattached
+		ValidRelationships: Ally
 	RenderSprites:
 		PlayerPalette: playerra2
 	ActorStatValues:
@@ -560,7 +561,7 @@ ts_nod_attackcycle:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 550
+		Cost: 450
 	Tooltip:
 		Name: Attack Cycle
 	Buildable:
@@ -573,7 +574,7 @@ ts_nod_attackcycle:
 		TurnSpeed: 68
 		Speed: 170
 	Health:
-		HP: 20000
+		HP: 24000
 	Repairable:
 		HpPerStep: 100
 	ChangesHealth@SelfHealing:

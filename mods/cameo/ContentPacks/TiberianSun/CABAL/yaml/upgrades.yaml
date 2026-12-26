@@ -94,7 +94,7 @@ cabal_upgrade_handof:
 	Tooltip:
 		Name: Hand of CABAL
 	Valued:
-		Cost: 12500
+		Cost: 10000
 	Buildable:
 		BuildPaletteOrder: 90
 		Queue: Research

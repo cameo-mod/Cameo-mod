@@ -125,6 +125,10 @@ japan_tankbuster:
 		Upgrades: japan_upgrade_bushidodiscipline, japan_upgrade_stealthsuitintegration, japan_upgrade_advancedplasmaweapons
 	GrantExternalConditionToTransport:
 		Condition: ifv-miss
+	AutoTargetPriority@AirWeapon:
+		RequiresCondition: japan_upgrade_advancedplasmaweapons
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget, NavalYard
 
 japan_japaneseflamethrower:
 	Inherits: ^Soldier
@@ -255,6 +259,16 @@ japan_samurai:
 
 japan_archermaiden:
 	Inherits: japan_tankbuster
+	# Only Tankbuster fires two beams with the plasma upgrade.
+	-FirepowerMultiplier@japan_upgrade_advancedplasmaweapons:
+	-ReloadDelayMultiplier@japan_upgrade_advancedplasmaweapons:
+	-RangeMultiplier@japan_upgrade_advancedplasmaweapons:
+	-RevealsShroudMultiplier@japan_upgrade_advancedplasmaweapons:
+	-DetectCloakedMultiplier@japan_upgrade_advancedplasmaweapons:
+	-InaccuracyMultiplier@japan_upgrade_advancedplasmaweapons:
+	-GrantConditionOnPrerequisite@japan_upgrade_advancedplasmaweapons:
+	-FirepowerMultiplier@DualBeam:
+	-AutoTargetPriority@AirWeapon:
 	Inherits@Template: ^SniperInfantryTemplate
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@vo: ^AttackFrontalVoice

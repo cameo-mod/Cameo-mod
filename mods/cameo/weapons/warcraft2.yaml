@@ -829,9 +829,49 @@ wc2lightshipFire:
 		Speed: 0c650
 		Image: wc2_cannon_projectile_medium
 	Warhead@1Dam: SpreadDamage
+		ValidRelationships: Ally, Neutral
 		Spread: 128
 		Damage: 7875
 		ValidTargets: Ground, Water, Air
+		Versus:
+			None: 150
+			Wood: 50
+			Light: 112
+			Medium: 90
+			Heavy: 75
+			Concrete: 50
+			CyborgLight: 130
+			AntiAirVehicle: 100
+			ShipLight: 75
+			ShipMedium: 67
+			AntiAirShip: 71
+			SubmarineLight: 71
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@NonShip: SpreadDamage
+		ValidRelationships: Enemy
+		InvalidTargets: Ship
+		Spread: 128
+		Damage: 7875
+		ValidTargets: Ground, Water, Air
+		Versus:
+			None: 150
+			Wood: 50
+			Light: 112
+			Medium: 90
+			Heavy: 75
+			Concrete: 50
+			CyborgLight: 130
+			AntiAirVehicle: 100
+			ShipLight: 75
+			ShipMedium: 67
+			AntiAirShip: 71
+			SubmarineLight: 71
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@EnemyShip: SpreadDamage
+		ValidRelationships: Enemy
+		Spread: 128
+		Damage: 20000
+		ValidTargets: Ship
 		Versus:
 			None: 150
 			Wood: 50
@@ -882,9 +922,49 @@ wc2heavyshipFire:
 		Speed: 0c650
 		Image: wc2_hbattle_bship_jugger_projectile
 	Warhead@1Dam: SpreadDamage
+		ValidRelationships: Ally, Neutral
 		Spread: 256
 		Damage: 29250
 		ValidTargets: Ground, Water
+		Versus:
+			None: 150
+			Wood: 50
+			Light: 112
+			Medium: 90
+			Heavy: 75
+			Concrete: 50
+			CyborgLight: 130
+			AntiAirVehicle: 100
+			ShipLight: 75
+			ShipMedium: 67
+			AntiAirShip: 71
+			SubmarineLight: 71
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@NonShip: SpreadDamage
+		ValidRelationships: Enemy
+		InvalidTargets: Ship
+		Spread: 256
+		Damage: 29250
+		ValidTargets: Ground, Water
+		Versus:
+			None: 150
+			Wood: 50
+			Light: 112
+			Medium: 90
+			Heavy: 75
+			Concrete: 50
+			CyborgLight: 130
+			AntiAirVehicle: 100
+			ShipLight: 75
+			ShipMedium: 67
+			AntiAirShip: 71
+			SubmarineLight: 71
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@EnemyShip: SpreadDamage
+		ValidRelationships: Enemy
+		Spread: 256
+		Damage: 52000
+		ValidTargets: Ship
 		Versus:
 			None: 150
 			Wood: 50
@@ -925,14 +1005,15 @@ wc2heavyshipFire:
 # 10-50 WC2 damage. 50 Base, 0 Pierce.
 
 wc2submarineFire:
-	ReloadDelay: 40
-	Range: 5120
+	ReloadDelay: 72
+	Range: 7168
 	Report: wc2_shared_sounds|wc2_fireball.aud
 	ValidTargets: Water
 	Projectile: Bullet
 		Speed: 0c650
 		Image: wc2_torpedo_submarine_turtle_projectile
 	Warhead@1Dam: SpreadDamage
+		ValidRelationships: Ally, Neutral
 		Spread: 128
 		Damage: 9000
 		ValidTargets: Water
@@ -942,6 +1023,46 @@ wc2submarineFire:
 			Light: 120
 			Medium: 40
 			Heavy: 20
+			Concrete: 40
+			CyborgLight: 190
+			AntiAirVehicle: 69
+			ShipLight: 88
+			ShipMedium: 40
+			AntiAirShip: 59
+			SubmarineLight: 28
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@NonShip: SpreadDamage
+		ValidRelationships: Enemy
+		InvalidTargets: Ship
+		Spread: 128
+		Damage: 9000
+		ValidTargets: Water
+		Versus:
+			None: 300
+			Wood: 65
+			Light: 120
+			Medium: 40
+			Heavy: 20
+			Concrete: 40
+			CyborgLight: 190
+			AntiAirVehicle: 69
+			ShipLight: 88
+			ShipMedium: 40
+			AntiAirShip: 59
+			SubmarineLight: 28
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@EnemyShip: SpreadDamage
+		ValidRelationships: Enemy
+		Spread: 128
+		Damage: 28000
+		ValidTargets: Ship
+		Versus:
+			None: 100
+			Wood: 65
+			Light: 145
+			Medium: 165
+			Heavy: 205
+			Superheavy: 330
 			Concrete: 40
 			CyborgLight: 190
 			AntiAirVehicle: 69

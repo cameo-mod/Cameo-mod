@@ -85,11 +85,11 @@ ordos_lightinfantry:
 	Mobile:
 		Speed: 62
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: DuneFieldInfantryLMG
 		LocalOffset: 128,0,256
 		RequiresCondition: !ordos_upgrade_lasercartridges
 	Armament@Upgrade:
-		Weapon: light_inf_lmg_ordos_upgrade
+		Weapon: OrdosFieldLaserCartridge
 		LocalOffset: 128,0,256
 		RequiresCondition: ordos_upgrade_lasercartridges
 	Armament@GARRISONED:

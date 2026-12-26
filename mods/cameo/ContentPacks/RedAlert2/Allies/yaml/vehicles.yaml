@@ -281,6 +281,23 @@ ra2_allies_ifv:
 	ActorStatValues:
 		Stats: Armor, Sight, Speed, Damage, ReloadDelay, MaxRange, Cargo, Kills
 		Upgrades: ra2_allies_upgrade_assaultsquadtraining, ra2_allies_upgrade_vanguardtraining, ra2_allies_upgrade_infiltratorstraining, ra2_allies_upgrade_compositearmorplating, ra2_allies_upgrade_reflectivearmorplating, ra2_allies_upgrade_ionpulseplating, ra2_allies_upgrade_prismaticbarrier, ra2_allies_upgrade_chronoengine, ra2_allies_upgrade_thunderboltmissiles, ra2_allies_upgrade_tanklasertargeting
+	# Preserve the current launcher profile. The research already applies 150% damage and 110% range.
+	Armament@primaryThunderbolt:
+		Weapon: AlliedIFVThunderboltMissile
+	Armament@primaryeliteThunderbolt:
+		Weapon: AlliedIFVThunderboltMissile_elite
+	Armament@primaryAAThunderbolt:
+		Weapon: AlliedIFVThunderboltMissile_AA
+	Armament@primaryeliteAAThunderbolt:
+		Weapon: AlliedIFVThunderboltMissile_AA_elite
+	Armament@missileThunderbolt:
+		Weapon: AlliedIFVMultiThunderboltMissile
+	Armament@missileeliteThunderbolt:
+		Weapon: AlliedIFVMultiThunderboltMissile_elite
+	Armament@missileAAThunderbolt:
+		Weapon: AlliedIFVMultiThunderboltMissile_AA
+	Armament@missileeliteAAThunderbolt:
+		Weapon: AlliedIFVMultiThunderboltMissile_AA_elite
 
 ra2_allies_ifv_mg:
 	Inherits: ra2_allies_ifv

@@ -61,6 +61,8 @@ cabal_overkillgunship:
 	RenderSprites:
 		Image: cabal_overkillgunship
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterkillermk1:
 	Inherits: ^Helicopter
@@ -128,6 +130,8 @@ cabal_hunterkillermk1:
 	RenderSprites:
 		Image: cabal_hunterkillermk1
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterdronecarrier:
 	Inherits: ^Helicopter
@@ -220,6 +224,8 @@ cabal_hunterdronecarrier:
 	RenderSprites:
 		Image: cabal_hunterdronecarrier
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterdrone:
 	Inherits: ^RANeutralPlane
@@ -280,6 +286,8 @@ cabal_hunterdrone:
 	RenderSprites:
 		Image: cabal_hunterdrone
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_orbdrone:
 	Inherits: ^JumpjetInfantry
@@ -448,6 +456,8 @@ cabal_mothership:
 	RenderSprites:
 		Image: cabal_mothership
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 
 cabal_hunterkillermk1_elite:
@@ -517,6 +527,8 @@ cabal_hunterkillermk1_elite:
 	RenderSprites:
 		Image: cabal_hunterkillermk1
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 
 cabal_repairdrone:
@@ -566,3 +578,5 @@ cabal_repairdrone:
 	RenderSprites:
 		Image: cabal_repairdrone
 		PlayerPalette: playerra2
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol

@@ -25,7 +25,7 @@ atreides_lightinfantry:
 	Mobile:
 		Speed: 56
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: DuneFieldInfantryLMG
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -51,7 +51,7 @@ atreides_rockettrooper:
 	Tooltip:
 		Name: actor_atreides_rockettrooper.name
 	Valued:
-		Cost: 200
+		Cost: 300
 	Buildable:
 		Factions: atreides
 		BuildPaletteOrder: 20
@@ -60,7 +60,7 @@ atreides_rockettrooper:
 		IconPalette: d2kunit
 		Prerequisites: ~atreides_barracks
 	Health:
-		HP: 40000
+		HP: 20000
 	Mobile:
 		Speed: 42
 	Armament@PRIMARY:
@@ -145,7 +145,7 @@ atreides_engineer:
 	Tooltip:
 		Name: actor_atreides_engineer.name
 	Valued:
-		Cost: 250
+		Cost: 600
 	Buildable:
 		Factions: atreides
 		BuildPaletteOrder: 30
@@ -154,7 +154,7 @@ atreides_engineer:
 		IconPalette: d2kunit
 		Prerequisites: ~atreides_barracks
 	Health:
-		HP: 20000
+		HP: 10000
 	Mobile:
 		Speed: 56
 	WithInfantryBody:

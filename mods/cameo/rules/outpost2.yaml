@@ -2719,8 +2719,11 @@ PLYMOUTH_SPIDER:
 	SelectionDecorations:
 	Armament:
 		Weapon: ts_nod_mobilerepairvehicle
-		TargetStances: Ally
-		ForceTargetStances: None
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTargetPriority@DEFAULT:
+		ValidRelationships: Ally
+		ValidTargets: Repairing, Repair, lockdowned, plagued, ivanattached
 	AttackFrontal:
 	AutoTarget:
 		DynamicWeaponPriority: true
@@ -2836,7 +2839,7 @@ PLYMOUTH_LYNX_MICROWAVE:
 		Speed: 90
 	WithMoveAnimation:
 	Health:
-		HP: 25000
+		HP: 42000
 	Voiced:
 		VoiceSet: lynxVoice
 	Armor:
@@ -2874,7 +2877,7 @@ PLYMOUTH_TIGER_MICROWAVE:
 		TurnSpeed: 10
 		Speed: 45
 	Health:
-		HP: 60000
+		HP: 100000
 	Voiced:
 		VoiceSet: op2tigerVoice
 	Armor:
@@ -2910,7 +2913,7 @@ PLYMOUTH_LYNX_RPG:
 		Speed: 90
 	WithMoveAnimation:
 	Health:
-		HP: 25000
+		HP: 42000
 	Voiced:
 		VoiceSet: lynxVoice
 	Armor:
@@ -2949,7 +2952,7 @@ PLYMOUTH_TIGER_RPG:
 		TurnSpeed: 10
 		Speed: 45
 	Health:
-		HP: 60000
+		HP: 100000
 	Voiced:
 		VoiceSet: op2tigerVoice
 	Armor:

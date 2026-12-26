@@ -129,7 +129,7 @@ ra1_soviets_rifleinfantry:
 		Prerequisites: ~ra1_soviets_barracks, ~!ra1_soviets_doctrine_conscription
 		Description: Basic infantry unit.\n  Strong vs Infantry\n  Weak vs Vehicles
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_rifleinfantry_carbine
+		Weapon: ra1_soviets_rifleinfantry_carbine_field
 		LocalOffset: 128,0,256
 		RequiresCondition: !ra1_soviets_upgrade_incendiarybullets
 	Armament@GARRISONED:
@@ -138,7 +138,7 @@ ra1_soviets_rifleinfantry:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !ra1_soviets_upgrade_incendiarybullets
 	Armament@Upgrade:
-		Weapon: ra1_soviets_rifleinfantry_carbine_incendiary
+		Weapon: SovietFieldIncendiary
 		LocalOffset: 128,0,256
 		RequiresCondition: ra1_soviets_upgrade_incendiarybullets
 	Armament@UpgradeGARRISONED:
@@ -387,7 +387,7 @@ ra1_soviets_rocketsoldier:
 		Speed: 46
 
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_rocketsoldier_rocketsra
+		Weapon: RA1SovietFieldRocket
 	Armament@GARRISONED:
 		Weapon: ra1_soviets_rocketsoldier_rocketsra
 ra1_soviets_dragunovantimaterialsniper:

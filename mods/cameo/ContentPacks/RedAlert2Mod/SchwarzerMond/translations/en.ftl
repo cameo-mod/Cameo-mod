@@ -181,3 +181,6 @@ actor_schwarzermond_gravitycore =
 
 actor_schwarzermond_moondairyfarm =
    .description = Generates passive income over time.
+
+actor_schwarzermond_neojagdpanzer_role =
+   .description = Heavy tank destroyer. Attacks ground and naval targets.

@@ -9,11 +9,11 @@ ts_nod_lightinfantry:
 		Prerequisites: ~ts_nod_handof
 		Description: Basic infantry unit.\n  Strong vs Infantry\n  Weak vs Vehicles
 	Armament@PRIMARY:
-		Weapon: TSMinigun
+		Weapon: TSNodFieldMinigun
 		RequiresCondition: !ts_nod_upgrade_tiberiumlenses
 		LocalOffset: 128,0,256
 	Armament@UPGRADE:
-		Weapon: TSLasergun
+		Weapon: TSLineFieldLaser
 		RequiresCondition: ts_nod_upgrade_tiberiumlenses
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
@@ -109,7 +109,7 @@ ts_nod_elitecadre:
 		RequiresCondition: !ts_nod_upgrade_tiberiumlenses
 		LocalOffset: 128,0,256
 	Armament@UPGRADE:
-		Weapon: laserelitecadregun
+		Weapon: TSFieldCadreLaser
 		RequiresCondition: ts_nod_upgrade_tiberiumlenses
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:

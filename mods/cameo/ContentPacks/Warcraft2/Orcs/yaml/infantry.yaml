@@ -566,7 +566,7 @@ wc2_orcs_hellscream_elite:
 	Inherits@WC2AxeUpg: ^WC2OrcsUpgradeAxeStrength
 	Inherits@WC2OShieldUpg: ^WC2OrcsUpgradeArmorStrength
 	Tooltip:
-		Name: Chieftan Grom Hellscream
+		Name: Chieftain Grom Hellscream
 	Valued:
 		Cost: 3500
 	Power:

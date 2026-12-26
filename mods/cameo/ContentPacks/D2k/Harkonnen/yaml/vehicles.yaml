@@ -105,11 +105,11 @@ harkonnen_assaulttank:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 70000
+		HP: 90000
 	Armor:
 		Type: Heavy
 	Mobile:
-		Speed: 65
+		Speed: 57
 		TurnSpeed: 13
 	Armament:
 		Weapon: 80mm_H
@@ -244,13 +244,15 @@ harkonnen_rockettank:
 		Pieces: 0, 2
 		Range: 4c0, 6c0
 	DetectCloaked:
-		Range: 4c0
+		Range: 6c0
 	Voiced:
 		VoiceSet: D2KMissileTank
 	-WithDeathAnimation:
 	RenderSprites:
 		Image: harkonnen_rockettank
 		PlayerPalette: player_rgba
+	ReloadDelayMultiplier@RocketTankPromotion:
+		Modifier: 90
 
 devastator:
 	Inherits@D2KT: ^D2KTank
@@ -562,7 +564,7 @@ harkonnen_buzzsaw:
 		Speed: 43
 		TurnSpeed: 48
 	Armament:
-		Weapon: D2K70mmH
+		Weapon: HarkonnenSawCannon
 		LocalOffset: 256,0,0
 	AttackFrontal:
 		FacingTolerance: 0

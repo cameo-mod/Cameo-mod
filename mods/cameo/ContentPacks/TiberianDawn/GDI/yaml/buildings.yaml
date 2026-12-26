@@ -367,7 +367,7 @@ td_gdi_guardtower:
 	Turreted:
 		TurnSpeed: 1023
 	Power:
-		Amount: -25
+		Amount: -20
 	RevealsShroud:
 		Range: 6720
 	ActorStatValues:

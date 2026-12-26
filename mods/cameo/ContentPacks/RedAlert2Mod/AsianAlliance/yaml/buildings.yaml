@@ -705,7 +705,7 @@ asianalliance_railtower:
 		Prerequisites: ~asianalliance_constructionyard, asianalliance_battlelab
 		Description: template_anti_vehicle_defense.description
 	Valued:
-		Cost: 2500
+		Cost: 2000
 	Tooltip:
 		Name: Rail Tower
 	Selectable:
@@ -1102,6 +1102,7 @@ asianalliance_chaosstorminductor:
 		OrderName: AsianChaosSuperweapon
 		AllowMultiple: true
 		PauseOnCondition: disabled
+		Prerequisites:
 			1: ~techlevel.superweapons
 		IconImage: asianalliance_chaosstorminductor
 		Icons:

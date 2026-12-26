@@ -86,7 +86,7 @@ corrino_lightinfantry:
 	Mobile:
 		Speed: 56
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: DuneFieldInfantryLMG
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -108,7 +108,7 @@ corrino_engineer:
 	Tooltip:
 		Name: actor_corrino_engineer.name
 	Valued:
-		Cost: 250
+		Cost: 600
 	Buildable:
 		BuildPaletteOrder: 30
 		Queue: Infantry, RAInfantry
@@ -116,7 +116,7 @@ corrino_engineer:
 		IconPalette: d2kunit
 		Prerequisites: ~corrino_barracks
 	Health:
-		HP: 20000
+		HP: 10000
 	Mobile:
 		Speed: 56
 	WithInfantryBody:
@@ -139,7 +139,7 @@ corrino_trooper:
 	Tooltip:
 		Name: actor_corrino_trooper.name
 	Valued:
-		Cost: 200
+		Cost: 300
 	Buildable:
 		BuildPaletteOrder: 20
 		Queue: Infantry, RAInfantry
@@ -147,7 +147,7 @@ corrino_trooper:
 		IconPalette: d2kunit
 		Prerequisites: ~corrino_barracks
 	Health:
-		HP: 40000
+		HP: 20000
 	Mobile:
 		Speed: 42
 	Armament@PRIMARY:
@@ -202,11 +202,6 @@ corrino_sardaukar_berserker:
 	Armament@PRIMARY:
 		Weapon: corrino_sardaukar_berserker_axe
 		LocalOffset: 128,0,256
-	Armament@GARRISONED:
-		Name: garrisoned
-		Weapon: corrino_sardaukar_berserker_axe
-		MuzzleSequence: garrison-muzzle
-		MuzzlePalette: d2keffect
 	RenderSprites:
 		Image: saudakar_berserker
 	Voiced:
@@ -246,11 +241,6 @@ corrino_sardaukar_sword:
 	Armament@PRIMARY:
 		Weapon: corrino_sardaukar_sword
 		LocalOffset: 128,0,256
-	Armament@GARRISONED:
-		Name: garrisoned
-		Weapon: corrino_sardaukar_sword
-		MuzzleSequence: garrison-muzzle
-		MuzzlePalette: d2keffect
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 		StandSequences: stand
@@ -292,7 +282,7 @@ corrino_sardaukar_javelin:
 	Armor:
 		Type: Heavy
 	Armament@PRIMARY:
-		Weapon: corrino_sardaukar_javelin_spear
+		Weapon: CorrinoFieldJavelin
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned

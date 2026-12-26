@@ -8,6 +8,10 @@ TS70mm:
 	Range: 5566
 	Warhead@CannonHE_Medium:
 		Damage: 4000
+		Versus:
+			Medium: 190
+			Heavy: 160
+			Superheavy: 120
 TS70mmChem:
 	Inherits@wh: ^Warhead_CannonChem_Light
 	Inherits@proj: ^Projectile_Shell_Medium

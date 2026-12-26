@@ -3591,7 +3591,7 @@ RA2MP5_elite:
 	Inherits@fx: ^Effect_Sniper_Light
 	Report: iseaatta.wav, iseaattb.wav
 	ReloadDelay: 10
-	Range: 6000
+	Range: 6386
 	Burst: 8
 	BurstDelays: 3
 	Projectile: Bullet
@@ -3865,3 +3865,75 @@ ra2roktgun:
 		Duration: 4
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+
+AlliedIFVThunderboltMissile:
+	Inherits: RA2HoverMissile
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_elite:
+	Inherits: RA2HoverMissile_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_AA:
+	Inherits: RA2HoverMissile_AA
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_AA_elite:
+	Inherits: RA2HoverMissile_AA_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile:
+	Inherits: RA2MultiHoverMissile
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_elite:
+	Inherits: RA2MultiHoverMissile_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_AA:
+	Inherits: RA2MultiHoverMissile_AA
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_AA_elite:
+	Inherits: RA2MultiHoverMissile_AA_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect

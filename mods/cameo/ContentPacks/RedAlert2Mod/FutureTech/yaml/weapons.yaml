@@ -2629,16 +2629,16 @@ Future_Wheel_MG:
 			Plate: 151
 			Scout: 117
 			Light: 108
-			Fighter: 99
+			Fighter: 52
 			Wood: 98
-			Bomber: 92
+			Bomber: 62
 			Heroic: 89
 			Steel: 85
 			Medium: 84
-			Helicopter: 75
+			Helicopter: 54
 			Heavy: 67
 			Concrete: 62
-			Spaceship: 57
+			Spaceship: 40
 			Superheavy: 55
 			FlyingInfantry: 112
 			CyborgLight: 147
@@ -2664,16 +2664,16 @@ Future_Wheel_MG:
 			Plate: 18
 			Heroic: 17
 			Scout: 16
-			Fighter: 15
+			Fighter: 7
 			Wood: 14
 			Light: 13
-			Bomber: 12
+			Bomber: 8
 			Steel: 11
 			Medium: 10
-			Helicopter: 9
+			Helicopter: 6
 			Concrete: 8
 			Heavy: 7
-			Spaceship: 6
+			Spaceship: 4
 			Superheavy: 5
 			FlyingInfantry: 14
 			CyborgLight: 16
@@ -2726,16 +2726,16 @@ Future_Wheel_MG_elite:
 			Plate: 151
 			Scout: 117
 			Light: 108
-			Fighter: 99
+			Fighter: 52
 			Wood: 98
-			Bomber: 92
+			Bomber: 62
 			Heroic: 89
 			Steel: 85
 			Medium: 84
-			Helicopter: 75
+			Helicopter: 54
 			Heavy: 67
 			Concrete: 62
-			Spaceship: 57
+			Spaceship: 40
 			Superheavy: 55
 			FlyingInfantry: 112
 			CyborgLight: 147
@@ -2761,16 +2761,16 @@ Future_Wheel_MG_elite:
 			Plate: 18
 			Heroic: 17
 			Scout: 16
-			Fighter: 15
+			Fighter: 7
 			Wood: 14
 			Light: 13
-			Bomber: 12
+			Bomber: 8
 			Steel: 11
 			Medium: 10
-			Helicopter: 9
+			Helicopter: 6
 			Concrete: 8
 			Heavy: 7
-			Spaceship: 6
+			Spaceship: 4
 			Superheavy: 5
 			FlyingInfantry: 14
 			CyborgLight: 16
@@ -5418,7 +5418,7 @@ BlackWidowPistols_elite:
 	Inherits@fx: ^Effect_Sniper_Light
 	Report: ra2m_futuretech_sounds|AUTanya_pistolFireA.wav, ra2m_futuretech_sounds|AUTanya_pistolFireB.wav, ra2m_futuretech_sounds|AUTanya_pistolFireC.wav, ra2m_futuretech_sounds|AUTanya_pistolFireD.wav, ra2m_futuretech_sounds|AUTanya_pistolFireE.wav, ra2m_futuretech_sounds|AUTanya_pistolFireF.wav, ra2m_futuretech_sounds|AUTanya_pistolFireG.wav, ra2m_futuretech_sounds|AUTanya_pistolFireH.wav, ra2m_futuretech_sounds|AUTanya_pistolFireI.wav
 	ReloadDelay: 16
-	Range: 6000
+	Range: 9000
 	Burst: 8
 	BurstDelays: 3
 	Projectile: Bullet

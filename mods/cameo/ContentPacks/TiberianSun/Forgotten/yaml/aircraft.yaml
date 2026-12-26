@@ -30,7 +30,7 @@ forgotten_carryall:
 		BeforeUnloadDelay: 10
 	-WithShadow:
 	Health:
-		HP: 17500
+		HP: 37500
 	Armor:
 		Type: Light
 	RenderSprites:

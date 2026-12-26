@@ -164,6 +164,9 @@ cabal_rocketcyborg:
 	Inherits@RECLAMATION: ^CabalUpgradeReclamationProtocols
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
 	Armor:
 		Type: Flak
 		-RequiresCondition:
@@ -281,7 +284,7 @@ cabal_devout:
 	Armor@Secondary:
 		Type: Heavy
 	Valued:
-		Cost: 1400
+		Cost: 900
 	Tooltip:
 		Name: Devout
 	UpdatesPlayerStatistics:
@@ -310,7 +313,7 @@ cabal_devout:
 		RegenInterval: 1
 		RegenAmount: 160
 	Armament@PRIMARY:
-		Weapon: TSDevoutChainguns
+		Weapon: DevoutAssaultChainguns
 		LocalOffset: 128,-256,256, 128,256,256
 	# 	RequiresCondition: !cabal_upgrade_darkarmament
 	# Armament@Upgraded:
@@ -507,14 +510,14 @@ cabal_enlighted:
 	Valued:
 		Cost: 1600
 	Tooltip:
-		Name: Enlighted
+		Name: Enlightened
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
 		BuildPaletteOrder: 30
 		Prerequisites: ~cabal_cyborgfactory, ~cabal_promotion_devout
 		Queue: Infantry, RAInfantry
-		Description: actor_cabal_devout.description
+		Description: actor_cabal_enlightened.description
 	Mobile:
 		TurnSpeed: 16
 		Speed: 40
@@ -654,15 +657,27 @@ cabal_hackercyborg:
 		DamageRegenDelay: 125
 		RegenInterval: 1
 		RegenAmount: 60
+	# Only primary attacks notify the mind controller. Keep EMP on other targets.
 	Armament@Anim:
-		Weapon: TSCABALCharge_EMP
+		Weapon: CabalHackerCharge
 		RequiresCondition: end_disable == 0
 		LocalOffset: -128,0,256
 	Armament@End:
-		Weapon: TSCABALDisable_EMP
+		Weapon: CabalHackerDisable
+		RequiresCondition: end_disable >= 1
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyStart:
+		Name: secondary
+		Weapon: CabalEMPOnlyCharge
+		RequiresCondition: end_disable == 0
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyEnd:
+		Name: secondary
+		Weapon: CabalEMPOnlyDisable
 		RequiresCondition: end_disable >= 1
 		LocalOffset: -128,0,256
 	GrantConditionOnAttack@End:
+		ArmamentNames: primary, secondary
 		Condition: end_disable
 		RequiredShotsPerInstance: 25
 		MaximumInstances: 1
@@ -741,7 +756,7 @@ cabal_hackercyborg:
 		Color: 663399b0
 	SpeedMultiplier@cabal_upgrade_handof:
 		RequiresCondition: cabal_upgrade_handof
-		Modifier: 115
+		Modifier: 125
 
 cabal_cyborgcommando:
 	Inherits: ^Soldier
@@ -1027,9 +1042,12 @@ cabal_eliminator800:
 
 	FirepowerMultiplier:
 		Modifier: 105
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 cabal_dissolver:
 	Inherits: ^Soldier
 	Inherits@Template: ^HeavyInfantryTemplate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@Cyborg: ^TSCyborgs
 	Inherits@CyberneticPlating: ^CabalUpgradeCyberneticPlating
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos

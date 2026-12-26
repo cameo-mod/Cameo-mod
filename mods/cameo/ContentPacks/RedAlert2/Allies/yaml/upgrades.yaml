@@ -50,7 +50,7 @@ ra2_allies_upgrade_compositearmorplating:
 	Tooltip:
 		Name: Composite Armor Plating
 	Buildable:
-		Description: All Allied Vehicles and Aircraft take 20% less damage.
+		Description: Allied vehicles gain composite armor and take 5% less damage.\n  Allied aircraft take 20% less damage.
 		Prerequisites: ~ra2_allies_battlelab, ra2_allied_doctrine_1, !ra2_allied_doctrine_2
 	RenderSprites:
 		Image: ra2_allies_upgrade_compositearmorplating

@@ -2481,6 +2481,15 @@
 ####################################################################################################
 
 ^BasicUnit:
+	GrantConditionOnPrerequisiteCA@ScrinControlOnline:
+		Condition: scrin_control_node_online
+		Prerequisites: scrin_control_node_online
+	DamageMultiplier@ScrinControlOnline:
+		RequiresCondition: scrin_control_node_online
+		Modifier: 85
+	ReloadDelayMultiplier@ScrinControlOnline:
+		RequiresCondition: scrin_control_node_online
+		Modifier: 90
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
 	Inherits@bounty: ^GlobalBounty

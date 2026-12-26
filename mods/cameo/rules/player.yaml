@@ -247,6 +247,7 @@ Player:
 		Prerequisites: techlevel.superweapons
 		Id: unrestricted
 	GrantConditionOnPrerequisiteManager:
+	GrantConditionOnPrerequisiteManagerCA:
 	ResourceStorageWarning:
 		AdviceInterval: 60000
 		TextNotification: Resource storage is reaching its capacity.

@@ -97,10 +97,10 @@ corrino_gunship:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
-		Weapon: OrniGun
+		Weapon: CorrinoGunshipCannon
 		LocalOffset: 0,0,-128
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 48
 	AmmoPool:
 		Ammo: 10
 		ReloadCount: 10
@@ -124,7 +124,7 @@ corrino_advancedcarryall:
 	Tooltip:
 		Name: actor_corrino_advancedcarryall.name
 	Valued:
-		Cost: 800
+		Cost: 750
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 30
@@ -132,7 +132,7 @@ corrino_advancedcarryall:
 		Description: actor_corrino_advancedcarryall.description
 		IconPalette: d2kunit
 	Health:
-		HP: 50000
+		HP: 65000
 	Armor:
 		Type: Light
 	Aircraft:

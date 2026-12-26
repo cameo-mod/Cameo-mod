@@ -242,6 +242,7 @@ protoss_analogue:
 	-WithDeathAnimation:
 	WithFacingSpriteBody:
 	AttackFrontal:
+		Armaments: primary, secondary, repair
 		FacingTolerance: 0
 	Passenger:
 		CustomPipType: blue
@@ -619,6 +620,7 @@ protoss_positron:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@weapon: ^ProtossGroundWeaponUpgrades
 	Inherits@armor: ^ProtossGroundArmorUpgrades
+	Inherits@range: ^SingularityChargeUpgrade
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
 	BotRoles:
 		Roles: guerrilla

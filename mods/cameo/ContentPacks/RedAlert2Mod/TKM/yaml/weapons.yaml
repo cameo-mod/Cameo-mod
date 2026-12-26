@@ -282,10 +282,10 @@ tkmtechnicalmgap:
 			REFLECTOR: 75
 			ARMOR: 70
 			Shield: 132
-			Superheavy: 139
+			Superheavy: 63
 			Concrete: 128
-			Heavy: 127
-			Medium: 123
+			Heavy: 62
+			Medium: 64
 			Light: 119
 			Scout: 112
 			Plate: 111
@@ -317,9 +317,9 @@ tkmtechnicalmgap:
 		PercentageSpread: 50
 		PercentageVersus:
 			Shield: 17
-			Superheavy: 16
-			Heavy: 15
-			Medium: 14
+			Superheavy: 7
+			Heavy: 8
+			Medium: 10
 			Light: 13
 			Scout: 12
 			Concrete: 11
@@ -2705,7 +2705,7 @@ ViperMissiles:
 	Report: vbleatta.wav, vbleattb.wav
 	Projectile:
 		Arm: 2
-		Inaccuracy: 2000
+		Inaccuracy: 1250
 		Image: d2k_missile2
 		ContrailLength: 33
 		MaximumLaunchSpeed: 200
@@ -2918,7 +2918,7 @@ ViperMissilesFire:
 		TrailInterval: 1
 		TrailDelay: 0
 		Arm: 2
-		Inaccuracy: 2000
+		Inaccuracy: 1550
 		Image: d2k_missile2
 		ContrailLength: 33
 		MaximumLaunchSpeed: 200
@@ -4278,3 +4278,425 @@ FlakbusAA:
 		ValidTargets: Air
 		Damage: 32000
 		PercentageScale: 9997
+tkm_rifleman_rifle_field:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		Damage: 6000
+		PercentageScale: 13333
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		Damage: 6000
+		PercentageScale: 13333
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Damage: 6000
+		Versus:
+			Scout: 24
+			Light: 20
+		PercentageScale: 13333
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: tkm_rifleman_rifle
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+^TKMTechnicalFieldMGImpact:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+
+TKMTechnicalFieldMG:
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 6
+	Range: 4153
+	TargetActorCenter: true
+	Warhead@Bullet_Medium: AreaDamage
+		Inherits: ^TKMTechnicalFieldMGImpact
+		ValidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^TKMTechnicalFieldMGImpact
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^TKMTechnicalFieldMGImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^TKMTechnicalFieldMGImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Versus:
+			Medium: 30
+			Heavy: 22
+	Projectile: InstantHitWithFakeBullets
+		Image: 50CAL
+		Inaccuracy: 100
+		FakeBulletNumber: 3
+		FakeBulletSpawnInterval: 2
+		FakeBulletSpeed: 4000
+		FakeBulletInaccuracy: 64
+		ContrailZOffset: 4000
+		ContrailStartColor: EECCAA
+		ContrailStartColorAlpha: 136
+		ContrailEndColor: 886644
+		ContrailEndColorAlpha: 34
+		ContrailStartWidth: 40
+		ContrailEndWidth: 80
+		ContrailLength: 8
+	Warhead@Effect: CreateEffect
+		Explosions: ra2_piffs
+		ValidTargets: Ground, Ship, Air
+		ExplosionPalette: ra2effect
+	Warhead@EffectWater: CreateEffect
+		Explosions: water_piffs
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 4
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@Concrete: DamagesConcrete
+		Damage: 25
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+		ValidTargets: Shielded
+	Warhead@EffectAir: CreateEffect
+		Explosions: ra2_piffs
+		ExplosionPalette: ra2effect
+	Report: mgun2.aud
+
+
+^TKMFieldSKSEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 10000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+TKMFieldSKS:
+	Inherits: tkm_rifleman_semiautorifle
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TKMFieldSKSEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TKMFieldSKSEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^TKMFieldSKSEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TKMFieldSKSEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 8
+			Light: 7
+			Medium: 24
+			Heavy: 21
+			Superheavy: 18
+
+
+HueyIncendiaryMissiles:
+	Inherits@huey: HueyTwinMissiles
+	Inherits@heat: ^Warhead_Flame_Light
+	-Warhead@MissileAP_Medium_Flat:
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 16
+	Range: 5528
+	MinRange: 1105
+	Burst: 1
+	Projectile:
+		TrailImage: fb2
+	Warhead@Flame_Light:
+		ValidTargets: Ground, Water, Air
+		Damage: 8000
+		PercentageScale: 6667
+		Spread: 128
+
+
+AS42EMPRockets:
+	Inherits: tkmcryorockets
+	ReloadDelay: 38
+
+
+^ThermonautAssaultFlameFlame_MediumHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 2000
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 67
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 225
+		None: 200
+		Wood: 199
+		AntiAirInfantry: 179
+		Flak: 161
+		Steel: 159
+		CyborgLight: 141
+		ShipLight: 141
+		AntiAirBuilding: 127
+		CyborgMedium: 126
+		Plate: 123
+		AntiAirShip: 119
+		ShipHeavy: 112
+		ShipSuperheavy: 104
+		FlyingInfantry: 103
+		Concrete: 102
+		Scout: 101
+		Light: 100
+		ShipMedium: 100
+		CyborgHeavy: 99
+		AntiAirVehicle: 99
+		Medium: 98
+		SubmarineLight: 89
+		SubmarineHeavy: 87
+		Heavy: 79
+		Fighter: 77
+		Bomber: 75
+		Superheavy: 68
+		Helicopter: 67
+		CyborgHeroic: 65
+		Heroic: 62
+		Spaceship: 61
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Wood: 19
+		AntiAirInfantry: 19
+		Flak: 18
+		Steel: 17
+		Plate: 16
+		AntiAirBuilding: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipLight: 15
+		Heroic: 14
+		CyborgMedium: 14
+		AntiAirShip: 14
+		Scout: 13
+		CyborgHeavy: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		Light: 12
+		ShipSuperheavy: 12
+		Medium: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirVehicle: 11
+		SubmarineLight: 11
+		SubmarineHeavy: 11
+		Heavy: 10
+		Superheavy: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+ThermonautAssaultFlame:
+	Inherits: ThermoF
+	Warhead@Flame_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Flame_MediumProtected: AreaDamage
+		Inherits: ^ThermonautAssaultFlameFlame_MediumHit
+		ValidTargets: Water, Structure, Infantry
+		InvalidTargets: Air
+	Warhead@Flame_MediumOther: AreaDamage
+		Inherits: ^ThermonautAssaultFlameFlame_MediumHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Structure, Infantry, Vehicle, Air
+	Warhead@Flame_MediumVehicles: AreaDamage
+		Inherits: ^ThermonautAssaultFlameFlame_MediumHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Structure, Infantry, Air
+		Versus:
+			Scout: 52
+			Light: 44
+			Medium: 32
+			Heavy: 22
+			Superheavy: 19
+		PercentageVersus:
+			Scout: 7
+			Light: 6
+			Medium: 4
+			Heavy: 2
+			Superheavy: 2

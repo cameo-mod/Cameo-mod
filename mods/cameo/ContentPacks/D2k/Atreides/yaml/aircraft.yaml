@@ -171,12 +171,12 @@ atreides_advancedcarryall:
 		Description: actor_atreides_advancedcarryall.description
 		IconPalette: d2kunit
 	Health:
-		HP: 50000
+		HP: 65000
 	Armor:
 		Type: Light
 	Aircraft:
 		CruiseAltitude: 1920
-		Speed: 180
+		Speed: 198
 		TurnSpeed: 20
 		Repulsable: False
 		CanSlide: True

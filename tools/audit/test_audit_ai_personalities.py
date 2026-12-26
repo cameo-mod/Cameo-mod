@@ -10,11 +10,8 @@ from miniyaml import Ruleset, load_text
 # so does a row that got fixed but is still listed here. When LADDER-FIX clears the last row this set is empty and the test
 # asserts a fully clean audit.
 KNOWN_OPEN_ROWS = {
-    "Player.BotLimits.AdaptiveCounterWeight has a zero endpoint without a cited allowance",
     "Player.BotLimits.BuildingDelayModifier has a zero endpoint without a cited allowance",
     "Player.BotLimits.BuildingIntervalModifier has a zero endpoint without a cited allowance",
-    "Player.BotLimits.InitialAttackDelay has a zero endpoint without a cited allowance",
-    "Player.BotLimits.PrioritizeBarracksBeforeRefinery missing on noob, easiest, veryeasy, easy, medium",
     "Player.BotLimits.RetreatRatioPct has a zero endpoint without a cited allowance",
     "Player.BotLimits.UnitDelayModifier has a zero endpoint without a cited allowance",
     "Player.BotLimits.UnitIntervalModifier has a zero endpoint without a cited allowance",
@@ -22,6 +19,13 @@ KNOWN_OPEN_ROWS = {
 
 
 class LadderAuditTest(unittest.TestCase):
+    def test_classic_is_separate_only_under_its_own_gate(self):
+        base = "Player:\n\tBotLimits@hard:\n\t\tTest: 1"
+        classic = "\n\tBotLimits@classic:\n\t\tRequiresCondition: classicbot"
+        self.assertEqual(ladder_failures(load_text(base + classic), {}), ladder_failures(load_text(base), {}))
+        wrong = ladder_failures(load_text(base + classic.replace("classicbot", "hardbot")), {})
+        self.assertTrue(any("classic" in error for error in wrong))
+
     def test_grants_require_uniform_coverage_but_merge_split_grants(self):
         line = "Player:\n\tGrantConditionOnBotOwner@a:\n\t\tCondition: feature\n\t\tBots: "
         partial = line + ", ".join(LADDER_TIERS[1:])

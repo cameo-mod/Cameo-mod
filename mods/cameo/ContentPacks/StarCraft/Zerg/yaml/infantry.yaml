@@ -138,7 +138,7 @@ zerg_hydralisk:
 	HitShape:
 		-Type:
 	Armament@PRIMARY:
-		Weapon: HydraSpit
+		Weapon: HydraSpitField
 		LocalOffset: 0,0,200
 		MuzzleSequence: muzzle
 	Armament@GARRISONED:

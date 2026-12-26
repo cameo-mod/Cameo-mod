@@ -2066,3 +2066,597 @@ MediDroppod:
 		Palette: ra2
 	InvalidTargets: Water
 	ValidTargets: Ground, Air
+
+TSWolverineFieldCannon:
+	Inherits@Order: ^FieldWalkerOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldWalkerHit
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Vehicle, Infantry
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldWalkerHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, Structure, Vehicle
+	Warhead@EnemyInfantry: AreaDamage
+		Inherits: ^FieldWalkerHit
+		ValidRelationships: Enemy
+		ValidTargets: Infantry
+		Versus:
+			Flak: 320
+		InvalidTargets: Air, Water, Structure, Vehicle
+	Inherits@Base: TSAssaultCannon
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		ValidTargets: Air, Water, Structure, Vehicle
+
+TSGDIFieldMinigun:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Versus:
+			Scout: 24
+			Light: 20
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: TSMinigun
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+^TS30mmFalconHit:
+	Spread: 110
+	Damage: 4000
+	Falloff: 100, 58, 32, 16, 6, 0
+	Versus:
+		HAZMAT: 88
+		COMPOSITE: 64
+		BLAST: 58
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 171
+		None: 200
+		Fighter: 197
+		Bomber: 196
+		Helicopter: 155
+		Spaceship: 153
+		Flak: 149
+		Plate: 117
+		Scout: 61
+		Light: 60
+		Medium: 57
+		Wood: 54
+		Heavy: 49
+		Superheavy: 40
+		Steel: 39
+		Concrete: 37
+		Heroic: 36
+		CyborgLight: 110
+		CyborgMedium: 92
+		CyborgHeavy: 76
+		CyborgHeroic: 38
+		AntiAirInfantry: 173
+		AntiAirVehicle: 58
+		AntiAirBuilding: 38
+		ShipLight: 57
+		ShipMedium: 46
+		ShipHeavy: 44
+		ShipSuperheavy: 39
+		AntiAirShip: 51
+		FlyingInfantry: 112
+		SubmarineLight: 47
+		SubmarineHeavy: 42
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 2494
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Fighter: 20
+		Bomber: 19
+		Helicopter: 18
+		Spaceship: 17
+		None: 16
+		Flak: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		Light: 11
+		Medium: 10
+		Heavy: 9
+		Superheavy: 8
+		Wood: 7
+		Steel: 6
+		Concrete: 5
+		CyborgLight: 13
+		CyborgMedium: 12
+		CyborgHeavy: 11
+		CyborgHeroic: 10
+		AntiAirInfantry: 15
+		AntiAirVehicle: 10
+		AntiAirBuilding: 5
+		ShipLight: 9
+		ShipMedium: 7
+		ShipHeavy: 7
+		ShipSuperheavy: 7
+		AntiAirShip: 8
+		FlyingInfantry: 15
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+
+TS30mmFalconField:
+	Warhead@FalconOther: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmFalconHit
+	Warhead@FalconTerrain: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+		Inherits: ^TS30mmFalconHit
+	Warhead@FalconFriendly: AreaDamage
+		ValidRelationships: Ally, Neutral
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmFalconHit
+	Warhead@FalconEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmFalconHit
+		Versus:
+			Scout: 400
+			Light: 440
+			Medium: 520
+			Heavy: 580
+	Inherits@Original: TS30mm
+	-Warhead@Flak_Medium_Flat:
+
+^TS30mmRailFalconHit:
+	Spread: 110
+	Damage: 7000
+	Falloff: 100, 58, 32, 16, 6, 0
+	Versus:
+		HAZMAT: 88
+		COMPOSITE: 63
+		BLAST: 58
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 171
+		None: 200
+		Fighter: 197
+		Bomber: 196
+		AntiAirInfantry: 179
+		Helicopter: 165
+		Spaceship: 162
+		Flak: 160
+		Plate: 132
+		FlyingInfantry: 129
+		CyborgLight: 126
+		CyborgMedium: 110
+		CyborgHeavy: 95
+		Scout: 81
+		Light: 80
+		AntiAirVehicle: 78
+		Medium: 76
+		ShipLight: 76
+		Wood: 73
+		AntiAirShip: 70
+		Heavy: 68
+		SubmarineLight: 66
+		ShipMedium: 64
+		ShipHeavy: 62
+		SubmarineHeavy: 60
+		Superheavy: 58
+		Steel: 57
+		ShipSuperheavy: 57
+		CyborgHeroic: 55
+		AntiAirBuilding: 55
+		Concrete: 54
+		Heroic: 53
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Fighter: 20
+		Bomber: 19
+		Helicopter: 18
+		Spaceship: 17
+		None: 16
+		Flak: 15
+		FlyingInfantry: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		CyborgLight: 13
+		Scout: 12
+		CyborgMedium: 12
+		Light: 11
+		CyborgHeavy: 11
+		Medium: 10
+		CyborgHeroic: 10
+		AntiAirVehicle: 10
+		Heavy: 9
+		ShipLight: 9
+		Superheavy: 8
+		AntiAirShip: 8
+		SubmarineLight: 8
+		Wood: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Steel: 6
+		Concrete: 5
+		AntiAirBuilding: 5
+
+TS30mmRailFalconField:
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 26
+	Range: 6125
+	Warhead@FalconOther: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 56
+		FriendlyFireSpread: 56
+		ValidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmRailFalconHit
+	Warhead@FalconTerrain: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 56
+		FriendlyFireSpread: 56
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+		Inherits: ^TS30mmRailFalconHit
+	Warhead@FalconFriendly: AreaDamage
+		ValidRelationships: Ally, Neutral
+		FriendlyFireDamage: 56
+		FriendlyFireSpread: 56
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmRailFalconHit
+	Warhead@FalconEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 56
+		FriendlyFireSpread: 56
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Inherits: ^TS30mmRailFalconHit
+		Versus:
+			Scout: 260
+			Light: 285
+			Medium: 335
+			Heavy: 375
+	Inherits@Original: TS30mmRail
+	-Warhead@Flak_Medium:
+
+
+^TSWolverineMkIIFieldEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 8000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	ValidRelationships: Enemy
+
+TSWolverineMkIIField:
+	Inherits: TSAssaultCannonTal
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSWolverineMkIIFieldEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSWolverineMkIIFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSWolverineMkIIFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSWolverineMkIIFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 280
+
+
+^TSHoverFieldMissileEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 12000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 94
+		COMPOSITE: 44
+		BLAST: 69
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 145
+		Superheavy: 200
+		Heavy: 181
+		Medium: 167
+		AntiAirVehicle: 160
+		Light: 154
+		SubmarineLight: 151
+		SubmarineHeavy: 150
+		Spaceship: 135
+		Helicopter: 134
+		ShipMedium: 126
+		Scout: 125
+		Bomber: 124
+		CyborgHeavy: 119
+		ShipSuperheavy: 117
+		AntiAirShip: 113
+		ShipHeavy: 112
+		ShipLight: 101
+		CyborgHeroic: 99
+		FlyingInfantry: 98
+		CyborgMedium: 98
+		Concrete: 95
+		Fighter: 89
+		CyborgLight: 83
+		AntiAirBuilding: 81
+		Plate: 78
+		Steel: 69
+		Wood: 66
+		Flak: 57
+		AntiAirInfantry: 51
+		Heroic: 49
+		None: 45
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 19
+		Medium: 18
+		Light: 17
+		AntiAirVehicle: 17
+		SubmarineHeavy: 17
+		Scout: 16
+		SubmarineLight: 16
+		Spaceship: 15
+		Helicopter: 14
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		Bomber: 13
+		CyborgHeroic: 13
+		AntiAirShip: 13
+		Fighter: 12
+		CyborgHeavy: 12
+		ShipLight: 12
+		Concrete: 11
+		FlyingInfantry: 11
+		Steel: 10
+		CyborgMedium: 10
+		AntiAirBuilding: 10
+		Wood: 9
+		CyborgLight: 9
+		Heroic: 8
+		Plate: 7
+		Flak: 6
+		None: 5
+		AntiAirInfantry: 5
+	ValidRelationships: Enemy
+
+TSHoverFieldMissile:
+	Inherits: TSHoverMissile
+	Warhead@MissileAP_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSHoverFieldMissileEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSHoverFieldMissileEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSHoverFieldMissileEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSHoverFieldMissileEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Damage: 18000
+
+
+^TSWolverineFieldSonicEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 8000
+	Falloff: 100, 75, 50, 25, 0
+	Versus:
+		HAZMAT: 83
+		COMPOSITE: 69
+		BLAST: 64
+		REFLECTOR: 64
+		ARMOR: 70
+		Shield: 218
+		None: 200
+		AntiAirInfantry: 172
+		CyborgLight: 149
+		Flak: 148
+		Plate: 140
+		CyborgMedium: 122
+		FlyingInfantry: 114
+		Scout: 112
+		Light: 111
+		CyborgHeavy: 107
+		ShipLight: 107
+		AntiAirVehicle: 106
+		Wood: 103
+		Fighter: 102
+		Medium: 101
+		Bomber: 97
+		Steel: 96
+		AntiAirShip: 95
+		Helicopter: 90
+		ShipHeavy: 89
+		ShipMedium: 85
+		AntiAirBuilding: 83
+		SubmarineLight: 83
+		Heavy: 82
+		ShipSuperheavy: 81
+		Heroic: 78
+		SubmarineHeavy: 78
+		CyborgHeroic: 73
+		Concrete: 72
+		Spaceship: 69
+		Superheavy: 68
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Resonance: 50
+	PercentageScale: 4988
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 16
+		None: 14
+		Flak: 13
+		Plate: 13
+		AntiAirInfantry: 13
+		Heroic: 12
+		Scout: 12
+		CyborgLight: 12
+		Wood: 11
+		Fighter: 11
+		FlyingInfantry: 11
+		CyborgMedium: 11
+		Light: 10
+		Bomber: 10
+		CyborgHeavy: 10
+		ShipLight: 10
+		Medium: 9
+		Steel: 9
+		AntiAirVehicle: 9
+		AntiAirShip: 9
+		Concrete: 8
+		Helicopter: 8
+		CyborgHeroic: 8
+		AntiAirBuilding: 8
+		ShipMedium: 8
+		ShipHeavy: 8
+		Heavy: 7
+		Spaceship: 7
+		ShipSuperheavy: 7
+		SubmarineLight: 7
+		SubmarineHeavy: 7
+		Superheavy: 6
+	ValidRelationships: Enemy
+
+TSWolverineFieldSonic:
+	Inherits: TSAssaultCannonSonic
+	Warhead@BulletSonic_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSWolverineFieldSonicEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSWolverineFieldSonicEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSWolverineFieldSonicEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSWolverineFieldSonicEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 214

@@ -291,11 +291,11 @@ td_gdi_mammothtank:
 		TurnSpeed: 12
 	Passenger:
 	Health:
-		HP: 280000
+		HP: 350000
 	Repairable:
-		HpPerStep: 14000
+		HpPerStep: 17500
 	ChangesHealth@SelfHealing:
-		Step: 112
+		Step: 140
 	WithSpriteTurret:
 	Turreted:
 		TurnSpeed: 12
@@ -1002,7 +1002,7 @@ td_gdi_defenserig:
 		BuildPaletteOrder: 60
 		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_advancedcommunicationscenter, ~td_gdi_promotion_gdidefenserig
 		Queue: Vehicle, RAVehicle
-		Description: actor_htnk.description
+		Description: actor_td_gdi_defenserig_role.description
 	Mobile:
 		Speed: 60
 		TurnSpeed: 12

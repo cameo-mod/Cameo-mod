@@ -38,11 +38,11 @@ tkm_rifleman:
 	FirepowerMultiplier@tkm_rifleman:
 		Modifier: 89
 	Armament@PRIMARY:
-		Weapon: tkm_rifleman_rifle
+		Weapon: tkm_rifleman_rifle_field
 		LocalOffset: 500,0,400
 		RequiresCondition: !tkm_upgrade_semiautoriflesupgrade
 	Armament@PRIMARYUPGRADE:
-		Weapon: tkm_rifleman_semiautorifle
+		Weapon: TKMFieldSKS
 		LocalOffset: 500,0,400
 		RequiresCondition: tkm_upgrade_semiautoriflesupgrade
 	Armament@GARRISONED:
@@ -259,7 +259,7 @@ tkm_thermonaut:
 	AutoTarget:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
-		Weapon: ThermoF
+		Weapon: ThermonautAssaultFlame
 		LocalOffset: 544,100,256
 		MuzzleSequence: muzzle
 	Armament@GARRISONED:
@@ -311,6 +311,7 @@ tkm_trooper:
 		Prerequisites: ~tkm_barracks, ~tkm_upgrade_titanarsenalupgrade
 		Queue: Infantry, RAInfantry
 		IconPalette: ra2
+		Description: actor_tkm_trooper.description
 	Tooltip:
 		Name: Trooper
 	UpdatesPlayerStatistics:

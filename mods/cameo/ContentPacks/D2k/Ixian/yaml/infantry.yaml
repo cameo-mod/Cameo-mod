@@ -38,11 +38,11 @@ ixian_lightinfantry:
 	Mobile:
 		Speed: 56
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: IxianLightInfantryFieldLMG
 		LocalOffset: 128,0,256
 		RequiresCondition: !ixian_upgrade_tungstenneedleguns
 	Armament@Upgrade:
-		Weapon: light_inf_lmg_upgrade
+		Weapon: DuneFieldTungstenLMG
 		LocalOffset: 128,0,256
 		RequiresCondition: ixian_upgrade_tungstenneedleguns
 	Armament@GARRISONED:
@@ -93,7 +93,7 @@ ixian_rockettrooper:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 12000
+		HP: 18000
 	ChangesHealth@SelfHealing:
 		Step: 12
 	Mobile:

@@ -2284,7 +2284,7 @@ GoliathMk2Rockets_AA:
 	Inherits@projectileaa: ^Projectile_Missile_AA
 	Inherits@proj: ^Projectile_Missile_Heavy_Rocket_SC
 	Inherits@fx: ^Effect_MissileAP_Heavy_Rocket_SC
-	ReloadDelay: 40
+	ReloadDelay: 32
 	Range: 6479
 	Report: HKMISSLE.aud
 	ValidTargets: Air
@@ -3849,3 +3849,562 @@ ScienceVessel_EMP:
 	-Warhead@Tesla_Super_ExtraDamage:
 	Inherits@w6fx: ^sc_terran_sciencevessel_emp
 # WORKER ATTACKS
+
+
+^GoliathFieldMGEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 6000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	ValidRelationships: Enemy
+
+GoliathFieldMG:
+	Inherits: GoliathMG
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^GoliathFieldMGEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^GoliathFieldMGEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^GoliathFieldMGEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^GoliathFieldMGEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 16500
+
+
+^GoliathMk2FieldMGEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 400
+	Damage: 8000
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 98
+		BLAST: 40
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 168
+		Wood: 155
+		Scout: 146
+		ShipLight: 143
+		None: 133
+		Light: 132
+		CyborgLight: 132
+		AntiAirShip: 129
+		AntiAirVehicle: 127
+		Steel: 126
+		Medium: 122
+		AntiAirInfantry: 119
+		ShipHeavy: 119
+		AntiAirBuilding: 118
+		ShipSuperheavy: 118
+		ShipMedium: 116
+		SubmarineHeavy: 115
+		CyborgMedium: 114
+		SubmarineLight: 114
+		Heavy: 113
+		Superheavy: 111
+		Concrete: 110
+		Flak: 106
+		FlyingInfantry: 98
+		CyborgHeavy: 97
+		Plate: 84
+		CyborgHeroic: 82
+		Fighter: 73
+		Bomber: 63
+		Heroic: 61
+		Helicopter: 61
+		Spaceship: 59
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Scout: 25
+		Wood: 24
+		Light: 23
+		ShipLight: 23
+		Steel: 22
+		AntiAirVehicle: 22
+		Medium: 21
+		AntiAirBuilding: 21
+		AntiAirShip: 21
+		Concrete: 20
+		CyborgLight: 20
+		ShipMedium: 20
+		ShipHeavy: 20
+		ShipSuperheavy: 20
+		Heavy: 19
+		SubmarineLight: 19
+		SubmarineHeavy: 19
+		Superheavy: 18
+		CyborgMedium: 18
+		None: 17
+		CyborgHeavy: 17
+		Flak: 16
+		FlyingInfantry: 16
+		CyborgHeroic: 16
+		AntiAirInfantry: 16
+		Plate: 15
+		Heroic: 14
+		Fighter: 13
+		Bomber: 12
+		Helicopter: 11
+		Spaceship: 10
+	ValidRelationships: Enemy
+
+GoliathMk2FieldMG:
+	Inherits: GoliathMk2MG
+	Warhead@CannonHE_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^GoliathMk2FieldMGEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^GoliathMk2FieldMGEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^GoliathMk2FieldMGEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^GoliathMk2FieldMGEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 22000
+
+
+^HarakanAssaultFlameFlame_HeavyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 400
+	Damage: 4000
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 67
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 239
+		None: 200
+		Wood: 197
+		AntiAirInfantry: 186
+		Flak: 173
+		Plate: 171
+		Steel: 169
+		AntiAirBuilding: 150
+		Concrete: 134
+		CyborgLight: 131
+		ShipLight: 130
+		CyborgMedium: 116
+		AntiAirShip: 115
+		CyborgHeavy: 114
+		ShipHeavy: 113
+		ShipSuperheavy: 112
+		ShipMedium: 102
+		FlyingInfantry: 98
+		Scout: 91
+		SubmarineHeavy: 91
+		SubmarineLight: 88
+		Light: 86
+		AntiAirVehicle: 82
+		Medium: 78
+		Heroic: 78
+		Heavy: 76
+		CyborgHeroic: 76
+		Superheavy: 74
+		Fighter: 69
+		Bomber: 64
+		Helicopter: 59
+		Spaceship: 53
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		None: 25
+		Wood: 24
+		AntiAirInfantry: 24
+		Flak: 23
+		Steel: 22
+		Plate: 21
+		CyborgLight: 21
+		AntiAirBuilding: 21
+		Concrete: 20
+		ShipLight: 20
+		Heroic: 19
+		CyborgMedium: 19
+		AntiAirShip: 19
+		Scout: 18
+		CyborgHeavy: 18
+		ShipMedium: 18
+		ShipHeavy: 18
+		ShipSuperheavy: 18
+		Light: 17
+		FlyingInfantry: 17
+		Medium: 16
+		CyborgHeroic: 16
+		AntiAirVehicle: 16
+		SubmarineLight: 16
+		SubmarineHeavy: 16
+		Heavy: 15
+		Superheavy: 14
+		Fighter: 13
+		Bomber: 12
+		Helicopter: 11
+		Spaceship: 10
+	ValidRelationships: Enemy
+
+^HarakanAssaultFlameHeavyFlameWeaponPercentageHit:
+	Damage: 1
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	Falloff: 111, 33, 11, 3
+	Spread: 500
+	UpdatesUnitStatistics: false
+	Versus:
+		Bomber: 12
+		Concrete: 20
+		Fighter: 13
+		Flak: 24
+		HAZMAT: 25
+		Heavy: 15
+		Helicopter: 11
+		Heroic: 22
+		Light: 17
+		Medium: 16
+		None: 25
+		Plate: 23
+		Scout: 18
+		Shield: 35
+		Spaceship: 10
+		Steel: 19
+		Superheavy: 14
+		Wood: 21
+		FlyingInfantry: 17
+		CyborgLight: 21
+		CyborgMedium: 20
+		CyborgHeavy: 19
+		CyborgHeroic: 18
+		AntiAirInfantry: 24
+		AntiAirVehicle: 16
+		AntiAirBuilding: 19
+		ShipLight: 19
+		ShipMedium: 18
+		ShipHeavy: 17
+		ShipSuperheavy: 16
+		AntiAirShip: 18
+		SubmarineLight: 16
+		SubmarineHeavy: 15
+	ValidRelationships: Enemy
+
+^HarakanAssaultFlameMediumFlameWeaponPercentageHit:
+	Damage: 1
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	Falloff: 111, 33, 11, 3
+	Spread: 375
+	UpdatesUnitStatistics: false
+	Versus:
+		Bomber: 7
+		Concrete: 15
+		Fighter: 8
+		Flak: 19
+		Heavy: 10
+		Helicopter: 6
+		Heroic: 17
+		Light: 12
+		Medium: 11
+		None: 20
+		Plate: 18
+		Scout: 13
+		Shield: 25
+		Spaceship: 5
+		Steel: 14
+		Superheavy: 9
+		Wood: 16
+		FlyingInfantry: 11
+		CyborgLight: 15
+		CyborgMedium: 14
+		CyborgHeavy: 13
+		CyborgHeroic: 12
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 14
+		ShipLight: 14
+		ShipMedium: 13
+		ShipHeavy: 12
+		ShipSuperheavy: 11
+		AntiAirShip: 13
+		SubmarineLight: 11
+		SubmarineHeavy: 10
+	ValidRelationships: Enemy
+
+HarakanAssaultFlame:
+	Inherits: HarakanF
+	Warhead@Flame_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Flame_HeavyProtected: AreaDamage
+		Inherits: ^HarakanAssaultFlameFlame_HeavyHit
+		ValidTargets: Water, Structure, Infantry
+		InvalidTargets: Air
+	Warhead@Flame_HeavyOther: AreaDamage
+		Inherits: ^HarakanAssaultFlameFlame_HeavyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Structure, Infantry, Vehicle, Air
+	Warhead@Flame_HeavyVehicles: AreaDamage
+		Inherits: ^HarakanAssaultFlameFlame_HeavyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Structure, Infantry, Air
+		Versus:
+			Scout: 32
+			Light: 26
+			Medium: 14
+			Heavy: 10
+			Superheavy: 9
+	Warhead@HeavyFlameWeaponPercentage:
+		ValidRelationships: Ally, Neutral
+	Warhead@HeavyFlameWeaponPercentageProtected: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameHeavyFlameWeaponPercentageHit
+		ValidTargets: Water, Structure, Infantry
+		InvalidTargets: Air
+	Warhead@HeavyFlameWeaponPercentageOther: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameHeavyFlameWeaponPercentageHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Structure, Infantry, Vehicle, Air
+	Warhead@HeavyFlameWeaponPercentageVehicles: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameHeavyFlameWeaponPercentageHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Structure, Infantry, Air
+		Versus:
+			Scout: 5
+			Light: 4
+			Medium: 2
+			Heavy: 1
+			Superheavy: 1
+	Warhead@MediumFlameWeaponPercentage:
+		ValidRelationships: Ally, Neutral
+	Warhead@MediumFlameWeaponPercentageProtected: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameMediumFlameWeaponPercentageHit
+		ValidTargets: Water, Structure, Infantry
+		InvalidTargets: Air
+	Warhead@MediumFlameWeaponPercentageOther: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameMediumFlameWeaponPercentageHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Structure, Infantry, Vehicle, Air
+	Warhead@MediumFlameWeaponPercentageVehicles: AreaDamagePercentage
+		Inherits: ^HarakanAssaultFlameMediumFlameWeaponPercentageHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Structure, Infantry, Air
+		Versus:
+			Scout: 5
+			Light: 4
+			Medium: 2
+			Heavy: 1
+			Superheavy: 1
+
+
+^FirebatAssaultFlameFlame_MediumHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 2000
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 67
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 225
+		None: 200
+		Wood: 199
+		AntiAirInfantry: 179
+		Flak: 161
+		Steel: 159
+		CyborgLight: 141
+		ShipLight: 141
+		AntiAirBuilding: 127
+		CyborgMedium: 126
+		Plate: 123
+		AntiAirShip: 119
+		ShipHeavy: 112
+		ShipSuperheavy: 104
+		FlyingInfantry: 103
+		Concrete: 102
+		Scout: 101
+		Light: 100
+		ShipMedium: 100
+		CyborgHeavy: 99
+		AntiAirVehicle: 99
+		Medium: 98
+		SubmarineLight: 89
+		SubmarineHeavy: 87
+		Heavy: 79
+		Fighter: 77
+		Bomber: 75
+		Superheavy: 68
+		Helicopter: 67
+		CyborgHeroic: 65
+		Heroic: 62
+		Spaceship: 61
+	DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Wood: 19
+		AntiAirInfantry: 19
+		Flak: 18
+		Steel: 17
+		Plate: 16
+		AntiAirBuilding: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipLight: 15
+		Heroic: 14
+		CyborgMedium: 14
+		AntiAirShip: 14
+		Scout: 13
+		CyborgHeavy: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		Light: 12
+		ShipSuperheavy: 12
+		Medium: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirVehicle: 11
+		SubmarineLight: 11
+		SubmarineHeavy: 11
+		Heavy: 10
+		Superheavy: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+FirebatAssaultFlame:
+	Inherits: FirebatF
+	Warhead@Flame_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Flame_MediumProtected: AreaDamage
+		Inherits: ^FirebatAssaultFlameFlame_MediumHit
+		ValidTargets: Water, Structure, Infantry
+		InvalidTargets: Air
+	Warhead@Flame_MediumOther: AreaDamage
+		Inherits: ^FirebatAssaultFlameFlame_MediumHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Structure, Infantry, Vehicle, Air
+	Warhead@Flame_MediumVehicles: AreaDamage
+		Inherits: ^FirebatAssaultFlameFlame_MediumHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Structure, Infantry, Air
+		Versus:
+			Scout: 52
+			Light: 44
+			Medium: 32
+			Heavy: 22
+			Superheavy: 19
+		PercentageVersus:
+			Scout: 7
+			Light: 6
+			Medium: 4
+			Heavy: 2
+			Superheavy: 2

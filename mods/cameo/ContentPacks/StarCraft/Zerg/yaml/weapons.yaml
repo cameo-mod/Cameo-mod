@@ -12,6 +12,89 @@ ZerglingClaw:
 	Range: 1350
 	Warhead@Melee_Medium:
 		Damage: 2000
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyClaw: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		Spread: 1
+		Damage: 2000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 93
+			COMPOSITE: 53
+			BLAST: 64
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 108
+			None: 200
+			AntiAirInfantry: 189
+			Flak: 560
+			Plate: 142
+			CyborgLight: 141
+			CyborgMedium: 132
+			CyborgHeavy: 116
+			FlyingInfantry: 114
+			Scout: 38
+			Wood: 100
+			Light: 99
+			ShipLight: 99
+			Medium: 98
+			AntiAirVehicle: 98
+			Heavy: 48
+			AntiAirShip: 94
+			SubmarineLight: 91
+			Fighter: 90
+			ShipMedium: 89
+			Bomber: 88
+			ShipHeavy: 88
+			SubmarineHeavy: 86
+			Superheavy: 85
+			ShipSuperheavy: 84
+			Steel: 83
+			AntiAirBuilding: 82
+			Concrete: 81
+			Helicopter: 80
+			CyborgHeroic: 80
+			Spaceship: 75
+			Heroic: 75
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			AntiAirInfantry: 19
+			Plate: 18
+			Heroic: 17
+			CyborgLight: 17
+			Scout: 16
+			CyborgMedium: 16
+			Light: 15
+			CyborgHeavy: 15
+			Medium: 14
+			CyborgHeroic: 14
+			AntiAirVehicle: 14
+			Heavy: 13
+			ShipLight: 13
+			Superheavy: 12
+			FlyingInfantry: 12
+			AntiAirShip: 12
+			SubmarineLight: 12
+			Wood: 11
+			ShipMedium: 11
+			ShipHeavy: 11
+			ShipSuperheavy: 11
+			SubmarineHeavy: 11
+			Steel: 10
+			Concrete: 9
+			AntiAirBuilding: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
 	Inherits@w6fx: ^sc_zerg_zerglingclaw
 
 ^sc_zerg_talonclaw:
@@ -27,6 +110,89 @@ TalonClaw:
 	Range: 1680
 	Warhead@Melee_Medium:
 		Damage: 6000
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyClaw: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		Spread: 1
+		Damage: 6000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 93
+			COMPOSITE: 53
+			BLAST: 64
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 108
+			None: 200
+			AntiAirInfantry: 189
+			Flak: 560
+			Plate: 142
+			CyborgLight: 141
+			CyborgMedium: 132
+			CyborgHeavy: 116
+			FlyingInfantry: 114
+			Scout: 38
+			Wood: 100
+			Light: 99
+			ShipLight: 99
+			Medium: 98
+			AntiAirVehicle: 98
+			Heavy: 48
+			AntiAirShip: 94
+			SubmarineLight: 91
+			Fighter: 90
+			ShipMedium: 89
+			Bomber: 88
+			ShipHeavy: 88
+			SubmarineHeavy: 86
+			Superheavy: 85
+			ShipSuperheavy: 84
+			Steel: 83
+			AntiAirBuilding: 82
+			Concrete: 81
+			Helicopter: 80
+			CyborgHeroic: 80
+			Spaceship: 75
+			Heroic: 75
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			AntiAirInfantry: 19
+			Plate: 18
+			Heroic: 17
+			CyborgLight: 17
+			Scout: 16
+			CyborgMedium: 16
+			Light: 15
+			CyborgHeavy: 15
+			Medium: 14
+			CyborgHeroic: 14
+			AntiAirVehicle: 14
+			Heavy: 13
+			ShipLight: 13
+			Superheavy: 12
+			FlyingInfantry: 12
+			AntiAirShip: 12
+			SubmarineLight: 12
+			Wood: 11
+			ShipMedium: 11
+			ShipHeavy: 11
+			ShipSuperheavy: 11
+			SubmarineHeavy: 11
+			Steel: 10
+			Concrete: 9
+			AntiAirBuilding: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
 	Inherits@w6fx: ^sc_zerg_talonclaw
 
 ^sc_zerg_gorekrakenclaw:
@@ -1564,3 +1730,112 @@ RemovableDebuffDummy:
 		TurnRate: 5
 		Image: explosion
 		Palette: alpha25
+
+
+^HydraSpitFieldEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 55
+	Damage: 18000
+	Falloff: 100, 82, 61, 38, 0
+	Versus:
+		HAZMAT: 74
+		COMPOSITE: 52
+		BLAST: 71
+		REFLECTOR: 83
+		ARMOR: 70
+		Shield: 160
+		None: 200
+		AntiAirInfantry: 181
+		CyborgLight: 164
+		Flak: 163
+		Scout: 154
+		Light: 135
+		Plate: 133
+		CyborgMedium: 133
+		ShipLight: 122
+		AntiAirVehicle: 121
+		CyborgHeavy: 114
+		FlyingInfantry: 113
+		Wood: 111
+		Medium: 109
+		Heroic: 102
+		Fighter: 101
+		AntiAirShip: 101
+		Heavy: 98
+		CyborgHeroic: 94
+		SubmarineLight: 90
+		ShipHeavy: 89
+		SubmarineHeavy: 88
+		Superheavy: 87
+		ShipMedium: 83
+		ShipSuperheavy: 83
+		Steel: 80
+		AntiAirBuilding: 71
+		Bomber: 69
+		Concrete: 63
+		Helicopter: 58
+		Spaceship: 50
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 20
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		Heroic: 14
+		Flak: 13
+		Plate: 13
+		None: 12
+		AntiAirInfantry: 12
+		CyborgMedium: 11
+		CyborgHeroic: 11
+		Scout: 10
+		CyborgLight: 10
+		CyborgHeavy: 10
+		Light: 9
+		Medium: 9
+		AntiAirVehicle: 9
+		Heavy: 8
+		Superheavy: 8
+		FlyingInfantry: 8
+		ShipLight: 8
+		Wood: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		ShipSuperheavy: 7
+		AntiAirShip: 7
+		SubmarineLight: 7
+		SubmarineHeavy: 7
+		Steel: 6
+		Fighter: 6
+		Concrete: 5
+		Bomber: 5
+		AntiAirBuilding: 5
+		Helicopter: 4
+		Spaceship: 3
+	ValidRelationships: Enemy
+
+HydraSpitField:
+	Inherits: HydraSpit
+	Warhead@BulletChem_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^HydraSpitFieldEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^HydraSpitFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^HydraSpitFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^HydraSpitFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Heavy: 53
+			Medium: 66
+			Light: 96

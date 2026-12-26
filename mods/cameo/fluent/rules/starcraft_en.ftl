@@ -301,7 +301,9 @@ actor_scnyduscanal =
    .description = Instantaneously transports units to another exit.
 
 actor_scovermind =
-   .description = Doubles Supply Limit. All Zerg cost half and produce twice as fast. Gives passive income.
+   .description = Provides power and passive income.
+       Doubles power from Overlords.
+       Halves build time for eligible Zerg units.
 
 actor_scinfestedcommandcenter =
    .description = Unlocks Siege Tanks.
@@ -436,10 +438,8 @@ actor_scwyvern =
    .description = Air Superiority Fighter that fires a burst of 8 missiles. Can only attack air.
 
 actor_scraven =
-   .description = Light Terran attack aircraft, armed
-        with lasers and AA missiles.
-        Strong vs Infantry, Aircraft
-        Weak vs Buildings, Vehicles
+   .description = Repairs allied vehicles and detects cloaked units.
+        Unarmed. Can cloak with the cloaking upgrade.
 
 actor_scdropship =
    .description = Fast transport for all ground units.
@@ -834,10 +834,10 @@ actor_updragoonrange =
    .description = Increases Range of Photon Cannons, Dragoons, Atreuses, Positrons, Manifolds, Analogues and Idols by 20%.
 
 actor_uppylon1 =
-   .description = Increases Energy of Pylons by 100%.
+   .description = Raises base power per Pylon from 250 to 400.
 
 actor_uppylon2 =
-   .description = Increases Energy of Pylons by 100%.
+   .description = Raises base power per Pylon from 400 to 450.
 
 actor_upplasmashield =
    .description = Increases Shield Strength and Regeneration by 20%.

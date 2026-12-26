@@ -3349,23 +3349,20 @@ them from the TitleCase class armors:
 
 Laws:
 
-1. **LAYER SELECTION, not combination.** A plating REPLACES the class armor while active
-   (`AreaDamageWarhead.DamageVersus`), exactly as `Shield` already does in yaml
-   (`Armor: RequiresCondition: !shielded`). This is what makes "weak against" safe: only one
-   row is ever read, so a weak row is a chosen exposure rather than a penalty stacked on top.
-2. **EVERY template carries EVERY plating row, with no exceptions** — Sonic and Magic
-   included. A MISSING row is not "no opinion": both the engine and Cameo's override select
-   on `Versus.ContainsKey`, and an EMPTY match list returns **100**, so a gap makes the
-   weapon hit PLATED units harder than unplated ones.
-3. **THE COLUMN LAW.** Every plating's mean across all templates is the same (**70**), so no
-   plating is stronger overall — they differ only in WHAT they resist. This is the TRANSPOSE
-   of §12.0h and cannot conflict with it: platings sit outside the class-armor set.
-   ⚠ 70 rather than 100 because a plating displaces the class armor, and six class armors
-   already average better than 100 (`Heroic` 74.3, the four aircraft 76–80) — at 100 a hero
-   or an aircraft got 25–35% WORSE for taking an upgrade.
-4. **AN ARMOR UPGRADE MUST NEVER INCREASE INCOMING DAMAGE.** Guard:
-   `audit_armor_upgrade_harm.py`. Nothing else can see this class of bug — the yaml is valid,
-   every value is in the window, and a boot gate cannot catch a number that is merely wrong.
+1. **Layer calculation.** For each damage table, `AreaDamageWarhead.VersusFrom`
+   combines the matching class rows using `MultiArmorCombination`. It then multiplies
+   that result by the active plating percentage and divides by 100 using integer
+   division. A class value of 40 and a plating value of 70 yield 28. Shield activation
+   is controlled separately by the actor's armor conditions.
+2. **Coverage.** Each main class table needs all five plating rows. A missing plating
+   row leaves the class result unchanged. A missing class match defaults to 100 before
+   plating. Separate percentage tables and auxiliary damage need their own review.
+3. **Column means.** Each plating targets a mean of 70 across primary tables, within
+   one percentage point. This measures the tables without weighting weapon use.
+4. **Counters.** Each family needs values above and below the target mean. Values
+   above 100 increase incoming damage for that matchup. The engine intentionally
+   permits this tradeoff. Run `tools/audit/audit_armor_upgrade_harm.py` to check
+   primary table coverage, column means and counters.
 5. **PLATINGS ARE MUTUALLY EXCLUSIVE; TEAM UPGRADES ARE NOT.** A plating changes the TYPE
    and must share one `ProductionIconMutualExclusion` group with its siblings; a team/tech
    upgrade changes the AMOUNT (`DamageMultiplier`) and must NOT grant a type — giving one to
@@ -3867,7 +3864,7 @@ rung ORDER — all four ladders come out monotone, independently — and nothing
    family's effective damage across its rungs is emergent, orthogonal to the bell, and no law
    requires it to rise. `audit_level_ladder`'s monotonic check was retired on 2026-08-23.
 4. **EXCLUDED FROM THE AXIS:** `Shield` (§12.0c — its own compressed ladder), the five ALL-CAPS
-   platings (§12.0e — they replace the class armor rather than sit on the axis), and `Heroic`
+   platings (§12.0e — they multiply the combined class result), and `Heroic`
    (§12.0b — a derived cell, recomputed rather than tilted).
 5. ⛔ **THE RANK RESTORE IS A STEP OF THE PIPELINE, NOT A FOOTNOTE.** §12.0d already says the tilt
    "is applied to the VALUES and each armor is then given back the RANK it held", and that step is

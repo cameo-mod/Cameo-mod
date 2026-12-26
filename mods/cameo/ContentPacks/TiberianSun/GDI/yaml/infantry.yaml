@@ -1,6 +1,8 @@
 ts_gdi_lightinfantry:
 	Inherits: TSE1
 	Inherits@SERETraining: ^SERETraining
+	Armament@PRIMARY:
+		Weapon: TSGDIFieldMinigun
 	BotRoles:
 		Roles: guerrilla
 	Buildable:
@@ -28,7 +30,7 @@ ts_gdi_medic:
 	Health:
 		HP: 10000
 	Mobile:
-		Speed: 50
+		Speed: 60
 	Armament:
 		Weapon: TSRA2Heal
 		TargetRelationships: Ally
@@ -163,7 +165,7 @@ ts_gdi_falconenforcer:
 	ChangesHealth@SelfHealing:
 		Step: 45
 	Armament@PRIMARY:
-		Weapon: TS30mm
+		Weapon: TS30mmFalconField
 		LocalOffset: 0,0,427
 		RequiresCondition: !ts_gdi_upgrade_railgunweaponry
 	Armament@GARRISONED:
@@ -171,7 +173,7 @@ ts_gdi_falconenforcer:
 		Weapon: TS30mm
 		RequiresCondition: !ts_gdi_upgrade_railgunweaponry
 	Armament@Upgrade:
-		Weapon: TS30mmRail
+		Weapon: TS30mmRailFalconField
 		LocalOffset: 0,0,427
 		RequiresCondition: ts_gdi_upgrade_railgunweaponry
 	Armament@UpgradeGARRISONED:

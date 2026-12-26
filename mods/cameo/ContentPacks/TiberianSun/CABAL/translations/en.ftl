@@ -300,6 +300,7 @@ actor_cabal_promotion_devout =
    .name = Unlock Devout
    .description = Promotion Upgrade.
       Replaces Cyborg Infantry with the more powerful Devout.
+      Also unlocks the Enlightened laser cyborg.
 
 actor_cabal_promotion_ascended =
    .name = Unlock Ascended
@@ -327,9 +328,10 @@ actor_cabal_promotion_heavyreaper =
       Unlocks the promoted unit for production.
 
 actor_cabal_promotion_widow =
-   .name = Unlock Widow
-   .description = Promotion
-      Unlocks the promoted unit for production.
+   .name = Core Defender Path
+   .description = Ends Avatar production.
+      Opens the Core Defender promotion.
+      The Widow requires a CABAL Core.
 
 actor_cabal_promotion_coredefender =
    .name = Unlock Core Defender
@@ -462,3 +464,15 @@ actor_cabal_obeliskofdarkness =
       Requires power to operate.
       Strong vs Aircraft
       Weak vs Ground units
+
+actor_cabal_radar_cruiser =
+   .description = Sustain fire to take control of eligible ships,
+      vehicles, buildings and defenses.
+      Controls up to eight targets at a time.
+      Excludes ordinary infantry and airborne aircraft.
+
+
+actor_cabal_enlightened =
+   .description = Heavy cyborg with a powerful ground and naval laser.
+      Slow to move and recharge. Cannot attack aircraft.
+      Switches to a suicide attack at critical health.

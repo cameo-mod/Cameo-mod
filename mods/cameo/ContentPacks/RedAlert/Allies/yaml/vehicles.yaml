@@ -463,7 +463,7 @@ ra1_allies_sheridanassaulttank:
 		PauseOnCondition: ammo < 4
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 	Armament@MG:
-		Weapon: ra1_allies_sheridanassaulttank_chaingun
+		Weapon: SheridanFieldChainGun
 		LocalOffset: 384,-64,128
 		MuzzleSequence: muzzle
 		AmmoUsage: 1
@@ -551,12 +551,12 @@ ra1_allies_reconranger:
 		TurnSpeed: 32
 		Offset: -366,0,166
 	Armament:
-		Weapon: ra1_allies_reconranger_recoillessgun
+		Weapon: AlliedRangerFieldGun
 		MuzzleSequence: muzzle
 		LocalOffset: 730,0,166
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 	Armament@Upgrade:
-		Weapon: ra1_allies_reconranger_recoillessgun_cryo
+		Weapon: AlliedFieldCryoRanger
 		MuzzleSequence: muzzle
 		LocalOffset: 730,0,166
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
@@ -642,7 +642,7 @@ ra1_allies_tigerheavytank:
 		TurnSpeed: 15
 		Offset: 0,0,0
 	Armament:
-		Weapon: ra1_allies_alliedtigerheavytank_cannon
+		Weapon: AlliedTigerDuel
 		Recoil: 75
 		RecoilRecovery: 50
 		LocalOffset: 1200,0,200
@@ -671,7 +671,7 @@ ra1_allies_tigerheavytank:
 		RecoilRecovery: 50
 		LocalOffset: 1200,0,200
 		MuzzleSequence: muzzle
-		Weapon: ra1_allies_alliedtigerheavytank_cannon_cryo
+		Weapon: AlliedTigerDuelCryo
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 ra1_allies_tankdestroyer:
 	Inherits: ^Tank

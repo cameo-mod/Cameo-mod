@@ -212,12 +212,12 @@ terran_firebat:
 	ChangesHealth@SelfHealing:
 		Step: 52
 	Armament@1:
-		Weapon: FirebatF
+		Weapon: FirebatAssaultFlame
 		LocalOffset: 341,-120,128
 		FireDelay: 3
 		MuzzleSequence: muzzle
 	Armament@2:
-		Weapon: FirebatF
+		Weapon: FirebatAssaultFlame
 		LocalOffset: 341,120,128
 		FireDelay: 3
 		MuzzleSequence: muzzle
@@ -278,12 +278,12 @@ terran_harakan:
 	ChangesHealth@SelfHealing:
 		Step: 78
 	Armament@1:
-		Weapon: HarakanF
+		Weapon: HarakanAssaultFlame
 		LocalOffset: 341,-120,128
 		FireDelay: 3
 		MuzzleSequence: muzzle
 	Armament@2:
-		Weapon: HarakanF
+		Weapon: HarakanAssaultFlame
 		LocalOffset: 341,120,128
 		FireDelay: 3
 		MuzzleSequence: muzzle

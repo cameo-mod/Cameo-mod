@@ -393,7 +393,7 @@ ra2_soviets_transportkirov:
 	Inherits@RA2KirovArmorPlatings: ^RA2KirovArmorPlatings
 	Inherits@RA2KirovGastroburners: ^RA2KirovGastroburners
 	Valued:
-		Cost: 3600
+		Cost: 3932
 	Tooltip:
 		Name: Transport Kirov
 	UpdatesPlayerStatistics:

@@ -124,6 +124,7 @@ ra2_soviets_ironcurtain:
 		OrderName: IronCurtain
 		AllowMultiple: true
 		PauseOnCondition: disabled
+		Prerequisites:
 			1: ~techlevel.superweapons
 		IconImage: ra2_soviets_ironcurtain
 		Icons:

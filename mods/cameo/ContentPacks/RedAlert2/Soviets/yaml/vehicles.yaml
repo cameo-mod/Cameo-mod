@@ -172,7 +172,7 @@ ra2_soviets_flaktrack:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 900
+		Cost: 1132
 	Tooltip:
 		Name: Flak Track
 	UpdatesPlayerStatistics:

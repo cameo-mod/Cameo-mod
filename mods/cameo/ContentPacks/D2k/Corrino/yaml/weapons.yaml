@@ -5,11 +5,15 @@ corrino_cannon:
 	Inherits@wh: ^Warhead_CannonHE_Medium
 	Inherits@proj: ^Projectile_Shell_Medium_D2K
 	Inherits@fx: ^Effect_CannonHE_Medium_D2K
-	ReloadDelay: 55
+	ReloadDelay: 36
 	Report: MEDTANK1.WAV
 	Warhead@CannonHE_Medium:
 		PercentageScale: 2500
 		Damage: 8000
+		Versus:
+			Medium: 178
+			Heavy: 160
+			Superheavy: 150
 
 corrino_buggy_gun:
 	# PILOT (Aedis 2026-09-10 02:10/02:14, scoped): repointed onto the live
@@ -33,9 +37,39 @@ corrino_buggy_gun:
 
 corrino_sardaukar_berserker_axe:
 	Inherits: ^Warhead_Melee_Heavy
+	Projectile: InstantHit
+	Range: 1c512
+	ReloadDelay: 20
+	Warhead@Melee_Heavy:
+		Damage: 32000
+		PercentageScale: 0
+		Versus:
+			Scout: 8
+			Light: 8
+			Medium: 6
+			Heavy: 5
+			Superheavy: 4
+			Wood: 6
+			Steel: 5
+			Concrete: 4
 
 corrino_sardaukar_sword:
 	Inherits: ^Warhead_Melee_Heavy
+	Projectile: InstantHit
+	Range: 1c512
+	ReloadDelay: 15
+	Warhead@Melee_Heavy:
+		Damage: 24000
+		PercentageScale: 0
+		Versus:
+			Scout: 8
+			Light: 8
+			Medium: 6
+			Heavy: 5
+			Superheavy: 4
+			Wood: 6
+			Steel: 5
+			Concrete: 4
 
 corrino_sardaukar_javelin_spear:
 	Inherits@missilerole: ^Warhead_MissileHE_Heavy
@@ -61,3 +95,114 @@ corrino_sardaukar_laser:
 	Inherits@wh: ^Warhead_Laser_Heavy
 	Inherits@proj: ^Projectile_Laser_Heavy
 	Inherits@fx: ^d2k_laser_heavy
+
+
+^CorrinoFieldJavelinEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 200
+	Damage: 2000
+	Falloff: 100, 45, 15, 0
+	Versus:
+		HAZMAT: 76
+		COMPOSITE: 88
+		BLAST: 45
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 169
+		Scout: 145
+		Wood: 143
+		ShipLight: 141
+		Light: 140
+		AntiAirVehicle: 134
+		AntiAirShip: 133
+		Medium: 128
+		Steel: 126
+		ShipMedium: 126
+		Concrete: 125
+		AntiAirBuilding: 125
+		ShipHeavy: 124
+		SubmarineLight: 124
+		Heavy: 123
+		ShipSuperheavy: 123
+		SubmarineHeavy: 122
+		Superheavy: 121
+		Fighter: 108
+		CyborgLight: 104
+		Bomber: 97
+		FlyingInfantry: 96
+		CyborgMedium: 96
+		Helicopter: 84
+		CyborgHeavy: 84
+		None: 77
+		AntiAirInfantry: 74
+		Spaceship: 73
+		Flak: 72
+		CyborgHeroic: 70
+		Plate: 57
+		Heroic: 41
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Scout: 25
+		Wood: 24
+		Light: 23
+		ShipLight: 23
+		Steel: 22
+		AntiAirVehicle: 22
+		Medium: 21
+		AntiAirBuilding: 21
+		AntiAirShip: 21
+		Concrete: 20
+		ShipMedium: 20
+		ShipHeavy: 20
+		ShipSuperheavy: 20
+		Heavy: 19
+		SubmarineLight: 19
+		SubmarineHeavy: 19
+		Superheavy: 18
+		Fighter: 17
+		FlyingInfantry: 17
+		CyborgLight: 17
+		Bomber: 16
+		CyborgMedium: 16
+		Helicopter: 15
+		Spaceship: 14
+		CyborgHeavy: 14
+		None: 13
+		CyborgHeroic: 13
+		Flak: 12
+		AntiAirInfantry: 12
+		Plate: 11
+		Heroic: 10
+	ValidRelationships: Enemy
+
+CorrinoFieldJavelin:
+	Inherits: corrino_sardaukar_javelin_spear
+	Warhead@MissileHE_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^CorrinoFieldJavelinEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^CorrinoFieldJavelinEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^CorrinoFieldJavelinEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^CorrinoFieldJavelinEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Damage: 4800
+
+
+CorrinoGunshipCannon:
+	Inherits: OrniGun
+	Projectile: InstantHit
+		InaccuracyType: Maximum

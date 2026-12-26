@@ -513,6 +513,9 @@ forgotten_mutantsergeant:
 
 	FirepowerMultiplier:
 		Modifier: 108
+	AutoTargetPriority@AirWeapon:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget, NavalYard
 forgotten_zombiemutant:
 	Inherits: ^Soldier
 	Inherits@Template: ^MeleeInfantryTemplate

@@ -292,7 +292,7 @@ td_nod_reconbike:
 	Tooltip:
 		Name: Recon Bike
 	Valued:
-		Cost: 1140
+		Cost: 850
 	Buildable:
 		BuildPaletteOrder: 30
 		Prerequisites: ~td_nod_airstrip, ~!td_nod_promotion_chemicalattackbike
@@ -480,7 +480,7 @@ td_nod_stealthtank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 520
+		Cost: 800
 	Tooltip:
 		Name: Stealth Tank
 	Buildable:
@@ -777,6 +777,9 @@ td_nod_buggymkii:
 		MuzzleSequence: muzzle
 		AmmoUsage: 0
 		PauseOnCondition: ammo < 3
+	GrantConditionOnPrerequisite@td_nod_upgrade_elitecapacitors:
+		Condition: td_nod_upgrade_elitecapacitors
+		Prerequisites: td_nod_upgrade_elitecapacitors
 	Armament@LaserBase:
 		Weapon: td_nod_buggymkii_laserbuggy2
 		LocalOffset: 171,0,43

@@ -166,7 +166,7 @@ ra1_allies_medic:
 	Health:
 		HP: 10000
 	Mobile:
-		Speed: 50
+		Speed: 56
 	Armament:
 		Weapon: Heal
 		#Cursor: heal
