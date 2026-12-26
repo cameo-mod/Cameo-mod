@@ -385,7 +385,7 @@
 		Delay: 100
 		DamageCooldown: 125
 		RequiresCondition: junkupgrade
-		HealIfBelow: 100
+		StartIfBelow: 100
 
 ^APRocketUpgrade:
 	GrantConditionOnPrerequisite@gla_upgrade_armorpiercingrockets:
@@ -536,7 +536,7 @@
 		Delay: 100
 		DamageCooldown: 125
 		RequiresCondition: drone1
-		HealIfBelow: 100
+		StartIfBelow: 100
 	MobSpawnerMaster@drone2:
 		Actors: usa_hellfiredrone
 		RespawnTicks: 500

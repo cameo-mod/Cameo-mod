@@ -1,0 +1,10 @@
+# AmericaStrategyCenter, FactionBuilding.ini:7077: AutoAcquireEnemiesWhenIdle = Yes with ATTACK_BUILDINGS commented out, so never a plain building unasked.
+usa_strategycenter:
+	AutoTarget:
+		RequiresCondition: battleplan-bombard
+		InitialStance: Defend
+		InitialStanceAI: Defend
+	AutoTargetPriority@DEFAULT:
+		RequiresCondition: battleplan-bombard
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Defense
+		InvalidTargets: NoAutoTarget

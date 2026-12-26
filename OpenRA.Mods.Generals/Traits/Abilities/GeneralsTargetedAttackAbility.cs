@@ -258,9 +258,16 @@ namespace OpenRA.Mods.Generals.Traits
 
 			protected override MouseActionType ActionType => MouseActionType.SupportPower;
 
+			readonly IReadOnlyList<Actor> group;
+
+			// one deploy command over several units opens the picker once for each; the copy passes from one to the next
 			public Targeter(Actor self, GeneralsTargetedAttackAbility ability)
+				: this(self, ability, GeneralsPickerGroup.Copy(self.World.Selection.Actors, (self.World.OrderGenerator as Targeter)?.group)) { }
+
+			Targeter(Actor self, GeneralsTargetedAttackAbility ability, IReadOnlyList<Actor> group)
 				: base(self.World)
 			{
+				this.group = group;
 				this.self = self;
 				this.ability = ability;
 			}
@@ -298,7 +305,7 @@ namespace OpenRA.Mods.Generals.Traits
 					yield break;
 
 				var queued = input.Modifiers.HasModifier(Modifiers.Shift);
-				var selected = world.Selection.Actors.Where(a => a != self && a.Owner == self.Owner).ToArray();
+				var selected = GeneralsPickerGroup.Chosen(world.Selection.Actors, group).Where(a => a != self && !a.IsDead && a.Owner == self.Owner).ToArray();
 				world.CancelInputMode();
 				yield return new Order(AttackOrder, self, target, queued);
 				foreach (var actor in selected)

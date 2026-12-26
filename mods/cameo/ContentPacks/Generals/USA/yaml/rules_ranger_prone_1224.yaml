@@ -1,0 +1,4 @@
+# The Rangers never take cover, so no prone pictures are asked for.
+usa_ranger:
+	TakeCover:
+		ProneSequencePrefix:

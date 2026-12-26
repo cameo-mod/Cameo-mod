@@ -1,0 +1,33 @@
+# Larger pictures for these vehicles, so that they look sharper.
+gla_demolitionmaraudertank:
+	turret:
+		Scale: 1
+		Offset: -0.26,-7.14
+	turret2:
+		Scale: 1
+		Offset: -0.01,-7.08
+	turret3:
+		Scale: 1
+		Offset: 0.02,-6.99
+	idle:
+		Scale: 1
+		Offset: 0.74,-6.39
+	damaged-idle:
+		Scale: 1
+		Offset: 0.74,-6.67
+	damaged-turret:
+		Scale: 1
+		Offset: -0.26,-7.14
+	damaged-turret2:
+		Scale: 1
+		Offset: -0.01,-7.08
+	damaged-turret3:
+		Scale: 1
+		Offset: 0.02,-6.99
+gla_radarvan:
+	idle:
+		Scale: 1
+		Offset: 0,-14.82
+	damaged-idle:
+		Scale: 1
+		Offset: 0,-13.86

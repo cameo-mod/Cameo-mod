@@ -1,0 +1,8 @@
+# Gun start points that go with the sharper pictures.
+gla_demolitionmaraudertank:
+	Armament@Normal:
+		LocalOffset: 980,0,205
+	Armament@Toxin:
+		LocalOffset: 980,0,205
+	Armament@ToxinBeta:
+		LocalOffset: 980,0,205

@@ -1,0 +1,37 @@
+# The Overlord's shots start at its cannons and gattling barrels.
+china_overlordtank:
+	Armament@Normal:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@Atomic:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@GATTLING:
+		LocalOffset: -242,115,710, -242,-115,710
+	Armament@GATTLINGAA:
+		LocalOffset: -242,115,710, -242,-115,710
+china_leangoverlordtank:
+	Armament@Normal:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@Atomic:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@GATTLING:
+		LocalOffset: -242,115,710, -242,-115,710
+	Armament@GATTLINGAA:
+		LocalOffset: -242,115,710, -242,-115,710
+china_nuclearoverlord:
+	Armament@Normal:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@Atomic:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@GATTLING:
+		LocalOffset: -242,115,710, -242,-115,710
+	Armament@GATTLINGAA:
+		LocalOffset: -242,115,710, -242,-115,710
+china_emperoroverlord:
+	Armament@Normal:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@Atomic:
+		LocalOffset: 1143,282,410, 1143,-282,410
+	Armament@GATTLING:
+		LocalOffset: -242,115,685, -242,-115,685
+	Armament@GATTLINGAA:
+		LocalOffset: -242,115,685, -242,-115,685

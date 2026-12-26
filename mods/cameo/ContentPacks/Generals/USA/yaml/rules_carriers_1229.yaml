@@ -1,0 +1,17 @@
+# What the riders lose when the carrier is destroyed: the original's DamagePercentToUnits. Actors that inherit one of these get it too.
+# AmericaVehicleHumvee, AmericaVehicle.ini:176
+usa_humvee:
+	Cargo:
+		EjectOnDeathDamage: 100
+# AmericaVehicleMedic, AmericaVehicle.ini:650
+usa_ambulance:
+	Cargo:
+		EjectOnDeathDamage: 10
+# AmericaFireBase, FactionBuilding.ini:34537
+usa_firebase:
+	Cargo:
+		EjectOnDeathDamage: 100
+# ChinaInternetCenter, FactionBuilding.ini:33998
+china_internetcenter:
+	Cargo:
+		EjectOnDeathDamage: 50

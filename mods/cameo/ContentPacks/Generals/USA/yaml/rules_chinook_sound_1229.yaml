@@ -1,0 +1,4 @@
+# The flight loop waited for an airborne switch the Chinook is never given, so it was silent.
+usa_chinook:
+	AmbientSound@retailloop:
+		RequiresCondition: !disabled

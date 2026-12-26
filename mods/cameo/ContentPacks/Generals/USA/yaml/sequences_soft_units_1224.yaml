@@ -1,0 +1,14 @@
+# Larger pictures for these vehicles, so that they look sharper.
+usa_sentrydrone:
+	idle:
+		Scale: 1
+		Offset: -1.22,-14.13
+	turret:
+		Scale: 1
+		Offset: -1.21,-13.98
+	damaged-idle:
+		Scale: 1
+		Offset: -0.71,-14.09
+	damaged-turret:
+		Scale: 1
+		Offset: -0.44,-13.62
