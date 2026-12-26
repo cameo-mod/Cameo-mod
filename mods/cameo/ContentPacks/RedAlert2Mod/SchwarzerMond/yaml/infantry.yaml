@@ -372,7 +372,7 @@ schwarzermond_engineeringarmor:
 		BuildPaletteOrder: 75
 		Prerequisites: ~schwarzermond_barracks
 		Queue: Infantry, RAInfantry
-		Description: actor_aamecha.description
+		Description: actor_nax_eng.description
 	Mobile:
 		Speed: 40
 		TurnSpeed: 16

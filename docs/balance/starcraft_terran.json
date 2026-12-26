@@ -279,7 +279,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3600"
+     "v": "6032"
     },
     "design": {
      "category": "Aircraft",
@@ -394,7 +394,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
-     "v": "5000"
+     "v": "7412"
     },
     "design": {
      "category": "Aircraft",
@@ -2831,6 +2831,27 @@
         "spread": "300",
         "tag": "Flame_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumProtected",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumVehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -2840,14 +2861,12 @@
       "reloaddelay": "28",
       "slot": "Armament@1",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "FirebatF"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "FirebatF",
+      "weapon": "FirebatAssaultFlame",
       "weapon_class_source": "template"
      },
      {
@@ -2860,6 +2879,27 @@
         "spread": "300",
         "tag": "Flame_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumProtected",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumVehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -2869,14 +2909,12 @@
       "reloaddelay": "28",
       "slot": "Armament@2",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "FirebatF"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "FirebatF",
+      "weapon": "FirebatAssaultFlame",
       "weapon_class_source": "template"
      },
      {
@@ -3301,6 +3339,69 @@
         "spread": "375",
         "tag": "MediumFlameWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyProtected",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyVehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageProtected",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageOther",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageVehicles",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageProtected",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageOther",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageVehicles",
+        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -3310,13 +3411,12 @@
       "reloaddelay": "47",
       "slot": "Armament@1",
       "versus_templates": [
-       "^Warhead_Flame_Heavy",
-       "^Effect_Flame_Medium"
+       "HarakanF"
       ],
       "warheads": [
        "^Warhead_Flame_Heavy"
       ],
-      "weapon": "HarakanF",
+      "weapon": "HarakanAssaultFlame",
       "weapon_class_source": "template"
      },
      {
@@ -3343,6 +3443,69 @@
         "spread": "375",
         "tag": "MediumFlameWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyProtected",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "400",
+        "tag": "Flame_HeavyVehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageProtected",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageOther",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "500",
+        "tag": "HeavyFlameWeaponPercentageVehicles",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageProtected",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageOther",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1",
+        "falloff": "111, 33, 11, 3",
+        "spread": "375",
+        "tag": "MediumFlameWeaponPercentageVehicles",
+        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -3352,13 +3515,12 @@
       "reloaddelay": "47",
       "slot": "Armament@2",
       "versus_templates": [
-       "^Warhead_Flame_Heavy",
-       "^Effect_Flame_Medium"
+       "HarakanF"
       ],
       "warheads": [
        "^Warhead_Flame_Heavy"
       ],
-      "weapon": "HarakanF",
+      "weapon": "HarakanAssaultFlame",
       "weapon_class_source": "template"
      },
      {
@@ -5742,6 +5904,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "16500",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -5751,16 +5941,13 @@
       "reloaddelay": "16",
       "slot": "Armament@G1",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_CannonHE_Heavy",
-       "^SCRA2Chaingun"
+       "GoliathMG"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "GoliathMG",
+      "weapon": "GoliathFieldMG",
       "weapon_class_source": "template"
      },
      {
@@ -5773,6 +5960,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "16500",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -5782,16 +5997,13 @@
       "reloaddelay": "16",
       "slot": "Armament@G2",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_CannonHE_Heavy",
-       "^SCRA2Chaingun"
+       "GoliathMG"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "GoliathMG",
+      "weapon": "GoliathFieldMG",
       "weapon_class_source": "template"
      },
      {
@@ -5965,6 +6177,34 @@
         "spread": "75",
         "tag": "TankDestroyerCannonPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "22000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -5974,16 +6214,13 @@
       "reloaddelay": "34",
       "slot": "Armament@G1",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_CannonHE_Heavy",
-       "^SCRA2Chaingun"
+       "GoliathMk2MG"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "GoliathMk2MG",
+      "weapon": "GoliathMk2FieldMG",
       "weapon_class_source": "template"
      },
      {
@@ -6010,6 +6247,34 @@
         "spread": "75",
         "tag": "TankDestroyerCannonPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "22000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/weapons.yaml",
@@ -6019,16 +6284,13 @@
       "reloaddelay": "34",
       "slot": "Armament@G2",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_CannonHE_Heavy",
-       "^SCRA2Chaingun"
+       "GoliathMk2MG"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "GoliathMk2MG",
+      "weapon": "GoliathMk2FieldMG",
       "weapon_class_source": "template"
      },
      {
@@ -6067,7 +6329,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "6479",
-      "reloaddelay": "40",
+      "reloaddelay": "32",
       "slot": "Armament@A1",
       "versus_templates": [
        "^Warhead_MissileAA_Heavy",
@@ -6118,7 +6380,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "6479",
-      "reloaddelay": "40",
+      "reloaddelay": "32",
       "slot": "Armament@A2",
       "versus_templates": [
        "^Warhead_MissileAA_Heavy",
@@ -6757,7 +7019,7 @@
     "buildable": true,
     "charge_up": {
      "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#AttackTurretedCharged",
-     "ticks": 25.0,
+     "ticks": 10.0,
      "v": "AttackTurretedCharged"
     },
     "cost": {

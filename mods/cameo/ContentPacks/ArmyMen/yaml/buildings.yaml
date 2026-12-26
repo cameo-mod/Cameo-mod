@@ -39,7 +39,7 @@ army_hq:
 		ExitCell: 1,2
 	ProvidesPrerequisite@lvl2:
 		Prerequisite: army_hq_upgrade_lvl2_available
-		RequiresCondition: !army_hq_upgrade_lvl2
+		RequiresCondition: !army_hq_upgrade_lvl2 && !army_hq_upgrade_lvl3
 	ProvidesPrerequisite@lvl3:
 		Prerequisite: army_hq_upgrade_lvl3_available
 		RequiresCondition: army_hq_upgrade_lvl2 && !army_hq_upgrade_lvl3
@@ -58,7 +58,7 @@ army_hq:
 			army_hq_upgrade_lvl2: army_hq_upgrade_lvl2
 			army_hq_upgrade_lvl3: army_hq_upgrade_lvl3
 		Requirements:
-			army_hq_upgrade_lvl2: !build-incomplete && !army_hq_upgrade_lvl2
+			army_hq_upgrade_lvl2: !build-incomplete && !army_hq_upgrade_lvl2 && !army_hq_upgrade_lvl3
 			army_hq_upgrade_lvl3: !build-incomplete && !army_hq_upgrade_lvl3 && army_hq_upgrade_lvl2
 	Power:
 		Amount: 100
@@ -183,7 +183,7 @@ army_barracks:
 		Conditions:
 			army_barracks_upgrade_lvl2: upgraded
 		Requirements:
-			army_barracks_upgrade_lvl2: !build-incomplete && !army_barracks_upgrade_lvl2
+			army_barracks_upgrade_lvl2: !build-incomplete && !upgraded
 	ProvidesPrerequisite@lvl2:
 		Prerequisite: army_barracks_upgrade_lvl2_available
 		RequiresCondition: !upgraded
@@ -262,7 +262,7 @@ army_garage:
 		Conditions:
 			army_garage_upgrade_lvl2: upgraded
 		Requirements:
-			army_garage_upgrade_lvl2: !build-incomplete && !army_garage_upgrade_lvl2
+			army_garage_upgrade_lvl2: !build-incomplete && !upgraded
 	ProvidesPrerequisite@lvl2:
 		Prerequisite: army_garage_upgrade_lvl2_available
 		RequiresCondition: !upgraded

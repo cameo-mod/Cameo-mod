@@ -2839,6 +2839,34 @@
         "spread": "55",
         "tag": "BulletChem_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "55",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "55",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "55",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "55",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/weapons.yaml",
@@ -2848,13 +2876,12 @@
       "reloaddelay": "15",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_BulletChem_Light",
-       "^sc_zerg_hydraspit"
+       "HydraSpit"
       ],
       "warheads": [
        "^Warhead_BulletChem_Light"
       ],
-      "weapon": "HydraSpit",
+      "weapon": "HydraSpitField",
       "weapon_class_source": "template"
      },
      {
@@ -3587,6 +3614,13 @@
         "spread": "1",
         "tag": "Melee_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "1",
+        "tag": "EnemyClaw",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/weapons.yaml",
@@ -3775,6 +3809,13 @@
         "falloff": "100, 0",
         "spread": "1",
         "tag": "Melee_Medium",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "1",
+        "tag": "EnemyClaw",
         "type": "AreaDamage"
        }
       ],

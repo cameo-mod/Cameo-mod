@@ -860,9 +860,9 @@ ra2_allies_rocketeer:
 		Speed: 180
 		Voice: Move
 	Health:
-		HP: 18000
+		HP: 22000
 	ChangesHealth@SelfHealing:
-		Step: 18
+		Step: 22
 	Armament@PRIMARY:
 		Weapon: ra2roktgun
 	AttackAircraft:

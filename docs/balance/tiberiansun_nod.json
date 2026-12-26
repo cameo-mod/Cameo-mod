@@ -1949,6 +1949,34 @@
         "spread": "100",
         "tag": "ChaingunPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "6600",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6600",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6600",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6600",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
@@ -1959,15 +1987,12 @@
       "requires": "ts_nod_upgrade_tiberiumlenses",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^LaserWeapon",
-       "^TSLaserEffect",
-       "^ts_nod_laserelitecadregun"
+       "laserelitecadregun"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "laserelitecadregun",
+      "weapon": "TSFieldCadreLaser",
       "weapon_class_source": "template"
      },
      {
@@ -2363,9 +2388,30 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/tiberiansun.yaml",
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "4062",
@@ -2373,14 +2419,13 @@
       "requires": "!ts_nod_upgrade_tiberiumlenses",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "TSMinigun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "TSMinigun",
+      "weapon": "TSNodFieldMinigun",
       "weapon_class_source": "template"
      },
      {
@@ -2427,6 +2472,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
@@ -2437,16 +2510,12 @@
       "requires": "ts_nod_upgrade_tiberiumlenses",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^Effect_Laser_Heavy",
-       "^TSLaserEffect"
+       "TSLasergun"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "TSLasergun",
+      "weapon": "TSLineFieldLaser",
       "weapon_class_source": "template"
      },
      {
@@ -3819,7 +3888,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/naval.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1400"
     },
     "design": {
      "class_anchor": null,
@@ -4273,25 +4342,40 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
+      "design_weapon_class": null,
       "pricing": true,
       "range": "4787",
       "reloaddelay": "20",
       "requires": "!ts_nod_upgrade_tiberiumlenses",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Light"
-      ],
-      "weapon": "TSRaiderCannon",
-      "weapon_class_source": "template"
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "TSNodBuggyFieldCannon",
+      "weapon_class_source": "none"
      },
      {
       "burst": "3",
@@ -4310,9 +4394,37 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/tiberiansun.yaml",
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "4964",
@@ -4320,18 +4432,13 @@
       "requires": "ts_nod_upgrade_tiberiumlenses",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Bullet_Light",
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^Effect_Laser_Heavy",
-       "^TSLaserEffect"
+       "TSLaserRaiderCannon"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "TSLaserRaiderCannon",
+      "weapon": "TSBuggyFieldLaser",
       "weapon_class_source": "template"
      },
      {
@@ -4538,7 +4645,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/vehicles.yaml#Valued.Cost",
-     "v": "550"
+     "v": "450"
     },
     "design": {
      "category": "Vehicles",
@@ -4550,7 +4657,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/vehicles.yaml#Health.HP",
-     "v": "20000"
+     "v": "24000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5207,7 +5314,7 @@
     "buildable": true,
     "cargo_capacity": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/vehicles.yaml#Cargo.MaxWeight",
-     "v": "5"
+     "v": "6"
     },
     "cargo_types": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/vehicles.yaml#Cargo.Types",

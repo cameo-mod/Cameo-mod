@@ -2156,7 +2156,6 @@ CabalArtilleryWalkerShellUpgraded:
 	Inherits@8: ^RailgunWeapon
 	Inherits@fx: ^ts_cabal_cabalartillerywalkershellupgraded
 	Report: tnkfire2.aud
-	ValidTargets: Ground, Water
 	ReloadDelay: 90
 	Range: 11580
 	MinRange: 2315
@@ -2437,7 +2436,7 @@ CabalArtilleryWalkerShellUpgraded:
 		PercentageScale: 0
 
 	InvalidTargets: wall
-	ValidTargets: Ground, Water, Air
+	ValidTargets: Ground, Water
 	Warhead@Concrete:
 		Damage: 100
 	Warhead@ShieldHit:

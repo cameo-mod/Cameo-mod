@@ -200,3 +200,7 @@ faction_td_gdi =
 
 actor_td_gdi_defenserig_role =
    .description = Deployable armored rig with point-defense lasers.
+
+actor_td_gdi_archer_shell =
+   .description = Long-range artillery against ground and naval targets.
+      Cannot fire at close range.

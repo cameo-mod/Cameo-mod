@@ -717,12 +717,16 @@ ReaperPistols:
 	Inherits@proj: ^Projectile_Sniper_Light
 	Inherits@fx: ^Effect_Sniper_Light
 	Report: ramgun2.aud
-	ValidTargets: Infantry, Vehicle, Ship, Monster, Garrisoned
+	ValidTargets: Infantry, Vehicle, Ship, Monster, Garrisoned, Air
 	ReloadDelay: 22
 	Range: 4375
 	Warhead@Sniper_Light:
-		ValidTargets: Infantry, Vehicle, Ship, Monster, Garrisoned
+		ValidTargets: Infantry, Vehicle, Ship, Monster, Garrisoned, Air
 		Damage: 4000
+		Versus:
+			None: 165
+			Flak: 150
+			Plate: 125
 	Warhead@Sniper_Light_ExtraDamage: OpenToppedDamage
 		ValidTargets: Infantry, Vehicle, Ship, Monster, Garrisoned
 		Damage: 4000

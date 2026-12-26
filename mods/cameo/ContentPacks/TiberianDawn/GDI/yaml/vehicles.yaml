@@ -505,7 +505,7 @@ td_gdi_archerartillery:
 		BuildPaletteOrder: 50
 		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_advancedcommunicationscenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_mlrs.description
+		Description: actor_td_gdi_archer_shell.description
 	Mobile:
 		Speed: 70
 		TurnSpeed: 14

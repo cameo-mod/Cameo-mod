@@ -501,7 +501,7 @@
      "src": "inherited",
      "v": "100"
     },
-    "name": "Golbin Alchemist",
+    "name": "Goblin Alchemist",
     "prerequisites": [
      "~wc2_orcs_greathall",
      "wc2_orcs_stronghold"
@@ -2034,7 +2034,7 @@
      "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
      "v": "250000"
     },
-    "name": "Chieftan Grom Hellscream",
+    "name": "Chieftain Grom Hellscream",
     "prerequisites": [
      "~wc2_orcs_upgrade_warcraft3grunt"
     ],

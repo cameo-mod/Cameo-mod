@@ -2470,22 +2470,39 @@
         "spread": "67",
         "tag": "Bullet_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Ixian/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "5475",
       "reloaddelay": "20",
       "requires": "!ixian_upgrade_tungstenneedleguns",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light_Flat",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "light_inf_lmg",
+      "weapon": "IxianLightInfantryFieldLMG",
       "weapon_class_source": "none"
      },
      {
@@ -2501,18 +2518,15 @@
       "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "4500",
+      "range": "5475",
       "reloaddelay": "20",
       "requires": "ixian_upgrade_tungstenneedleguns",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Bullet_Medium_Flat",
-       "^Projectile_Shell_Heavy",
-       "^Effect_CannonHE_Heavy",
-       "^HeavyMachineGunProjectile"
+       "light_inf_lmg_upgrade"
       ],
       "warheads": [],
-      "weapon": "light_inf_lmg_upgrade",
+      "weapon": "DuneFieldTungstenLMG",
       "weapon_class_source": "none"
      },
      {
@@ -2775,7 +2789,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Ixian/yaml/infantry.yaml#Health.HP",
-     "v": "12000"
+     "v": "18000"
     },
     "name": "actor_ixian_rockettrooper.name",
     "prerequisites": [
@@ -4329,7 +4343,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ixian/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "2300"
     },
     "design": {
      "class_anchor": null,
@@ -4582,7 +4596,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ixian/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "1000"
     },
     "design": {
      "category": "Vehicles",
@@ -5365,6 +5379,10 @@
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/D2k/Ixian/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
      "v": "30"
+    },
+    "shield_condition": {
+     "src": "inherited",
+     "v": "!disabled && (ixian_upgrade_advancedixiantechnology || shieldgen || shielded)"
     },
     "shield_flat": {
      "src": "inherited",

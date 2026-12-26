@@ -90,7 +90,7 @@ ts_gdi_discthrower:
 		BuildPaletteOrder: 29
 		Prerequisites: ~ts_gdi_barracks
 		Queue: Infantry, RAInfantry
-		Description: Fast infantry armed with grenades.\nCan attack air \n  Strong vs Buildings, slow-moving targets
+		Description: Fast infantry armed with grenades.\n  Strong vs Buildings, slow-moving targets
 	Mobile:
 		Speed: 60
 	Health:

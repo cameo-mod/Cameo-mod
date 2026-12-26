@@ -2555,7 +2555,7 @@
       "pricing": true,
       "range": "9999",
       "reloaddelay": "74",
-      "requires": "!rank-elite && !yuri_upgrade_meltingvirus",
+      "requires": "!rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^Warhead_Toxic_Light",
@@ -2698,7 +2698,7 @@
       "pricing": false,
       "range": "9999",
       "reloaddelay": "74",
-      "requires": "!rank-elite && !yuri_upgrade_meltingvirus",
+      "requires": "!rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo",
       "slot": "Armament@GARRISONED",
       "versus_templates": [
        "^Warhead_Toxic_Light",

@@ -1403,7 +1403,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3600"
+     "v": "3932"
     },
     "design": {
      "category": "Aircraft",
@@ -3005,9 +3005,37 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3600",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "4500",
@@ -3015,14 +3043,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light_RA2"
+       "ra2_soviets_conscript_carbine"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra2_soviets_conscript_carbine",
+      "weapon": "ConscriptFieldCarbine",
       "weapon_class_source": "template"
      },
      {
@@ -3035,9 +3061,37 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3600",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "5500",
@@ -3045,14 +3099,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light_RA2"
+       "ra2_soviets_conscript_carbine_elite"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra2_soviets_conscript_carbine_elite",
+      "weapon": "ConscriptFieldCarbineElite",
       "weapon_class_source": "template"
      },
      {
@@ -3908,7 +3960,7 @@
     "armaments": [
      {
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -3916,9 +3968,11 @@
       "reloaddelay": "150",
       "requires": "!rank-elite",
       "slot": "Armament@primary",
-      "versus_templates": [],
+      "versus_templates": [
+       "CurtainRifle"
+      ],
       "warheads": [],
-      "weapon": "CurtainRifle",
+      "weapon": "SovietTimedCurtain",
       "weapon_class_source": "none"
      },
      {
@@ -3945,7 +3999,7 @@
      },
      {
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -3954,10 +4008,10 @@
       "requires": "rank-elite",
       "slot": "Armament@elite",
       "versus_templates": [
-       "CurtainRifle"
+       "CurtainRifleE"
       ],
       "warheads": [],
-      "weapon": "CurtainRifleE",
+      "weapon": "SovietTimedCurtainElite",
       "weapon_class_source": "none"
      },
      {
@@ -3987,7 +4041,7 @@
      {
       "armament_name": "opentopped",
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -3995,9 +4049,11 @@
       "reloaddelay": "150",
       "requires": "!rank-elite",
       "slot": "Armament@opentopped",
-      "versus_templates": [],
+      "versus_templates": [
+       "CurtainRifle"
+      ],
       "warheads": [],
-      "weapon": "CurtainRifle",
+      "weapon": "SovietTimedCurtain",
       "weapon_class_source": "none"
      },
      {
@@ -4026,7 +4082,7 @@
      {
       "armament_name": "opentopped",
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -4035,10 +4091,10 @@
       "requires": "rank-elite",
       "slot": "Armament@elite-opentopped",
       "versus_templates": [
-       "CurtainRifle"
+       "CurtainRifleE"
       ],
       "warheads": [],
-      "weapon": "CurtainRifleE",
+      "weapon": "SovietTimedCurtainElite",
       "weapon_class_source": "none"
      },
      {
@@ -4069,7 +4125,7 @@
      {
       "armament_name": "garrisoned",
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -4078,10 +4134,10 @@
       "requires": "!rank-elite",
       "slot": "Armament@garrisoned",
       "versus_templates": [
-       "CurtainRifle"
+       "UCCurtainRifle"
       ],
       "warheads": [],
-      "weapon": "UCCurtainRifle",
+      "weapon": "SovietTimedCurtainGarrison",
       "weapon_class_source": "none"
      },
      {
@@ -4112,7 +4168,7 @@
      {
       "armament_name": "garrisoned",
       "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
@@ -4121,10 +4177,10 @@
       "requires": "rank-elite",
       "slot": "Armament@elite-garrisoned",
       "versus_templates": [
-       "CurtainRifle"
+       "UCCurtainRifle"
       ],
       "warheads": [],
-      "weapon": "UCCurtainRifle",
+      "weapon": "SovietTimedCurtainGarrison",
       "weapon_class_source": "none"
      },
      {
@@ -5738,7 +5794,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "v": "1132"
     },
     "design": {
      "category": "Vehicles",

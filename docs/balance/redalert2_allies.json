@@ -2897,7 +2897,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/infantry.yaml#Health.HP",
-     "v": "18000"
+     "v": "22000"
     },
     "name": "Rocketeer",
     "prerequisites": [
@@ -2929,7 +2929,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "v": "22"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3017,7 +3017,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "6000",
+      "range": "6386",
       "reloaddelay": "10",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
@@ -3093,7 +3093,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": false,
-      "range": "6000",
+      "range": "6386",
       "reloaddelay": "10",
       "requires": "rank-elite",
       "slot": "Armament@GARRISONEDELITE",
@@ -5143,41 +5143,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -5911,115 +5876,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -6111,6 +6081,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -6120,20 +6091,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -6147,22 +6116,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -6172,22 +6141,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -6201,22 +6168,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -6515,41 +6480,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -7283,115 +7213,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -7483,6 +7418,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -7492,20 +7428,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -7519,22 +7453,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -7544,22 +7478,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -7573,22 +7505,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -7889,41 +7819,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -8657,115 +8552,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -8857,6 +8757,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -8866,20 +8767,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -8893,22 +8792,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -8918,22 +8817,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -8947,22 +8844,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -9263,41 +9158,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -10031,115 +9891,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -10231,6 +10096,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -10240,20 +10106,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -10267,22 +10131,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -10292,22 +10156,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -10321,22 +10183,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -10636,41 +10496,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -11404,115 +11229,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -11604,6 +11434,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -11613,20 +11444,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -11640,22 +11469,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -11665,22 +11494,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -11694,22 +11521,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -12009,41 +11834,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -12777,115 +12567,120 @@
      },
      {
       "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "5760",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "burst": "4",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "43",
-        "tag": "MissileAP_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6760",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryeliteThunderbolt",
-      "versus_templates": [
-       "RA2ThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
-      ],
-      "warheads": [],
-      "weapon": "RA2ThunderboltMissile_elite",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "primary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 70, 30, 0",
-        "spread": "200",
-        "tag": "MissileAA_Light",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "8640",
-      "reloaddelay": "25",
-      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
-      "slot": "Armament@primaryAAThunderbolt",
-      "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile"
+       "RA2HoverMissile"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA",
+      "weapon": "AlliedIFVThunderboltMissile",
       "weapon_class_source": "template"
      },
      {
       "armament_name": "primary",
       "burst": "4",
+      "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "4000",
+        "damage": "12000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "100",
+        "tag": "MissileHE_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6760",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryeliteThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_elite"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_elite",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
         "falloff": "100, 70, 30, 0",
         "spread": "200",
         "tag": "MissileAA_Light",
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "8640",
+      "reloaddelay": "28",
+      "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
+      "slot": "Armament@primaryAAThunderbolt",
+      "versus_templates": [
+       "RA2HoverMissile_AA"
+      ],
+      "warheads": [
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AlliedIFVThunderboltMissile_AA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "4",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "12000",
+        "falloff": "100, 70, 30, 0",
+        "spread": "200",
+        "tag": "MissileAA_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9640",
-      "reloaddelay": "25",
+      "reloaddelay": "28",
       "requires": "!ifv-mg && !ifv-hmg && !ifv-repair && !ifv-ra1_allies_sniper && !ifv-flak && !ifv-tesla && !ifv-hero && !ifv-chem && !ifv-fire && !ifv-cannon && !ifv-miss && !ifv-deso && !ifv-demo && !ifv-chrono && !ifv-plasma && !ifv-litlaser && !ifv-medlaser && !ifv-greelaser && !ifv-misslaser && !ifv-chem && !ifv-thrax && !ifv-sonic && !ifv-fremen && !ifv-healer && !ifv-spy && !ifv-thief && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@primaryeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2ThunderboltMissile_elite"
+       "RA2HoverMissile_AA_elite"
       ],
       "warheads": [
-       "^Warhead_MissileAA_Light"
+       "^Warhead_MissileAA_Light",
+       "^Warhead_MissileAP_Light"
       ],
-      "weapon": "RA2ThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {
@@ -12977,6 +12772,7 @@
       "weapon_class_source": "template"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -12986,20 +12782,18 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6170",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileHE_Light_Flat",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "RA2MultiHoverMissile"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile",
+      "weapon": "AlliedIFVMultiThunderboltMissile",
       "weapon_class_source": "none"
      },
      {
@@ -13013,22 +12807,22 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7170",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteThunderbolt",
       "versus_templates": [
-       "RA2MultiThunderboltMissile",
-       "^Effect_Grey_Explosion_Medium_RA2"
+       "RA2MultiHoverMissile_elite"
       ],
       "warheads": [],
-      "weapon": "RA2MultiThunderboltMissile_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_elite",
       "weapon_class_source": "none"
      },
      {
+      "burst": "4",
       "damage_warheads": [
        {
         "damage": "4000",
@@ -13038,22 +12832,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "9255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && !rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile"
+       "RA2MultiHoverMissile_AA"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA",
       "weapon_class_source": "template"
      },
      {
@@ -13067,22 +12859,20 @@
         "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2/Allies/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "10255",
-      "reloaddelay": "25",
+      "reloaddelay": "20",
       "requires": "ifv-miss && rank-elite && ra2_allies_upgrade_thunderboltmissiles",
       "slot": "Armament@missileeliteAAThunderbolt",
       "versus_templates": [
-       "^Warhead_MissileAA_Light",
-       "^Projectile_Missile_AA",
-       "RA2MultiThunderboltMissile_elite"
+       "RA2MultiHoverMissile_AA_elite"
       ],
       "warheads": [
        "^Warhead_MissileAA_Light"
       ],
-      "weapon": "RA2MultiThunderboltMissile_AA_elite",
+      "weapon": "AlliedIFVMultiThunderboltMissile_AA_elite",
       "weapon_class_source": "template"
      },
      {

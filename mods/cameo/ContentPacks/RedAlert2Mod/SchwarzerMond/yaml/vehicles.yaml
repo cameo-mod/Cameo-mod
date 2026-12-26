@@ -573,7 +573,7 @@ schwarzermond_crystaltank:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_techcenter, ~schwarzermond_promotion_crystaltank
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_schwarzermond_crystal_combat.description
 	Mobile:
 		Locomotor: hover
 		Speed: 60

@@ -189,3 +189,7 @@ actor_schwarzermond_blackbomb_role =
    .description = Single-use demolition aircraft. Starts on Hold Fire.
       Attack or deploy to detonate. Keep away from allies.
       Drops three bombs if destroyed in flight.
+
+actor_schwarzermond_crystal_combat =
+   .description = Support tank with a ground and naval beam.
+      Projects a healing field while attacking.

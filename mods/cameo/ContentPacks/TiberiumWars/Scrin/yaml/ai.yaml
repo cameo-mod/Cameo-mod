@@ -5,7 +5,6 @@
 
 Player:
 	BaseBuilderBotModuleCA@generic:
-		OpeningTechBeforeDuplicatesFactions: scrin
 		BuildingIntervals:
 			scrin_extractor: 1500
 			scrin_portal: 1500

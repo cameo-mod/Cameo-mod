@@ -2124,7 +2124,37 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "48300",
+        "damage": "46000",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "85",
+        "tag": "MissileAP_Heavy",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "minrange": "1580",
+      "pricing": true,
+      "range": "7890",
+      "reloaddelay": "50",
+      "requires": "ra1_soviets_upgrade_thermobaricrockets",
+      "slot": "Armament@ConventionalAA",
+      "versus_templates": [
+       "ra1_soviets_su57attackbomber_missile"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Heavy"
+      ],
+      "weapon": "Su57ConventionalAA",
+      "weapon_class_source": "template"
+     },
+     {
+      "burst": "2",
+      "burstdelays": "4",
+      "damage_warheads": [
+       {
+        "damage": "55200",
         "falloff": "100, 74, 51, 36, 23, 13, 0",
         "percentage_denominator": "10000",
         "spread": "184",
@@ -5485,7 +5515,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "18000",
+        "damage": "21000",
         "falloff": "100, 76, 57, 43, 31, 17, 0",
         "percentage_denominator": "10000",
         "spread": "338",
@@ -5516,7 +5546,7 @@
       "armament_name": "garrisoned",
       "damage_warheads": [
        {
-        "damage": "18000",
+        "damage": "21000",
         "falloff": "100, 76, 57, 43, 31, 17, 0",
         "percentage_denominator": "10000",
         "spread": "338",
@@ -5620,6 +5650,30 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3604",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3604",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3604",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -5630,14 +5684,13 @@
       "requires": "!ra1_soviets_upgrade_incendiarybullets",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "ra1_soviets_rifleinfantry_carbine"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra1_soviets_rifleinfantry_carbine",
+      "weapon": "ra1_soviets_rifleinfantry_carbine_field",
       "weapon_class_source": "template"
      },
      {
@@ -5683,6 +5736,38 @@
         "spread": "200",
         "tag": "Flame_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7208",
+        "falloff": "100, 90, 78, 60, 0",
+        "percentage_denominator": "10000",
+        "spread": "200",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7208",
+        "falloff": "100, 90, 78, 60, 0",
+        "percentage_denominator": "10000",
+        "spread": "200",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7208",
+        "falloff": "100, 90, 78, 60, 0",
+        "percentage_denominator": "10000",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7208",
+        "falloff": "100, 90, 78, 60, 0",
+        "percentage_denominator": "10000",
+        "spread": "200",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -5693,16 +5778,13 @@
       "requires": "ra1_soviets_upgrade_incendiarybullets",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Flame_Light",
-       "^Projectile_Flame_Light",
-       "^Effect_Flame_Light",
-       "ra1_soviets_rifleinfantry_carbine"
+       "ra1_soviets_rifleinfantry_carbine_incendiary"
       ],
       "warheads": [
        "^Warhead_Flame_Light",
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra1_soviets_rifleinfantry_carbine_incendiary",
+      "weapon": "SovietFieldIncendiary",
       "weapon_class_source": "template"
      },
      {
@@ -5817,6 +5899,34 @@
         "spread": "64",
         "tag": "MissileAP_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "13216",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13216",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13216",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13216",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -5826,14 +5936,12 @@
       "reloaddelay": "50",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileAP_Medium",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "ra1_soviets_rocketsoldier_rocketsra"
       ],
       "warheads": [
        "^Warhead_MissileAP_Medium"
       ],
-      "weapon": "ra1_soviets_rocketsoldier_rocketsra",
+      "weapon": "RA1SovietFieldRocket",
       "weapon_class_source": "template"
      },
      {
@@ -8762,6 +8870,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10400",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -8772,14 +8908,12 @@
       "requires": "!ra1_soviets_upgrade_incendiarybullets",
       "slot": "Armament@AG",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "ra1_soviets_gatlingtank_ragatlingtankcannon"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "ra1_soviets_gatlingtank_ragatlingtankcannon",
+      "weapon": "SovietGatlingField",
       "weapon_class_source": "template"
      },
      {
@@ -8818,6 +8952,34 @@
         "spread": "200",
         "tag": "Flame_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12500",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -8828,14 +8990,12 @@
       "requires": "ra1_soviets_upgrade_incendiarybullets",
       "slot": "Armament@UpgradeAG",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Flame_Light",
-       "^Effect_Flame_Light"
+       "ra1_soviets_gatlingtank_incendiaryragatlingtankcannon"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "ra1_soviets_gatlingtank_incendiaryragatlingtankcannon",
+      "weapon": "SovietIncendiaryGatlingField",
       "weapon_class_source": "template"
      },
      {
@@ -9254,7 +9414,7 @@
       "pricing": true,
       "range": "13820",
       "reloaddelay": "115",
-      "requires": "ra1_soviets_upgrade_thermobaricrockets || ra1_soviets_upgrade_scorchedearth",
+      "requires": "!ra1_soviets_upgrade_thermobaricrockets && ra1_soviets_upgrade_scorchedearth",
       "slot": "Armament@Upgrade",
       "versus_templates": [
        "ra1_soviets_grad_rocket",
@@ -9264,6 +9424,49 @@
        "^Warhead_Concussion_Medium"
       ],
       "weapon": "ra1_soviets_grad_rocket_heavy",
+      "weapon_class_source": "template"
+     },
+     {
+      "burst": "8",
+      "burstdelays": "5",
+      "damage_warheads": [
+       {
+        "damage": "19200",
+        "falloff": "100, 45, 15, 0",
+        "spread": "225",
+        "tag": "MissileHE_Heavy_Flat",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2",
+        "falloff": "99, 66, 33",
+        "spread": "350",
+        "tag": "MediumChemicalWeaponPercentage",
+        "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "2",
+        "falloff": "100, 50, 25, 10, 5",
+        "spread": "400",
+        "tag": "HeavyBombPercentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "minrange": "2765",
+      "pricing": true,
+      "range": "13820",
+      "reloaddelay": "115",
+      "requires": "ra1_soviets_upgrade_thermobaricrockets",
+      "slot": "Armament@Thermobaric",
+      "versus_templates": [
+       "ra1_soviets_grad_rocket_heavy"
+      ],
+      "warheads": [
+       "^Warhead_Concussion_Medium"
+      ],
+      "weapon": "SovietGradThermobaricRocket",
       "weapon_class_source": "template"
      }
     ],
@@ -12632,7 +12835,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1440"
+     "v": "1250"
     },
     "design": {
      "category": "Vehicles",
@@ -12644,7 +12847,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/vehicles.yaml#Health.HP",
-     "v": "58000"
+     "v": "80000"
     },
     "integrity_pct": {
      "src": "inherited",

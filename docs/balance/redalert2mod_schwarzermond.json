@@ -8210,7 +8210,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "v": "800"
     },
     "design": {
      "category": "Vehicles",

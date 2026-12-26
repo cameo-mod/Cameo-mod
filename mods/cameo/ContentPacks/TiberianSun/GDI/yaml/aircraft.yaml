@@ -290,7 +290,11 @@ ts_gdi_orcabomber:
 		PauseOnCondition: !ammo
 		RequiresCondition: ts_gdi_upgrade_sonicweaponry
 	FirepowerMultiplier@AmmoCompensation:
+		Modifier: 32
+		RequiresCondition: !ts_gdi_upgrade_sonicweaponry
+	FirepowerMultiplier@SonicAmmoCompensation:
 		Modifier: 25
+		RequiresCondition: ts_gdi_upgrade_sonicweaponry
 	AttackAircraft:
 		Voice: Attack
 		FacingTolerance: 80

@@ -1829,7 +1829,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "6000",
+      "range": "9000",
       "reloaddelay": "16",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
@@ -1905,7 +1905,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": false,
-      "range": "6000",
+      "range": "9000",
       "reloaddelay": "16",
       "requires": "rank-elite",
       "slot": "Armament@GARRISONEDELITE",
@@ -6562,41 +6562,6 @@
       "warheads": [],
       "weapon": "RA2IFVRepair",
       "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
      },
      {
       "burst": "2",

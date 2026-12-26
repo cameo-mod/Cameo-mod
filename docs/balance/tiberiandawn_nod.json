@@ -2678,6 +2678,30 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3403",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3403",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3403",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml",
@@ -2688,14 +2712,13 @@
       "requires": "!td_nod_upgrade_blackmarketupgrades",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "td_nod_minigunner_minigun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "td_nod_minigunner_minigun",
+      "weapon": "td_nod_minigunner_minigun_field",
       "weapon_class_source": "template"
      },
      {
@@ -2764,6 +2787,34 @@
         "spread": "100",
         "tag": "ChaingunPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "11230",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11230",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11230",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11230",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml",
@@ -2774,14 +2825,12 @@
       "requires": "td_nod_upgrade_blackmarketupgrades",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^LaserWeapon",
-       "^td_nod_set2"
+       "td_nod_minigunner_minigun_laser"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "td_nod_minigunner_minigun_laser",
+      "weapon": "NodMinigunnerFieldLaser",
       "weapon_class_source": "template"
      },
      {
@@ -2925,14 +2974,12 @@
       "reloaddelay": "56",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileAP_Light",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileAP_Light"
+       "td_nod_rocketsoldier_rockets"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "td_nod_rocketsoldier_rockets",
+      "weapon": "NodAntiTankRocket",
       "weapon_class_source": "template"
      },
      {
@@ -6089,7 +6136,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1140"
+     "v": "850"
     },
     "design": {
      "category": "Vehicles",
@@ -6592,7 +6639,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/vehicles.yaml#Valued.Cost",
-     "v": "520"
+     "v": "800"
     },
     "design": {
      "category": "Vehicles",

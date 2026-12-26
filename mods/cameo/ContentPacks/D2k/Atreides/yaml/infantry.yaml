@@ -112,7 +112,7 @@ atreides_fremen:
 	Armament@PRIMARY:
 		Weapon: Fremen_S
 	Armament@SECONDARY:
-		Weapon: Fremen_L
+		Weapon: AtreidesFremenRaid
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 	Cloak:

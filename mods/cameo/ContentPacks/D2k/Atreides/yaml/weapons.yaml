@@ -482,3 +482,20 @@ AtreidesBikeHMG:
 			SubmarineHeavy: 7
 			Spaceship: 6
 			Superheavy: 5
+
+
+AtreidesFremenRaid:
+	Inherits: Fremen_L
+	Warhead@Raid: SpreadDamage
+		ValidTargets: Structure
+		InvalidTargets: Infantry, Vehicle, Air, Water
+		ValidRelationships: Enemy
+		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
+		DamageCalculationType: ClosestTargetablePosition
+		Spread: 0c204
+		Falloff: 100, 0
+		Damage: 4500
+		Versus:
+			Wood: 100
+			Concrete: 100
+			Shield: 0

@@ -539,7 +539,7 @@
       "pricing": true,
       "range": "12500",
       "reloaddelay": "50",
-      "requires": "td_gdi_upgrade_cuttingedgeequipment",
+      "requires": "td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@td_gdi_upgrade_advancedmissiletargeting",
       "versus_templates": [
        "^Warhead_MissileAA_Heavy",
@@ -3502,6 +3502,30 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -3512,14 +3536,13 @@
       "requires": "!td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "td_gdi_minigunner_minigun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "td_gdi_minigunner_minigun",
+      "weapon": "td_gdi_minigunner_minigun_field",
       "weapon_class_source": "template"
      },
      {
@@ -3565,6 +3588,38 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -3575,14 +3630,12 @@
       "requires": "td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "td_gdi_minigunner_minigun_ap"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "td_gdi_minigunner_minigun_ap",
+      "weapon": "GDIMinigunnerFieldAP",
       "weapon_class_source": "template"
      },
      {
@@ -3893,14 +3946,12 @@
       "requires": "!td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileAP_Light",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileAP_Light"
+       "td_gdi_rocketsoldier_rockets"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "td_gdi_rocketsoldier_rockets",
+      "weapon": "GDIAntiTankRocket",
       "weapon_class_source": "template"
      },
      {
@@ -3950,12 +4001,12 @@
       "requires": "td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@AdvancedMissileTargeting",
       "versus_templates": [
-       "RocketsAMT"
+       "td_gdi_rocketsoldier_rocketsamt"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "td_gdi_rocketsoldier_rocketsamt",
+      "weapon": "GDIAntiTankRocketAMT",
       "weapon_class_source": "template"
      },
      {
@@ -7501,7 +7552,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#Health.HP",
-     "v": "280000"
+     "v": "350000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7519,7 +7570,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "14000"
+     "v": "17500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7531,7 +7582,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "112"
+     "v": "140"
     },
     "shield_flat": {
      "src": "inherited",

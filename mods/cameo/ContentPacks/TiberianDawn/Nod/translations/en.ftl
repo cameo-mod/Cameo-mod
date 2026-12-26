@@ -279,3 +279,7 @@ faction_td_nod =
       - Guerrilla Tactics team upgrade: increases damage for all units,
         doubled for Nod, doubled again for Stealth Tank
       - Light Tank: fast, cheap tank for early aggression
+
+actor_td_nod_ballistic_salvo =
+   .description = Submerged siege vessel with a two-missile salvo.
+      Attacks ground and naval targets. Needs air cover.

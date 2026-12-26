@@ -23,7 +23,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/aircraft.yaml#Health.HP",
-     "v": "50000"
+     "v": "65000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -56,7 +56,7 @@
     },
     "speed_air": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/aircraft.yaml#Aircraft.Speed",
-     "v": "180"
+     "v": "198"
     },
     "turn_speed_air": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/aircraft.yaml#Aircraft.TurnSpeed",
@@ -752,10 +752,18 @@
    },
    "atreides_ixresearchcenter": {
     "armor": {
-     "src": "inherited",
-     "v": "Wood"
+     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/buildings.yaml#Armor.Type",
+     "v": "Concrete"
+    },
+    "build_duration": {
+     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/buildings.yaml#Buildable.BuildDuration",
+     "v": "1500"
     },
     "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/buildings.yaml#Valued.Cost",
+     "v": "5000"
+    },
     "design": {
      "class_anchor": null,
      "special": null,
@@ -764,8 +772,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
-     "v": "40000"
+     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/buildings.yaml#Health.HP",
+     "v": "500000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1447,7 +1455,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -1458,7 +1466,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "v": "10000"
     },
     "name": "actor_atreides_engineer.name",
     "prerequisites": [
@@ -1528,17 +1536,26 @@
         "spread": "0c204",
         "tag": "1Dam",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "4500",
+        "falloff": "100, 0",
+        "spread": "0c204",
+        "tag": "Raid",
+        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Atreides/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "2560",
       "reloaddelay": "25",
       "slot": "Armament@SECONDARY",
-      "versus_templates": [],
+      "versus_templates": [
+       "Fremen_L"
+      ],
       "warheads": [],
-      "weapon": "Fremen_L",
+      "weapon": "AtreidesFremenRaid",
       "weapon_class_source": "none"
      }
     ],
@@ -1613,6 +1630,27 @@
         "spread": "67",
         "tag": "Bullet_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
@@ -1621,13 +1659,9 @@
       "range": "5475",
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light_Flat",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "light_inf_lmg",
+      "weapon": "DuneFieldInfantryLMG",
       "weapon_class_source": "none"
      },
      {
@@ -1831,7 +1865,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "v": "300"
     },
     "design": {
      "class_anchor": null,
@@ -1842,7 +1876,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "20000"
     },
     "name": "actor_atreides_rockettrooper.name",
     "prerequisites": [
@@ -2023,7 +2057,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2037,6 +2071,7 @@
     },
     "name": "Barracks Upgrade",
     "prerequisites": [
+     "~disabled",
      "~atreides_barracks"
     ],
     "queue": [
@@ -2099,7 +2134,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2113,6 +2148,7 @@
     },
     "name": "Light Factory Upgrade",
     "prerequisites": [
+     "~disabled",
      "~atreides_lightfactory"
     ],
     "queue": [
@@ -2138,7 +2174,8 @@
     },
     "name": "Radar Upgrade",
     "prerequisites": [
-     "~outpost"
+     "~atreides_outpost",
+     "!atreides_upgrade_radar"
     ],
     "queue": [
      "Upgrades"
@@ -2415,7 +2452,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "v": "700"
     },
     "design": {
      "class_anchor": null,
@@ -2426,7 +2463,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2474,7 +2511,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "43"
+     "v": "40"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Mobile.TurnSpeed",
@@ -2886,23 +2923,42 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "PriorityEnemy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OrdinaryEnemy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7800",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "SpecialEnemy",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Atreides/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "3072",
       "reloaddelay": "20",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Light",
-       "^d2k_shared_hmg"
+       "HMG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "HMG",
+      "weapon": "AtreidesBikeHMG",
       "weapon_class_source": "template"
      }
     ],
@@ -3302,23 +3358,42 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "PriorityEnemy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OrdinaryEnemy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7800",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "SpecialEnemy",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Atreides/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "3072",
       "reloaddelay": "20",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Light",
-       "^d2k_shared_hmg"
+       "HMG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "HMG",
+      "weapon": "AtreidesBikeHMG",
       "weapon_class_source": "template"
      }
     ],

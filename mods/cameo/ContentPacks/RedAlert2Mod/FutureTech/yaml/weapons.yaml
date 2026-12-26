@@ -3098,6 +3098,7 @@ ShotgunAttackRobotGun_elite:
 	Inherits@xShotgunAttackRobotGun_elite1: ^Projectile_Bullet_Medium
 	Inherits@fx_cover: ^Effect_AlliedTigerCannon
 	Report: gun8.aud
+	ValidTargets: Ground, Water
 	Range: 5110
 	Burst: 2
 	BurstDelays: 3

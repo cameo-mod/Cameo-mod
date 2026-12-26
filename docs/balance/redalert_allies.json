@@ -2257,7 +2257,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#Mobile.Speed",
-     "v": "50"
+     "v": "56"
     }
    },
    "ra1_allies_raspy": {
@@ -2366,6 +2366,30 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
@@ -2376,14 +2400,13 @@
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "ra1_allies_rifleinfantry_carbine"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra1_allies_rifleinfantry_carbine",
+      "weapon": "ra1_allies_rifleinfantry_carbine_field",
       "weapon_class_source": "template"
      },
      {
@@ -2429,6 +2452,38 @@
         "spread": "30",
         "tag": "BulletCryo_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 48, 0",
+        "percentage_denominator": "10000",
+        "spread": "30",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 48, 0",
+        "percentage_denominator": "10000",
+        "spread": "30",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 48, 0",
+        "percentage_denominator": "10000",
+        "spread": "30",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3513",
+        "falloff": "100, 48, 0",
+        "percentage_denominator": "10000",
+        "spread": "30",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
@@ -2439,14 +2494,12 @@
       "requires": "ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_BulletCryo_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Cryo"
+       "ra1_allies_rifleinfantry_carbine_cryo"
       ],
       "warheads": [
        "^Warhead_BulletCryo_Light"
       ],
-      "weapon": "ra1_allies_rifleinfantry_carbine_cryo",
+      "weapon": "AlliedFieldCryoCarbine",
       "weapon_class_source": "template"
      },
      {
@@ -2557,6 +2610,34 @@
         "spread": "64",
         "tag": "MissileAP_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
@@ -2567,14 +2648,12 @@
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileAP_Medium",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileHE_Light"
+       "ra1_allies_alliedrocketsoldier_rocketsra"
       ],
       "warheads": [
        "^Warhead_MissileAP_Medium"
       ],
-      "weapon": "ra1_allies_alliedrocketsoldier_rocketsra",
+      "weapon": "RA1AlliedFieldRocket",
       "weapon_class_source": "template"
      },
      {
@@ -2614,9 +2693,37 @@
         "spread": "40",
         "tag": "MissileCryo_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 60, 27, 0",
+        "spread": "40",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 60, 27, 0",
+        "spread": "40",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 60, 27, 0",
+        "spread": "40",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "11500",
+        "falloff": "100, 60, 27, 0",
+        "spread": "40",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7500",
@@ -2624,14 +2731,12 @@
       "requires": "ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_MissileCryo_Medium",
-       "^Projectile_Missile_Light",
-       "^Effect_Cryo"
+       "ra1_allies_alliedrocketsoldier_rocketsracryo"
       ],
       "warheads": [
        "^Warhead_MissileCryo_Medium"
       ],
-      "weapon": "ra1_allies_alliedrocketsoldier_rocketsracryo",
+      "weapon": "RA1AlliedCryoFieldRocket",
       "weapon_class_source": "template"
      },
      {
@@ -5388,6 +5493,27 @@
         "type": "AreaDamage"
        },
        {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
+       },
+       {
         "damage": "2",
         "falloff": "100, 50, 33, 25, 20",
         "spread": "200",
@@ -5431,23 +5557,16 @@
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
+      "design_weapon_class": null,
       "pricing": true,
       "range": "4925",
       "reloaddelay": "64",
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament",
-      "versus_templates": [
-       "^RailgunWeapon",
-       "^Warhead_MissileAP_Heavy",
-       "^Projectile_Missile_Heavy_D2K_Rocket",
-       "^Effect_MissileAP_Heavy_D2K_Rocket"
-      ],
-      "warheads": [
-       "^Warhead_MissileAP_Heavy"
-      ],
-      "weapon": "ra1_allies_reconranger_recoillessgun",
-      "weapon_class_source": "template"
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "AlliedRangerFieldGun",
+      "weapon_class_source": "none"
      },
      {
       "damage_warheads": [
@@ -5506,6 +5625,34 @@
         "spread": "200",
         "tag": "MediumMissilePercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "33000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
@@ -5516,13 +5663,12 @@
       "requires": "ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "ra1_allies_reconranger_recoillessgun",
-       "^Effect_Watersplash_Huge_RA2"
+       "ra1_allies_reconranger_recoillessgun_cryo"
       ],
       "warheads": [
        "^Warhead_MissileAP_Heavy"
       ],
-      "weapon": "ra1_allies_reconranger_recoillessgun_cryo",
+      "weapon": "AlliedFieldCryoRanger",
       "weapon_class_source": "template"
      }
     ],
@@ -5701,6 +5847,38 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "1000",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "1000",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "1000",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
@@ -5711,14 +5889,12 @@
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@MG",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "ra1_allies_sheridanassaulttank_chaingun"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "ra1_allies_sheridanassaulttank_chaingun",
+      "weapon": "SheridanFieldChainGun",
       "weapon_class_source": "template"
      },
      {
@@ -6002,9 +6178,16 @@
         "spread": "400",
         "tag": "CannonHE_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "80",
+        "tag": "FieldPressure",
+        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "5915",
@@ -6012,14 +6195,12 @@
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_AlliedTigerCannon"
+       "ra1_allies_alliedtigerheavytank_cannon"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "ra1_allies_alliedtigerheavytank_cannon",
+      "weapon": "AlliedTigerDuel",
       "weapon_class_source": "template"
      },
      {
@@ -6030,9 +6211,16 @@
         "spread": "74",
         "tag": "CannonCryo_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "80",
+        "tag": "FieldPressure",
+        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "5915",
@@ -6040,14 +6228,12 @@
       "requires": "ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@Cryo",
       "versus_templates": [
-       "^Warhead_CannonCryo_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_Cryo"
+       "ra1_allies_alliedtigerheavytank_cannon_cryo"
       ],
       "warheads": [
        "^Warhead_CannonCryo_Heavy"
       ],
-      "weapon": "ra1_allies_alliedtigerheavytank_cannon_cryo",
+      "weapon": "AlliedTigerDuelCryo",
       "weapon_class_source": "template"
      }
     ],

@@ -1199,7 +1199,7 @@
       "pricing": true,
       "range": "8000",
       "reloaddelay": "60",
-      "requires": "!rank-elite",
+      "requires": "!rank-elite && !steelconsortium_upgrade_quantumweaponpower",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^Warhead_Laser_Heavy_Flat",
@@ -3058,6 +3058,27 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -3068,14 +3089,13 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_AlliedTigerCannon"
+       "SteelCloneGun",
+       "^SteelCloneFieldProfile"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "SteelCloneGun",
+      "weapon": "SteelCloneGunField",
       "weapon_class_source": "template"
      },
      {
@@ -3088,6 +3108,27 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -3098,14 +3139,13 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_AlliedTigerCannon"
+       "SteelCloneGun_elite",
+       "^SteelCloneFieldProfile"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "SteelCloneGun_elite",
+      "weapon": "SteelCloneGun_eliteField",
       "weapon_class_source": "template"
      },
      {
@@ -3176,6 +3216,27 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -3186,14 +3247,13 @@
       "requires": "!rank-elite && steelconsortium_upgrade_resonanceammo",
       "slot": "Armament@UpgradePRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_AlliedTigerCannon"
+       "SteelCloneGunResonance",
+       "^SteelCloneFieldProfile"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "SteelCloneGunResonance",
+      "weapon": "SteelCloneGunResonanceField",
       "weapon_class_source": "template"
      },
      {
@@ -3206,6 +3266,27 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -3216,13 +3297,13 @@
       "requires": "rank-elite && steelconsortium_upgrade_resonanceammo",
       "slot": "Armament@UpgradeELITE",
       "versus_templates": [
-       "SteelCloneGun_elite",
-       "^Effect_AlliedTigerCannon"
+       "SteelCloneGunResonance_elite",
+       "^SteelCloneFieldProfile"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "SteelCloneGunResonance_elite",
+      "weapon": "SteelCloneGunResonance_eliteField",
       "weapon_class_source": "template"
      },
      {
@@ -3305,7 +3386,7 @@
     "firepower_multiplier": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/infantry.yaml#FirepowerMultiplier@steelconsortium_upgrade_pulseweapons.Modifier",
      "trait": "FirepowerMultiplier@steelconsortium_upgrade_pulseweapons",
-     "v": 0.91
+     "v": 1.1
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/infantry.yaml#Health.HP",
@@ -5647,7 +5728,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/upgrades.yaml#Valued.Cost",
-     "v": "7500"
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -6718,7 +6799,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8500,7 +8581,7 @@
       "pricing": true,
       "range": "1600",
       "reloaddelay": "24",
-      "requires": "!rank-elite",
+      "requires": "!rank-elite && !steelconsortium_upgrade_quantumweaponpower",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^Warhead_Melee_Heavy_Flat",
