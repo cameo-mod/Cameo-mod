@@ -134,8 +134,8 @@
   },
   "reference_hp": 200000,
   "reference_hp_measured": 64350,
-  "shield_hp_factor": 0.5509,
-  "shield_versus_mean": 181.51
+  "shield_hp_factor": 0.5532,
+  "shield_versus_mean": 180.75
  },
  "weapon_efficiency": {
   "DEADZONE_WEIGHT": 1.0,
@@ -145,7 +145,7 @@
   ],
   "RANGE_WEIGHT": 0.25,
   "TARGETS_FLOOR": 0.5,
-  "median_weapon_range": 5740.0
+  "median_weapon_range": 5740
  },
  "weapon_timing": {
   "ENGINE_DEFAULT_BURST": 1,

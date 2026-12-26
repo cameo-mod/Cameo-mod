@@ -310,7 +310,7 @@ ra1_soviets_armoredyak:
 		Ammo: 40
 		AmmoCondition: ammo
 	ReloadAmmoPool:
-		Delay: 30
+		Delay: 15
 		Count: 1
 	WithAmmoPipsDecoration:
 		Position: BottomLeft

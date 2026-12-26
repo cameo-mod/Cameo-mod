@@ -5141,3 +5141,110 @@ TechnicalTankFieldCannon:
 			Light: 215
 			Medium: 206
 			Heavy: 177
+
+
+^TKMJuggernautFieldEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	ValidRelationships: Enemy
+
+TKMJuggernautField:
+	Inherits: tkm_juggernaut
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TKMJuggernautFieldEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TKMJuggernautFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TKMJuggernautFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^TKMJuggernautFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 7000
+		Spread: 270
+		Falloff: 100, 45, 0
+		PercentageScale: 5714

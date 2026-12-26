@@ -185,7 +185,7 @@ tkm_juggernaut:
 	AutoTarget:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
-		Weapon: tkm_juggernaut
+		Weapon: TKMJuggernautField
 		LocalOffset: 544,100,256
 		RequiresCondition: !tkm_upgrade_titanarmorpiercingbulletsupgrade
 	Armament@PRIMARYUPGRADE:

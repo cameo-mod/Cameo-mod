@@ -124,7 +124,7 @@ cabal_cyborginfantry:
 		RegenInterval: 1
 		RegenAmount: 90
 	Armament@PRIMARY:
-		Weapon: CabalCyborgChaingun
+		Weapon: CabalCyborgFieldGun
 		LocalOffset: 128,0,256
 	GrantConditionOnDamageState@damaged:
 		Condition: cydamaged
@@ -868,7 +868,7 @@ cabal_cyborgcommandov2:
 	Armor@Secondary:
 		Type: Superheavy
 	Valued:
-		Cost: 10000
+		Cost: 8000
 	Tooltip:
 		Name: Cyborg Commando V2
 	UpdatesPlayerStatistics:
@@ -991,7 +991,7 @@ cabal_eliminator800:
 		Voice: Move
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: CabalEliminatorGatling
+		Weapon: CabalEliminatorField
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 		LocalOffset: 544,100,256

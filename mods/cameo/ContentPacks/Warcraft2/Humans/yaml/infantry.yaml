@@ -182,7 +182,7 @@ wc2_humans_elvenarcher:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry. Not as durable as Footman.\nCan attack air.
 	Armament:
-		Weapon: wc2arrowFire
+		Weapon: ElvenFieldArrow
 		FireDelay: 7
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -254,7 +254,7 @@ wc2_humans_highelvenarcher:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry. Not as durable as Footman.\nCan attack air.
 	Armament:
-		Weapon: wc2highArrowFire
+		Weapon: HighElvenFieldArrow
 		FireDelay: 7
 		LocalOffset: 0,0,256
 	Armament@GARRISONED:

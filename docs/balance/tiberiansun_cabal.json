@@ -3335,7 +3335,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "10000"
+     "v": "8000"
     },
     "design": {
      "category": "Infantry",
@@ -3427,12 +3427,10 @@
       "reloaddelay": "60",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium_Flat",
-       "^Projectile_Bullet_Medium",
-       "^ts_cabal_set2"
+       "CabalCyborgChaingun"
       ],
       "warheads": [],
-      "weapon": "CabalCyborgChaingun",
+      "weapon": "CabalCyborgFieldGun",
       "weapon_class_source": "none"
      },
      {
@@ -3836,6 +3834,13 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7500",
+        "falloff": "100, 45, 0",
+        "spread": "375",
+        "tag": "InfantryBurst",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -3845,14 +3850,12 @@
       "reloaddelay": "5",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^ts_cabal_set2"
+       "CabalEliminatorGatling"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "CabalEliminatorGatling",
+      "weapon": "CabalEliminatorField",
       "weapon_class_source": "template"
      },
      {

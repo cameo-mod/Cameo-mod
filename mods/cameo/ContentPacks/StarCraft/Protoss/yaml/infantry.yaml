@@ -20,7 +20,7 @@ protoss_zealot:
 		Queue: Infantry, RAInfantry
 		Description: actor_sczealot.description
 	Mobile:
-		Speed: 70
+		Speed: 80
 	Health:
 		HP: 40000
 	ChangesHealth@SelfHealing:
@@ -397,7 +397,7 @@ protoss_legionnaire:
 		Queue: Infantry, RAInfantry
 		Description: actor_sclegionnaire.description
 	Mobile:
-		Speed: 60
+		Speed: 70
 	Health:
 		HP: 60000
 	ChangesHealth@SelfHealing:

@@ -3432,7 +3432,7 @@
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "1337",
+      "range": "1740",
       "reloaddelay": "26",
       "slot": "Armament",
       "versus_templates": [
@@ -3516,7 +3516,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "70"
     }
    },
    "protoss_patriarch": {
@@ -3767,7 +3767,7 @@
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "1335",
+      "range": "1536",
       "reloaddelay": "30",
       "slot": "Armament",
       "versus_templates": [
@@ -3851,7 +3851,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Mobile.Speed",
-     "v": "70"
+     "v": "80"
     }
    },
    "protoss_zeratul": {

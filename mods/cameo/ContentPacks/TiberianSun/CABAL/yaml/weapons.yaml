@@ -5761,3 +5761,38 @@ CabalHackerDisable:
 CabalEMPOnlyDisable:
 	Inherits: TSCABALDisable_EMP
 	InvalidTargets: MindControl, MindControlStructure
+
+
+CabalEliminatorField:
+	Inherits: CabalEliminatorGatling
+	Warhead@Bullet_Medium: AreaDamage
+		Versus:
+			Scout: 156
+			Medium: 60
+			Heavy: 29
+			Superheavy: 26
+		PercentageVersus:
+			Medium: 7
+			Heavy: 3
+			Superheavy: 2
+	Warhead@InfantryBurst: AreaDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure
+		ValidRelationships: Enemy
+		Spread: 375
+		Falloff: 100, 45, 0
+		Damage: 7500
+		Versus:
+			Plate: 70
+			Heroic: 40
+			Shield: 60
+			CyborgHeavy: 65
+			CyborgHeroic: 40
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+
+CabalCyborgFieldGun:
+	Inherits: CabalCyborgChaingun
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		Versus:
+			Flak: 230

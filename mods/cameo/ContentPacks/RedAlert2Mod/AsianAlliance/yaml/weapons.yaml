@@ -951,6 +951,9 @@ AsianSamuraiSword1:
 	Range: 1579
 	Projectile: InstantHit
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 230
+			Scout: 46
 		Damage: 20000
 AsianSamuraiSword2:
 	Inherits@wh: ^Warhead_Melee_Medium
@@ -961,6 +964,9 @@ AsianSamuraiSword2:
 	Range: 1579
 	Projectile: InstantHit
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 230
+			Scout: 46
 		Damage: 20000
 	# W7MAT inline of AsianSamuraiSword1
 	Burst: 2
@@ -975,6 +981,9 @@ AsianSamuraiSword3:
 	Range: 1579
 	Projectile: InstantHit
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 230
+			Scout: 46
 		Damage: 20000
 	# W7MAT inline of AsianSamuraiSword1
 	Burst: 3

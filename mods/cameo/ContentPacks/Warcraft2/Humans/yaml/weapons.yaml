@@ -959,3 +959,23 @@ wc2_humans_danath_slice_elite:
 	Inherits@w6fx: ^wc2_humans_wc2_humans_danath_slice_elite
 	Warhead@Effect:
 		ImpactSounds: wc2_shared_sounds|wc2_sword1.aud,wc2_shared_sounds|wc2_sword2.aud,wc2_shared_sounds|wc2_sword3.aud
+
+
+ElvenFieldArrow:
+	Inherits: wc2arrowFire
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 255
+			Medium: 55
+			Heavy: 76
+			Superheavy: 68
+
+
+HighElvenFieldArrow:
+	Inherits: wc2highArrowFire
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 128
+			Medium: 84
+			Heavy: 76
+			Superheavy: 68

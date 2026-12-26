@@ -808,8 +808,13 @@ psi_blades:
 	ReloadDelay: 30
 	Burst: 2
 	BurstDelays: 6
-	Range: 1335
+	Range: 1536
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 285
+			Medium: 65
+			Heavy: 45
+			Superheavy: 40
 		Damage: 8000
 	Inherits@w6fx: ^sc_protoss_psi_blades
 
@@ -824,8 +829,13 @@ psi_spear:
 	Report: pzehit00.aud
 	SoundVolume: 3
 	ReloadDelay: 26
-	Range: 1337
+	Range: 1740
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 178
+			Medium: 65
+			Heavy: 45
+			Superheavy: 40
 		Damage: 32000
 	Inherits@w6fx: ^sc_protoss_psi_spear
 

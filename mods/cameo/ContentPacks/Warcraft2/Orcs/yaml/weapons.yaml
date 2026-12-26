@@ -757,7 +757,7 @@ wc2_orcs_zuljin_spear:
 	Inherits@w71: ^Warhead_Arrow_Medium  # W7MAT covering-edge
 	Inherits@w72: ^Projectile_Arrow_Light  # W7MAT covering-edge
 	Inherits@w73: ^Effect_Arrow_Medium  # W7MAT covering-edge
-	ReloadDelay: 40
+	ReloadDelay: 32
 	Range: 7711
 	Report: wc2_shared_sounds|wc2_axe.aud
 	Projectile:
@@ -775,10 +775,30 @@ wc2_orcs_zuljin_spear:
 		Damage: 36000
 wc2_orcs_zuljin_spear_elite:
 	Inherits: wc2_humans_alleria_arrow_elite
-	ReloadDelay: 40
+	ReloadDelay: 28
 	Range: 7711
 	Report: wc2_shared_sounds|wc2_axe.aud
 	Projectile:
 		Image: wc2_orc_trollaxethrower_axe
 	Warhead@Effect: CreateEffect
 		ImpactSounds: wc2_shared_sounds|wc2_axe.aud
+
+
+TrollFieldAxe:
+	Inherits: wc2axeFire
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 192
+			Medium: 39
+			Heavy: 76
+			Superheavy: 68
+
+
+TrollFieldSpear:
+	Inherits: wc2axeFirespear
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 128
+			Medium: 84
+			Heavy: 76
+			Superheavy: 68

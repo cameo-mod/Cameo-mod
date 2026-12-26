@@ -2520,27 +2520,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6973",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium",
-       "^FlakWeapon",
-       "^Chaingun",
-       "^Grenade",
-       "^TankDestroyerCannon",
-       "^ArrowWeapon"
+       "wc2arrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2arrowFire",
+      "weapon": "ElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {
@@ -2739,27 +2731,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6973",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium",
-       "^FlakWeapon",
-       "^Chaingun",
-       "^Grenade",
-       "^TankDestroyerCannon",
-       "^ArrowWeapon"
+       "wc2arrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2arrowFire",
+      "weapon": "ElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {
@@ -3378,23 +3362,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7487",
       "reloaddelay": "35",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Laser_ExtraDamage",
-       "^LaserWeapon",
-       "^HeavyMissile",
-       "^HeavyAAWeapon",
-       "wc2arrowFire"
+       "wc2highArrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2highArrowFire",
+      "weapon": "HighElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {

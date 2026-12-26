@@ -2381,6 +2381,9 @@ ra1_soviets_nuclearv2launcher_scudnukethermobaric:
 		TrailDelay: 2
 		ContrailDelay: 2
 	Warhead@Nuclear_Super: AreaDamage
+		Versus:
+			Heavy: 104
+			Superheavy: 108
 		InvalidTargets: Air
 		ValidRelationships: Enemy
 		AffectsParent: true
@@ -4158,6 +4161,27 @@ ra1_soviets_hindattackhelicopter_hindmissilesnuclear:
 		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
 		UpdatesUnitStatistics: false
 		PercentageDenominator: 200
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 2000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 ra1_soviets_kamovattackhelicopter_kamovmissilestesla:
 	Inherits@roleflat: ^Warhead_MissileTesla_Medium
 	Inherits@4: ^TeslaWeapon
@@ -7272,6 +7296,27 @@ ra1_soviets_migattackbomber_thermobaricmaverick:
 		ForceGround: true
 		OwnerType: InternalName
 		InternalOwner: Neutral
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 36000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 ra1_soviets_su57attackbomber_missile:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
 	Inherits@proj: ^Projectile_Missile_Heavy
@@ -7478,6 +7523,10 @@ ra1_soviets_hammertank_cannon:
 	Projectile: Bullet
 		Speed: 682
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Medium: 165
+			Heavy: 156
+			Superheavy: 148
 		Damage: 12000
 	Warhead@Effect: CreateEffect
 		Explosions: poof
@@ -7502,7 +7551,9 @@ ra1_soviets_hammertank_cannon_thermobaric:
 		Versus:
 			Scout: 110
 			Light: 99
-			Medium: 92
+			Medium: 124
+			Heavy: 117
+			Superheavy: 111
 			FlyingInfantry: 102
 			CyborgLight: 135
 			CyborgMedium: 129
@@ -7813,6 +7864,10 @@ ra1_soviets_kotinnucleartank_kotincannon:
 	Projectile: Bullet
 		Speed: 642
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Medium: 180
+			Heavy: 172
+			Superheavy: 162
 		Damage: 12000
 	Warhead@Radiation: CreateTintedCells
 		InvalidTargets: RadiationImmmune
@@ -8821,6 +8876,27 @@ MammothTuskThermobaric:
 			SubmarineHeavy: 23
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 		UpdatesUnitStatistics: false
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 15000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 MammothTuskThermobaricTargetingComputer:
 	Inherits: MammothTuskThermobaric
 	ValidTargets: Ground, Water, Air
@@ -13308,6 +13384,10 @@ ra1_soviets_kotinnucleartank_kotincannonnuclearshell:
 	Projectile: Bullet
 		Speed: 642
 	Warhead@CannonNuke_Heavy:
+		Versus:
+			Medium: 141
+			Heavy: 135
+			Superheavy: 126
 		InvalidTargets: Air
 		Damage: 16000
 	Warhead@Radiation: CreateTintedCells

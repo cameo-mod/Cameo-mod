@@ -369,7 +369,7 @@ asianalliance_kami_chemical:
 		LocalOffset: 427,-171,-213, 427,171,-213
 		PauseOnCondition: ammo < 3
 	AmmoPool:
-		Ammo: 6
+		Ammo: 9
 		AmmoCondition: ammo
 	-DiveOnAttack:
 	-SpawnedExplodes:

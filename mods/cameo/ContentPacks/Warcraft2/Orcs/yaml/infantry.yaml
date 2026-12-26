@@ -122,7 +122,7 @@ wc2_orcs_trollaxethrower:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry.\nNot as durable as Grunt.\nCan attack air.
 	Armament:
-		Weapon: wc2axeFire
+		Weapon: TrollFieldAxe
 		FireDelay: 7
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -193,7 +193,7 @@ wc2_orcs_trollheadhunter:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry.\nNot as durable as Grunt.\nCan attack air.
 	Armament:
-		Weapon: wc2axeFirespear
+		Weapon: TrollFieldSpear
 		FireDelay: 7
 		LocalOffset: 0,0,256
 	Armament@GARRISONED:
