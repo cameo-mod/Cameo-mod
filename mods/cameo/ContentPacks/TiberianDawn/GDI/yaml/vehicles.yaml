@@ -154,12 +154,12 @@ td_gdi_humvee:
 		TurnSpeed: 30
 		Offset: -85,0,192
 	Armament:
-		Weapon: td_gdi_humvee_machinegun
+		Weapon: td_gdi_humvee_machinegun_escort
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
 	Armament@Upgrade:
-		Weapon: td_gdi_humvee_machinegun_ap
+		Weapon: td_gdi_humvee_machinegun_ap_escort
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 		RequiresCondition: td_gdi_upgrade_armorpiercingbullets

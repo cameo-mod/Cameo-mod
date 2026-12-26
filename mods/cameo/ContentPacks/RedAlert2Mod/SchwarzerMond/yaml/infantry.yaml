@@ -488,27 +488,27 @@ schwarzermond_lunarsoldier:
 	FirepowerMultiplier@schwarzermond_lunarsoldier:
 		Modifier: 100
 	Armament@PRIMARY:
-		Weapon: schwarzermond_lunarsoldier_rifle
+		Weapon: schwarzermond_lunarsoldier_rifle_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: !rank-elite && !schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens
 	Armament@ELITE:
-		Weapon: schwarzermond_lunarsoldier_rifle_elite
+		Weapon: schwarzermond_lunarsoldier_rifle_elite_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: rank-elite && !schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens
 	Armament@PRIMARY_UP:
-		Weapon: schwarzermond_lunarsoldier_rifle_yellow
+		Weapon: schwarzermond_lunarsoldier_rifle_yellow_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: !rank-elite && schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens
 	Armament@ELITE_UP:
-		Weapon: schwarzermond_lunarsoldier_rifle_yellow_elite
+		Weapon: schwarzermond_lunarsoldier_rifle_yellow_elite_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: rank-elite && schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens
 	Armament@PRIMARY_AMP:
-		Weapon: schwarzermond_lunarsoldier_rifle_amplified
+		Weapon: schwarzermond_lunarsoldier_rifle_amplified_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: !rank-elite && schwarzermond_upgrade_amplifiedlens
 	Armament@ELITE_AMP:
-		Weapon: schwarzermond_lunarsoldier_rifle_amplified_elite
+		Weapon: schwarzermond_lunarsoldier_rifle_amplified_elite_patrol
 		LocalOffset: 500,0,400
 		RequiresCondition: rank-elite && schwarzermond_upgrade_amplifiedlens
 	Armament@GARRISONED:

@@ -263,7 +263,7 @@ tkm_technicaltank:
 		TurnSpeed: 22
 		Offset: -160,0,400
 	Armament@cannon:
-		Weapon: tkmltgun
+		Weapon: TechnicalTankFieldCannon
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 768,85,90, 768,-85,90
@@ -328,7 +328,7 @@ tkm_quadtruck:
 		TurnSpeed: 18
 		Offset: -350,0,250
 	Armament@AG:
-		Weapon: TKMQuadCannonAG
+		Weapon: BerezkaQuadGround
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle
@@ -379,7 +379,7 @@ tkm_zaza:
 		TurnSpeed: 15
 		Offset: -160,0,500
 	Armament@AG:
-		Weapon: TKMZazaCannonAG
+		Weapon: TitanZazaGround
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle
@@ -437,7 +437,7 @@ tkm_stryker:
 		TurnSpeed: 21
 		Offset: -350,0,325
 	Armament:
-		Weapon: tkmstrykermg
+		Weapon: NatoStrykerGun
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 	Armament@missile:

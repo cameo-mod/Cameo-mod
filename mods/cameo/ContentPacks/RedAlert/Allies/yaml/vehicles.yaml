@@ -326,7 +326,7 @@ ra1_allies_ranger:
 		TurnSpeed: 35
 		Offset: 0,0,128
 	Armament:
-		Weapon: ra1_allies_ranger_machinegun
+		Weapon: AlliedRangerPatrol
 		MuzzleSequence: muzzle
 		LocalOffset: 128,0,43
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
@@ -345,7 +345,7 @@ ra1_allies_ranger:
 	Armament@Cryo:
 		MuzzleSequence: muzzle
 		LocalOffset: 128,0,43
-		Weapon: ra1_allies_ranger_machinegun_cryo
+		Weapon: AlliedRangerPatrolCryo
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 ra1_allies_minelayer:
 	Inherits: ^Tank

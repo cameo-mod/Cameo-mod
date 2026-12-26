@@ -206,37 +206,37 @@ latinsyndicate_raiderbuggy:
 	Turreted:
 		TurnSpeed: 23
 	Armament:
-		Weapon: LatinBuggyMG
+		Weapon: PatrolLatinBuggyMG
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Elite:
-		Weapon: LatinBuggyMG_elite
+		Weapon: PatrolLatinBuggyMG_elite
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Gatling:
-		Weapon: LatinBuggyChaingun
+		Weapon: PatrolLatinBuggyChaingun
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite && latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@GatlingElite:
-		Weapon: LatinBuggyChaingun_elite
+		Weapon: PatrolLatinBuggyChaingun_elite
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite && latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Rocket:
-		Weapon: LatinBuggyRocket
+		Weapon: PatrolLatinBuggyRocket
 		LocalOffset: 500,-100,300, 500,100,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite
 	Armament@RocketElite:
-		Weapon: LatinBuggyRocket_elite
+		Weapon: PatrolLatinBuggyRocket_elite
 		LocalOffset: 500,100,300, 500,-100,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect

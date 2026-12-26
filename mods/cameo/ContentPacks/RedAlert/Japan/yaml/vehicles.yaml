@@ -135,14 +135,14 @@ japan_igomediumtank:
 		Offset: 64,0,0
 		TurnSpeed: 18
 	Armament:
-		Weapon: Type89Cannon
+		Weapon: Type89FieldCannon
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 720,0,240
 		MuzzleSequence: muzzle
 		RequiresCondition: !japan_upgrade_advancedplasmaweapons
 	Armament@Upgrade:
-		Weapon: Type89PlasmaCannon
+		Weapon: Type89FieldPlasma
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 720,0,320

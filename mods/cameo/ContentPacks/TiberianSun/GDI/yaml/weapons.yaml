@@ -2680,3 +2680,118 @@ TSWolverineFieldSonic:
 		InvalidTargets: Water, Air, Structure, Vehicle
 		Versus:
 			Flak: 214
+
+
+^RiotFieldShotgunEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 24000
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 98
+		BLAST: 40
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 147
+		Wood: 181
+		Scout: 172
+		ShipLight: 164
+		Light: 148
+		Medium: 147
+		AntiAirVehicle: 147
+		CyborgLight: 146
+		None: 145
+		AntiAirShip: 140
+		Heavy: 122
+		SubmarineLight: 120
+		ShipMedium: 119
+		ShipHeavy: 119
+		Steel: 116
+		CyborgMedium: 114
+		AntiAirInfantry: 113
+		AntiAirBuilding: 106
+		SubmarineHeavy: 105
+		Fighter: 104
+		ShipSuperheavy: 103
+		CyborgHeavy: 98
+		FlyingInfantry: 97
+		Concrete: 96
+		Superheavy: 92
+		Flak: 88
+		CyborgHeroic: 79
+		Plate: 78
+		Bomber: 75
+		Heroic: 67
+		Helicopter: 60
+		Spaceship: 34
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 20
+		Wood: 19
+		Light: 18
+		ShipLight: 18
+		Steel: 17
+		AntiAirVehicle: 17
+		Medium: 16
+		AntiAirBuilding: 16
+		AntiAirShip: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipMedium: 15
+		ShipHeavy: 15
+		ShipSuperheavy: 15
+		Heavy: 14
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+		Superheavy: 13
+		CyborgMedium: 13
+		None: 12
+		CyborgHeavy: 12
+		Flak: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirInfantry: 11
+		Plate: 10
+		Heroic: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+RiotFieldShotgun:
+	Inherits: TSShotgun
+	Range: 4500
+	Warhead@CannonHE_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^RiotFieldShotgunEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RiotFieldShotgunEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RiotFieldShotgunEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Scout: 96
+			Light: 88
+			Medium: 80
+			Heavy: 70
+			Superheavy: 60
+	Warhead@Foot: AreaDamage
+		Inherits: ^RiotFieldShotgunEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 168
+			None: 162
+		Spread: 380

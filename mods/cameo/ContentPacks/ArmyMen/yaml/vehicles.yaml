@@ -291,7 +291,7 @@ army_lunar_buggy:
 	Tooltip:
 		Name: Lunar Buggy
 	Valued:
-		Cost: 1000
+		Cost: 800
 	Buildable:
 		BuildPaletteOrder: 30
 		Prerequisites: ~army_garage

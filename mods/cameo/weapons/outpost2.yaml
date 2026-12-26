@@ -5781,3 +5781,110 @@ supernova_missile_super:
 		Intensity: 5
 		Multiplier: 1,1
 	Inherits@fx: ^op2_outpost2_supernova_missile_super
+
+
+^PlymouthScoutPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+PlymouthScoutPatrol:
+	Inherits: plymouthMachineGun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Heavy: 18
+			Medium: 24
+			Superheavy: 12

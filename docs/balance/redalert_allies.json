@@ -5349,6 +5349,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
@@ -5359,14 +5387,12 @@
       "requires": "!ra1_allies_upgrade_cryomissiles",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "ra1_allies_ranger_machinegun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "ra1_allies_ranger_machinegun",
+      "weapon": "AlliedRangerPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -5379,6 +5405,34 @@
         "spread": "30",
         "tag": "BulletCryo_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 48, 0",
+        "spread": "30",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 48, 0",
+        "spread": "30",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 48, 0",
+        "spread": "30",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3137",
+        "falloff": "100, 48, 0",
+        "spread": "30",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",
@@ -5389,14 +5443,12 @@
       "requires": "ra1_allies_upgrade_cryomissiles",
       "slot": "Armament@Cryo",
       "versus_templates": [
-       "^Warhead_BulletCryo_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Cryo"
+       "ra1_allies_ranger_machinegun_cryo"
       ],
       "warheads": [
        "^Warhead_BulletCryo_Light"
       ],
-      "weapon": "ra1_allies_ranger_machinegun_cryo",
+      "weapon": "AlliedRangerPatrolCryo",
       "weapon_class_source": "template"
      }
     ],

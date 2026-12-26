@@ -208,7 +208,7 @@ ts_gdi_riottrooper:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 700
+		Cost: 525
 	Tooltip:
 		Name: Riot Trooper
 	UpdatesPlayerStatistics:
@@ -225,7 +225,7 @@ ts_gdi_riottrooper:
 	ChangesHealth@SelfHealing:
 		Step: 54
 	Armament@PRIMARY:
-		Weapon: TSShotgun
+		Weapon: RiotFieldShotgun
 		LocalOffset: 0,0,427
 	Armament@GARRISONED:
 		Name: garrisoned

@@ -10802,3 +10802,245 @@ MilitiaEliteFieldShotgun:
 		Versus:
 			Scout: 24
 			Light: 20
+
+
+^AsianMaidenBowFieldEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 59
+	Damage: 13888
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 102
+		COMPOSITE: 35
+		BLAST: 72
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 107
+		None: 200
+		Flak: 169
+		Plate: 137
+		Fighter: 130
+		Bomber: 103
+		Scout: 93
+		Light: 87
+		Wood: 86
+		Helicopter: 85
+		Medium: 81
+		Steel: 76
+		Spaceship: 75
+		Heavy: 74
+		Superheavy: 69
+		Concrete: 66
+		Heroic: 64
+		CyborgLight: 132
+		CyborgMedium: 117
+		CyborgHeavy: 101
+		CyborgHeroic: 66
+		AntiAirInfantry: 184
+		AntiAirVehicle: 84
+		AntiAirBuilding: 71
+		ShipLight: 86
+		ShipMedium: 73
+		ShipHeavy: 75
+		ShipSuperheavy: 72
+		AntiAirShip: 79
+		FlyingInfantry: 110
+		SubmarineLight: 73
+		SubmarineHeavy: 72
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		Plate: 14
+		Heroic: 13
+		Fighter: 12
+		Bomber: 11
+		Helicopter: 10
+		Spaceship: 9
+		Scout: 8
+		Light: 7
+		Medium: 6
+		Heavy: 5
+		Superheavy: 4
+		Wood: 3
+		Steel: 2
+		Concrete: 1
+		CyborgLight: 11
+		CyborgMedium: 9
+		CyborgHeavy: 8
+		CyborgHeroic: 7
+		AntiAirInfantry: 15
+		AntiAirVehicle: 6
+		AntiAirBuilding: 1
+		ShipLight: 5
+		ShipMedium: 2
+		ShipHeavy: 3
+		ShipSuperheavy: 3
+		AntiAirShip: 3
+		FlyingInfantry: 11
+		SubmarineLight: 3
+		SubmarineHeavy: 3
+	ValidRelationships: Enemy
+
+AsianMaidenBowField:
+	Inherits: AsianMaidenBow
+	Warhead@Arrow_Light_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AsianMaidenBowFieldEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AsianMaidenBowFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^AsianMaidenBowFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			None: 119
+			Flak: 106
+			Plate: 95
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AsianMaidenBowFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 171
+			Light: 183
+			Medium: 174
+			Heavy: 170
+			Superheavy: 139
+
+
+^AsianMaidenBow_eliteFieldEnemyHit:
+	Damage: 13888
+	PercentageScale: 0
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 59
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 102
+		COMPOSITE: 35
+		BLAST: 72
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 107
+		None: 200
+		Flak: 169
+		Plate: 137
+		Fighter: 130
+		Bomber: 103
+		Scout: 93
+		Light: 87
+		Wood: 86
+		Helicopter: 85
+		Medium: 81
+		Steel: 76
+		Spaceship: 75
+		Heavy: 74
+		Superheavy: 69
+		Concrete: 66
+		Heroic: 64
+		FlyingInfantry: 110
+		CyborgLight: 132
+		CyborgMedium: 117
+		CyborgHeavy: 101
+		CyborgHeroic: 66
+		AntiAirInfantry: 184
+		AntiAirVehicle: 84
+		AntiAirBuilding: 71
+		ShipLight: 86
+		ShipMedium: 73
+		ShipHeavy: 75
+		ShipSuperheavy: 72
+		AntiAirShip: 79
+		SubmarineLight: 73
+		SubmarineHeavy: 72
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		Plate: 14
+		Heroic: 13
+		Fighter: 12
+		Bomber: 11
+		Helicopter: 10
+		Spaceship: 9
+		Scout: 8
+		Light: 7
+		Medium: 6
+		Heavy: 5
+		Superheavy: 4
+		Wood: 3
+		Steel: 2
+		Concrete: 1
+		FlyingInfantry: 11
+		CyborgLight: 11
+		CyborgMedium: 9
+		CyborgHeavy: 8
+		CyborgHeroic: 7
+		AntiAirInfantry: 15
+		AntiAirVehicle: 6
+		AntiAirBuilding: 1
+		ShipLight: 5
+		ShipMedium: 2
+		ShipHeavy: 3
+		ShipSuperheavy: 3
+		AntiAirShip: 3
+		SubmarineLight: 3
+		SubmarineHeavy: 3
+	ValidRelationships: Enemy
+
+AsianMaidenBow_eliteField:
+	Inherits: AsianMaidenBow_elite
+	Warhead@Arrow_Light_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AsianMaidenBow_eliteFieldEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AsianMaidenBow_eliteFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^AsianMaidenBow_eliteFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			None: 119
+			Flak: 106
+			Plate: 95
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AsianMaidenBow_eliteFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 171
+			Light: 183
+			Medium: 174
+			Heavy: 170
+			Superheavy: 139
+
+
+AsianCrocBiteContact:
+	Inherits: AsianCrocBite
+	Warhead@Melee_Medium:
+		Versus:
+			Flak: 232
+			None: 235
+
+
+AsianCrocBite_eliteContact:
+	Inherits: AsianCrocBite_elite
+	Warhead@Melee_Medium:
+		Versus:
+			Flak: 232
+			None: 235

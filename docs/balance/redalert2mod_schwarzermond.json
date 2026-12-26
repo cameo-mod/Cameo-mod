@@ -3275,6 +3275,34 @@
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
@@ -3285,19 +3313,14 @@
       "requires": "!rank-elite && !schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light",
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^Effect_AlliedTigerCannon",
-       "^Effect_Flame_Heavy"
+       "schwarzermond_lunarsoldier_rifle",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle",
+      "weapon": "schwarzermond_lunarsoldier_rifle_patrol",
       "weapon_class_source": "template"
      },
      {
@@ -3316,6 +3339,34 @@
         "falloff": "100, 0",
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
         "type": "AreaDamage"
        }
       ],
@@ -3327,13 +3378,14 @@
       "requires": "rank-elite && !schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "schwarzermond_lunarsoldier_rifle"
+       "schwarzermond_lunarsoldier_rifle_elite",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle_elite",
+      "weapon": "schwarzermond_lunarsoldier_rifle_elite_patrol",
       "weapon_class_source": "template"
      },
      {
@@ -3353,6 +3405,34 @@
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
@@ -3363,13 +3443,14 @@
       "requires": "!rank-elite && schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@PRIMARY_UP",
       "versus_templates": [
-       "schwarzermond_lunarsoldier_rifle"
+       "schwarzermond_lunarsoldier_rifle_yellow",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle_yellow",
+      "weapon": "schwarzermond_lunarsoldier_rifle_yellow_patrol",
       "weapon_class_source": "template"
      },
      {
@@ -3389,6 +3470,34 @@
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
@@ -3399,13 +3508,14 @@
       "requires": "rank-elite && schwarzermond_upgrade_crystallens && !schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@ELITE_UP",
       "versus_templates": [
-       "schwarzermond_lunarsoldier_rifle_elite"
+       "schwarzermond_lunarsoldier_rifle_yellow_elite",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle_yellow_elite",
+      "weapon": "schwarzermond_lunarsoldier_rifle_yellow_elite_patrol",
       "weapon_class_source": "template"
      },
      {
@@ -3425,6 +3535,34 @@
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
@@ -3435,13 +3573,14 @@
       "requires": "!rank-elite && schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@PRIMARY_AMP",
       "versus_templates": [
-       "schwarzermond_lunarsoldier_rifle"
+       "schwarzermond_lunarsoldier_rifle_amplified",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle_amplified",
+      "weapon": "schwarzermond_lunarsoldier_rifle_amplified_patrol",
       "weapon_class_source": "template"
      },
      {
@@ -3461,6 +3600,34 @@
         "spread": "64",
         "tag": "Laser_Heavy_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
@@ -3471,13 +3638,14 @@
       "requires": "rank-elite && schwarzermond_upgrade_amplifiedlens",
       "slot": "Armament@ELITE_AMP",
       "versus_templates": [
-       "schwarzermond_lunarsoldier_rifle_elite"
+       "schwarzermond_lunarsoldier_rifle_amplified_elite",
+       "^LunarFieldTargets"
       ],
       "warheads": [
        "^Warhead_Bullet_Light",
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "schwarzermond_lunarsoldier_rifle_amplified_elite",
+      "weapon": "schwarzermond_lunarsoldier_rifle_amplified_elite_patrol",
       "weapon_class_source": "template"
      },
      {

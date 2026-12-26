@@ -261,7 +261,7 @@ td_nod_buggy:
 		TurnSpeed: 40
 		Offset: -43,0,128
 	Armament:
-		Weapon: td_nod_buggy_machinegun
+		Weapon: td_nod_buggy_machinegun_escort
 		LocalOffset: 171,0,43
 		MuzzleSequence: muzzle
 	Armament@Upgrade:

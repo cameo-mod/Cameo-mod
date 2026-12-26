@@ -230,7 +230,7 @@ japan_samurai:
 	ChangesHealth@SelfHealing:
 		Step: 35
 	Armament@PRIMARY:
-		Weapon: SamuraiBlade
+		Weapon: SamuraiBladeContact
 		RequiresCondition: !japan_upgrade_advancedplasmaweapons
 	Armament@GARRISONED:
 		Name: garrisoned

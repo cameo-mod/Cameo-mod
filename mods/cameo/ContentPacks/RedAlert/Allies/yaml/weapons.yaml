@@ -4538,3 +4538,217 @@ AlliedFieldCryoRanger:
 		Versus:
 			Medium: 72
 			Heavy: 59
+
+
+^AlliedRangerPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 3137
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+AlliedRangerPatrol:
+	Inherits: ra1_allies_ranger_machinegun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 290
+			None: 290
+
+
+^AlliedRangerPatrolCryoEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 30
+	Damage: 3137
+	Falloff: 100, 48, 0
+	Versus:
+		HAZMAT: 79
+		COMPOSITE: 56
+		BLAST: 85
+		REFLECTOR: 60
+		ARMOR: 70
+		Shield: 161
+		None: 200
+		AntiAirInfantry: 177
+		Scout: 164
+		Flak: 157
+		CyborgLight: 157
+		Wood: 141
+		ShipLight: 132
+		Light: 123
+		Fighter: 121
+		FlyingInfantry: 120
+		Plate: 118
+		CyborgMedium: 116
+		AntiAirVehicle: 103
+		AntiAirShip: 100
+		Heroic: 97
+		CyborgHeavy: 95
+		Steel: 89
+		Medium: 86
+		ShipHeavy: 82
+		Bomber: 81
+		CyborgHeroic: 79
+		AntiAirBuilding: 78
+		Heavy: 76
+		ShipMedium: 76
+		SubmarineLight: 76
+		ShipSuperheavy: 75
+		SubmarineHeavy: 72
+		Concrete: 68
+		Helicopter: 67
+		Superheavy: 64
+		Spaceship: 58
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Temperature: -100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 12
+		Flak: 12
+		Plate: 12
+		AntiAirInfantry: 12
+		Heroic: 11
+		Scout: 10
+		CyborgLight: 10
+		Wood: 9
+		CyborgMedium: 9
+		Light: 8
+		Steel: 8
+		FlyingInfantry: 8
+		CyborgHeavy: 8
+		ShipLight: 8
+		Medium: 7
+		Concrete: 7
+		Fighter: 7
+		CyborgHeroic: 7
+		AntiAirVehicle: 7
+		AntiAirBuilding: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		AntiAirShip: 7
+		Heavy: 6
+		Bomber: 6
+		ShipSuperheavy: 6
+		SubmarineLight: 6
+		SubmarineHeavy: 6
+		Superheavy: 5
+		Helicopter: 5
+		Spaceship: 4
+	ValidRelationships: Enemy
+
+AlliedRangerPatrolCryo:
+	Inherits: ra1_allies_ranger_machinegun_cryo
+	Warhead@BulletCryo_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 280
+			None: 290

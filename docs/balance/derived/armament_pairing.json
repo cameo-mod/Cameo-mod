@@ -15,7 +15,7 @@
      "rate": 410.2564102564103,
      "role": "ground",
      "slot": "Armament@PRIMARY",
-     "weapon": "AsianCrocBite",
+     "weapon": "AsianCrocBiteContact",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 39.0
@@ -33,7 +33,7 @@
      "rate": 761.9047619047619,
      "role": "ground",
      "slot": "Armament@ELITE",
-     "weapon": "AsianCrocBite_elite",
+     "weapon": "AsianCrocBite_eliteContact",
      "weapon_burst": 2,
      "weapon_burst_delays": [
       3.0
@@ -47,7 +47,7 @@
    "sources": {
     "Mental Omega": {
      "cameo_unpaired": [
-      "AsianCrocBite"
+      "AsianCrocBiteContact"
      ],
      "kind": "ini",
      "pairs": [],
@@ -3818,17 +3818,17 @@
     {
      "baseline": true,
      "cycle": 52.0,
-     "damage_per_cycle": 10000.0,
-     "damage_per_shot": 10000.0,
+     "damage_per_cycle": 50000.0,
+     "damage_per_shot": 50000.0,
      "gate": null,
-     "note": "CannonHE_Medium",
+     "note": "CannonHE_Medium,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 5243.0,
      "range_unit": "wdist",
      "range_wdist": 5243.0,
-     "rate": 192.30769230769232,
+     "rate": 961.5384615384615,
      "role": "ground",
      "slot": "Armament",
-     "weapon": "Type89Cannon",
+     "weapon": "Type89FieldCannon",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 52.0
@@ -3836,17 +3836,17 @@
     {
      "baseline": false,
      "cycle": 52.0,
-     "damage_per_cycle": 15007.0,
-     "damage_per_shot": 15007.0,
+     "damage_per_cycle": 75007.0,
+     "damage_per_shot": 75007.0,
      "gate": null,
-     "note": "CannonHE_Medium_Percentage,HeavyCannonPercentage,Plasma_Medium_Flat,TankDestroyerCannonPercentage,TeslaWeaponPercentage",
+     "note": "CannonHE_Medium_Percentage,Foot,HeavyCannonPercentage,OtherGround,OtherTargets,Plasma_Medium_Flat,TankDestroyerCannonPercentage,TeslaWeaponPercentage,Vehicles",
      "range": 5243.0,
      "range_unit": "wdist",
      "range_wdist": 5243.0,
-     "rate": 288.59615384615387,
+     "rate": 1442.4423076923076,
      "role": "ground",
      "slot": "Armament@Upgrade",
-     "weapon": "Type89PlasmaCannon",
+     "weapon": "Type89FieldPlasma",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 52.0
@@ -3858,7 +3858,7 @@
    "sources": {
     "Mental Omega": {
      "cameo_unpaired": [
-      "Type89Cannon"
+      "Type89FieldCannon"
      ],
      "kind": "ini",
      "pairs": [],
@@ -3868,7 +3868,7 @@
     },
     "RA2 Reborn": {
      "cameo_unpaired": [
-      "Type89Cannon"
+      "Type89FieldCannon"
      ],
      "kind": "ini",
      "pairs": [],
@@ -5290,17 +5290,17 @@
     {
      "baseline": true,
      "cycle": 55.0,
-     "damage_per_cycle": 40000.0,
-     "damage_per_shot": 8000.0,
+     "damage_per_cycle": 200000.0,
+     "damage_per_shot": 40000.0,
      "gate": null,
-     "note": "Bullet_Medium_Flat",
+     "note": "Bullet_Medium_Flat,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 6000.0,
      "range_unit": "wdist",
      "range_wdist": 6000.0,
-     "rate": 727.2727272727273,
+     "rate": 3636.3636363636365,
      "role": "both",
      "slot": "Armament",
-     "weapon": "LatinBuggyMG",
+     "weapon": "PatrolLatinBuggyMG",
      "weapon_burst": 5,
      "weapon_burst_delays": [
       5.0
@@ -5310,17 +5310,17 @@
     {
      "baseline": false,
      "cycle": 62.0,
-     "damage_per_cycle": 80000.0,
-     "damage_per_shot": 8000.0,
+     "damage_per_cycle": 400000.0,
+     "damage_per_shot": 40000.0,
      "gate": null,
-     "note": "Bullet_Medium_Flat",
+     "note": "Bullet_Medium_Flat,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 7000.0,
      "range_unit": "wdist",
      "range_wdist": 7000.0,
-     "rate": 1290.3225806451612,
+     "rate": 6451.612903225807,
      "role": "both",
      "slot": "Armament@Elite",
-     "weapon": "LatinBuggyMG_elite",
+     "weapon": "PatrolLatinBuggyMG_elite",
      "weapon_burst": 10,
      "weapon_burst_delays": [
       3.0
@@ -5330,17 +5330,17 @@
     {
      "baseline": false,
      "cycle": 11.0,
-     "damage_per_cycle": 8400.0,
-     "damage_per_shot": 8400.0,
+     "damage_per_cycle": 40400.0,
+     "damage_per_shot": 40400.0,
      "gate": null,
-     "note": "Bullet_Medium_Flat,CollapsedLatinBuggyChaingunBullet_LightPercentage,CollapsedLatinBuggyChaingunBullet_MediumPercentage,CollapsedLatinBuggyChaingunCannonAP_LightPercentage,CollapsedLatinBuggyChaingunFlak_MediumPercentage",
+     "note": "Bullet_Medium_Flat,CollapsedLatinBuggyChaingunBullet_LightPercentage,CollapsedLatinBuggyChaingunBullet_MediumPercentage,CollapsedLatinBuggyChaingunCannonAP_LightPercentage,CollapsedLatinBuggyChaingunFlak_MediumPercentage,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 6000.0,
      "range_unit": "wdist",
      "range_wdist": 6000.0,
-     "rate": 763.6363636363636,
+     "rate": 3672.7272727272725,
      "role": "both",
      "slot": "Armament@Gatling",
-     "weapon": "LatinBuggyChaingun",
+     "weapon": "PatrolLatinBuggyChaingun",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 11.0
@@ -5348,17 +5348,17 @@
     {
      "baseline": false,
      "cycle": 11.0,
-     "damage_per_cycle": 8400.0,
-     "damage_per_shot": 8400.0,
+     "damage_per_cycle": 40400.0,
+     "damage_per_shot": 40400.0,
      "gate": null,
-     "note": "Bullet_Medium_Flat,CollapsedLatinBuggyChaingunBullet_LightPercentage,CollapsedLatinBuggyChaingunBullet_MediumPercentage,CollapsedLatinBuggyChaingunCannonAP_LightPercentage,CollapsedLatinBuggyChaingunFlak_MediumPercentage",
+     "note": "Bullet_Medium_Flat,CollapsedLatinBuggyChaingunBullet_LightPercentage,CollapsedLatinBuggyChaingunBullet_MediumPercentage,CollapsedLatinBuggyChaingunCannonAP_LightPercentage,CollapsedLatinBuggyChaingunFlak_MediumPercentage,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 7000.0,
      "range_unit": "wdist",
      "range_wdist": 7000.0,
-     "rate": 763.6363636363636,
+     "rate": 3672.7272727272725,
      "role": "both",
      "slot": "Armament@GatlingElite",
-     "weapon": "LatinBuggyChaingun_elite",
+     "weapon": "PatrolLatinBuggyChaingun_elite",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 11.0
@@ -5366,17 +5366,17 @@
     {
      "baseline": true,
      "cycle": 55.0,
-     "damage_per_cycle": 42000.0,
-     "damage_per_shot": 42000.0,
+     "damage_per_cycle": 202000.0,
+     "damage_per_shot": 202000.0,
      "gate": null,
-     "note": "CollapsedLatinBuggyRocketConcussion_MediumPercentage,CollapsedLatinBuggyRocketDemolition_LightPercentage,CollapsedLatinBuggyRocketMissileAP_LightPercentage,CollapsedLatinBuggyRocketMissileAP_MediumPercentage,MissileAP_Medium_Flat",
+     "note": "CollapsedLatinBuggyRocketConcussion_MediumPercentage,CollapsedLatinBuggyRocketDemolition_LightPercentage,CollapsedLatinBuggyRocketMissileAP_LightPercentage,CollapsedLatinBuggyRocketMissileAP_MediumPercentage,Foot,MissileAP_Medium_Flat,OtherGround,OtherTargets,Vehicles",
      "range": 6000.0,
      "range_unit": "wdist",
      "range_wdist": 6000.0,
-     "rate": 763.6363636363636,
+     "rate": 3672.7272727272725,
      "role": "both",
      "slot": "Armament@Rocket",
-     "weapon": "LatinBuggyRocket",
+     "weapon": "PatrolLatinBuggyRocket",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 55.0
@@ -5384,17 +5384,17 @@
     {
      "baseline": false,
      "cycle": 58.0,
-     "damage_per_cycle": 84000.0,
-     "damage_per_shot": 42000.0,
+     "damage_per_cycle": 404000.0,
+     "damage_per_shot": 202000.0,
      "gate": null,
-     "note": "CollapsedLatinBuggyRocketConcussion_MediumPercentage,CollapsedLatinBuggyRocketDemolition_LightPercentage,CollapsedLatinBuggyRocketMissileAP_LightPercentage,CollapsedLatinBuggyRocketMissileAP_MediumPercentage,MissileAP_Medium_Flat",
+     "note": "CollapsedLatinBuggyRocketConcussion_MediumPercentage,CollapsedLatinBuggyRocketDemolition_LightPercentage,CollapsedLatinBuggyRocketMissileAP_LightPercentage,CollapsedLatinBuggyRocketMissileAP_MediumPercentage,Foot,MissileAP_Medium_Flat,OtherGround,OtherTargets,Vehicles",
      "range": 7000.0,
      "range_unit": "wdist",
      "range_wdist": 7000.0,
-     "rate": 1448.2758620689656,
+     "rate": 6965.517241379311,
      "role": "both",
      "slot": "Armament@RocketElite",
-     "weapon": "LatinBuggyRocket_elite",
+     "weapon": "PatrolLatinBuggyRocket_elite",
      "weapon_burst": 2,
      "weapon_burst_delays": [
       3.0
@@ -5412,8 +5412,8 @@
     },
     "RA2 Reborn": {
      "cameo_unpaired": [
-      "LatinBuggyRocket",
-      "LatinBuggyMG"
+      "PatrolLatinBuggyRocket",
+      "PatrolLatinBuggyMG"
      ],
      "kind": "ini",
      "pairs": [],
@@ -9313,17 +9313,17 @@
     {
      "baseline": true,
      "cycle": 25.0,
-     "damage_per_cycle": 12548.0,
-     "damage_per_shot": 3137.0,
+     "damage_per_cycle": 62740.0,
+     "damage_per_shot": 15685.0,
      "gate": null,
-     "note": "Bullet_Light",
+     "note": "Bullet_Light,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 4252.0,
      "range_unit": "wdist",
      "range_wdist": 4252.0,
-     "rate": 501.92,
+     "rate": 2509.6,
      "role": "both",
      "slot": "Armament",
-     "weapon": "ra1_allies_ranger_machinegun",
+     "weapon": "AlliedRangerPatrol",
      "weapon_burst": 4,
      "weapon_burst_delays": [
       5.0
@@ -9333,17 +9333,17 @@
     {
      "baseline": false,
      "cycle": 25.0,
-     "damage_per_cycle": 12548.0,
-     "damage_per_shot": 3137.0,
+     "damage_per_cycle": 62740.0,
+     "damage_per_shot": 15685.0,
      "gate": null,
-     "note": "BulletCryo_Light",
+     "note": "BulletCryo_Light,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 4252.0,
      "range_unit": "wdist",
      "range_wdist": 4252.0,
-     "rate": 501.92,
+     "rate": 2509.6,
      "role": "both",
      "slot": "Armament@Cryo",
-     "weapon": "ra1_allies_ranger_machinegun_cryo",
+     "weapon": "AlliedRangerPatrolCryo",
      "weapon_burst": 4,
      "weapon_burst_delays": [
       5.0
@@ -9362,16 +9362,16 @@
       {
        "cameo": {
         "cycle": 25.0,
-        "damage_per_cycle": 12548.0,
-        "damage_per_shot": 3137.0,
+        "damage_per_cycle": 62740.0,
+        "damage_per_shot": 15685.0,
         "gate": null,
         "range": 4252.0,
         "range_unit": "wdist",
         "range_wdist": 4252.0,
-        "rate": 501.92,
+        "rate": 2509.6,
         "role": "both",
         "slot": "Armament",
-        "weapon": "ra1_allies_ranger_machinegun",
+        "weapon": "AlliedRangerPatrol",
         "weapon_burst": 4,
         "weapon_burst_delays": [
          5.0
@@ -9411,16 +9411,16 @@
       {
        "cameo": {
         "cycle": 25.0,
-        "damage_per_cycle": 12548.0,
-        "damage_per_shot": 3137.0,
+        "damage_per_cycle": 62740.0,
+        "damage_per_shot": 15685.0,
         "gate": null,
         "range": 4252.0,
         "range_unit": "wdist",
         "range_wdist": 4252.0,
-        "rate": 501.92,
+        "rate": 2509.6,
         "role": "both",
         "slot": "Armament",
-        "weapon": "ra1_allies_ranger_machinegun",
+        "weapon": "AlliedRangerPatrol",
         "weapon_burst": 4,
         "weapon_burst_delays": [
          5.0
@@ -9458,16 +9458,16 @@
       {
        "cameo": {
         "cycle": 25.0,
-        "damage_per_cycle": 12548.0,
-        "damage_per_shot": 3137.0,
+        "damage_per_cycle": 62740.0,
+        "damage_per_shot": 15685.0,
         "gate": null,
         "range": 4252.0,
         "range_unit": "wdist",
         "range_wdist": 4252.0,
-        "rate": 501.92,
+        "rate": 2509.6,
         "role": "both",
         "slot": "Armament",
-        "weapon": "ra1_allies_ranger_machinegun",
+        "weapon": "AlliedRangerPatrol",
         "weapon_burst": 4,
         "weapon_burst_delays": [
          5.0
@@ -28689,17 +28689,17 @@
     {
      "baseline": true,
      "cycle": 21.0,
-     "damage_per_cycle": 14094.0,
-     "damage_per_shot": 4698.0,
+     "damage_per_cycle": 70470.0,
+     "damage_per_shot": 23490.0,
      "gate": null,
-     "note": "Bullet_Light",
+     "note": "Bullet_Light,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 4321.0,
      "range_unit": "wdist",
      "range_wdist": 4321.0,
-     "rate": 671.1428571428571,
+     "rate": 3355.714285714286,
      "role": "both",
      "slot": "Armament",
-     "weapon": "td_gdi_humvee_machinegun",
+     "weapon": "td_gdi_humvee_machinegun_escort",
      "weapon_burst": 3,
      "weapon_burst_delays": [
       6.0
@@ -28709,17 +28709,17 @@
     {
      "baseline": false,
      "cycle": 21.0,
-     "damage_per_cycle": 14094.0,
-     "damage_per_shot": 4698.0,
+     "damage_per_cycle": 70470.0,
+     "damage_per_shot": 23490.0,
      "gate": null,
-     "note": "Bullet_Medium",
+     "note": "Bullet_Medium,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 4321.0,
      "range_unit": "wdist",
      "range_wdist": 4321.0,
-     "rate": 671.1428571428571,
+     "rate": 3355.714285714286,
      "role": "both",
      "slot": "Armament@Upgrade",
-     "weapon": "td_gdi_humvee_machinegun_ap",
+     "weapon": "td_gdi_humvee_machinegun_ap_escort",
      "weapon_burst": 3,
      "weapon_burst_delays": [
       6.0
@@ -28738,16 +28738,16 @@
       {
        "cameo": {
         "cycle": 21.0,
-        "damage_per_cycle": 14094.0,
-        "damage_per_shot": 4698.0,
+        "damage_per_cycle": 70470.0,
+        "damage_per_shot": 23490.0,
         "gate": null,
         "range": 4321.0,
         "range_unit": "wdist",
         "range_wdist": 4321.0,
-        "rate": 671.1428571428571,
+        "rate": 3355.714285714286,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_gdi_humvee_machinegun",
+        "weapon": "td_gdi_humvee_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          6.0
@@ -28787,16 +28787,16 @@
       {
        "cameo": {
         "cycle": 21.0,
-        "damage_per_cycle": 14094.0,
-        "damage_per_shot": 4698.0,
+        "damage_per_cycle": 70470.0,
+        "damage_per_shot": 23490.0,
         "gate": null,
         "range": 4321.0,
         "range_unit": "wdist",
         "range_wdist": 4321.0,
-        "rate": 671.1428571428571,
+        "rate": 3355.714285714286,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_gdi_humvee_machinegun",
+        "weapon": "td_gdi_humvee_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          6.0
@@ -28834,16 +28834,16 @@
       {
        "cameo": {
         "cycle": 21.0,
-        "damage_per_cycle": 14094.0,
-        "damage_per_shot": 4698.0,
+        "damage_per_cycle": 70470.0,
+        "damage_per_shot": 23490.0,
         "gate": null,
         "range": 4321.0,
         "range_unit": "wdist",
         "range_wdist": 4321.0,
-        "rate": 671.1428571428571,
+        "rate": 3355.714285714286,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_gdi_humvee_machinegun",
+        "weapon": "td_gdi_humvee_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          6.0
@@ -31421,17 +31421,17 @@
     {
      "baseline": true,
      "cycle": 20.0,
-     "damage_per_cycle": 11688.0,
-     "damage_per_shot": 3896.0,
+     "damage_per_cycle": 58440.0,
+     "damage_per_shot": 19480.0,
      "gate": null,
-     "note": "Bullet_Light",
+     "note": "Bullet_Light,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 4263.0,
      "range_unit": "wdist",
      "range_wdist": 4263.0,
-     "rate": 584.4,
+     "rate": 2922.0,
      "role": "both",
      "slot": "Armament",
-     "weapon": "td_nod_buggy_machinegun",
+     "weapon": "td_nod_buggy_machinegun_escort",
      "weapon_burst": 3,
      "weapon_burst_delays": [
       5.0
@@ -31470,16 +31470,16 @@
       {
        "cameo": {
         "cycle": 20.0,
-        "damage_per_cycle": 11688.0,
-        "damage_per_shot": 3896.0,
+        "damage_per_cycle": 58440.0,
+        "damage_per_shot": 19480.0,
         "gate": null,
         "range": 4263.0,
         "range_unit": "wdist",
         "range_wdist": 4263.0,
-        "rate": 584.4,
+        "rate": 2922.0,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_nod_buggy_machinegun",
+        "weapon": "td_nod_buggy_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          5.0
@@ -31519,16 +31519,16 @@
       {
        "cameo": {
         "cycle": 20.0,
-        "damage_per_cycle": 11688.0,
-        "damage_per_shot": 3896.0,
+        "damage_per_cycle": 58440.0,
+        "damage_per_shot": 19480.0,
         "gate": null,
         "range": 4263.0,
         "range_unit": "wdist",
         "range_wdist": 4263.0,
-        "rate": 584.4,
+        "rate": 2922.0,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_nod_buggy_machinegun",
+        "weapon": "td_nod_buggy_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          5.0
@@ -31566,16 +31566,16 @@
       {
        "cameo": {
         "cycle": 20.0,
-        "damage_per_cycle": 11688.0,
-        "damage_per_shot": 3896.0,
+        "damage_per_cycle": 58440.0,
+        "damage_per_shot": 19480.0,
         "gate": null,
         "range": 4263.0,
         "range_unit": "wdist",
         "range_wdist": 4263.0,
-        "rate": 584.4,
+        "rate": 2922.0,
         "role": "both",
         "slot": "Armament",
-        "weapon": "td_nod_buggy_machinegun",
+        "weapon": "td_nod_buggy_machinegun_escort",
         "weapon_burst": 3,
         "weapon_burst_delays": [
          5.0
@@ -34762,17 +34762,17 @@
     {
      "baseline": true,
      "cycle": 10.0,
-     "damage_per_cycle": 4000.0,
-     "damage_per_shot": 4000.0,
+     "damage_per_cycle": 20000.0,
+     "damage_per_shot": 20000.0,
      "gate": null,
-     "note": "Flak_Medium_Flat",
+     "note": "Flak_Medium_Flat,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 5253.0,
      "range_unit": "wdist",
      "range_wdist": 5253.0,
-     "rate": 400.0,
+     "rate": 2000.0,
      "role": "both",
      "slot": "Armament@AG",
-     "weapon": "TKMQuadCannonAG",
+     "weapon": "BerezkaQuadGround",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 10.0
@@ -34802,8 +34802,8 @@
    "sources": {
     "Rise of the East": {
      "cameo_unpaired": [
-      "TKMQuadCannonAA",
-      "TKMQuadCannonAG"
+      "BerezkaQuadGround",
+      "TKMQuadCannonAA"
      ],
      "kind": "ini",
      "pairs": [],
@@ -34857,17 +34857,17 @@
     {
      "baseline": true,
      "cycle": 5.0,
-     "damage_per_cycle": 2000.0,
-     "damage_per_shot": 2000.0,
+     "damage_per_cycle": 10000.0,
+     "damage_per_shot": 10000.0,
      "gate": null,
-     "note": "Bullet_Medium",
+     "note": "Bullet_Medium,Foot,OtherGround,OtherTargets,Vehicles",
      "range": 7880.0,
      "range_unit": "wdist",
      "range_wdist": 7880.0,
-     "rate": 400.0,
+     "rate": 2000.0,
      "role": "both",
      "slot": "Armament",
-     "weapon": "tkmstrykermg",
+     "weapon": "NatoStrykerGun",
      "weapon_burst": 1,
      "weapon_burst_delays": [],
      "weapon_reload": 5.0
@@ -34916,7 +34916,7 @@
     "Mental Omega": {
      "cameo_unpaired": [
       "tkmstrykerrockets",
-      "tkmstrykermg"
+      "NatoStrykerGun"
      ],
      "kind": "ini",
      "pairs": [],
@@ -34927,7 +34927,7 @@
     "Rise of the East": {
      "cameo_unpaired": [
       "tkmstrykerrockets",
-      "tkmstrykermg"
+      "NatoStrykerGun"
      ],
      "kind": "ini",
      "pairs": [],
@@ -41417,15 +41417,15 @@
   "docs/balance/redalert2_allies.json": "0f2018150723a0f1cc14bf34142a1c01e12aca0cd85cc3cd24a4786b840664c5",
   "docs/balance/redalert2_soviets.json": "b6a74f3b68702e40d56a33bafa9346404aedfa5cd30780b840995f9bf2e99124",
   "docs/balance/redalert2_yuri.json": "f93294dc32cf2897622553b71723e07356eae852465f70aa2e8007bdb559be56",
-  "docs/balance/redalert2mod_asianalliance.json": "e6693303e66379cd223836f4a24d02fd67d9ff8d1bcd254d55417b87246374d8",
+  "docs/balance/redalert2mod_asianalliance.json": "9db34e2f0328dc9932ab5dbee56bd11ac139eb700405bd681d29f814ecdb311f",
   "docs/balance/redalert2mod_consortium.json": "f3ceac8665deebf8227fce83a7e76ca97fde73a3d0d65e72967c211e94b6a6c8",
   "docs/balance/redalert2mod_futuretech.json": "6129d0d38b0ef1ef45685154590f88a4df266cc6f2e13b79cb8fb3a395508e00",
   "docs/balance/redalert2mod_naxis.json": "a862d85fa819f3e6559163318d6c8fd58205c3a26a917ffa51529a41014ffc23",
-  "docs/balance/redalert2mod_schwarzermond.json": "24c6d596223d7d149c23cf175a5eb13e7362f22f1670e68484030c4040fd0a05",
-  "docs/balance/redalert2mod_syndicate.json": "ee1408ae4e48c88ebdbbf4691787db70c60bde4b0f0b169a2faa61ba1acc2339",
-  "docs/balance/redalert2mod_tkm.json": "313fd68392a4d5613a2b5d58b68a56cb597eefadfb22bf894fd538429d84269d",
-  "docs/balance/redalert_allies.json": "02ee61af4e3e98574a669fb3ac88acecc5c405cd5c4e074af0d23a29469785fa",
-  "docs/balance/redalert_japan.json": "6eab54e43b6f1f1e5918e4b38e30ebdf44a8b3967f58f7b667feb80e7abce419",
+  "docs/balance/redalert2mod_schwarzermond.json": "3e0417694d1f18baf0cda332430634cc62a1c99f735adc031792d4b67f88e14b",
+  "docs/balance/redalert2mod_syndicate.json": "cabc75284cc9ce2929e55d5843c62e7ffbf6ee62cf9c97985085e1510635fbfc",
+  "docs/balance/redalert2mod_tkm.json": "12a37375d79882205002e00e0c7395b04c9a7f8ee000ef7e28872a95ce9fb967",
+  "docs/balance/redalert_allies.json": "7c8f05e5e870480301c84bded58bfaf712dae29b5a5d1cd5abe9cd1d397f769d",
+  "docs/balance/redalert_japan.json": "594e6808f888d3867e91c8948ce26ed047602f46112d98dd9d056e625d6aee93",
   "docs/balance/redalert_soviets.json": "ec98d59edde5fcaf4bdff3666ddc6e99973e74a4baa28e5f1c47aff822c6275a",
   "docs/balance/shared_d2k.json": "a71f699963f154446d013054534d2e29725c62f9484e5bfde9e9d4a0fad6f899",
   "docs/balance/shared_redalert.json": "77008beda83fc52f011541840cdfd40d7d834caaf01c8bee60b07e46aae59f2e",
@@ -41435,11 +41435,11 @@
   "docs/balance/starcraft_protoss.json": "659b1b5b5ed77d03d3bf249b1ad7dfed78be92aefe3b398474db2c35c833073a",
   "docs/balance/starcraft_terran.json": "be6db2f805f6c1385e04e7965f58c1ed885b084691aca9d4363b50c0550ca80b",
   "docs/balance/starcraft_zerg.json": "7fefce61041c116e5fa7375dcae820bb7f40561c075aab661f82011280f697ec",
-  "docs/balance/tiberiandawn_gdi.json": "e7720eba6fe6853791f10866b0b9dd06a372d83f58c947abc0ea0d7e968b5317",
-  "docs/balance/tiberiandawn_nod.json": "d37bd7f7578e7788423367ed9547f51da320eb3f76a9bcb0db1a276956f37985",
+  "docs/balance/tiberiandawn_gdi.json": "231dc30407544171efd389bd48177fb13d56cb4191844774420dc9e5285cbd17",
+  "docs/balance/tiberiandawn_nod.json": "a39931ff68da778a06929f936ff8065b76589c774f35dcae19a8e3f217f9abbb",
   "docs/balance/tiberiansun_cabal.json": "81c0b1df4ded6acfc9d4c3de76e6b4d92ba329ec7377fe9e192ac909fee16de8",
   "docs/balance/tiberiansun_forgotten.json": "abc58541a44416a2c0e5473794e9373e1910edfa865226cc803970a4be3121c5",
-  "docs/balance/tiberiansun_gdi.json": "6afc5ed9d13e4240b7e827fef431548fae25e715fd11452a2077fee21e404bb3",
+  "docs/balance/tiberiansun_gdi.json": "5fe2abad59be5b5f612c6e7b4fbe6a5010939d490eb9b4cba78106b444af4253",
   "docs/balance/tiberiansun_nod.json": "d9830578dc89a98147f40539e3ea1580a743a9ede7d9c9609b33a58dd0c7acc7",
   "docs/balance/tiberiumwars_scrin.json": "ced5d51595b08b05743d940a6391b347fcd5520b4a7ee0f02f59baba4041bff5",
   "docs/balance/w22_roster_census.json": "df8cf35192993aded3a3aa09b436eda84dd5e378b95333ec997be144a11f96e8",
@@ -41469,7 +41469,7 @@
   "mods/cameo/ContentPacks/ArmyMen/yaml/promotions.yaml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "mods/cameo/ContentPacks/ArmyMen/yaml/templates.yaml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "mods/cameo/ContentPacks/ArmyMen/yaml/upgrades.yaml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "mods/cameo/ContentPacks/ArmyMen/yaml/vehicles.yaml": "c48d019461d6e06d6cb1b8a52c024a6b7da16f320b0bc8320927b36f4b6b6d8b",
+  "mods/cameo/ContentPacks/ArmyMen/yaml/vehicles.yaml": "22fa21001f1376dc501c421f464481387f1a77d61f7c77916d26a5c3e2c0d63d",
   "mods/cameo/ContentPacks/ArmyMen/yaml/weapons.yaml": "acc9f4a31036ae0f85c73123e91c90890056e0227e71990dbdd2f3d5cf5c0f75",
   "mods/cameo/ContentPacks/Core/content.yaml": "0fcb25dfae1b84219d0dce79cc2ab1fcd7d5620630804f7248761cdde7c997d1",
   "mods/cameo/ContentPacks/Core/yaml/ai.yaml": "549be55493197b15865acaefd076f5aa51b795bcd4960c9ac518064a70570386",
@@ -41610,19 +41610,19 @@
   "mods/cameo/ContentPacks/RedAlert/Allies/yaml/promotions.yaml": "a8d04f168addffc020551afa90f01173775a03d8c6b33d94d29c12b07a9d39b5",
   "mods/cameo/ContentPacks/RedAlert/Allies/yaml/templates.yaml": "253a8cbae8dec1cc4d2485454680c576737112375a57036043b959ddd9d31ba8",
   "mods/cameo/ContentPacks/RedAlert/Allies/yaml/upgrades.yaml": "b4cfd53672340f836d4e181d2219bbb03bc9fe73501144de0f5836d84f85806f",
-  "mods/cameo/ContentPacks/RedAlert/Allies/yaml/vehicles.yaml": "20733c9c3f3b22caee473b2009888e406a6699829c7424e677627422d060b0ef",
-  "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml": "4e84d31391f4fe5da49aaeeee7232eccc111319dc1dfb3adf23ccace96401d50",
+  "mods/cameo/ContentPacks/RedAlert/Allies/yaml/vehicles.yaml": "8e88a724a3407de30d12e92f8d319ec8c0b8734a4bdea81981c64ee60f3f139e",
+  "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml": "54f65dcfd9133017f3ff70ae8142bf9ed16f25c99c62b441c5edc114c6b0ac60",
   "mods/cameo/ContentPacks/RedAlert/Japan/content.yaml": "46e66c8f858912a548571331927b423370809f671af793bd8dd18f8bb8434266",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/ai.yaml": "c61af5a94c708026d190585ef4d1f55936f67e996461295953d7df47d2cb37c0",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml": "5c40224b7d0cb387023eb2553172d0bd6f90b923280f4d22f84d7d78886567cc",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/buildings.yaml": "e6c795c5730d821a0ad57cfb052c41b04120286745e18ee94be680e57886251b",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/defenses.yaml": "5b9c54e81d4dae4e1b25d843aecebd8af47ba350b8d4b628f99692f3103d91f5",
-  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml": "5ac4ec643734198e9d07307ab92f49d9944b5ad0db4b9a2c4394e21b2a7f4894",
+  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml": "8712d19de8690be7877793aa4bb34e8450e4050cee915b52cd3689d3c2b2815c",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/promotions.yaml": "03faeaf01029d2296943ff4a13179ae06b1c1caa77f7fc83ea7ae9fd7ab4a74e",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/templates.yaml": "d1f05e2954f887daf9e8a2888820f077a1d3e1af5a06b9fad696cc199494617e",
   "mods/cameo/ContentPacks/RedAlert/Japan/yaml/upgrades.yaml": "0cc3ede8c7f195f355df46b75fd2e8d351c07aa1d6033b14e5e114c5a64c427c",
-  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml": "3df22a122097a10ab39f96fe28ce3aab2cdab23d681771e6bcf65be4900fc49a",
-  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml": "93b63f915dd9f33dacb0c48deaf8f7291c7461c6c0f3c7f23ba46e28440cebf3",
+  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml": "b86844f25d7b0e2d7f81de124d595635e1f68dd545b1921a2b671ad99be03abe",
+  "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml": "ebb434f4eacaf84958734e6fe83f41d897fc850ef869b60d76ddde81e8c05929",
   "mods/cameo/ContentPacks/RedAlert/Shared/content.yaml": "187eea5352ddfc203894d8deedc4c1290eb9bd6209e4d37d6326b8427aa34b0d",
   "mods/cameo/ContentPacks/RedAlert/Shared/yaml/ai.yaml": "ebe5015351bc17153a3fc6ae22a81f16b0639b44c4724e7df1c23ae0e3da7104",
   "mods/cameo/ContentPacks/RedAlert/Shared/yaml/aircraft.yaml": "bea139c82f59740a932d1b448d414a79a85d0253618b160aff2553b712e674c5",
@@ -41691,12 +41691,12 @@
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/aircraft.yaml": "c0facf15bda90ca09509d4ae6b467c00bfabd1bc0cd97f65b8475d19b840d398",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/buildings.yaml": "e60ca5e7076209609964410f4ed5ea80ba3706e24d10e42e418e6f5c35aecf2a",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/faction.yaml": "025f7a555ffe356400d9373b15909af020d051c3d62857cbe52f75de961c4794",
-  "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/infantry.yaml": "69c4cd0eca85106a07f7d3deb836b5f71247d5f416a07ac687aa789a7aea3036",
+  "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/infantry.yaml": "67b698ce3c8a800c97a8a50b4cc06d1309dae24b29fa6483993e4d343d8df569",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/naval.yaml": "35727d2d694e2176283429e8146f3fd7fb34197faa4f34aafdb7fdcbf42c8e1b",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/promotions.yaml": "fc2fcb0e86abdc5492050af9c7865ddb576c148bb9f852de58943669c393666a",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/upgrades.yaml": "e57a2a65f07b2855f243b85c5bc2e838bcf6f5ca953ea55ff77e5caf35545341",
   "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/vehicles.yaml": "3f783c1ae202488670585b27dbc940552d81fabfeb28d4e79f899573088f1bc0",
-  "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml": "1890e15ed889578f087a3bc4454441d2c0bf60d1f749d5fdccca21df8b56bb44",
+  "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml": "959f7b51493c4926088bdf5fe5022b89b12dd77d1082308d00381d49b0b49efe",
   "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/content.yaml": "60e1e8b09a8d41db0cbda8e8c70d0c5a5011f2c855e5f079811a9c9e0fe7e7ec",
   "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/ai.yaml": "8c88dea4a94735d24dea47ffdd460279f2817572a537d120184004f308df78e7",
   "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/aircraft.yaml": "4bf08626990a75ee917320c47db08d8ed4f2fb11091fd188a7678ecf8521dc5c",
@@ -41735,12 +41735,12 @@
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml": "1f82472fb45a564b61d2c94f18f9a8a36d655420e321a1968cb1a35f68087028",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml": "64d741e8a960ce40d242edc7b38f3d1bfbc5039d43a81b3f31e81d6912b7fca1",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/faction.yaml": "c87e7f8c627f81306ec81b8d862b6bdde3f4b3c1fe634f314218895dec6011aa",
-  "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml": "da97f86682b0b13d41e0509213189e8190a42c65d5751b30d35cf5115fd63d0d",
+  "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml": "471c7895b709322a5feb5aba195a9dc86eacf26720d0985b7c500128534b272f",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/naval.yaml": "acf65ca5c6a665b4d4c7513b80a86c2b04d4c3c3b48fbdef66caed470d96420f",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/promotions.yaml": "1530db3a05d235a2551ac89e7e043ab5d85bc374941dc7dd263cb4306eb4c355",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/upgrades.yaml": "f9ac8fe0f2538667466c4a1231b621a09a9ac305445a8fccaf3fccbc11de55c4",
   "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml": "e4fbd5f17315a8f1e86b9fa0e8ae78f2e38e2478373fa3de07400f214614e209",
-  "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml": "389aeeb028904360180e3ada4556b333903b46434c47ac31794f0ee8ec02890f",
+  "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml": "db30a83fd0dbf76434d073782941b647d443fda78f6bfda80f4dc82d419ba6ea",
   "mods/cameo/ContentPacks/RedAlert2Mod/Shared/content.yaml": "59866c25b7e4cbd44574f817c6d47d6f31085df96fa723ea1d7e925e7fcb8ee4",
   "mods/cameo/ContentPacks/RedAlert2Mod/Shared/yaml/ai.yaml": "1f5f2af373c48c7c6057df3f8f6c000a2bd6bea301cf32a9bf388b8d49c874ea",
   "mods/cameo/ContentPacks/RedAlert2Mod/Shared/yaml/faction.yaml": "43c1bcdd1514551eda0f823a4745709bb29c4d02e60354f3aedd44f66430fadd",
@@ -41754,8 +41754,8 @@
   "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/naval.yaml": "80e0c37cc583ee770a9a7b37616282f64461dfc8b058072a4d34b9cd1e501a8f",
   "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/promotions.yaml": "17964ada4fbbb356292e034327723c1c7b2c3c243be24da96dc8cf2ffa12183b",
   "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/upgrades.yaml": "d7e59bde5ff19b1e11f85008ff0e15cacf760ac41ce061467b9d00c97b10841b",
-  "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml": "ef1b06eb19cab28964d293ab541869ee1968d7b2df3fcc2f7c1695f857a696c3",
-  "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml": "b078a55845121afd1eefc0a5e8aab9d035260d20af0580152189aecd94e556a1",
+  "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml": "0d8de2303cc91931e7b8eac7e26e607196e1aff32ee7e207b78ef6635c5e68a9",
+  "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml": "5407bb028661498d5bb15585c6201929277ef189dd0227f03b4aa64a5090f08a",
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/content.yaml": "c53de9320b7b1e4499106ebe70cea7536738cbd3510741a9a5e4c0b3efb36cc5",
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/ai.yaml": "d8091f2046645e8ba816a090512368d6fabb590df059986af57606e03f982161",
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/aircraft.yaml": "93f7521c9e383053051dd3ac267f74deb3f43a050895c097130f70bea878ae28",
@@ -41767,8 +41767,8 @@
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/promotions.yaml": "990674f205a00ff64077611ce19918f5da98a334837e57397056c70f962ded9b",
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/templates.yaml": "e4b65110c1b15c45c1e21208bc2a0f28e7a10ed846c1527070d7c398d0b01656",
   "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/upgrades.yaml": "396d8d15d24252c62c177128571835fa8f2325963a33d2e4cf32df3b599beb71",
-  "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml": "e8a35a7b91722742b2cce7aea7d5e63214e5d69034a7f48715decce3ec4b2157",
-  "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml": "1ef7926e51c59f1030bf558950805142e85643811e3bf547573876329ffd864a",
+  "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml": "02afbd4fde91691d75012bfeb8d8fa82b836115a8f453282f483b00d1af0d6b3",
+  "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml": "7b89ab69f099a2fd66288df5b387bff196ebfadead2e268b30043051cdedf72f",
   "mods/cameo/ContentPacks/StarCraft/Protoss/content.yaml": "6869765fa2250a5e03de80fb35adc5ccf75e9eeda4385740309724c24aa9b0b3",
   "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/ai.yaml": "2499c85ca33ce27bd40810bc9db88dad4b2c656a488393bb756e56f1237f9f1b",
   "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/aircraft.yaml": "3d5bc5ce2af766b4ef56fded503f1b37fcc2a1e1f947a4063c21a3fb1b3faf0c",
@@ -41816,8 +41816,8 @@
   "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/naval.yaml": "0174304eac2f72665d0d25184268afe74bcbe29173b3ce9876e5aa4de1570f97",
   "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/promotions.yaml": "5000c1f8429afa148f4d67444bf27c25f64a6d6a10590ac17cdab2947d693239",
   "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/upgrades.yaml": "38668b609b5315dec17e5c1cc717d5eef79bccd69d1333ffea5d29ecd0000ad2",
-  "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml": "a152e870c25c5cae8ad8254498421b67c5d0308623d85368022a7a6740ef2388",
-  "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml": "248b209279a68a47fae24ad6ddbef1af8ffc21bf38ad9867ed4c68fae0a04ad5",
+  "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml": "33fde580933a6a1e65ab248541d5683d8109ea271c457a599458bd794346d011",
+  "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml": "3ab19ed50e502c2c9995dd6127d6b5f44d942e5c39a1cff678d5b437350e8419",
   "mods/cameo/ContentPacks/TiberianDawn/Nod/content.yaml": "4d202d184059c43d923064125494b099bd8fbe1f3568d68768871db2e9f3287b",
   "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/ai.yaml": "9130bc8b341c905528f5e80d3c4fe22fcfc27af156c46d438cca49b1a1543d46",
   "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/aircraft.yaml": "c70161845d6e5f7ece31b030045165f6d580d24922588d7d9b2af5a88d50630a",
@@ -41827,8 +41827,8 @@
   "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/naval.yaml": "8d353c008f753fbe90d6057ab808dfc8815916fc58e551b915af03b0acbc0a44",
   "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/promotions.yaml": "d27b83a2f69b3e3ad74316a7df2aaa81e0280c601d0cfbe05fc90f5d54736efd",
   "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/upgrades.yaml": "0f6daa7b366fdec45d0c4e8bf838f6f0fe1132b00744304b3c62a0352c361bd9",
-  "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/vehicles.yaml": "0ed798b473a386a46e6a9de523d24769f29b3a9aeb173fc6a24d131b777733c2",
-  "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml": "20d38f102b42ca6f992aafd1ff88f266a8010634e2a1e09e7b0638daaf9b282c",
+  "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/vehicles.yaml": "4fcecf4242beadcb8d703fda5d7d448e1fcdc280f1b62ac92adad4ad48441468",
+  "mods/cameo/ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml": "62ab9c94275ce664066cd41c3114e4bae54f3acf061ea32697c449b6b3a6008a",
   "mods/cameo/ContentPacks/TiberianDawn/Shared/content.yaml": "33a40301f893b8062a95cdc0c30584fd5aa88bef32ac2244da49285b32b45df9",
   "mods/cameo/ContentPacks/TiberianDawn/Shared/yaml/ai.yaml": "f856c6aa60b38a89b33b273646974254aaa0db14b9bbd48a20773390bca47acf",
   "mods/cameo/ContentPacks/TiberianDawn/Shared/yaml/aircraft.yaml": "e0f726b663596713fc83c5f2a2a5485d06dcdabd6a100df428dbf5843e37fba1",
@@ -41870,13 +41870,13 @@
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/buildings.yaml": "7e1a8207e528c0350d842a15a0ee58e306607032646cc8784c9a28f43c53409a",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/defenses.yaml": "6455660b80f24332e92effd1aa948af32c25404eac49d0849f5d417872bd19bf",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/husks.yaml": "348f4e72b581975cc3c19c1dcc863dd676af85c0ac9e4470c26ff38dc5e9a2cc",
-  "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml": "e4291ff9d66631a582a845b560fccf4463bef5c9fb0dfbc8c5fe1eabf156c236",
+  "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml": "a1fffd57fd3e421022305af82728955105f98b175729110bcb1afecace2a7d4d",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml": "ed9663d752234db663548ca9be3edaf3985f2445d3cb14a7d1f54b50c00be057",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/promotions.yaml": "8e50f40dc134098fda05a859e93113ce71710c05f92c9487b31770bd8adf9175",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/templates.yaml": "224e7811a572ee35004fd926bbc2908d28210445d43cb53dacb8103f1986fb2d",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/upgrades.yaml": "072a1d792ab31a49e80ad59cd88f2fa45f0cf0ab0448b0927b72b50955dfd356",
   "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml": "c8ede4b80eb5bbcdd7119e7e1d1818b7ea42399bc26f01e1222023f2878f586d",
-  "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml": "f30d7b1ba5fea81bb6eae0d242021a31f7b4e1eb39729eb5eab46144f8c1a904",
+  "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml": "2e30833ee4434cd0823b0a8c70b9357e81a815330d419901987365933ee7129f",
   "mods/cameo/ContentPacks/TiberianSun/Nod/content.yaml": "e674237b8e90865c8180375a072f051a3d6690a665ada5cb36906482336b1fa0",
   "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/ai.yaml": "4c2ec7aff43acc51e3c73ae7bd38d3431ffc58b075f1e65ff85b46e5fca86fda",
   "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/aircraft.yaml": "b6aa8df15fb9bbb0d420a85eee857d61dc13f3d8ea542499db732da6f0cccade",
@@ -41939,7 +41939,7 @@
   "mods/cameo/rules/map_generators.yaml": "c55fdfbe0831be746dfc90f940b5b2f102779f273b6210ea22b88fdd246bd56f",
   "mods/cameo/rules/misc.yaml": "aab4883e3276d4943233771f46473b67a29355218c388be70ceb7891cbc5c2ed",
   "mods/cameo/rules/music.yaml": "ef81bdb783454c420b9bb8c9f8f41bf16ddc26a56c561d270d9ecb0f9d9b81d3",
-  "mods/cameo/rules/outpost2.yaml": "d1822641bb59c552aef5671139023f5031f432bcefaf9bd67166328ccf3d4f22",
+  "mods/cameo/rules/outpost2.yaml": "bf85fa8c62e26580b079718c2a47c9d9787328f60a2eadd7bf88b4d821bee812",
   "mods/cameo/rules/palettes.yaml": "8a54eef858b80bcf7efd3ff1b4eaea91bd6744d764f14fd5477ea9b26ba961b4",
   "mods/cameo/rules/player.yaml": "08ae3dcc5da7085e0124e4ede2059b1f7ef7d909557ef0de9483ef942597bc48",
   "mods/cameo/rules/promotions.yaml": "d341d30c1b0d09a714cb10ac99dca4df0514c45aeb13a81e2fd7d2783cbea229",
@@ -41955,7 +41955,7 @@
   "mods/cameo/weapons/effects_op2.yaml": "b67a4f8297376c87f109b2cc7d181658c81115ead3ed2697d39df9799f25e5a3",
   "mods/cameo/weapons/effects_td.yaml": "b7d720f2fac595f4fcef3bb897d393e1f7a19b77208a74a822d3caf615f96cba",
   "mods/cameo/weapons/effects_ts.yaml": "8a32df40b2e8dad156a0597be10c20b342d44a91c5f9522ecaf94f4a74d7f286",
-  "mods/cameo/weapons/outpost2.yaml": "5152aa0b57fecf6bf9627fbb68f570a454a349942442dcc569840bf1a17656ed",
+  "mods/cameo/weapons/outpost2.yaml": "a6588893f2648a05bddb1cec35b1863278e8d47a7ae9f157c4518e016657b978",
   "mods/cameo/weapons/redalert2mod.yaml": "1a28484f05b466cb7de9354bde54ef1b3b268428ea16502c30466db4a84a65c5",
   "mods/cameo/weapons/starcraft.yaml": "e657ce9068fb4ac1013aae493e80b5118af7bd5fb537725ab2400e9fc2470ec3",
   "mods/cameo/weapons/tiberiandawn.yaml": "8927b27a5100aa24403541214f3a778894c40663b94e49d8f66304fb7a733e65",
@@ -42042,7 +42042,7 @@
   "asianalliance_alligator": [
    {
     "role": "ground",
-    "weapon": "AsianCrocBite"
+    "weapon": "AsianCrocBiteContact"
    }
   ],
   "asianalliance_commando": [
@@ -42264,7 +42264,7 @@
   "japan_igomediumtank": [
    {
     "role": "ground",
-    "weapon": "Type89Cannon"
+    "weapon": "Type89FieldCannon"
    }
   ],
   "japan_japanesebomber": [
@@ -42382,11 +42382,11 @@
   "latinsyndicate_raiderbuggy": [
    {
     "role": "both",
-    "weapon": "LatinBuggyMG"
+    "weapon": "PatrolLatinBuggyMG"
    },
    {
     "role": "both",
-    "weapon": "LatinBuggyRocket"
+    "weapon": "PatrolLatinBuggyRocket"
    }
   ],
   "latinsyndicate_rushertank": [
@@ -42750,11 +42750,11 @@
   "tkm_quadtruck": [
    {
     "role": "both",
-    "weapon": "TKMQuadCannonAA"
+    "weapon": "BerezkaQuadGround"
    },
    {
     "role": "both",
-    "weapon": "TKMQuadCannonAG"
+    "weapon": "TKMQuadCannonAA"
    }
   ],
   "tkm_spetsnaz": [
@@ -42766,7 +42766,7 @@
   "tkm_stryker": [
    {
     "role": "both",
-    "weapon": "tkmstrykermg"
+    "weapon": "NatoStrykerGun"
    },
    {
     "role": "both",

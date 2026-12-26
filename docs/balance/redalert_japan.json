@@ -3008,14 +3008,12 @@
       "requires": "!japan_upgrade_advancedplasmaweapons",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Melee_Medium",
-       "^Projectile_InstantHit",
-       "^Effect_Melee_Medium"
+       "SamuraiBlade"
       ],
       "warheads": [
        "^Warhead_Melee_Medium"
       ],
-      "weapon": "SamuraiBlade",
+      "weapon": "SamuraiBladeContact",
       "weapon_class_source": "template"
      },
      {
@@ -6630,6 +6628,34 @@
         "spread": "300",
         "tag": "CannonHE_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -6640,14 +6666,12 @@
       "requires": "!japan_upgrade_advancedplasmaweapons",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium"
+       "Type89Cannon"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "Type89Cannon",
+      "weapon": "Type89FieldCannon",
       "weapon_class_source": "template"
      },
      {
@@ -6686,6 +6710,34 @@
         "spread": "225",
         "tag": "HeavyCannonPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -6696,11 +6748,10 @@
       "requires": "japan_upgrade_advancedplasmaweapons",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Plasma_Medium_Flat",
-       "^TeslaWeapon"
+       "Type89PlasmaCannon"
       ],
       "warheads": [],
-      "weapon": "Type89PlasmaCannon",
+      "weapon": "Type89FieldPlasma",
       "weapon_class_source": "none"
      }
     ],

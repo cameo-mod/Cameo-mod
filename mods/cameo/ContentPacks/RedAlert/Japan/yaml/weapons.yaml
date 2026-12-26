@@ -8023,3 +8023,232 @@ ArmoredCarMGAAWaveforce:
 		Duration: 4
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+
+
+^Type89FieldCannonEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 10000
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 98
+		BLAST: 40
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 147
+		Wood: 181
+		Scout: 172
+		ShipLight: 164
+		Light: 148
+		Medium: 147
+		AntiAirVehicle: 147
+		CyborgLight: 146
+		None: 145
+		AntiAirShip: 140
+		Heavy: 122
+		SubmarineLight: 120
+		ShipMedium: 119
+		ShipHeavy: 119
+		Steel: 116
+		CyborgMedium: 114
+		AntiAirInfantry: 113
+		AntiAirBuilding: 106
+		SubmarineHeavy: 105
+		Fighter: 104
+		ShipSuperheavy: 103
+		CyborgHeavy: 98
+		FlyingInfantry: 97
+		Concrete: 96
+		Superheavy: 92
+		Flak: 88
+		CyborgHeroic: 79
+		Plate: 78
+		Bomber: 75
+		Heroic: 67
+		Helicopter: 60
+		Spaceship: 34
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 20
+		Wood: 19
+		Light: 18
+		ShipLight: 18
+		Steel: 17
+		AntiAirVehicle: 17
+		Medium: 16
+		AntiAirBuilding: 16
+		AntiAirShip: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipMedium: 15
+		ShipHeavy: 15
+		ShipSuperheavy: 15
+		Heavy: 14
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+		Superheavy: 13
+		CyborgMedium: 13
+		None: 12
+		CyborgHeavy: 12
+		Flak: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirInfantry: 11
+		Plate: 10
+		Heroic: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+Type89FieldCannon:
+	Inherits: Type89Cannon
+	Warhead@CannonHE_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^Type89FieldCannonEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^Type89FieldCannonEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^Type89FieldCannonEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^Type89FieldCannonEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 218
+			Light: 193
+			Medium: 185
+			Heavy: 159
+
+
+^Type89FieldPlasmaEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 287
+	Damage: 15000
+	Falloff: 100, 89, 75, 55, 0
+	Versus:
+		HAZMAT: 49
+		COMPOSITE: 71
+		BLAST: 88
+		REFLECTOR: 73
+		ARMOR: 70
+		Shield: 254
+		None: 200
+		Wood: 164
+		Flak: 141
+		Scout: 130
+		Plate: 118
+		Steel: 113
+		Light: 108
+		Medium: 105
+		Heavy: 89
+		Superheavy: 84
+		Concrete: 80
+		Heroic: 77
+		Fighter: 55
+		Bomber: 53
+		Helicopter: 43
+		Spaceship: 40
+		CyborgLight: 147
+		CyborgMedium: 122
+		CyborgHeavy: 102
+		CyborgHeroic: 80
+		AntiAirInfantry: 168
+		AntiAirVehicle: 106
+		AntiAirBuilding: 95
+		ShipLight: 133
+		ShipMedium: 92
+		ShipHeavy: 100
+		ShipSuperheavy: 97
+		AntiAirShip: 111
+		FlyingInfantry: 92
+		SubmarineLight: 90
+		SubmarineHeavy: 92
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Temperature: 50
+		Corrosion: 50
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 16
+		Flak: 16
+		Plate: 16
+		Heroic: 16
+		Heavy: 14
+		Superheavy: 14
+		Wood: 14
+		Light: 13
+		Medium: 13
+		Steel: 13
+		Concrete: 13
+		Scout: 12
+		Fighter: 6
+		Bomber: 6
+		Helicopter: 6
+		Spaceship: 6
+		CyborgLight: 14
+		CyborgMedium: 14
+		CyborgHeavy: 15
+		CyborgHeroic: 15
+		AntiAirInfantry: 16
+		AntiAirVehicle: 13
+		AntiAirBuilding: 13
+		ShipLight: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		ShipSuperheavy: 13
+		AntiAirShip: 13
+		FlyingInfantry: 10
+		SubmarineLight: 13
+		SubmarineHeavy: 13
+	ValidRelationships: Enemy
+
+Type89FieldPlasma:
+	Inherits: Type89PlasmaCannon
+	Warhead@Plasma_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^Type89FieldPlasmaEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^Type89FieldPlasmaEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^Type89FieldPlasmaEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^Type89FieldPlasmaEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 158
+			Light: 140
+			Medium: 135
+			Heavy: 116
+
+
+SamuraiBladeContact:
+	Inherits: SamuraiBlade
+	Warhead@Melee_Medium:
+		Versus:
+			Flak: 234
+			None: 235

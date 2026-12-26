@@ -8325,3 +8325,146 @@ Naxis_Komet_AA:
 			Steel: 11
 			Concrete: 10
 			AntiAirBuilding: 10
+
+
+^LunarRifleEnemyHit:
+	Damage: 24000
+	PercentageScale: 4996
+	PhysicalStateScale: 25
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 71
+		BLAST: 95
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 162
+		Spaceship: 144
+		Concrete: 141
+		Plate: 134
+		Heavy: 124
+		Helicopter: 114
+		Steel: 103
+		Medium: 100
+		Flak: 97
+		Bomber: 88
+		Light: 80
+		Wood: 75
+		None: 70
+		Fighter: 68
+		Scout: 55
+		Heroic: 45
+		FlyingInfantry: 85
+		CyborgLight: 75
+		CyborgMedium: 98
+		CyborgHeavy: 129
+		CyborgHeroic: 85
+		AntiAirInfantry: 82
+		AntiAirVehicle: 89
+		AntiAirBuilding: 121
+		ShipLight: 77
+		ShipMedium: 119
+		ShipHeavy: 113
+		ShipSuperheavy: 129
+		AntiAirShip: 96
+		SubmarineLight: 121
+		SubmarineHeavy: 135
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		Spaceship: 23
+		Concrete: 22
+		Heavy: 21
+		Plate: 20
+		Helicopter: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		Bomber: 15
+		Wood: 14
+		Light: 13
+		None: 12
+		Fighter: 11
+		Scout: 10
+		FlyingInfantry: 14
+		CyborgLight: 12
+		CyborgMedium: 16
+		CyborgHeavy: 20
+		CyborgHeroic: 24
+		AntiAirInfantry: 14
+		AntiAirVehicle: 15
+		AntiAirBuilding: 20
+		ShipLight: 13
+		ShipMedium: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 21
+		AntiAirShip: 16
+		SubmarineLight: 20
+		SubmarineHeavy: 22
+	ValidRelationships: Enemy
+
+^LunarFieldTargets:
+
+	Warhead@Laser_Heavy_Flat: AreaDamage
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^LunarRifleEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^LunarRifleEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^LunarRifleEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Medium: 65
+			Heavy: 62
+			Superheavy: 56
+			Light: 55
+	Warhead@Foot: AreaDamage
+		Inherits: ^LunarRifleEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			None: 145
+			Flak: 151
+
+
+schwarzermond_lunarsoldier_rifle_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle
+	Inherits@Targets: ^LunarFieldTargets
+
+
+schwarzermond_lunarsoldier_rifle_elite_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle_elite
+	Inherits@Targets: ^LunarFieldTargets
+
+
+schwarzermond_lunarsoldier_rifle_yellow_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle_yellow
+	Inherits@Targets: ^LunarFieldTargets
+
+
+schwarzermond_lunarsoldier_rifle_yellow_elite_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle_yellow_elite
+	Inherits@Targets: ^LunarFieldTargets
+
+
+schwarzermond_lunarsoldier_rifle_amplified_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle_amplified
+	Inherits@Targets: ^LunarFieldTargets
+
+
+schwarzermond_lunarsoldier_rifle_amplified_elite_patrol:
+	Inherits: schwarzermond_lunarsoldier_rifle_amplified_elite
+	Inherits@Targets: ^LunarFieldTargets

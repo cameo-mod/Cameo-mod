@@ -406,11 +406,11 @@ asianalliance_veteranarcher:
 	ChangesHealth@SelfHealing:
 		Step: 14
 	Armament@PRIMARY:
-		Weapon: AsianMaidenBow
+		Weapon: AsianMaidenBowField
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: AsianMaidenBow_elite
+		Weapon: AsianMaidenBow_eliteField
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
@@ -606,10 +606,10 @@ asianalliance_alligator:
 	Armor:
 		Type: None
 	Armament@PRIMARY:
-		Weapon: AsianCrocBite
+		Weapon: AsianCrocBiteContact
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: AsianCrocBite_elite
+		Weapon: AsianCrocBite_eliteContact
 		RequiresCondition: rank-elite
 	AttackFrontal:
 		FacingTolerance: 0
