@@ -852,7 +852,7 @@ china_nuclearsilo:
 		ClockSequence: clock
 		CircleSequence: circles
 		SupportPowerPaletteOrder: 30
-		MissileImage: CHBigAtomicWeapon
+		MissileImage: china_bigatomicweapon
 	WithSupportPowerActivationAnimation:
 		RequiresCondition: !build-incomplete
 	WithSupportPowerActivationOverlay:
