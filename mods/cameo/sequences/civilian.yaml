@@ -134,14 +134,14 @@ moebius:
 	die6:
 		Start: 214
 		Length: 3
+	die7:
+		Filename: electro.shp
+		Length: *
 	die-crushed:
 		Filename: e1rot.shp
 		Start: 16
 		Length: 4
 		Tick: 1600
-	die7:
-		Start: 240
-		Length: 17
 
 chan:
 	Inherits: moebius
