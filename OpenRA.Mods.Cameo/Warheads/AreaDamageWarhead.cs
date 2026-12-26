@@ -472,13 +472,23 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 		/// <summary>Health x the percentages x 100 / the denominator. The same two truncations as before, but the product is
 		/// held in 64 bits: a large percentage of a large unit passes the int range before the denominator brings it back.</summary>
-		internal static int ShareOfHealth(int health, IEnumerable<int> percentages, int denominator)
+		internal static int ShareOfHealth(int health, ReadOnlySpan<int> percentages, int denominator, params ReadOnlySpan<int> extra)
 		{
-			var share = (decimal)health;
-			foreach (var p in percentages)
-				share *= p / 100m;
-
+			var share = ModifiedAmount(health, percentages, extra);
 			return (int)Math.Min((long)share * 100 / denominator, int.MaxValue);
+		}
+
+		// As in Util.ApplyPercentageModifiers, keep every factor in order and truncate only
+		// at the caller. The last one or two factors need no concatenated enumerable.
+		static decimal ModifiedAmount(int value, ReadOnlySpan<int> modifiers, params ReadOnlySpan<int> extra)
+		{
+			var result = (decimal)value;
+			foreach (var p in modifiers)
+				result *= p / 100m;
+			foreach (var p in extra)
+				result *= p / 100m;
+
+			return result;
 		}
 
 		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
@@ -500,31 +510,35 @@ namespace OpenRA.Mods.Cameo.Warheads
 			if (table.Count == 0)
 				return 100;
 
-			// Same selection as the base: enabled armors this warhead has a Versus row for,
-			// filtered by the hit shape's own armor restriction. Only the COMBINATION differs.
-			var matched = victim.TraitsImplementing<Armor>()
-				.Where(a => !a.IsTraitDisabled && a.Info.Type != null && table.ContainsKey(a.Info.Type) &&
-					(shape.Info.ArmorTypes.IsEmpty || shape.Info.ArmorTypes.Contains(a.Info.Type)))
-				.ToList();
+			// Most victims have one class armor. Only allocate a list if a second one
+			// matches. Keep trait order for the multi-armor rules and their rounding.
+			int? firstClass = null;
+			int? plating = null;
+			List<int> armor = null;
+			foreach (var a in victim.TraitsImplementing<Armor>())
+			{
+				if (a.IsTraitDisabled)
+					continue;
 
-			// A PLATING is a LAYER, not an armor class: it sits on top of whatever the unit already
-			// is. If several are somehow active at once the most protective wins rather than an
-			// average — stacking platings must never be worse than wearing one. (`X1` in
-			// audit_plating_exclusivity keeps it to one in practice.)
-			var plating = matched
-				.Where(a => PlatingArmors.Contains(a.Info.Type))
-				.Select(a => table[a.Info.Type])
-				.ToList();
+				var type = a.Info.Type;
+				if (type == null || !table.TryGetValue(type, out var value) ||
+					(!shape.Info.ArmorTypes.IsEmpty && !shape.Info.ArmorTypes.Contains(type)))
+					continue;
 
-			var armor = matched
-				.Where(a => !PlatingArmors.Contains(a.Info.Type))
-				.Select(a => table[a.Info.Type])
-				.ToList();
+				// Only the most protective plating applies, independently of the class rows.
+				if (PlatingArmors.Contains(type))
+					plating = plating.HasValue ? Math.Min(plating.Value, value) : value;
+				else if (!firstClass.HasValue)
+					firstClass = value;
+				else
+				{
+					armor ??= [firstClass.Value];
+					armor.Add(value);
+				}
+			}
 
-			// No matching class armor means no class modifier, exactly as the base's empty product
-			// does — the plating (if any) then applies alone.
-			var classRow = armor.Count == 0
-				? 100
+			var classRow = armor == null
+				? firstClass ?? 100
 				: MultiArmorCombination switch
 				{
 					ArmorCombination.Geometric => GeometricMean(armor),
@@ -550,8 +564,8 @@ namespace OpenRA.Mods.Cameo.Warheads
 			// Prism 103, Bullet/Toxic 102) ARE the closed cycle's weaknesses; clamping would make
 			// every plating a strict upgrade, which is the "free upgrade" the cycle exists to
 			// prevent. A +6% penalty against your counter-weapon is a trade a player can read.
-			return plating.Count > 0
-				? classRow * plating.Min() / 100
+			return plating.HasValue
+				? classRow * plating.Value / 100
 				: classRow;
 		}
 
@@ -625,14 +639,24 @@ namespace OpenRA.Mods.Cameo.Warheads
 			if (DamagesConcrete)
 				HitConcrete(world, pos);
 
-			for (var tick = 0; tick < Ticks; tick++)
+			if (Ticks <= 0)
+				return;
+
+			ApplyRing(world, pos, firedBy, args, 0);
+			if (Ticks > 1 && TickDelay > 0)
+				ScheduleRemainingRings(world, pos, firedBy, args);
+			else
+				for (var tick = 1; tick < Ticks; tick++)
+					ApplyRing(world, pos, firedBy, args, tick);
+		}
+
+		// Only delayed rings need a closure. Share the impact state and capture each tick separately.
+		void ScheduleRemainingRings(World world, WPos pos, Actor firedBy, WarheadArgs args)
+		{
+			for (var tick = 1; tick < Ticks; tick++)
 			{
-				// Copy the loop variable so each scheduled lambda captures its own tick index.
 				var t = tick;
-				if (t == 0 || TickDelay <= 0)
-					ApplyRing(world, pos, firedBy, args, t);
-				else
-					world.AddFrameEndTask(w => w.Add(new DelayedAction(t * TickDelay, () => ApplyRing(world, pos, firedBy, args, t))));
+				world.AddFrameEndTask(w => w.Add(new DelayedAction(t * TickDelay, () => ApplyRing(world, pos, firedBy, args, t))));
 			}
 		}
 
@@ -718,9 +742,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 				if (falloffDistance > victimOuter.Length)
 					continue;
 
-				var localModifiers = args.DamageModifiers.Append(GetDamageFalloff(falloffDistance)).Append(perTickModifier);
-				if (isAlly)
-					localModifiers = localModifiers.Append(FriendlyFireDamage);
+				var falloff = GetDamageFalloff(falloffDistance);
+				int[] localModifiers = isAlly
+					? [.. args.DamageModifiers, falloff, perTickModifier, FriendlyFireDamage]
+					: [.. args.DamageModifiers, falloff, perTickModifier];
 
 				var impactOrientation = args.ImpactOrientation;
 
@@ -741,7 +766,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 					before = before * FriendlyFireSpread / 100;
 
 				var updatedWarheadArgs = tick > 0 && falloffDistance <= before ? new LaterRingArgs(args) : new WarheadArgs(args);
-				updatedWarheadArgs.DamageModifiers = localModifiers.ToArray();
+				updatedWarheadArgs.DamageModifiers = localModifiers;
 				updatedWarheadArgs.ImpactOrientation = impactOrientation;
 
 				InflictPrimaryDamage(victim, firedBy, closestActiveShape, updatedWarheadArgs);
@@ -782,7 +807,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 				? PercentageDamageVersus(victim, shape, args)
 				: DamageVersus(victim, shape, args);
 
-			var damage = ShareOfHealth(healthInfo.HP, args.DamageModifiers.Append(basisPoints, versus), PercentageDenominator);
+			var damage = ShareOfHealth(healthInfo.HP, args.DamageModifiers, PercentageDenominator, basisPoints, versus);
 
 			if (damage <= 0)
 				return;
@@ -813,7 +838,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 		protected virtual void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
-			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
+			var damage = (int)ModifiedAmount(Damage, args.DamageModifiers, DamageVersus(victim, shape, args));
 			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
