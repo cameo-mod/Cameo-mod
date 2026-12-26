@@ -184,6 +184,18 @@ futuretech_salamanderifv:
 		VoiceSet: FutureIFVVoice
 	RenderSprites:
 		PlayerPalette: playerra2
+	ExternalCondition@grenade:
+		Condition: ifv-grenade
+	GrantCondition@GrenadeTurret:
+		Condition: ifv-cannon
+		RequiresCondition: ifv-grenade
+	Armament@cannon:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@CANNON:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@GRENADE:
+		Name: Grenade IFV
+		RequiresCondition: ifv-grenade
 
 futuretech_robottank:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff

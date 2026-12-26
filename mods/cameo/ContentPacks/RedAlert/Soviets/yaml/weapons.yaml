@@ -15310,3 +15310,10 @@ SovietGradThermobaricRocket:
 	Warhead@MissileHE_Heavy_Flat:
 		Damage: 19200
 		Spread: 225
+
+
+SovietCommissarFieldPistol:
+	Inherits: ra1_soviets_commissar_pistol
+	ValidTargets: Infantry, Monster, Garrisoned, Air
+	Warhead@Sniper_Light:
+		ValidTargets: Infantry, Monster, Garrisoned, Air

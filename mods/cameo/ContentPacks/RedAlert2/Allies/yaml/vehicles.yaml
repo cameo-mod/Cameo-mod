@@ -302,6 +302,18 @@ ra2_allies_ifv:
 		Weapon: AlliedIFVMultiThunderboltMissile_AA
 	Armament@missileeliteAAThunderbolt:
 		Weapon: AlliedIFVMultiThunderboltMissile_AA_elite
+	ExternalCondition@grenade:
+		Condition: ifv-grenade
+	GrantCondition@GrenadeTurret:
+		Condition: ifv-cannon
+		RequiresCondition: ifv-grenade
+	Armament@cannon:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@CANNON:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@GRENADE:
+		Name: Grenade IFV
+		RequiresCondition: ifv-grenade
 
 ra2_allies_ifv_mg:
 	Inherits: ra2_allies_ifv

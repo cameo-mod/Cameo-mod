@@ -4392,14 +4392,12 @@
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
+       "ra1_soviets_commissar_pistol"
       ],
       "warheads": [
        "^Warhead_Sniper_Light"
       ],
-      "weapon": "ra1_soviets_commissar_pistol",
+      "weapon": "SovietCommissarFieldPistol",
       "weapon_class_source": "template"
      },
      {

@@ -21,7 +21,7 @@ protoss_upgrade_resonatingglaves:
 	Buildable:
 		BuildPaletteOrder: 85
 		Queue: Upgrades
-		Description: actor_updragoonrange.description
+		Description: Reduces Adept weapon reload time by 40%.
 		Prerequisites: ~protoss_citadelofadun, ~!protoss_upgrade_resonatingglaves
 	Valued:
 		Cost: 2500

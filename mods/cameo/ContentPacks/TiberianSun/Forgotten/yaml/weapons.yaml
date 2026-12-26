@@ -1443,6 +1443,10 @@ TSChemBazooka:
 		VerticalRateOfTurn: 20
 		TrailImage: spittrail
 	Warhead@MissileChem_Light:
+		Versus:
+			Helicopter: 117
+			Fighter: 104
+			Bomber: 105
 		Damage: 30000
 		FriendlyFireDamage: 90
 	Warhead@ShieldHit: GrantExternalCondition

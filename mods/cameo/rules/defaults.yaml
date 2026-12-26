@@ -2809,7 +2809,7 @@
 		RequiresCondition: !chronobeamed
 	-Repairable:
 	RepairableNear:
-		RepairActors: yrygyard, ra2nayard, ra2gayard, ra1_allies_navalyard, cncsyrd, ra1_soviets_subpen, cncspen
+		RepairActors: yrygyard, ra2nayard, ra2gayard, ra1_allies_navalyard, cncsyrd, ra1_soviets_subpen, cncspen, asianalliance_cgyard, cabal_navalyard, forgotten_navalyard, japan_japanesenavalyard, latin_cgyard, naxis_naval, ts_gdi_navalyard, ts_nod_navalyard, wc2_human_shipyard, wc2_orc_shipyard
 	GpsDot:
 		String: Ship
 	CameoRangedGpsDot:

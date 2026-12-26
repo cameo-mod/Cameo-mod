@@ -566,6 +566,7 @@ td_nod_lasercommando:
 		Name: garrisoned
 		Weapon: td_nod_lasercommando_nodcommandolaser
 	Armament@c4:
+		Name: secondary
 		Weapon: GenericC4
 		Cursor: c4
 		OutsideRangeCursor: c4
@@ -575,7 +576,7 @@ td_nod_lasercommando:
 		Weapon: td_nod_lasercommando_nodcommandolaser
 	AmmoPool@pld:
 		Ammo: 24
-		Armaments: primary, pointdefense
+		Armaments: primary, secondary, pointdefense
 	ReloadAmmoPool@pld:
 		Delay: 16
 		Count: 1
@@ -600,6 +601,15 @@ td_nod_lasercommando:
 	GrantCondition@gatling:
 		Condition: cloak-force-disabled
 		RequiresCondition: gatling
+	GrantConditionOnAttack@gatling:
+		ArmamentNames: primary, secondary, garrisoned
+	GrantConditionOnAttack@elitegatling:
+		ArmamentNames: primary, secondary, garrisoned
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary, pointdefense, garrisoned
+		Modifier: 77
+	FirepowerMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary, pointdefense, garrisoned
 	ActorStatValues:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_elitecapacitors, td_nod_upgrade_tiberiuminfusion, td_nod_upgrade_cyberneticmodifications
 

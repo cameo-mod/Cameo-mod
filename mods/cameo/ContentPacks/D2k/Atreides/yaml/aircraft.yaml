@@ -47,7 +47,7 @@ atreides_ornithopter:
 		Weapon: OrniGun
 		LocalOffset: 256,0,0
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 32
 	WithFacingSpriteBody:
 	-WithDeathAnimation:
 	-RevealsShroud@lockon:
@@ -138,7 +138,7 @@ atreides_airdrone:
 		Weapon: OrniMissile
 		LocalOffset: 0,0,-128
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 32
 	AmmoPool:
 		Ammo: 4
 		ReloadCount: 4

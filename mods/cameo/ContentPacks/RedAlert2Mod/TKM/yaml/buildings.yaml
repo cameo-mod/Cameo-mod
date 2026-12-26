@@ -230,6 +230,7 @@ tkm_airpad:
 	WithMakeAnimation:
 	RallyPoint:
 		Path: 0,2
+	Reservable:
 	Exit@1:
 		SpawnOffset: 0,0,0
 		ExitCell: 2,1

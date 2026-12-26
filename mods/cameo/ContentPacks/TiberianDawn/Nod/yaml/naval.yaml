@@ -197,6 +197,11 @@ td_nod_lasercorvette:
 		PauseOnCondition: disabled || blinded
 		Turrets: secondary
 		Armaments: secondary
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary
+		Modifier: 77
+	FirepowerMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary
 
 td_nod_transportsubmarine:
 	Inherits: ^BoatUnit

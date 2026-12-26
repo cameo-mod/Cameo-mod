@@ -5334,7 +5334,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",
@@ -6671,7 +6671,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",
@@ -8010,7 +8010,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",
@@ -9349,7 +9349,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",
@@ -10687,7 +10687,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",
@@ -12025,7 +12025,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",

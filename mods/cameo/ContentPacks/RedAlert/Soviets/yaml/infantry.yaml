@@ -726,7 +726,7 @@ ra1_soviets_commissar:
 		Queue: Infantry, RAInfantry
 		Description: actor_gdiofficer.description
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_commissar_pistol
+		Weapon: SovietCommissarFieldPistol
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -750,6 +750,12 @@ ra1_soviets_commissar:
 		Range: 5000
 		ValidRelationships: Ally
 		Condition: upsubliminal2
+		RequiresCondition: ra1_soviets_upgrade_vengeance
+	ProximityExternalCondition@VengeanceMorale:
+		Range: 5000
+		ValidRelationships: Ally
+		AffectsParent: false
+		Condition: upsubliminal
 		RequiresCondition: ra1_soviets_upgrade_vengeance
 	WithRangeCircle@propaganda:
 		Range: 5000

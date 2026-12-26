@@ -671,8 +671,10 @@ ra1_soviets_su57attackbomber:
 	# FirepowerMultiplier@ra1_soviets_upgrade_thermobaricrockets:
 		# Modifier: 115
 	RangeMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 115
 	RevealsShroudMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 130
 	ActorStatValues:
 		Upgrades: ra1_soviets_doctrine_heavyarmor, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_incendiarybullets, ra1_soviets_upgrade_afterburners, ra1_soviets_upgrade_stalinium

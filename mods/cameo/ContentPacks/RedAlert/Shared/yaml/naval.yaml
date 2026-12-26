@@ -675,8 +675,10 @@ ra1_soviets_missilesubmarine:
 	# FirepowerMultiplier@ra1_soviets_upgrade_thermobaricrockets:
 		# Modifier: 110
 	RangeMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 110
 	RevealsShroudMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 120
 	ActorStatValues:
 		Upgrades: ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_doctrine_inferno, ra1_soviets_upgrade_stalinium

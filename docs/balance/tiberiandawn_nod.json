@@ -2409,6 +2409,7 @@
       "weapon_class_source": "template"
      },
      {
+      "armament_name": "secondary",
       "damage_warheads": [],
       "defined_in": "mods/cameo/weapons/weapons.yaml",
       "design_weapon_class": null,

@@ -913,6 +913,11 @@ td_nod_lighttankmkii:
 		Weapon: UnitExplode
 	ActorStatValues:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_elementalwarfare, td_nod_upgrade_elitecapacitors, td_nod_upgrade_blackmarketupgrades
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: pointdefense
+		Modifier: 77
+	FirepowerMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: pointdefense
 
 td_nod_flametankmkii:
 	Inherits: ^Tank

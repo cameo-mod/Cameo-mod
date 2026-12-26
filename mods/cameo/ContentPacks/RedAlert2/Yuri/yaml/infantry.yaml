@@ -504,7 +504,7 @@ yuri_yurix:
 		RequiresCondition: controlling == 9
 	ReloadDelayMultiplier@MC10:
 		Modifier: 300
-		RequiresCondition: controlling == 10
+		RequiresCondition: controlling >= 10
 	ReloadArmamentsBar:
 	AutoTarget:
 		DynamicWeaponPriority: true
