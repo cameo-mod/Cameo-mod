@@ -5240,11 +5240,18 @@ TKMJuggernautField:
 		Inherits: ^TKMJuggernautFieldEnemyHit
 		ValidTargets: Vehicle
 		InvalidTargets: Water, Air, Structure
+		Versus:
+			Heavy: 24
+		PercentageVersus:
+			Heavy: 3
 	Warhead@Foot: AreaDamage
 		Inherits: ^TKMJuggernautFieldEnemyHit
 		ValidTargets: Infantry
 		InvalidTargets: Water, Air, Structure, Vehicle
 		Damage: 7000
-		Spread: 270
-		Falloff: 100, 45, 0
+		Spread: 625
+		Falloff: 100, 60, 0
 		PercentageScale: 5714
+	TargetActorCenter: false
+	Projectile: InstantHitWithFakeBullets
+		Inaccuracy: 0

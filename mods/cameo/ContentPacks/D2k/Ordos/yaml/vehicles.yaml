@@ -14,7 +14,7 @@ ordos_apc:
 		Factions: ordos
 		Queue: Vehicle, RAVehicle, Starport
 		BuildPaletteOrder: 130
-		Prerequisites: ~ordos_heavy_vehicle_production, ordos_outpost, ~!ordos_promotion_laboratorycrawler
+		Prerequisites: ~ordos_heavy_vehicle_production, ordos_outpost, ~!ordos_promotion_laboratorycrawler_available
 		Description: actor_ordos_apc.description
 		IconPalette: windows256
 	Valued:

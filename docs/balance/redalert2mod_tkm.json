@@ -993,7 +993,7 @@
     "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/buildings.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1859,8 +1859,8 @@
        },
        {
         "damage": "7000",
-        "falloff": "100, 45, 0",
-        "spread": "270",
+        "falloff": "100, 60, 0",
+        "spread": "625",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -7841,12 +7841,12 @@
     },
     "build_duration": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#Buildable.BuildDuration",
-     "v": "3000"
+     "v": "1800"
     },
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "1500"
     },
     "design": {
      "category": "Vehicles",

@@ -142,8 +142,11 @@ SiegeEngineCannon:
 	Report: TTaFi200.aud
 	ReloadDelay: 100
 	Range: 11200
+	TargetActorCenter: false
 	Projectile: InstantHit
+		Inaccuracy: 0
 	Warhead@NuclearWarheadPercentage: AreaDamagePercentage
+		Spread: 125
 		InvalidTargets: Air
 		Damage: 5
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath

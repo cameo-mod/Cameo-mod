@@ -69,7 +69,7 @@ td_gdi_apc:
 		Cost: 1800
 	Buildable:
 		BuildPaletteOrder: 30
-		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_barracks, ~!td_gdi_promotion_assaultapc
+		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_barracks, ~!td_gdi_promotion_assaultapc_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_apc.description
 	Mobile:
@@ -1093,7 +1093,14 @@ td_gdi_defenserig:
 		LocalOffset: 640,0,480
 		ForceTargetRelationships: Enemy, Neutral
 		RequiresCondition: undeployed
+	PointDefense@deployed:
+		Armament: pointdefensedeployed
+		PointDefenseTypes: Missile, Bullet
+		ValidRelationships: Enemy
+		RequiresCondition: deployed && !disabled
 	Armament@pointdefensedeployed:
+		Name: pointdefensedeployed
+		PauseOnCondition: !pdammo
 		Weapon: GDIRigPDLaserTower
 		Turret: pointdefensedeployed
 		LocalOffset: 512,128,2280
@@ -1252,6 +1259,7 @@ td_gdi_defenserig:
 		RespawnTicks: 250
 		ShouldSpawnInitialLoad: false
 	AmmoPool@pld:
+		Armaments: pointdefense, pointdefensedeployed
 		Ammo: 20
 	WithAmmoPipsDecoration:
 		PipCount: 20

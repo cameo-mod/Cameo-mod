@@ -141,49 +141,49 @@ protoss_hightemplar:
 		PauseOnCondition: ammo < 8
 	Armament@1:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 8
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@2:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 16
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@3:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 24
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@4:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 32
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@5:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 40
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@6:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 48
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@7:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 56
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@8:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 64
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8

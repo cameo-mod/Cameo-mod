@@ -1083,12 +1083,14 @@ ixian_heavy_rocket_raider:
 		PauseOnCondition: !ammo
 		MuzzleSequence: muzzle
 	Armament@Guns:
+		AmmoUsage: 0
 		Weapon: RaiderGuns
 		LocalOffset: 256,0,256
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 		RequiresCondition: !ixian_upgrade_tungstenneedleguns
 	Armament@Upgrade:
+		AmmoUsage: 0
 		Weapon: RaiderGuns_upgrade
 		LocalOffset: 256,0,256
 		MuzzleSequence: muzzle

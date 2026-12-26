@@ -1932,16 +1932,13 @@
       "reloaddelay": "11",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Light",
-       "^RailgunWeapon",
-       "^LaserWeapon",
-       "ra2roktgun"
+       "RA2CosmonautLaser"
       ],
       "warheads": [
        "^Warhead_Laser_Light",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "RA2CosmonautLaser",
+      "weapon": "YuriOrbitalLaser",
       "weapon_class_source": "template"
      }
     ],
@@ -2291,15 +2288,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_AlliedTigerCannon",
-       "^Effect_Flame_Heavy"
+       "RA2PsychicJab"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "RA2PsychicJab",
+      "weapon": "YuriInitiateField",
       "weapon_class_source": "template"
      },
      {
@@ -2395,12 +2389,12 @@
       "requires": "rank-elite",
       "slot": "Armament@PRIMARYELITE",
       "versus_templates": [
-       "RA2PsychicJab"
+       "RA2PsychicJab_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "RA2PsychicJab_elite",
+      "weapon": "YuriInitiateFieldElite",
       "weapon_class_source": "template"
      },
      {

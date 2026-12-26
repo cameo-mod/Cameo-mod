@@ -32,14 +32,12 @@
       "reloaddelay": "18",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set11"
+       "CabalWaspLaserStriker"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalWaspLaserStriker",
+      "weapon": "CabalAssassinPatrolLaser",
       "weapon_class_source": "template"
      }
     ],
@@ -972,14 +970,12 @@
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set11"
+       "CabalWaspLaser"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalWaspLaser",
+      "weapon": "CabalOrbPatrolLaser",
       "weapon_class_source": "template"
      }
     ],
@@ -3418,6 +3414,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 55, 0",
+        "spread": "620",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -3427,10 +3451,10 @@
       "reloaddelay": "60",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "CabalCyborgChaingun"
+       "CabalCyborgFieldGun"
       ],
       "warheads": [],
-      "weapon": "CabalCyborgFieldGun",
+      "weapon": "CabalCyborgSweepingGun",
       "weapon_class_source": "none"
      },
      {
@@ -3837,8 +3861,8 @@
        },
        {
         "damage": "7500",
-        "falloff": "100, 45, 0",
-        "spread": "375",
+        "falloff": "100, 65, 0",
+        "spread": "700",
         "tag": "InfantryBurst",
         "type": "AreaDamage"
        }

@@ -5744,3 +5744,58 @@ BeehiveCarrierTarget:
 	ValidTargets: Ground, Air, Water
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
+
+EnforcerFieldShotgun:
+	Inherits: FutureEnforcerShotgun
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			None: 170
+			Flak: 159
+			Plate: 112
+			Scout: 90
+			Light: 82
+			Medium: 64
+			Heavy: 48
+			Superheavy: 40
+
+
+EnforcerFieldShotgunDeployed:
+	Inherits: FutureEnforcerShotgunDeployed
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			None: 170
+			Flak: 159
+			Plate: 112
+			Scout: 90
+			Light: 82
+			Medium: 64
+			Heavy: 48
+			Superheavy: 40
+
+
+EnforcerFieldShotgun_elite:
+	Inherits: FutureEnforcerShotgun_elite
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			None: 170
+			Flak: 159
+			Plate: 112
+			Scout: 90
+			Light: 82
+			Medium: 64
+			Heavy: 48
+			Superheavy: 40
+
+
+EnforcerFieldShotgunDeployed_elite:
+	Inherits: FutureEnforcerShotgunDeployed_elite
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			None: 170
+			Flak: 159
+			Plate: 112
+			Scout: 90
+			Light: 82
+			Medium: 64
+			Heavy: 48
+			Superheavy: 40

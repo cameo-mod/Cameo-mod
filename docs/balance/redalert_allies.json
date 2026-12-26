@@ -4673,7 +4673,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1280"
+     "v": "1150"
     },
     "design": {
      "category": "Tanks",

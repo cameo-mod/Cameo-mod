@@ -591,6 +591,10 @@ harkonnen_ixresearchcenter:
 		Prerequisites: ~harkonnen_constructionyard, harkonnen_outpost
 	RenderSprites:
 		Image: harkonnen_research
+	ProvidesPrerequisite@ConventionalTech:
+		Prerequisite: harkonnen_palace
+		RequiresPrerequisites: global-swlimit, !techlevel.superweapons
+		RequiresCondition: !(powerdown || infiltrated)
 
 harkonnen_starport:
 	Inherits: ^Starport

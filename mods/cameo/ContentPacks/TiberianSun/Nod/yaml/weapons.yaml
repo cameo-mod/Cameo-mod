@@ -1035,6 +1035,9 @@ TSHarpyAOEClaw:
 	ReloadDelay: 24
 	Range: 4882
 	Burst: 5
+	TargetActorCenter: false
+	Projectile: InstantHitWithFakeBullets
+		Inaccuracy: 0
 TSLaserHarpyClaw:
 	Inherits@roleflat: ^Warhead_Laser_Heavy_Flat
 	Inherits@2: ^Warhead_Laser_Heavy

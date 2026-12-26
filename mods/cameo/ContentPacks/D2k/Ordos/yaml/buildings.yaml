@@ -483,6 +483,16 @@ ordos_ixresearchcenter:
 
 # Generic high tech (aircraft) factory. Common traits here; each faction actor sets
 # its build prerequisite and sprite image.
+	ProvidesPrerequisite@ConventionalTech:
+		Prerequisite: ordos_palace
+		RequiresPrerequisites: global-swlimit, !techlevel.superweapons
+		RequiresCondition: !(powerdown || infiltrated)
+	GrantConditionOnPrerequisite@PromotedTransport:
+		Prerequisites: ordos_promotion_laboratorycrawler
+		Condition: transport-promoted
+	ProvidesPrerequisite@PromotedTransport:
+		Prerequisite: ordos_promotion_laboratorycrawler_available
+		RequiresCondition: transport-promoted && !(powerdown || infiltrated)
 
 ordos_starport:
 	Inherits: ^Starport

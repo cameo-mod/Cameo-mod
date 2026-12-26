@@ -625,7 +625,7 @@ tkm_trenchtruck:
 	Inherits@EMP: ^TurretEMP
 	Inherits@vo: ^AttackTurretedVoice
 	Valued:
-		Cost: 2500
+		Cost: 1500
 	Tooltip:
 		Name: Trench Truck
 	Transforms:
@@ -639,7 +639,7 @@ tkm_trenchtruck:
 		Prerequisites: ~tkm_warfactory, tkm_techcenter, ~tkm_upgrade_berezkaarsenalupgrade, ~!tkm_promotion_trenchtank
 		Queue: Vehicle, RAVehicle
 		Description: TKM forward base. Provides Buildable Area.
-		BuildDuration: 3000
+		BuildDuration: 1800
 	Armor:
 		Type: Heavy
 	Mobile:

@@ -74,7 +74,7 @@ ra1_allies_mediumtank:
 		BuildPaletteOrder: 110
 		Description: template_mbt.description
 	Valued:
-		Cost: 1280
+		Cost: 1150
 	Tooltip:
 		Name: Allied Medium Tank
 	UpdatesPlayerStatistics:

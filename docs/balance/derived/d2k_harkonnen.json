@@ -506,8 +506,8 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": true,
     "shield_pool": 120000.0,
-    "tier_chain_cost": 27000.0,
-    "tier_multiplier": 0.3204
+    "tier_chain_cost": 17000.0,
+    "tier_multiplier": 0.5238
    }
   },
   "promotions": {

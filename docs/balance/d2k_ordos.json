@@ -4510,7 +4510,7 @@
     "prerequisites": [
      "~ordos_heavy_vehicle_production",
      "ordos_outpost",
-     "~!ordos_promotion_laboratorycrawler"
+     "~!ordos_promotion_laboratorycrawler_available"
     ],
     "queue": [
      "Vehicle",

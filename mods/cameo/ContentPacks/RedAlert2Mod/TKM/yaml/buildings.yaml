@@ -310,7 +310,7 @@ tkm_trenchtruckdeployed:
 	Inherits@exp: ^GainsExperienceRA2
 	Inherits@shape: ^1x1Shape
 	Valued:
-		Cost: 2500
+		Cost: 1500
 	Tooltip:
 		Name: TKM Trench Truck (Deployed)
 	Buildable:
@@ -337,3 +337,5 @@ tkm_trenchtruckdeployed:
 	WithDeathAnimation:
 		DeathSequencePalette: player_rgba
 		DeathPaletteIsPlayerPalette: true
+	BaseProvider:
+		Range: 8c0

@@ -315,7 +315,7 @@ cabal_orbdrone:
 	ChangesHealth@SelfHealing:
 		Step: 25
 	Armament@PRIMARY:
-		Weapon: CabalWaspLaser
+		Weapon: CabalOrbPatrolLaser
 		LocalOffset: 512,-512,512, 512,512,512
 		FireDelay: 10
 	AttackAircraft:
@@ -341,6 +341,7 @@ cabal_orbdrone_slave:
 		Delay: 100
 		Count: 1
 	Armament@PRIMARY:
+		Weapon: CabalWaspLaser
 		AmmoUsage: 1
 		PauseOnCondition: !ammo
 	Valued:
@@ -389,7 +390,7 @@ cabal_cyborgassassin:
 	ChangesHealth@SelfHealing:
 		Step: 30
 	Armament@PRIMARY:
-		Weapon: CabalWaspLaserStriker
+		Weapon: CabalAssassinPatrolLaser
 		LocalOffset: 512,-512,512, 512,512,512
 		FireDelay: 10
 	AttackAircraft:

@@ -1548,7 +1548,9 @@ SiegeTankSiegeCannon:
 	Report: TTaFi200.aud
 	ReloadDelay: 148
 	Range: 11775
+	TargetActorCenter: false
 	Projectile: InstantHit
+		Inaccuracy: 0
 		Acceleration: 4
 		AllowSnapping: true
 		Arm: 0
@@ -1569,6 +1571,7 @@ SiegeTankSiegeCannon:
 		Damage: 10000
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 	Warhead@NuclearWarheadPercentage: AreaDamagePercentage
+		Spread: 125
 		InvalidTargets: Air
 		Damage: 5
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath

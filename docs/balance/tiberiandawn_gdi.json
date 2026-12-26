@@ -2935,14 +2935,12 @@
       "reloaddelay": "100",
       "slot": "Armament@ra1_allies_sniper",
       "versus_templates": [
-       "^Warhead_Bullet_Heavy",
-       "^SniperWeapon",
-       "^td_gdi_td_gdi_havoc_sniper"
+       "td_gdi_havoc_sniper"
       ],
       "warheads": [
        "^Warhead_Bullet_Heavy"
       ],
-      "weapon": "td_gdi_havoc_sniper",
+      "weapon": "GDIHavocFieldSniper",
       "weapon_class_source": "template"
      },
      {
@@ -5510,7 +5508,7 @@
     "prerequisites": [
      "~td_gdi_weaponsfactory",
      "td_gdi_barracks",
-     "~!td_gdi_promotion_assaultapc"
+     "~!td_gdi_promotion_assaultapc_available"
     ],
     "queue": [
      "Vehicle",
@@ -6268,7 +6266,7 @@
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "7290",
+      "range": "8000",
       "reloaddelay": "11",
       "slot": "Armament@AA",
       "versus_templates": [
@@ -6396,6 +6394,7 @@
       "weapon_class_source": "template"
      },
      {
+      "armament_name": "pointdefensedeployed",
       "damage_warheads": [
        {
         "damage": "2000",
@@ -8082,7 +8081,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "9000",
         "falloff": "100, 50, 20, 0",
         "spread": "300",
         "tag": "CannonHE_Medium",
@@ -8110,7 +8109,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "16000",
+        "damage": "18000",
         "falloff": "100, 50, 20, 0",
         "spread": "300",
         "tag": "CannonHE_Medium",
@@ -8140,7 +8139,7 @@
       "armament_name": "secondary",
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "10000",
         "falloff": "100, 0",
         "spread": "64",
         "tag": "MissileAP_Medium",
@@ -8169,7 +8168,7 @@
       "armament_name": "secondary",
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "10000",
         "falloff": "100, 0",
         "spread": "64",
         "tag": "MissileAP_Medium",

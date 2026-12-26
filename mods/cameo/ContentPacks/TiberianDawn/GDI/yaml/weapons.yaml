@@ -474,7 +474,9 @@ td_gdi_boxer_boxercannonag:
 td_gdi_boxer_boxercannon_AA:
 	Inherits@roleflat: ^Warhead_Flak_Medium_Flat
 	Inherits: td_gdi_boxer_boxercannonag
-	Range: 7290
+	Range: 8000
+	Projectile: Bullet
+		Inaccuracy: 175
 	ValidTargets: Air
 	Warhead@Bullet_Light: AreaDamage
 		ValidTargets: Air
@@ -3643,7 +3645,7 @@ td_gdi_predatortank_gdipredatortankcannon:
 	Projectile: Bullet
 		Speed: 588
 	Warhead@CannonHE_Medium:
-		Damage: 8000
+		Damage: 9000
 
 td_gdi_predatortank_gdipredatortankcannonhv:
 	Inherits@wh: ^Warhead_CannonHE_Medium
@@ -3656,7 +3658,7 @@ td_gdi_predatortank_gdipredatortankcannonhv:
 	Projectile: Bullet
 		Speed: 1176
 	Warhead@CannonHE_Medium:
-		Damage: 16000
+		Damage: 18000
 
 td_gdi_predatortank_gdipredatortankmissiles:
 	Inherits@wh: ^Warhead_MissileAP_Medium
@@ -3666,7 +3668,7 @@ td_gdi_predatortank_gdipredatortankmissiles:
 	Range: 5880
 	Report: rocket1.aud
 	Warhead@MissileAP_Medium:
-		Damage: 8000
+		Damage: 10000
 
 	Projectile: Missile
 		VerticalRateOfTurn: 16
@@ -3680,7 +3682,7 @@ td_gdi_predatortank_gdipredatortankmissilesamt:
 	Report: rocket1.aud
 	ReloadDelay: 70
 	Warhead@MissileAP_Medium: AreaDamage
-		Damage: 8000
+		Damage: 10000
 	Range: 5880
 td_gdi_predatortank_gdipredatormachinegun:
 	Inherits@wh: ^Warhead_Bullet_Medium
@@ -5747,3 +5749,8 @@ td_gdi_humvee_machinegun_ap_escort:
 		Versus:
 			Flak: 222
 			None: 235
+
+
+GDIHavocFieldSniper:
+	Inherits: td_gdi_havoc_sniper
+	ValidTargets: Infantry, Monster, Garrisoned

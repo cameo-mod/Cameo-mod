@@ -2332,3 +2332,8 @@ ProtossHeal:
 		ValidRelationships: Ally
 		ValidTargets: Heal
 
+
+
+ProtossTemplarStorm:
+	Inherits: PsiStorm
+	TargetActorCenter: false

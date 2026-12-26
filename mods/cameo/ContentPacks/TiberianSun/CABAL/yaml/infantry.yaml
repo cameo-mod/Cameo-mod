@@ -124,7 +124,7 @@ cabal_cyborginfantry:
 		RegenInterval: 1
 		RegenAmount: 90
 	Armament@PRIMARY:
-		Weapon: CabalCyborgFieldGun
+		Weapon: CabalCyborgSweepingGun
 		LocalOffset: 128,0,256
 	GrantConditionOnDamageState@damaged:
 		Condition: cydamaged

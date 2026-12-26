@@ -114,7 +114,7 @@ yuri_initiate:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: RA2PsychicJab
+		Weapon: YuriInitiateField
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@GARRISONED:
@@ -123,7 +123,7 @@ yuri_initiate:
 		RequiresCondition: !rank-elite
 	Armament@PRIMARYELITE:
 		Name: primary
-		Weapon: RA2PsychicJab_elite
+		Weapon: YuriInitiateFieldElite
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GARRISONEDELITE:
@@ -752,7 +752,7 @@ yuri_cosmonaut:
 	ChangesHealth@SelfHealing:
 		Step: 28
 	Armament@PRIMARY:
-		Weapon: RA2CosmonautLaser
+		Weapon: YuriOrbitalLaser
 		LocalOffset: 128,196,128, 128,-196,128
 	AttackAircraft:
 		Voice: Attack

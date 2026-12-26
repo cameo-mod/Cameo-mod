@@ -2463,14 +2463,12 @@
       "requires": "!deployed && !rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium"
+       "FutureEnforcerShotgun"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgun",
+      "weapon": "EnforcerFieldShotgun",
       "weapon_class_source": "template"
      },
      {
@@ -2541,12 +2539,12 @@
       "requires": "deployed && !rank-elite",
       "slot": "Armament@PRIMARY2",
       "versus_templates": [
-       "FutureEnforcerShotgun"
+       "FutureEnforcerShotgunDeployed"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgunDeployed",
+      "weapon": "EnforcerFieldShotgunDeployed",
       "weapon_class_source": "template"
      },
      {
@@ -2694,12 +2692,12 @@
       "requires": "!deployed && rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "FutureEnforcerShotgun"
+       "FutureEnforcerShotgun_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgun_elite",
+      "weapon": "EnforcerFieldShotgun_elite",
       "weapon_class_source": "template"
      },
      {
@@ -2772,12 +2770,12 @@
       "requires": "deployed && rank-elite",
       "slot": "Armament@ELITE2",
       "versus_templates": [
-       "FutureEnforcerShotgunDeployed"
+       "FutureEnforcerShotgunDeployed_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgunDeployed_elite",
+      "weapon": "EnforcerFieldShotgunDeployed_elite",
       "weapon_class_source": "template"
      },
      {
