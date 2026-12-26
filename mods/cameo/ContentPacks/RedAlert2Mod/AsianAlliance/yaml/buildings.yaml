@@ -1102,6 +1102,7 @@ asianalliance_chaosstorminductor:
 		OrderName: AsianChaosSuperweapon
 		AllowMultiple: true
 		PauseOnCondition: disabled
+		Prerequisites:
 			1: ~techlevel.superweapons
 		IconImage: asianalliance_chaosstorminductor
 		Icons:
