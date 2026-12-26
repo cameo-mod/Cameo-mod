@@ -159,6 +159,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				pressure[Sector(anchor, hit.Source)] += 1 + (1500 - age) / 250;
 			}
 
+			// EARLY-DEF-SET-01: before any hit on the main base, the ground way from the nearest possible enemy start weighs like seen pressure.
+			if (!expansion && pressure.All(p => p == 0) && EarlyWayCell() is CPos way)
+				pressure[Sector(anchor, way)] = EarlyWayPressure;
+
 			var peak = pressure.Max();
 			var entries = new List<Entry>();
 			for (var i = 0; i < edges.Length; i++)

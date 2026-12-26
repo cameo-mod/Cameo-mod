@@ -437,6 +437,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				wantPerimeter = true;
 			}
 
+			// EARLY-DEF-SET-01: the first ground defences all stand on the side of the way the enemy comes, none in the inner share of the quota.
+			if (lane < 0 && !antiAir && EarlyWayCell() != null
+				&& byRole.Values.SelectMany(l => l).Select(d => d.Center).Distinct().Count() < builder.Info.EarlyDefenceSetNearMax)
+			{
+				wantPerimeter = true;
+				threatWeight = Info.LaneThreatWeight;
+			}
+
 			// Organic placements retain the team split. Reserve half for the own retry
 			// if the winning ally has no legal placement.
 			var limit = local && laneAlly != null ? Math.Max(1, budget / 2) : budget;
@@ -541,8 +549,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return best;
 		}
 
+		// EARLY-DEF-SET-01: the pressure the way's side of the base carries before the first hit. A budget, not a learned value.
+		const int EarlyWayPressure = 2;
+
+		// EARLY-DEF-SET-01: the cell on the ground way from the nearest possible enemy start; null with the row off or without a way.
+		CPos? EarlyWayCell()
+		{
+			baseBuilders ??= player.PlayerActor.TraitsImplementing<BaseBuilderBotModuleCA>().ToArray();
+			return baseBuilders.FirstOrDefault(b => b.IsTraitEnabled())?.EarlyDefenceWayCell();
+		}
+
 		// Fog-honest direction of the enemy: the centroid of the defences we REMEMBER of the main target (else of any
-		// enemy), else the map centre. Nothing here enumerates the world's actors.
+		// enemy), else (EARLY-DEF-SET-01) the way from the nearest possible enemy start, else the map centre. Nothing here enumerates the world's actors.
 		CPos ThreatCell()
 		{
 			var main = player.PlayerActor.TraitsImplementing<IBotMainTargetProvider>().Select(p => p.MainTarget).FirstOrDefault(t => t != null);
@@ -554,6 +572,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (pool.Length > 0)
 				return new CPos((int)pool.Average(d => d.Cell.X), (int)pool.Average(d => d.Cell.Y));
+
+			if (EarlyWayCell() is CPos way)
+				return way;
 
 			var size = world.Map.MapSize;
 			return new CPos(size.Width / 2, size.Height / 2);

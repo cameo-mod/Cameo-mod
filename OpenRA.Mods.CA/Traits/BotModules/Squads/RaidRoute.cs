@@ -198,6 +198,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return dx > 0 ? (dy > 0 ? 1 : 7) : (dy > 0 ? 3 : 5);
 		}
 
+		/// <summary>MATCH_LOG_ROWS_01 (log only, R67b): the highest threat <paramref name="threatAt"/> gives at any cell of a route; -1 for an empty route.</summary>
+		public static int MaxThreat(IReadOnlyList<CPos> cells, Func<CPos, int> threatAt)
+		{
+			var max = -1;
+			for (var i = 0; i < cells.Count; i++)
+				max = Math.Max(max, threatAt(cells[i]));
+
+			return max;
+		}
+
 		/// <summary>The cell nearest to <paramref name="target"/> by squared distance (ties by X, then Y).</summary>
 		public static CPos? NearestToTarget(IEnumerable<CPos> cells, CPos target)
 		{

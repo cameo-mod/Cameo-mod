@@ -487,6 +487,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>ATTACK-NET-PUBLISH-01: the order left on a lift of the net-fight test; its unit bar is the join floor while it is open. Set by the leader at the publish or the promotion.</summary>
 		public bool NetLift;
+
+		/// <summary>TEAM-ORDER-FIT-01: the search of a held push for a target its arrived blob beats.</summary>
+		public readonly TeamOrderFitCA.Track Fit = new();
 		public string LeaderKey { get; private set; }
 		public readonly WPos Rally;
 		public WPos Target { get; private set; }

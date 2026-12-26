@@ -58,10 +58,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// The caller binds its existing mover, source, goal, blocker and cost arguments in Search.
 		/// A nonzero memo key must identify all those inputs for this caller in the current tick.
+		/// KnownOverrun: the caller has proved that the search would pass CellLimit, so it is not run and every follow-up of an overrun stays the same.
+		/// FirstCost receives each distinct cell once, with the cost the search was given for it (needs CellLimit or CountDistinct).
 		/// </summary>
 		public readonly record struct Request(int Tick, string CallerId, ulong MemoKey, int? CallerCap, int CellLimit,
 			Func<CPos, int> Cost, Func<Func<CPos, int>, List<CPos>> Search, bool GoalFirst = true, int OverrunHoldTicks = 0,
-			string MemoOwner = null, ulong OverrunKey = 0, CPos? NormalizeFrom = null, bool CountDistinct = false);
+			string MemoOwner = null, ulong OverrunKey = 0, CPos? NormalizeFrom = null, bool CountDistinct = false,
+			bool KnownOverrun = false, Action<CPos, int> FirstCost = null);
 
 		public readonly record struct Result(Status Status, IReadOnlyList<CPos> Path, int Cells);
 
@@ -201,21 +204,30 @@ namespace OpenRA.Mods.CA.Traits
 
 		static Result Search(in Request request)
 		{
+			if (request.KnownOverrun)
+				return new Result(Status.Overrun, NoPath, request.CellLimit + 1);
+
 			var seen = request.CellLimit > 0 || request.CountDistinct ? new HashSet<CPos>() : null;
 			var evaluations = 0;
 			var limit = request.CellLimit;
 			var cost = request.Cost;
+			var firstCost = request.FirstCost;
 			List<CPos> path;
 			try
 			{
 				path = request.Search(seen == null && cost == null ? null : cell =>
 				{
-					if (seen == null || seen.Add(cell))
+					var first = seen == null || seen.Add(cell);
+					if (first)
 						evaluations++;
 					if (limit > 0 && evaluations > limit)
 						throw new CellLimitExceeded();
 
-					return cost?.Invoke(cell) ?? 0;
+					var value = cost?.Invoke(cell) ?? 0;
+					if (first)
+						firstCost?.Invoke(cell, value);
+
+					return value;
 				});
 			}
 			catch (CellLimitExceeded)

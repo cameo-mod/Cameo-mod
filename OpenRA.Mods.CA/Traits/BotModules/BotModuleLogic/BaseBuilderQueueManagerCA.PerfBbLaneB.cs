@@ -128,6 +128,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			using var bbVisit = BbStepScope.Visit(baseBuilder.BbSpikeActive, queue);
 #endif
+			baseBuilder.CrawlPath5Ask(search.Item); // CRAWL-PATH5-01
 			var version = placementOwnAssets.VersionOf(OwnAssetClass.Building);
 			CPos? cell;
 			var variant = search.Variant;

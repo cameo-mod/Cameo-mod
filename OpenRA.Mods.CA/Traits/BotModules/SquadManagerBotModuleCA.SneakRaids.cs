@@ -417,6 +417,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 				using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("raid_probe");
 #endif
+				if (m.RaidWaitsForHome)
+					return 0;
+
 				var early = view.Tick < nextRaid;
 				if (m.Census == null || (early && !RaidBusyWindow.ProbeDue(view.Tick, nextRaid, nextBusyProbe, m.RaidOnBusyOn)))
 					return 0;
@@ -566,22 +569,26 @@ namespace OpenRA.Mods.CA.Traits
 				PruneIds(ctx);
 				if (stage == TankSneak.Stage.Forming)
 				{
+					if (LendToHome(now, ctx))
+						return;
+
 					var cost = facts[choice].Cost;
 					var before = PresentValue();
 					var ready = TankSneak.RaidReady(ids.Count, before, minUnits, required, cost, budget);
+					var quick = !ready && QuickLaunch(now, ids.Count); // RAID-LAUNCH-01: a small group leaves with what it has
 #if CAMEO_DEV_LOGGING
 					formBefore = ids.Count;
 					formRoom = budget - before;
 					formNeed = formRequested = formFlight = -1;
 #endif
-					if (!UnderCap(ready ? 0 : Math.Max(0, budget - before)))
+					if (!UnderCap(ready || quick ? 0 : Math.Max(0, budget - before)))
 					{
-						if (now - startTick > m.Info.TankSneakFormTimeoutTicks)
+						if (now - startTick > FormHoldTicks)
 							End(now, ctx, "form_timeout");
 						return;
 					}
 
-					if (!ready)
+					if (!ready && (!quick || (planned.Count == 0 && UnderCap(Math.Max(0, budget - before)))))
 					{
 						var ask = Math.Max(minUnits - ids.Count, TankSneak.Demand(before, required, cost, 0));
 						foreach (var id in ctx.Claim(Id, PressureUnitCategory.Any, ask, 0))
@@ -590,7 +597,8 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					var present = PresentValue();
-					var count = TankSneak.RaidReady(ids.Count, present, minUnits, required, cost, budget) ? 0 :
+					var full = TankSneak.RaidReady(ids.Count, present, minUnits, required, cost, budget);
+					var count = full || QuickLaunch(now, ids.Count) ? 0 :
 						Math.Max(minUnits - ids.Count, TankSneak.Demand(present, required, cost, 0));
 #if CAMEO_DEV_LOGGING
 					formNeed = count;
@@ -628,12 +636,22 @@ namespace OpenRA.Mods.CA.Traits
 									return;
 
 								if (!site.HasValue || sharedTried.Count >= SharedRaidCandidates || now - startTick > m.Info.TankSneakFormTimeoutTicks)
+								{
+									// RAID-LAUNCH-01: a small group with no target it may attack grows to its full size instead of ending the raid.
+									if (!site.HasValue && sharedTried.Count == 0 && GrowInsteadOfEnd(full))
+										return;
+
 									End(now, ctx, !site.HasValue && sharedTried.Count == 0 ? "no_weak_target" : "no_safe_shared_route");
+								}
+
 								return;
 							}
 
 							if (first == null || !WeakSite(ctx, first.Location))
 							{
+								if (first != null && GrowInsteadOfEnd(full))
+									return;
+
 								End(now, ctx, "no_weak_target");
 								return;
 							}
@@ -649,7 +667,7 @@ namespace OpenRA.Mods.CA.Traits
 						}
 					}
 
-					if (now - startTick > m.Info.TankSneakFormTimeoutTicks)
+					if (now - startTick > (count > 0 ? FormHoldTicks : m.Info.TankSneakFormTimeoutTicks))
 						End(now, ctx, "form_timeout");
 					return;
 				}
@@ -884,6 +902,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			void SendLeg(int now, IPressureContext ctx, Actor leader)
 			{
+#if CAMEO_DEV_LOGGING
+				EarlyLaunch(leader); // EARLY_PLAY_ROW_01: before the shared-route return, so both launch paths write it
+#endif
 				if (SharedRoutes)
 				{
 					legTick = now;
@@ -1071,6 +1092,7 @@ namespace OpenRA.Mods.CA.Traits
 				escape = default;
 				newSite = false;
 				repeat = retreating = switched = forward = blocked = aborted = outpost = false;
+				lent = false;
 				stage = TankSneak.Stage.Idle;
 			}
 
@@ -1078,6 +1100,9 @@ namespace OpenRA.Mods.CA.Traits
 			void Report(string phase, string turned, string reason = "")
 			{
 #if CAMEO_DEV_LOGGING
+				// EARLY_PLAY_ROW_01: the end of a launched run also writes the row early_play.
+				EarlyEnd(phase, reason);
+
 				var row = m.PressureLine("ts", phase, null, phase != "refused");
 				if (row == null)
 					return;

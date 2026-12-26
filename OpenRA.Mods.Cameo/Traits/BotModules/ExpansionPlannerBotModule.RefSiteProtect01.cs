@@ -67,6 +67,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				RefSiteProtectAnchor(into, a, tick, min, max);
 		}
 
+		// MATCH_LOG_ROWS_02 (DEV rows only): the same best site as RefSiteProtectAnchor protects, for one claim field. Reads the owner's finished scan; starts none.
+		bool IBotExpansionTargetProvider.RefSiteBest(int claimFieldId, out CPos site, out int gap)
+		{
+			site = default;
+			gap = -1;
+			if (!LawActive || !RefineryFlushOn || flushBi == null || claimFieldId < 0)
+				return false;
+
+			var key = FlushClaimKey(claimFieldId);
+			if (flushSites.Verdict(key, out _) != RefineryFlushVerdict.Placeable)
+				return false;
+
+			refSiteLegal.Clear();
+			flushSites.LegalCells(key, refSiteLegal);
+			var best = RefSiteProtectCA.Best(refSiteLegal);
+			if (best < 0)
+				return false;
+
+			site = refSiteLegal[best].TopLeft;
+			gap = refSiteLegal[best].Gap;
+			return true;
+		}
+
 		void RefSiteProtectAnchor(RefSiteProtectCA into, int a, int tick, CVec min, CVec max)
 		{
 			// In demand (not served, not capped, in radius, reachable), nothing of ours standing in any zone of the field and nothing on the way. Each zone once.
@@ -89,11 +112,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// The best legal site: the smallest gap that is not fallback-only, in the owner's order (nearest the frontier first); a fallback-only one if there is no other.
 				refSiteLegal.Clear();
 				flushSites.LegalCells(key, refSiteLegal);
-				var best = -1;
-				for (var i = 0; i < refSiteLegal.Count; i++)
-					if (best < 0 || (refSiteLegal[best].FallbackOnly && !refSiteLegal[i].FallbackOnly)
-						|| (refSiteLegal[best].FallbackOnly == refSiteLegal[i].FallbackOnly && refSiteLegal[i].Gap < refSiteLegal[best].Gap))
-						best = i;
+				var best = RefSiteProtectCA.Best(refSiteLegal);
 
 				if (best >= 0)
 				{

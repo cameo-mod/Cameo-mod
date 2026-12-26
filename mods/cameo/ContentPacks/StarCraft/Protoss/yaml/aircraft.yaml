@@ -725,7 +725,7 @@ protoss_arbiter:
 		PauseOnCondition: disabled
 		IconImage: protoss_recall
 		Icons:
-			1: icon2
+			1: icon
 		ChargeInterval: 4500
 		Names:
 			1: power_recall.name

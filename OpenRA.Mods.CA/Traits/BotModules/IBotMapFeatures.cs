@@ -18,6 +18,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules
 	/// <summary>Read-only public map attributes. This interface does not select actions.</summary>
 	public interface IBotMapFeatures { ContextFeatureVector MapFeatures { get; } }
 
+	/// <summary>EARLY-DEF-SET-01: the ground way from the own start to the nearest possible enemy start (public mpspawn actors minus own and allied homes), built once at load.</summary>
+	public interface IBotPossibleStartDistance
+	{
+		/// <summary>False until built. pathCells is int.MaxValue when no possible start can be reached on the ground; sideCells is the mean map side.</summary>
+		bool TryPossibleStartDistance(out int pathCells, out int sideCells);
+
+		/// <summary>False without a ground way. The cell some steps from the own start on the way to the nearest possible enemy start.</summary>
+		bool TryPossibleStartWayCell(out CPos cell);
+	}
+
 	/// <summary>Transient opposing-seat observations within this world only, never a cross-match key.</summary>
 	public interface IBotOpponentFeatures
 	{

@@ -56,12 +56,16 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The checks answered since the last <see cref="Clear"/> (DEV cost row).</summary>
 		public int Checks { get; private set; }
 
+		/// <summary>The checks answered with a refusal since the last <see cref="Clear"/> (DEV row ref_site, MATCH_LOG_ROWS_02).</summary>
+		public int Refused { get; private set; }
+
 		/// <summary>Drops the fields. The remembered orders stay: they end by age.</summary>
 		public void Clear()
 		{
 			used = 0;
 			Sites = 0;
 			Checks = 0;
+			Refused = 0;
 		}
 
 		Field Next()
@@ -144,7 +148,10 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var t in tiles)
 						if ((f.Zone0 != null && f.Zone0.Contains(t)) || (f.Zone1 != null && f.Zone1.Contains(t)))
+						{
+							Refused++;
 							return true;
+						}
 
 					continue;
 				}
@@ -170,11 +177,101 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				if (freeBefore > 0 && freeAfter == 0)
+				{
+					Refused++;
 					return true;
+				}
 			}
 
 			return false;
 		}
+
+		/// <summary>
+		/// MATCH_LOG_ROWS_02 (DEV row only; no rule reads it): what these tiles stand on. 0 = nothing listed, 1 = the kept ground of a refinery site (its footprint
+		/// with the free cell around it), 2 = a gap ring of a field whose scan has no verdict. Remembered orders are not read: the question is whether kept ground
+		/// was touched at all, also when <see cref="Blocks"/> let the building pass.
+		/// </summary>
+		public int Touches(IReadOnlyList<CPos> tiles)
+		{
+			for (var i = 0; i < used; i++)
+			{
+				var f = fields[i];
+				if (f.ByZone)
+				{
+					foreach (var t in tiles)
+						if ((f.Zone0 != null && f.Zone0.Contains(t)) || (f.Zone1 != null && f.Zone1.Contains(t)))
+							return 2;
+
+					continue;
+				}
+
+				if (!AnyIn(tiles, f.Min, f.Max))
+					continue;
+
+				foreach (var s in f.Sites)
+					if (AnyIn(tiles, new CPos(s.X + f.BoxMin.X, s.Y + f.BoxMin.Y), new CPos(s.X + f.BoxMax.X, s.Y + f.BoxMax.Y)))
+						return 1;
+			}
+
+			return 0;
+		}
+
+		/// <summary>MATCH_LOG_ROWS_02 (DEV row only): a number that changes when a listed field or its kept ground changes.</summary>
+		public long Signature()
+		{
+			long h = used;
+			for (var i = 0; i < used; i++)
+			{
+				var f = fields[i];
+				h = h * 31 + (f.ByZone ? 1 : 2);
+				if (f.ByZone)
+					continue;
+
+				h = h * 31 + f.Min.X;
+				h = h * 31 + f.Min.Y;
+				h = h * 31 + f.Max.X;
+				h = h * 31 + f.Max.Y;
+			}
+
+			return h;
+		}
+
+		/// <summary>MATCH_LOG_ROWS_02 (DEV row only): the kept ground of listed field `i`. rings = its two gap rings are kept and no box is known; else min..max is the box.</summary>
+		public bool Kept(int i, out bool rings, out CPos min, out CPos max)
+		{
+			rings = false;
+			min = max = default;
+			if (i < 0 || i >= used)
+				return false;
+
+			var f = fields[i];
+			rings = f.ByZone;
+			if (!rings)
+			{
+				min = f.Min;
+				max = f.Max;
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// The best legal site of a field: the smallest gap that is not fallback-only, the first of equals in the owner's order; a fallback-only one if there is no other.
+		/// -1 = the list is empty. The rule REF-SITE-PROTECT-01 protects by, in one place for the planner and for the DEV rows.
+		/// </summary>
+		public static int Best(IReadOnlyList<RefineryFlushCell> legal)
+		{
+			var best = -1;
+			for (var i = 0; i < legal.Count; i++)
+				if (best < 0 || (legal[best].FallbackOnly && !legal[i].FallbackOnly)
+					|| (legal[best].FallbackOnly == legal[i].FallbackOnly && legal[i].Gap < legal[best].Gap))
+					best = i;
+
+			return best;
+		}
+
+		/// <summary>MATCH_LOG_ROWS_02 (DEV row only): how far a placed refinery stands from a site, in cells (the larger of the two axis distances).</summary>
+		public static int Off(CPos placed, CPos site) => System.Math.Max(System.Math.Abs(placed.X - site.X), System.Math.Abs(placed.Y - site.Y));
 
 		static bool AnyIn(IReadOnlyList<CPos> tiles, CPos min, CPos max)
 		{

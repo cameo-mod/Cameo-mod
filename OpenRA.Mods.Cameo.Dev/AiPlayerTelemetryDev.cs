@@ -417,6 +417,11 @@ namespace OpenRA.Mods.Cameo.Traits
 					EmitEvent(seat, "structure_lost", actor.Info.Name, actor.Location,
 						cause: LossCause(actor),
 						startDist: Cells(actor.Location, seat.Home), actorId: actor.ActorID);
+
+				// MATCH_LOG_ROWS_01: a sale gets its own row beside the unchanged structure_lost row. A sold construction yard takes the
+				// pending path above and gets none.
+				if (seat != null && PlayerTelemetryMath.IsSale(actor.CurrentActivity?.GetType().Name, LossCause(actor)))
+					EmitSold(seat, actor);
 			}
 			catch (Exception e)
 			{
@@ -795,6 +800,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			return cost;
+		}
+
+		// MATCH_LOG_ROWS_01 (DEV log only): hp_milli is the health at the sale in thousandths of the maximum (R55: sold before the loss).
+		void EmitSold(SeatTelemetry seat, Actor actor)
+		{
+			var health = actor.TraitOrDefault<IHealth>();
+			var b = BeginEvent(seat, "structure_sold", 1, out _);
+			AiMatchLogWriter.AppendString(b, "actor", actor.Info.Name);
+			AiMatchLogWriter.AppendNumber(b, "actor_id", (long)actor.ActorID);
+			AiMatchLogWriter.AppendString(b, "cell",
+				actor.Location.X.ToString(CultureInfo.InvariantCulture) + "," + actor.Location.Y.ToString(CultureInfo.InvariantCulture));
+			AiMatchLogWriter.AppendNumber(b, "hp_milli", PlayerTelemetryMath.HpMilli(health?.HP ?? 1, health?.MaxHP ?? 1));
+			b.Append('}');
+			writer.TryWrite(b.ToString());
 		}
 
 		void EmitAttackContact(AttackContactState pair, string phase, int durationTicks, string cause)

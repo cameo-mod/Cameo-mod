@@ -205,12 +205,14 @@ namespace OpenRA.Mods.CA.Traits
 			SafeRouteCA.Result FindSharedRaidRoute(int now, Actor leader, CPos goal, int reach, bool approach, bool arc = true)
 			{
 				var key = (leader.ActorID, goal, reach, approach, arc);
-				if (planned.Count == 0 || planKey != key || (leader.Location - planned[0]).LengthSquared > 49)
+				if (planned.Count == 0 || !SamePlan(key) || (leader.Location - planned[0]).LengthSquared > 49)
 				{
 					planKey = key;
+					BeginPlanClock(now);
 					BeginCorridor(leader, goal, arc);
 				}
 
+				LeaveEdgeWhenLate(now, approach); // RAID-LAUNCH-01
 				var from = planned[^1];
 				while (via < corridor.Count && (corridor[via] - from).LengthSquared <= 4)
 					via++;
@@ -223,6 +225,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (leg.Status != SafeRouteCA.Status.Found || leg.Path.Count == 0 || (!final && leg.Path[^1] == from))
 				{
+					// RAID-LAUNCH-01: the edge route is blocked here. Leave it and go straight from this point, once; the legs found so far are kept.
+					if (!final && LeaveEdge(approach))
+						return new SafeRouteCA.Result(SafeRouteCA.Status.Deferred, [], leg.Cells);
+
 					planned.Clear();
 					return new SafeRouteCA.Result(leg.Status == SafeRouteCA.Status.Found ? SafeRouteCA.Status.NoPath : leg.Status, [], leg.Cells);
 				}
@@ -514,7 +520,7 @@ namespace OpenRA.Mods.CA.Traits
 					m.CommitPressure(row.Long("target", site).Long("previous", targetId)
 						.Int("route_cells", result.Path.Count).Int("searched_cells", result.Cells)
 						.Int("attempts", sharedTried.Count).Int("wait_age", sharedWaitStart < 0 ? -1 : now - sharedWaitStart)
-						.Str("answer", result.Status.ToString()));
+						.Str("answer", result.Status.ToString()).Int("via", via).Int("ring", corridor.Count).Bool("cut", planCut));
 #endif
 			}
 		}

@@ -42,6 +42,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The last publish or promotion test said Lift; read by AttackNetPublished in the same pass.
 		bool attackNetLift;
+
+		// TEAM-ORDER-FIT-01: all enemy armies together as the last AttackNetEnemy read them (the lift keeps this number, the hold reads the seat).
+		long attackNetAll;
 #if CAMEO_DEV_LOGGING
 		string attackNetRowLast;
 		int attackNetRowTick = -600;
@@ -57,7 +60,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// The enemy army of the bot's own estimate (fog-honest: located, aged and assumed parts; never hidden state) and whether the main target's army
 		/// was seen recently. False = no armed estimate, the caller keeps the ordinary bars. The window is the one the ahead ratio uses.
 		/// </summary>
-		bool AttackNetEnemy(int now, out long enemy, out long seen, out bool fresh)
+		bool AttackNetEnemy(int now, out long enemy, out long seen, out bool fresh, WPos? at = null, uint targetId = 0)
 		{
 			enemy = 0;
 			seen = 0;
@@ -71,9 +74,14 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				enemy = estimate.EnemyArmyTotal;
-				var main = EffectiveMainTarget();
+				attackNetAll = enemy;
+				// TEAM-ORDER-FIT-01 (row team_order_fit_01): the blob meets the army of the seat the team attacks and what its allies have at the target; the sum of all enemies is the 1v1 rule.
+				var main = TeamOrderFitSeat(EffectiveMainTarget(), targetId);
 				if (main != null)
 				{
+					if (TeamOrderFitOn)
+						enemy = TeamOrderFitEnemy(estimate.EnemyArmy(main), main, at, enemy);
+
 					seen = estimate.SeenNow(main);
 					fresh = AttackNetCA.Fresh(estimate.AgeTicks(main), now - estimate.Tick, Math.Max(Info.TeamLeadPoolMaxAgeTicks, 4 * Info.ArmyAheadScanTicks));
 				}
@@ -101,6 +109,7 @@ namespace OpenRA.Mods.CA.Traits
 			var margin = TeamLeadRaiderKnob(AttackNetCA.Knob, AttackNetCA.Prior, AttackNetCA.Min, AttackNetCA.Max);
 			var beats = AttackNetCA.Known(fresh, enemy) && AttackNetCA.Beats(value, enemy, margin);
 			var verdict = AttackNetCA.Judge(allIn, estimate, fresh, beats, barsReady && cadence, AttackNetCA.HoldOpen(now, team.NetHoldStart, Info.AttackNetHoldTicks));
+			verdict = TeamOrderFitCA.LiftNeedsAll(verdict, AttackNetCA.Beats(value, attackNetAll, margin));
 			if (verdict == AttackNetCA.Verdict.Hold)
 			{
 				if (team.NetHoldStart < 0)
@@ -144,7 +153,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var teamGame = !WaveStartIsDuel();
 			var value = teamLeadTeam.Pool(now, Info.TeamLeadPoolMaxAgeTicks).Value + (teamGame ? order.CommittedTotals().Value : 0);
-			var estimate = AttackNetEnemy(now, out var enemy, out var seen, out var fresh);
+			var estimate = AttackNetEnemy(now, out var enemy, out var seen, out var fresh, order.Target, order.TargetActorId);
 			var margin = TeamLeadRaiderKnob(AttackNetCA.Knob, AttackNetCA.Prior, AttackNetCA.Min, AttackNetCA.Max);
 			var valueBar = WaveMinBars().Value;
 			var passes = AttackNetCA.JoinKnown(AttackNetCA.JoinPasses(false, estimate, fresh, AttackNetCA.Beats(value, enemy, margin), value, valueBar), teamGame, estimate, fresh, enemy);

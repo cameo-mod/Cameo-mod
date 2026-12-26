@@ -33,6 +33,9 @@ namespace OpenRA.Mods.CA.Traits
 		int refSiteRowTick = -RefSiteWaivers<ProductionItem>.WaiverTicks;
 		int refSiteRowFields = -1;
 		int refSiteRowSites = -1;
+		long refSiteKeepSig = long.MinValue;
+		int refSiteRefusedSum;
+		int refSiteRefusedRowTick = -RefSiteWaivers<ProductionItem>.WaiverTicks;
 #endif
 
 		/// <summary>
@@ -55,6 +58,7 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			var checks = refSiteProtect.Checks;
+			refSiteRefusedSum += refSiteProtect.Refused;
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
 			refSiteProtectTick = now;
@@ -71,6 +75,9 @@ namespace OpenRA.Mods.CA.Traits
 				refSiteRowSites = refSiteProtect.Sites;
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} REF-SITE-PROTECT refresh {micros}us fields {refSiteProtect.Fields} sites {refSiteProtect.Sites} orders {refSiteProtect.Intents} checks_before {checks} at tick {now}");
 			}
+
+			// MATCH_LOG_ROWS_02: after the measurement above, so the refresh row does not include the cost of these rows.
+			RefSiteKeepRows(now);
 #endif
 		}
 
@@ -144,7 +151,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var now = world.WorldTick;
 			if (!refSiteWaivers.Strike(item, now) || !refSiteWaivers.TryWaive(item, now))
+			{
+				RefSiteTouchRow("veto", item, placed, topLeft);
 				return true;
+			}
 
 			RefSiteWaiverRow(item, "issue_point");
 			return false;
@@ -156,6 +166,96 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			if (CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} REF-SITE-PROTECT waiver {item.Item} reason {why} fields {refSiteProtect.Fields} at tick {world.WorldTick}");
+			RefSiteRow("waiver", item.Item, null, null, 0, false, why);
+#endif
+		}
+
+		// MATCH_LOG_ROWS_02 (R23, DEV only): decision rows, topic ref_site. No scan and no world query: the listing is the planner's, read as it stands.
+		// keep = the ground kept free per listed field, written when the listing changes; touch = a placement order that was sent onto kept ground (under a waiver, or
+		// where the rule let it pass); veto = an order refused at the issue point; waiver = an item let through; refused = the cells the searches were refused since
+		// the last such row, at most one row per 250 ticks.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void RefSiteRow(string phase, string item, ActorInfo placed, CPos? cell, int touch, bool waived, string why)
+		{
+#if CAMEO_DEV_LOGGING
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled != true)
+				return;
+
+			var line = BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+				.Int("seat", System.Array.IndexOf(world.Players, player)).Str("topic", "ref_site").Str("phase", phase);
+			if (item != null)
+				line.Str("item", item);
+
+			if (placed != null)
+				line.Str("placed", placed.Name);
+
+			if (cell is { } c)
+				line.Int("cell_x", c.X).Int("cell_y", c.Y);
+
+			if (touch > 0)
+				line.Str("touched", touch == 1 ? "site" : "rings").Bool("waived", waived);
+
+			if (why != null)
+				line.Str("why", why);
+
+			sink.Commit(line);
+#endif
+		}
+
+		/// <summary>The order just sent stands on kept ground: one row. refSiteTiles holds the placed footprint (the caller filled it).</summary>
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void RefSiteTouchRow(string phase, ProductionItem item, ActorInfo placed, CPos topLeft)
+		{
+#if CAMEO_DEV_LOGGING
+			var touch = refSiteProtect.Touches(refSiteTiles);
+			if (touch > 0)
+				RefSiteRow(phase, item.Item, placed, topLeft, touch, refSiteWaivers.Waived(item, world.WorldTick), null);
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void RefSiteKeepRows(int now)
+		{
+#if CAMEO_DEV_LOGGING
+			var sig = refSiteProtect.Signature();
+			var refusedDue = refSiteRefusedSum > 0 && now - refSiteRefusedRowTick >= RefSiteWaivers<ProductionItem>.WaiverTicks;
+			if (sig == refSiteKeepSig && !refusedDue)
+				return;
+
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled != true)
+				return;
+
+			var seat = System.Array.IndexOf(world.Players, player);
+			if (sig != refSiteKeepSig)
+			{
+				refSiteKeepSig = sig;
+				var n = refSiteProtect.Fields;
+				if (n == 0)
+					sink.Commit(BotDecisionLine.Begin("decision", now, "base_builder").Int("seat", seat).Str("topic", "ref_site").Str("phase", "keep").Int("fields", 0));
+
+				for (var i = 0; i < n; i++)
+				{
+					if (!refSiteProtect.Kept(i, out var rings, out var min, out var max))
+						continue;
+
+					var line = BotDecisionLine.Begin("decision", now, "base_builder").Int("seat", seat).Str("topic", "ref_site").Str("phase", "keep")
+						.Int("fields", n).Int("slot", i).Str("kept", rings ? "rings" : "site");
+					if (!rings)
+						line.Str("kept_cells", $"{min.X},{min.Y},{max.X},{max.Y}");
+
+					sink.Commit(line);
+				}
+			}
+
+			if (refusedDue)
+			{
+				sink.Commit(BotDecisionLine.Begin("decision", now, "base_builder").Int("seat", seat).Str("topic", "ref_site").Str("phase", "refused")
+					.Int("cells", refSiteRefusedSum).Int("since_tick", System.Math.Max(0, refSiteRefusedRowTick)));
+				refSiteRefusedSum = 0;
+				refSiteRefusedRowTick = now;
+			}
 #endif
 		}
 
@@ -169,6 +269,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (item == null || placed == null || !RefSiteProtectArmed || refSiteProtect.IsEmpty || Info.RefineryTypes.Contains(item.Item) || !RefSiteTiles(placed, topLeft))
 				return;
 
+			RefSiteTouchRow("touch", item, placed, topLeft);
 			var min = refSiteTiles[0];
 			var max = refSiteTiles[0];
 			foreach (var t in refSiteTiles)

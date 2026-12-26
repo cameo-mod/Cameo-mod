@@ -2683,7 +2683,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// next scan's CaptureTargetTries window reaches the next unknown target instead of re-planning the same few.
 			var tries = opportunity
 				? TriggerATries(ranked,
-					t => AreaMemory.Assess(t.Location, AvoidanceCells, [], null, world.WorldTick, Info.DropFreshTicks).ThreatValue == 0,
+					t => SearchCostOn ? DropThreatFree(t)
+						: AreaMemory.Assess(t.Location, AvoidanceCells, [], null, world.WorldTick, Info.DropFreshTicks).ThreatValue == 0,
 					t => !dropPlanTick.TryGetValue(t.ActorID, out var lastPlan) || PlanDue(world.WorldTick, lastPlan, Info.DropPlanRetryTicks),
 					Info.CaptureTargetTries)
 				: ranked.Take(Math.Max(1, Info.CaptureTargetTries));
@@ -3359,7 +3360,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// ENG-CAPTURE-PERF-01: the same sum from the per-tick list; row off = the world scan per cell.
 			if (DangerIndexOn)
 			{
-				sum = DangerIndexNow().Sum(center, Info.EnemyAvoidanceRadius.Length, capturer, DangerCounts);
+				sum = SearchCostOn
+					? DangerCountedNow(capturer).Sum(center, Info.EnemyAvoidanceRadius.Length, capturer, DangerListed)
+					: DangerIndexNow().Sum(center, Info.EnemyAvoidanceRadius.Length, capturer, DangerCounts);
 #if CAMEO_DEV_LOGGING
 				DangerParity(capturer, center, sum);
 #endif
@@ -3513,9 +3516,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					capturer, [origin], ring.Contains, sneakRear.HasValue ? BlockedByActor.None : BlockedByActor.Stationary, cost);
 			}
 
+			// ENGINEER-SEARCH-COST-01 (row engineer_search_cost_01): a search that would only repeat the over-budget search of this engineer in this tick is not run;
+			// the slot, the overrun memory and the refusal stay the same.
+			var flood = SearchCostOn && !sneakRear.HasValue && limit > 0 && visitLimit == 0;
+			var approachZone = approachFree ? approachCells : -1;
+			var repeated = flood && floodMemo.Repeats(tick, capturer.ActorID, origin, approachTarget, approachZone, limit, ring);
+			if (flood && !repeated)
+				floodMemo.Begin(tick, capturer.ActorID, origin, approachTarget, approachZone, limit);
+#if CAMEO_DEV_LOGGING
+			if (repeated)
+				FloodParityDev(capturer, mobile, origin, ring, Cost, limit, target);
+#endif
+
 			var result = routes.RunSearch(new SafeRouteCA.Request(tick, caller, reuse ? pair : 0, null,
 				limit, Cost, Search, OverrunHoldTicks: holdOverrun ? RouteOverrunMemoryTicks : 0,
-				MemoOwner: CaptureRouteCaller, OverrunKey: pair, NormalizeFrom: origin, CountDistinct: budget));
+				MemoOwner: CaptureRouteCaller, OverrunKey: pair, NormalizeFrom: origin, CountDistinct: budget,
+				KnownOverrun: repeated, FirstCost: flood && !repeated ? floodMemo.Note : null));
+			if (flood && !repeated)
+				floodMemo.End(result.Status == SafeRouteCA.Status.Overrun);
+
 			if (result.Status == SafeRouteCA.Status.Deferred)
 			{
 				// Deferred like a search past the call cap: unsafe for this visit, no overrun memory, the next visit tries again.

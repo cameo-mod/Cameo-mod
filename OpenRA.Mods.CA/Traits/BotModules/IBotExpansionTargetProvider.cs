@@ -510,6 +510,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>REF-SITE-PROTECT-01: adds to `into` what must stay free at each field in demand that still waits for its refinery (its best legal site, or its gap rings). Default: nothing.</summary>
 		void RefSiteProtect(RefSiteProtectCA into) { }
 
+		/// <summary>
+		/// MATCH_LOG_ROWS_02 (DEV rows only; no rule reads it): the best legal refinery site the flush-site owner knows now for this claim field, from its last
+		/// finished scan, and that site's gap to the field. No scan is started. Default: unknown.
+		/// </summary>
+		bool RefSiteBest(int claimFieldId, out CPos site, out int gap)
+		{
+			site = default;
+			gap = -1;
+			return false;
+		}
+
 		// Eligible, unserved field centers in the planner's existing rolling window.
 		IReadOnlyList<(int Field, CPos Center)> CrawlNextFields => Array.Empty<(int, CPos)>();
 

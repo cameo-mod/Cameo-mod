@@ -240,6 +240,11 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
         self.assertEqual(hp.value, "3000000", "Review M.A.D. Tank census input drift")
         hp.value = "300000"
 
+        # ATREIDES_ORNI_STRIKE_01 gave the palace strike its own actor. It adds one Light row
+        # to the live armor census. Keep the legacy census in this test only.
+        strike = rs.actors.pop("atreides_ornithopter_strike", None)
+        self.assertIsNotNone(strike, "Review the Atreides strike actor name")
+
         # DUNE_REPAIR_PAD_01 (f4d8fda2d, build 3) gave both Dune repair pads
         # ^RepairFacility: armour Wood -> Concrete, HP 40000 -> 250000. Both feed the
         # live census. Keep the legacy census in this test only.

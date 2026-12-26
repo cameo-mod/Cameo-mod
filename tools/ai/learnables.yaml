@@ -3943,6 +3943,38 @@ learnables:
         switch: crawl_spread_dir_01
         state: frozen_until_training_gate
         activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_ahead_pieces:
+        rank: 660
+        name: "Buildings the bot plans ahead toward the open crawl goal, each with its real footprint kept free (CRAWL-PATH5-01, ablation row crawl_path5_01; rank issued by the Orchestrator 12-25; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlPath5.cs:BaseBuilderQueueManagerCA; CrawlPlanCA.cs:CrawlPlanCA
+        knob: bb.crawl_ahead_pieces
+        bounds: min=1,max=8,safety_floor=1,unit=buildings
+        prior: 5
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_path5_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names each plan, its spots and how each finished building got its ground (topic crawl_path5). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_ahead_stall_ticks:
+        rank: 667
+        name: "Ticks without a placed or progressing building after which the planned ground is given back (CRAWL-PATH5-01, ablation row crawl_path5_01; rank issued by the Orchestrator 12-25; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlPath5.cs:BaseBuilderQueueManagerCA; CrawlPlanCA.cs:CrawlPlanCA
+        knob: bb.crawl_ahead_stall_ticks
+        bounds: min=500,max=4500,safety_floor=500,unit=ticks
+        prior: 1500
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_path5_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names each plan, its spots and how each finished building got its ground (topic crawl_path5). No signal producer yet; frozen pending direction and accepted read proof.
     bb.place_anywhere_cells_per_tick:
         rank: 457
         name: "Native READY placement cursor work per Lane C grant (PERF-N4). Design prior 32; hard cap 64"
@@ -4631,6 +4663,86 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.quick_min_units:
+        rank: 670
+        name: Units a small raid group leaves with
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunch01.cs:SquadManagerBotModuleCA
+        knob: raid.quick_min_units
+        bounds: min=2,max=5,safety_floor=2,unit=units
+        prior: 2
+        feature_schema: S.raid_launch_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_launch_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.quick_form_ticks:
+        rank: 671
+        name: Forming time before a small raid group leaves
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunch01.cs:SquadManagerBotModuleCA
+        knob: raid.quick_form_ticks
+        bounds: min=75,max=1500,safety_floor=75,unit=ticks
+        prior: 250
+        feature_schema: S.raid_launch_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_launch_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.form_hold_ticks:
+        rank: 672
+        name: Longest hold of a raid group that cannot leave
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunch01.cs:SquadManagerBotModuleCA
+        knob: raid.form_hold_ticks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 900
+        feature_schema: S.raid_launch_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_launch_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.goal_drift_cells:
+        rank: 673
+        name: Target movement that keeps a raid route plan
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunch01.cs:SquadManagerBotModuleCA
+        knob: raid.goal_drift_cells
+        bounds: min=4,max=30,safety_floor=4,unit=cells
+        prior: 12
+        feature_schema: S.raid_launch_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_launch_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.route_plan_ticks:
+        rank: 674
+        name: Planning time before a raid leaves the map-edge route
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaidLaunch01.cs:SquadManagerBotModuleCA
+        knob: raid.route_plan_ticks
+        bounds: min=200,max=3000,safety_floor=200,unit=ticks
+        prior: 600
+        feature_schema: S.raid_launch_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_launch_01
         state: frozen_until_training_gate
         activation_note: Frozen pending observed strike credit and training approval.
     raid.growth_pct_per_min:

@@ -182,7 +182,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var part = Source(Ca + "BaseBuilderBotModuleCA.RefSiteProtect01.cs");
 			Assert.That(part, Does.Contain("if (item == null || Info.RefineryTypes.Contains(item.Item) || !RefSiteProtected(placed, topLeft))\n\t\t\t\treturn false;"), "the actor actually placed; a refinery item is never refused, whatever its variant is called");
-			Assert.That(part, Does.Contain("if (!refSiteWaivers.Strike(item, now) || !refSiteWaivers.TryWaive(item, now))\n\t\t\t\treturn true;"));
+			Assert.That(part, Does.Contain("if (!refSiteWaivers.Strike(item, now) || !refSiteWaivers.TryWaive(item, now))\n\t\t\t{\n\t\t\t\tRefSiteTouchRow(\"veto\", item, placed, topLeft);\n\t\t\t\treturn true;\n\t\t\t}\n\n\t\t\tRefSiteWaiverRow(item, \"issue_point\");\n\t\t\treturn false;"), "refused until the third strike; MATCH_LOG_ROWS_02 added only the DEV row");
 
 			var qm = Source(Ca + "BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(qm, Does.Contain("if (plugInfo == null && baseBuilder.RefSiteFinalVeto(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value))\n\t\t\t\t\treturn false;"));

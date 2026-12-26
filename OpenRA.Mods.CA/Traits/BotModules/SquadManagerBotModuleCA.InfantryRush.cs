@@ -101,6 +101,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		void InfantryRushDemand(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			EarlyRushEnd(); // EARLY_PLAY_ROW_01
+#endif
 			if (!InfantryRushOn || infantryRushLaunched)
 				return;
 
@@ -160,6 +163,9 @@ namespace OpenRA.Mods.CA.Traits
 				infantryRushLaunched = true;
 				if (DecisionLogOn)
 					InfantryRushRow("launched", present);
+#if CAMEO_DEV_LOGGING
+				EarlyRushLaunch(owner); // EARLY_PLAY_ROW_01
+#endif
 
 				return false;
 			}

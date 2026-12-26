@@ -18,9 +18,12 @@ needs:
   ub_interval_giveway: []  # Needs UnitRoll (armed in ai.yaml, no group); without it the row is inert.
   power_before_drain_01a: [power_target_guard]
   opening_power_margin_01: [power_target_guard]
+  crawl_path5_01: [crawl_spread_dir_01]  # The plan is drawn with the spread row's score and goal; without it the row is inert.
   defend_enough_01: []  # Stands alone: it only sizes answers that other rows start.
   raid_deny_expansion_01: [sneak_raids_more_01]
   raid_on_busy_01: [sneak_raids_more_01, army_busy_fact_01]
+  raid_lend_home_01: [sneak_raids_more_01]  # Acts only on a repeated raid that is still forming.
+  raid_launch_01: [sneak_raids_more_01]  # Acts only on a repeated raid: its forming and its strike route.
   eng_wait_busy_01: [army_busy_fact_01]
   harv_safe_return_01b: [harv_safe_return_01a]  # Uses the existing stamped danger windows and destination trace.
   harv_leave_falling_base_01: [harv_safe_return_01b]
@@ -65,6 +68,7 @@ needs:
   guard_fight_split_01: [defend_idle_army_01]  # The part of defend_idle_army_01 that acts while the guard is in a fight.
   finish_lead_01: []  # Stands alone: reads the ahead scan (army snapshot, observed enemy facts); inert without the team lead or without enemy facts.
   attack_net_publish_01: []  # No group to name: acts only under the one launcher (ArmyLaunchArbiterOn) with WAVE-MIN and the enemy estimate, all armed in ai.yaml. Without one of them it is inert and the wave bars decide.
+  team_order_fit_01: []  # Its parts act only inside other rows: the seat part in attack_net_publish_01, the new target in tl_engage_line, the unit bar and the early end in the push bar. Without one of them that part is inert.
   agg_target_threat_01: [CG_agg_team]  # Uses remembered defence in AggTeam target scoring.
   team_push_sync_01: [sq_rank_enforce]  # The start skips units on a better-ranked duty (duty map); without the rank rule it would order them. Inert without the team lead.
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
@@ -154,6 +158,7 @@ needs:
   danger_feed_scout: [danger_feed_01]    # M3-b S3b: Scout drains the feed before each read; without the writer it keeps its old path (fail closed)
   defence_on_sight_01: []  # DEFENCE-ON-SIGHT-01: no group to name; needs BbPipeline01 with its stages S4 and S9, armed in ai.yaml. Without them nothing is held.
   defence_on_first_sight_01: [defence_on_sight_01]  # DEFENCE-ON-FIRST-SIGHT-01: only tightens that hold; without it nothing is held.
+  early_def_set_01: []  # EARLY-DEF-SET-01: no group to name; needs BbPipeline01 with stage S4 and BbAntiRushSet, armed in ai.yaml. Without them nothing changes.
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
   deploy_ahead_01: []  # Independent: works on the squad manager's own units.
 
@@ -241,6 +246,7 @@ effect_classes:
   ref_loss_cancel_01: restraint       # REF-LOSS-CANCEL-01: with the last refinery lost the building in production is cancelled and the refinery goes next (A5/S1 exempt); restraint under M13 (Fable F2): refuses the S1 power start and cancels a building the old code finished, as paygo_opening_defence
   defence_on_sight_01: restraint      # DEFENCE-ON-SIGHT-01 (USER 12-23): early ground defences wait for the second refinery or a danger to the base that was seen or felt
   defence_on_first_sight_01: restraint  # DEFENCE-ON-FIRST-SIGHT-01 (USER 12-24): no early ground defence before the first enemy sight, also after the second refinery
+  early_def_set_01: capability        # EARLY-DEF-SET-01 (USER 12-25): the early set without a sighting, sized by the map
   harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
   harv_value_target_01: capability    # HARV-VALUE-TARGET-01 (USER 12-23): harvesters are wanted until their value is 4000 credits (learned) per plain refinery, not until a number is reached; a 500-credit worker gets 8 instead of 4
   enemy_harvester_value_01: capability  # ENEMY-HARVESTER-VALUE-01 (USER 12-23): harvesters weigh by price, not by number, in the enemy army estimate, the target score and the out-earned reaction; changes inputs only, holds nothing
@@ -259,6 +265,7 @@ effect_classes:
   econ_lowcash_first_refinery_01: restraint  # Holds only generic Building queue spends until the live first-refinery price is covered; the first refinery itself is pay-as-you-go exempt.
   team_push_sync_01: restraint  # TEAM-PUSH-SYNC-01: a due team push waits for the slowest seat up to the learned limit and leaves far units for the next batch (M13: a hold part = restraint)
   crawl_spread_dir_01: restraint     # CRAWL-SPREAD-DIR-01: a READY crawl building is ranked over several visits, at the longest until the READY watchdog, instead of taking the first cell with any gain (M13: a hold part = restraint)
+  crawl_path5_01: restraint          # CRAWL-PATH5-01: five buildings planned ahead; no other building or defence takes their ground until the plan gives way (M13: a hold part = restraint)
   clear_plan_move_off_01: restraint  # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19): a planned footprint held only by own mobile units keeps its cell and the search does not move on; the units are moved off within a bounded wait (M13: a hold part = restraint)
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   passive_rank_01: restraint           # PASSIVE-RANK-01: in Surplus the passive-income stage is walked behind the production cycle, so a passive-income start waits for a feasible production building (M13: delays a start = restraint)
@@ -316,6 +323,8 @@ effect_classes:
   eng_sneak: capability  # Engineer reconnaissance on shared sneak lanes
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   sneak_raids_more_01: capability
+  raid_lend_home_01: capability  # IDLE-ARMY-AFTER-RELEASE-01: units held by a forming raid go to the home defence while it is short of value; no raid starts forming meanwhile.
+  raid_launch_01: capability  # RAID-LAUNCH-01: a small raid group leaves after a short wait; the strike route leaves a blocked or slow map-edge route for a straight one.
   hit_and_run_01: restraint
   army_busy_fact_01: neutral
   hit_and_run_02: capability
@@ -360,6 +369,7 @@ effect_classes:
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   wave_bar_learned: capability        # ATTACK-BAR-LEARNED-01: in a 1v1 the tier's WAVE-MIN bars are scaled by the learned wave.start_bar_permille (prior 750, 500-1250; at least 5 units); team games keep the tier bars; the engage line still decides last
   attack_net_publish_01: restraint    # ATTACK-NET-PUBLISH-01: a team attack order is held while the estimated enemy army beats the blob (learned margin); a fresh sighting the blob beats drops the unit bar (M13: a hold part = restraint)
+  team_order_fit_01: capability       # TEAM-ORDER-FIT-01: a held team order goes sooner (attacked seat and its allies at the target instead of all enemies, a target the blob beats, no wait for units that do not come); one part ends an order that fits nothing, which frees its units
   sq_ahead_defence_won: capability     # SMART-B1-DEFENCE-WON-01: after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum is unchanged
   tl_relief_strike: capability
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
@@ -543,6 +553,7 @@ effect_classes:
   engineer_handoff_craft_01: capability  # ENGINEER-HANDOFF-CRAFT-01: a capture hand-off refused for lack of a free craft leaves a note; the craft then built is leased by the transport commander and kept for the next hand-off (one per bot, at most one built craft alive)
   engineer_transport_cost_01: neutral  # ENGINEER-TRANSPORT-COST-01: one capture-run request of the transport commander builds its index, queue list, buildable names and live counts once; identical answers and orders, nothing refused
   engineer_no_route_memory_01: neutral  # ENGINEER-NO-ROUTE-MEMORY-01: the safety ranking runs no route search for a capture site whose route-retry wait (ER_route_retry) still runs; the gate skips such a site anyway, so nothing more is ordered or refused
+  engineer_search_cost_01: neutral  # ENGINEER-SEARCH-COST-01: a capture route search that would repeat the over-budget search of the same engineer and tick is not run, cell danger and the drop threat test read shorter lists; the answers, slots and refusals are the same
   danger_feed_01: neutral  # M3-b S2 (BWM step 6 design 02, K1): the writer records each delivered hit into the team ring inside Sync.RunUnsynced; no reader reads it while the reader switches are off, so no decision changes
   danger_feed_lanes: neutral  # M3-b S3c: the lanes reader takes each hit from the feed instead of RespondToAttack; same lane maths, drained before every read (K3); no order or hold changes
   danger_feed_army: neutral  # M3-b S3a: ArmyStaging takes each hit from the feed at BotTick instead of RespondToAttack; same gates and own-victim filter (K2); no order or hold changes
@@ -1011,6 +1022,12 @@ groups:
   sneak_raids_more_01:
     SquadManagerBotModuleCA:
       SneakRaidsMore: true
+  raid_lend_home_01:                 # IDLE-ARMY-AFTER-RELEASE-01. Off = a forming raid keeps its units also while the home defence is short of value.
+    SquadManagerBotModuleCA:
+      RaidLendHome: true
+  raid_launch_01:                    # RAID-LAUNCH-01. Off = a raid waits for its full value up to the form timeout and takes the map-edge route or none.
+    SquadManagerBotModuleCA:
+      RaidLaunchQuick: true
   hit_and_run_01:
     SquadManagerBotModuleCA:
       HitRunEnabled: true
@@ -1358,6 +1375,9 @@ groups:
   engineer_foot_list_ahead_01:       # ENGINEER-FOOT-LIST-AHEAD-01 (run C). Needs engineer_foot_capture_cost_01 (without it there is no kept list). Off = the list is rebuilt inside the visit that finds it too old (same picks, slower call).
     EngineerBotModule:
       FootListAhead: true
+  engineer_search_cost_01:           # ENGINEER-SEARCH-COST-01. No prerequisite (the danger part acts only with DangerIndex). Off = every search, cell sum and threat test runs in full (same answers, slower).
+    EngineerBotModule:
+      SearchCost: true
   wave_bar_value_aware:              # ARMY-BLOB-01 F1e E2. Needs WAVE-MIN (armed in ai.yaml; without it the bar is off in code). Off = the tier unit bar for every roster.
     SquadManagerBotModuleCA:
       WaveBarValueAware: true
@@ -1367,6 +1387,9 @@ groups:
   attack_net_publish_01:             # ATTACK-NET-PUBLISH-01 (USER 12-23). Six generic personalities only. Off = the wave bars alone decide a team attack order.
     SquadManagerBotModuleCA:
       AttackNetPublish: true
+  team_order_fit_01:                 # TEAM-ORDER-FIT-01. Six generic personalities only. Off = the net-fight test sums all enemies and a held push waits for its one target.
+    SquadManagerBotModuleCA:
+      TeamOrderFit: true
   sq_ahead_defence_won:              # SMART-B1-DEFENCE-WON-01. Needs the dynamic all-in (ArmyAheadEnabled). Off = the nine ahead triggers only.
     SquadManagerBotModuleCA:
       ArmyAheadDefenceWonEnabled: true
@@ -1730,6 +1753,9 @@ groups:
   crawl_spread_dir_01:               # CRAWL-SPREAD-DIR-01 (USER 12-22; Orchestrator 12-22). Needs PlaceAnywhereFullDomain and the READY watchdog (armed in ai.yaml, no group); without them the row is inert. Off = the first cell with any gain wins, as before.
     BaseBuilderBotModuleCA:
       CrawlSpreadDir: true
+  crawl_path5_01:                    # CRAWL-PATH5-01 (USER 12-25). Needs crawl_spread_dir_01 and PlaceAnywhereFullDomain; without them the row is inert. Off = one building at a time, no reserved ground.
+    BaseBuilderBotModuleCA:
+      CrawlPath5: true
 
   defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
     BaseBuilderBotModuleCA:
@@ -1780,6 +1806,9 @@ groups:
   defence_on_first_sight_01:         # DEFENCE-ON-FIRST-SIGHT-01 (build 8). Off = the second refinery opens the hold, seen or not.
     BaseBuilderBotModuleCA@generic:
       DefenceOnFirstSight: true
+  early_def_set_01:                  # EARLY-DEF-SET-01. Off = the sighting holds apply to the set and its size is AntiRushBaseMin..Max.
+    BaseBuilderBotModuleCA@generic:
+      EarlyDefenceSet: true
 
   yuri_harv_count_01:                # YURI-HARV-COUNT-01 (YURI_ECON_RCA_01 7b821e45, Orchestrator ruling 12-18, bug tier). The unit builder reads it through the harvester module (HvHarvesterTarget, armed). Off = HarvesterTypes counts and the old request.
     HarvesterBotModuleCA@generic:

@@ -77,6 +77,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return sum;
 		}
 
+		/// <summary>ENGINEER-SEARCH-COST-01: adds every item that `counts` accepts to another index (its own Reset and bin size stay as they are).</summary>
+		public void CopyTo<TArg>(EngineerDangerIndex<T> other, TArg arg, Func<T, TArg, bool> counts)
+		{
+			foreach (var list in bins.Values)
+				foreach (var (item, pos) in list)
+					if (counts(item, arg))
+						other.Add(item, pos);
+		}
+
 		/// <summary>The number of items inside the circle that `counts` accepts.</summary>
 		public int CountIn<TArg>(WPos centre, int radius, TArg arg, Func<T, TArg, bool> counts)
 		{

@@ -75,6 +75,15 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// <summary>Pure helpers of the player telemetry, free of world state so they can be unit-tested.</summary>
 	internal static class PlayerTelemetryMath
 	{
+		/// <summary>
+		/// MATCH_LOG_ROWS_01 (DEV log only): a building that leaves the world without being killed, while its running activity is the
+		/// engine's Sell, was sold. The engine class is internal, so it is known here by its name only.
+		/// </summary>
+		public static bool IsSale(string activityTypeName, string lossCause) => lossCause == "removed" && activityTypeName == "Sell";
+
+		/// <summary>Health as thousandths of the maximum, 0..1000; 1000 for an actor without health.</summary>
+		public static int HpMilli(long hp, long maxHp) => maxHp <= 0 ? 1000 : (int)Math.Max(0, Math.Min(1000, 1000 * hp / maxHp));
+
 		/// <summary>Army categories of the sample row, mirroring army_mix_report's class split.</summary>
 		public static string MobileCategory(bool aircraft, bool naval, bool infantry)
 		{

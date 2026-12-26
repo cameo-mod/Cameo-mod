@@ -299,11 +299,13 @@ atreides_palace:
 		PauseOnCondition: disabled
 		Prerequisites:
 			1: ~techlevel.superweapons
-		IconImage: atreides_ornithopter
+		IconImage: ornithopter
+		Icons:
+			1: icon
 		IconPalette: d2kunit
 		ChargeInterval: 4500
 		UnitTypes:
-			1: atreides_ornithopter
+			1: atreides_ornithopter_strike
 		SquadSizes:
 			1: 3
 		QuantizedFacings: 32
@@ -315,6 +317,12 @@ atreides_palace:
 		InsufficientPowerSpeechNotification: InsufficientPower
 		IncomingSpeechNotification: EnemyPlanesApproaching
 		DisplayBeacon: True
+		BeaconPosters:
+			1: airstrike
+		BeaconPosterPalette: beaconposter
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
 		AllowMultiple: False
 		DisplayRadarPing: True
 		CameraActor: camera
@@ -323,9 +331,12 @@ atreides_palace:
 		OrderName: ornistrike
 		SupportPowerPaletteOrder: 10
 	ProduceActorPower@fremenguerilla:
-		Name: Fremen Guerilla
-		Description: Deploys 3 Fremen warriors anywhere on map
-		Icon: fremenicon
+		Names:
+			1: Fremen Guerilla
+		Descriptions:
+			1: Deploys 3 Fremen warriors anywhere on map
+		Icons:
+			1: fremen
 		IconPalette: d2kunit
 		AllowMultiple: True
 		PauseOnCondition: disabled

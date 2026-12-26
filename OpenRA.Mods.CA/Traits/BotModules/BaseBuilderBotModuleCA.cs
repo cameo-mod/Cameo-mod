@@ -494,6 +494,31 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("DEFENCE-ON-FIRST-SIGHT-01: from this tick a bot that never saw an enemy is treated as if it had. The longest a build-order opening runs (OpeningMaxTicks).")]
 		public readonly int DefenceFirstSightExitTicks = 7500;
 
+		[Desc("EARLY-DEF-SET-01 (row early_def_set_01, needs BbAntiRushSet): the early set is built without a sighting; its size and start come from the ground way to the",
+			"nearest possible enemy start and the map size. Defences beyond it keep waiting for a threat. Off = as before.")]
+		public readonly bool EarlyDefenceSet = false;
+
+		[Desc("EARLY-DEF-SET-01: at this map distance ((ground way + map side) / 2, cells) or below, the set is largest and starts at once.")]
+		public readonly int EarlyDefenceSetNearCells = 40;
+
+		[Desc("EARLY-DEF-SET-01: the middle map distance: AntiRushBaseMin..Max defences, half of the latest start.")]
+		public readonly int EarlyDefenceSetMidCells = 100;
+
+		[Desc("EARLY-DEF-SET-01: at this map distance or above, and with no ground way, the set is smallest and starts latest.")]
+		public readonly int EarlyDefenceSetFarCells = 160;
+
+		[Desc("EARLY-DEF-SET-01: the set size at the near distance, lowest tier.")]
+		public readonly int EarlyDefenceSetNearMin = 3;
+
+		[Desc("EARLY-DEF-SET-01: the set size at the near distance, highest tier.")]
+		public readonly int EarlyDefenceSetNearMax = 4;
+
+		[Desc("EARLY-DEF-SET-01: the set size at the far distance.")]
+		public readonly int EarlyDefenceSetFar = 1;
+
+		[Desc("EARLY-DEF-SET-01: DEV logging only: from this tick the result row of the early set is written, once per bot.")]
+		public readonly int EarlyDefenceSetResultTick = 7500;
+
 		[Desc("CAPTURE-TECH-01: stage S5 of the staged planner also offers another faction's power plant, silo or refinery (the player owns one of that category, none of the type)",
 			"when it provides a prerequisite the player lacks that gates another building type, so a captured construction yard unlocks its faction's tech. Needs BbPipeline01.",
 			"Off = S5 is unchanged. Gated by SwitchCondition; row cs_capture_unlock.")]
@@ -750,6 +775,11 @@ namespace OpenRA.Mods.CA.Traits
 			"A goal within bb.crawl_goal_reach_cells of the base edge is done and the next field, then the observed enemy side, takes over. With no forward cell: the widest site at ",
 			"the base edge toward the goal. Ranks legal sites only; the wait ends with the READY watchdog. Off = the first cell with any gain, as before.")]
 		public readonly bool CrawlSpreadDir = false;
+
+		[Desc("CRAWL-PATH5-01 (USER 12-25; row crawl_path5_01): the bot plans its next buildings ahead toward the open crawl goal (knob bb.crawl_ahead_pieces, five), each with its real ",
+			"footprint, and no other building or defence is placed on that ground. A finished building takes its own spot; without a legal cell the plan gives way to it. ",
+			"Needs CrawlSpreadDir and PlaceAnywhere. Gated by SwitchCondition.")]
+		public readonly bool CrawlPath5 = false;
 
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
@@ -2520,6 +2550,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REFSCAN F2: the reservation mask at the queue's emission point (non-episode placements).</summary>
 		public bool PlacementMasked(string item, CPos topLeft) =>
+			PlacementMaskedOffPath(item, topLeft)
+			|| (world.Map.Rules.Actors.TryGetValue(item, out var building) && CrawlPath5Masked(building, topLeft));
+
+		// Everything but the bot's own crawl plan (CRAWL-PATH5-01): the plan itself asks this one.
+		internal bool PlacementMaskedOffPath(string item, CPos topLeft) =>
 			(CreepCrawlOn && world.Map.Rules.Actors.TryGetValue(item, out var nonLink)
 				&& CreepLinkCA.NeedsCreep(nonLink) && !CreepLinkCA.Extends(nonLink, true)
 				&& CrawlFootprintBlocked(RefineryLawProvider()?.CrawlPlannedFootprintCells,
@@ -3141,6 +3176,7 @@ namespace OpenRA.Mods.CA.Traits
 				ResumeOldest(bot);
 			BbPerfMark(BbPerfEcon);
 			builders[currentBuilderIndex].Tick(bot);
+			CrawlPath5Tick(); // CRAWL-PATH5-01: one bounded step of the plan, after the finished buildings of this visit
 #if CAMEO_DEV_LOGGING
 			BbSpikeActive?.AfterManager();
 #endif

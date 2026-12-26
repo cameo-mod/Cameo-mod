@@ -68,6 +68,27 @@ atreides_ornithopter:
 	Targetable:
 		TargetTypes: Air
 
+# ATREIDES-ORNI-STRIKE-01: the plane AirstrikePower@orni flies. The power needs AttackBomber; the buildable ornithopter carries AttackAircraft.
+# Same weapons, hit points and speed. No rearm, no own target choice, no orders, and chaos gas may not stop its flight.
+atreides_ornithopter_strike:
+	Inherits: atreides_ornithopter
+	-Buildable:
+	-AttackAircraft:
+	AttackBomber:
+		PauseOnCondition: disabled || blinded
+		FacingTolerance: 32
+	RejectsOrders:
+	-Rearmable:
+	-TooltipExtras@Rearmable:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	-AutoTargetPriority@BUILDING:
+	-AttackMove:
+	-Berserkable:
+	UpdatesPlayerStatistics:
+		AddToArmyValue: false
+
 atreides_ornithopter_husk:
 	Inherits: ^PlaneHusk
 	Tooltip:

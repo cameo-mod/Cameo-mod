@@ -152,6 +152,7 @@
     <None Include="../packaging/windows/buildpackage.sh" Link="source/packaging/windows-buildpackage.sh" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.Common/Activities/MoveToDock.cs" Link="source/engine/MoveToDock.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.Common/Traits/DockClientManager.cs" Link="source/engine/DockClientManager.cs" CopyToOutputDirectory="Always" />
+    <None Include="../engine/OpenRA.Mods.Common/Traits/Cloak.cs" Link="source/engine/Cloak.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.CA/**/*.cs" Exclude="../OpenRA.Mods.CA/obj/**;../OpenRA.Mods.CA/bin/**"
           Link="source/mods/CA/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../OpenRA.Mods.Cameo.Unified/**/*.cs" Exclude="../OpenRA.Mods.Cameo.Unified/obj/**;../OpenRA.Mods.Cameo.Unified/bin/**"
