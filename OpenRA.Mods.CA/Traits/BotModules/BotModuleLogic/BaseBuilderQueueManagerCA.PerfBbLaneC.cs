@@ -158,6 +158,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var info = world.Map.Rules.Actors[entry.ItemName];
+			baseBuilder.CrawlPath5Ask(entry.Item); // CRAWL-PATH5-01
 
 			// CRAWL-HOLD-01: a resumed step also serves the nearest-cell pass once the wait has ended.
 			if (TryCrawlHoldNearest(bot, queue, entry.Item, info, "PlaceBuilding", out active))

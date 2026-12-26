@@ -326,7 +326,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(publish, Does.Contain("var readyBlob = allIn != null ? LatePushAllInBlob(team, now, blob) : blob;"));
 			Assert.That(publish, Does.Contain("var ready = TeamLeadCA.BlobReady(readyBlob.Units, readyBlob.Value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(barUnits, barValue), barUnits, barValue);"));
 			Assert.That(publish, Does.Contain("!TeamLeadCA.RallyFloorPassed(blob.Units, blob.Value, BlobLaunch01CA.MinUnits(minUnits, blob.Units), minValue))"), "the old rally floor text is untouched");
-			Assert.That(publish.IndexOf("if (!picked)\n\t\t\t\treturn;\n\n\t\t\t// LATEPUSH-01 P1 (design 02 D-3)", StringComparison.Ordinal), Is.GreaterThan(0));
+			Assert.That(publish.IndexOf("if (!picked)\n\t\t\t\treturn;\n\n\t\t\t// TEAM-ORDER-FIT-01 (row team_order_fit_01)", StringComparison.Ordinal), Is.GreaterThan(0));
+			Assert.That(publish, Does.Contain("\t\t\t\twhy = TeamLeadCA.PublishWhy.Gather;\n\t\t\t}\n\n\t\t\t// LATEPUSH-01 P1 (design 02 D-3)"), "only the fit test of TEAM-ORDER-FIT-01 stands between the pick and the note");
+			Assert.That(publish, Does.Contain("was known).\n\t\t\tteam.NoteTarget(target, now);"), "the note is the first thing after it");
 			Assert.That(publish, Does.Contain("team.NoteTarget(target, now);"), "the last picked target feeds the map context (D-3)");
 			Assert.That(publish.IndexOf("team.NoteTarget(target, now);", StringComparison.Ordinal), Is.GreaterThan(publish.IndexOf("if (!picked)", StringComparison.Ordinal)));
 

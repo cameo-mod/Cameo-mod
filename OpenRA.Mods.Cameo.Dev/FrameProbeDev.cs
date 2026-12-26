@@ -33,6 +33,10 @@ namespace OpenRA.Mods.Cameo.Traits
 	//   gc2        one row per gen2 collection, from the runtime's record of the last full-blocking and the last background GC: index, generation,
 	//              compacted, concurrent, both pause durations, promoted bytes, memory load and its high-load threshold. A gen2 the record no longer
 	//              shows (two of one kind between two looks) is counted in a gc2 row of kind "unmatched", never dropped silently.
+	// GC-PAUSE-PHASES-01 adds one row kind and five fields:
+	//   gc_ev      the runtime's GC events around a long stop (see GcPhaseTapDev): suspend begin/end, restart begin/end, GC start/end, and heap
+	//              statistics (GC handles, sync blocks) every 10 seconds. The collector's phase times are not in it.
+	//   gc2        also carries gen0_kb, gen1_kb, gen2_kb, loh_kb and poh_kb: the generation sizes after the collection.
 	// Observation only: it reads clocks and counters, writes rows, and changes nothing in the game (no order, no RNG, no trait state). The official build has
 	// no Dev assembly, so no trait, no row and no cost. Cost when on: one Stopwatch read, 3 GC counter reads and 3 dictionary lookups per tick; while a gen2
 	// is unmatched, two GC.GetGCMemoryInfo reads every GcLookTicks ticks.
@@ -70,6 +74,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// until rows match the count, or GcGiveUpTicks pass (then one "unmatched" row carries the difference).
 		internal const int GcLookTicks = 5;
 		internal const int GcGiveUpTicks = 600;
+
+		// GC-PAUSE-PHASES-01: gc_ev rows written per tick at most.
+		internal const int GcEventRowsPerTick = 32;
 		bool gcConfigWritten;
 		int gen2Matched;
 		int gen2PendingSince = -1;
@@ -94,6 +101,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					return;
 
 				logOn = true;
+
+				// GC-PAUSE-PHASES-01: listen to the runtime's GC events from here on (one listener per process; a second call only empties its queue).
+				GcPhaseTapDev.Start();
 			}
 
 			// The probe is about live pacing: not a replay, not a save being loaded, not a shellmap.
@@ -102,6 +112,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				lastStamp = 0;
 				return;
 			}
+
+			DrainGcEvents(world.WorldTick);
 
 			var now = Stopwatch.GetTimestamp();
 			var pause = GC.GetTotalPauseDuration().Ticks;
@@ -350,6 +362,29 @@ namespace OpenRA.Mods.Cameo.Traits
 			gen2PendingSince = -1;
 		}
 
+		// GC-PAUSE-PHASES-01: size of one generation after the collection, in KB (0 = gen0, 1 = gen1, 2 = gen2, 3 = large objects, 4 = pinned). -1: not reported.
+		static long GenKb(GCMemoryInfo info, int generation)
+		{
+			var generations = info.GenerationInfo;
+			return generation < generations.Length ? generations[generation].SizeAfterBytes >> 10 : -1;
+		}
+
+		// GC-PAUSE-PHASES-01: the runtime's own GC events, taken by GcPhaseTapDev on its listener thread and written here on the game thread, at most
+		// GcEventRowsPerTick per tick. The tap passes only the events of a stop of 20 ms or more and one heap statistics
+		// event per 10 seconds, so a normal tick writes nothing.
+		void DrainGcEvents(int tick)
+		{
+			for (var i = 0; i < GcEventRowsPerTick && GcPhaseTapDev.TryTake(out var row); i++)
+				hub.Decisions.Commit(BotDecisionLine.Begin("gc_ev", tick, "frame_probe")
+					.Int("ev", row.Id)
+					.Str("name", row.Name)
+					.Long("ev_utc_us", row.UtcUs)
+					.Long("os_thread", row.Thread)
+					.Long("stop_us", row.StopUs)
+					.Str("data", row.Data)
+					.Long("run_ms", Game.RunTime));
+		}
+
 		void EmitGen2(int tick, string kind, GCMemoryInfo info)
 		{
 			gen2Matched++;
@@ -371,6 +406,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("high_load_mb", info.HighMemoryLoadThresholdBytes >> 20)
 				.Long("total_avail_mb", info.TotalAvailableMemoryBytes >> 20)
 				.Long("gc_heap_mb", info.HeapSizeBytes >> 20)
+				.Long("gen0_kb", GenKb(info, 0))
+				.Long("gen1_kb", GenKb(info, 1))
+				.Long("gen2_kb", GenKb(info, 2))
+				.Long("loh_kb", GenKb(info, 3))
+				.Long("poh_kb", GenKb(info, 4))
 				.Long("working_set_mb", process.WorkingSet64 >> 20)
 				.Long("private_mb", process.PrivateMemorySize64 >> 20)
 				.Int("lag_ticks", tick - gen2PendingSince)

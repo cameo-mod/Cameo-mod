@@ -23,7 +23,7 @@ namespace OpenRA.Mods.CA.Traits
 		int teamDecisionRows;
 
 		static bool TeamDecisionEvent(string evt) =>
-			evt is "team_order" or "team_push" or "team_cancel" or "team_done" or "team_handover" or "team_engaged" or "team_retarget" or "team_stall" or "army_reinforce";
+			evt is "team_order" or "team_push" or "team_cancel" or "team_done" or "team_handover" or "team_engaged" or "team_retarget" or "team_stall" or "army_reinforce" or "team_refit" or "team_shrink";
 
 		/// <summary>One team lifecycle event as a decision row. Called from DiagnosticTeamEvent; `detail` is the event's own text (seq, why, age, blob, target).</summary>
 		void TeamDecisionNote(string evt, string detail)

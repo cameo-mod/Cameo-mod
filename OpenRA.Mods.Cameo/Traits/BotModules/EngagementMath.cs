@@ -137,6 +137,145 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
+	/// <summary>
+	/// MATCH_LOG_ROWS_01 (DEV log only): the pure rules behind the match-regression log fields. The module fills them only while
+	/// the development log sink is on; nothing in a decision reads them.
+	/// </summary>
+	public static class EngagementDetail
+	{
+		/// <summary>A turn of the own centroid by more than this is a direction flip.</summary>
+		public const int FlipDegrees = 120;
+
+		/// <summary>The two headings of a flip are at most this many ticks apart.</summary>
+		public const int FlipWindowTicks = 250;
+
+		/// <summary>The units of a fight must move this many cells, on average, before their heading is read (smaller moves are noise).</summary>
+		public const int MoveMinCells = 2;
+
+		public const int CoverIntervalTicks = 1500;
+
+		/// <summary>Own defences and enemy hits within this many cells of an own construction yard belong to that base.</summary>
+		public const int CoverRadiusCells = 30;
+		public const int Sectors = 8;
+
+		/// <summary>
+		/// The side of a base a cell lies on, from the offset base -> cell: 0 east, 1 south-east, 2 south, 3 south-west, 4 west,
+		/// 5 north-west, 6 north, 7 north-east (y grows to the south). -1 for the base cell itself.
+		/// </summary>
+		public static int Sector(int dx, int dy)
+		{
+			if (dx == 0 && dy == 0)
+				return -1;
+
+			return (int)Math.Floor(Math.Atan2(dy, dx) * 4 / Math.PI + 8.5) % Sectors;
+		}
+
+		/// <summary>Damage of a killing hit beyond the health the target had left. Never negative. The health left is the last value the bot saw, so the result is an estimate.</summary>
+		public static int Overkill(int damage, int hpBefore) => Math.Max(0, damage - Math.Max(0, hpBefore));
+
+		public static int OverkillMilli(long overkill, long dealt) => dealt <= 0 ? 0 : (int)Math.Min(1000, 1000 * overkill / dealt);
+
+		/// <summary>The role of the first own actor hit in a fight.</summary>
+		public static string VictimRole(bool harvester, bool defence, bool building, string unitRole) =>
+			harvester ? "harvester" : defence ? "defence" : building ? "building" : string.IsNullOrEmpty(unitRole) ? "unclassified" : unitRole;
+
+		/// <summary>Eight numbers as one JSON string, "a,b,c,d,e,f,g,h" (the log's cell style; one awk split reads it).</summary>
+		public static string Join(int[] values)
+		{
+			var b = new StringBuilder();
+			for (var i = 0; i < values.Length; i++)
+			{
+				if (i > 0)
+					b.Append(',');
+				b.Append(values[i].ToString(System.Globalization.CultureInfo.InvariantCulture));
+			}
+
+			return b.ToString();
+		}
+	}
+
+	/// <summary>
+	/// MATCH_LOG_ROWS_01 (DEV log only): how the own units of one fight moved, from the 50-tick samples. Only units present in two
+	/// samples in a row count, so a unit that joins, leaves or dies never reads as a move. A flip is a turn of more than FlipDegrees
+	/// between two headings at most FlipWindowTicks apart (units cycling back and forth). The pursuit is the farthest the mean
+	/// position of those units got from where it started; a lower bound, as moves of under one sample are not seen.
+	/// </summary>
+	public sealed class EngagementMotion
+	{
+		readonly Dictionary<uint, (int X, int Y, int Tick)> last = new();
+		int lastTick = -1, sampleTick, units, headingTick;
+		long sumDx, sumDy, offsetX, offsetY, pendingX, pendingY, headingDx, headingDy;
+		bool hasHeading;
+
+		public int DirectionFlips { get; private set; }
+		public int PursuitCellsMax { get; private set; }
+
+		/// <summary>Opens one sample; then one Add per own unit in the fight, then End.</summary>
+		public void Begin(int tick)
+		{
+			sampleTick = tick;
+			units = 0;
+			sumDx = sumDy = 0;
+		}
+
+		public void Add(uint id, int x, int y)
+		{
+			if (last.TryGetValue(id, out var before) && before.Tick == lastTick)
+			{
+				sumDx += x - before.X;
+				sumDy += y - before.Y;
+				units++;
+			}
+
+			last[id] = (x, y, sampleTick);
+		}
+
+		public void End()
+		{
+			lastTick = sampleTick;
+			if (units == 0)
+				return;
+
+			// The mean move of the units seen twice, in thousandths of a cell.
+			var dx = 1000 * sumDx / units;
+			var dy = 1000 * sumDy / units;
+			offsetX += dx;
+			offsetY += dy;
+			var far = (int)(Math.Sqrt((double)offsetX * offsetX + (double)offsetY * offsetY) / 1000);
+			if (far > PursuitCellsMax)
+				PursuitCellsMax = far;
+
+			pendingX += dx;
+			pendingY += dy;
+			var min = 1000L * EngagementDetail.MoveMinCells;
+			if (pendingX * pendingX + pendingY * pendingY < min * min)
+				return;
+
+			if (hasHeading && sampleTick - headingTick <= EngagementDetail.FlipWindowTicks
+				&& EngagementGeometry.AngleDegrees(headingDx, headingDy, pendingX, pendingY) > EngagementDetail.FlipDegrees)
+				DirectionFlips++;
+
+			hasHeading = true;
+			headingDx = pendingX;
+			headingDy = pendingY;
+			headingTick = sampleTick;
+			pendingX = pendingY = 0;
+		}
+	}
+
+	/// <summary>
+	/// MATCH_LOG_ROWS_01 (DEV log only): one own actor with fire ports (bunker, garrisoned building, transport) in a fight. Passengers and
+	/// Stationed are the most seen at one sample; Fired holds every stationed passenger seen with a weapon reloading (it shot).
+	/// </summary>
+	public sealed class EngagementGarrison
+	{
+		public uint Id;
+		public string Name = "";
+		public int X, Y;
+		public int Passengers, Ports, Stationed;
+		public readonly HashSet<uint> Fired = new();
+	}
+
 	/// <summary>The last few cells of one unit, one per sample, to read where it was ~150 ticks ago.</summary>
 	public sealed class PositionRing
 	{
@@ -271,6 +410,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public long ApproachDx, ApproachDy;
 		public int ApproachUnits;
 		public int ArmyDistAtStartCells = -1;
+
+		// MATCH_LOG_ROWS_01 (DEV log only): filled only while the development log sink is on; -1, "" or null = not measured.
+		public string VictimRole = "";
+		public int OwnHarvesterHurtEvents;
+		public int DeployableUnits = -1, DeployedUnits = -1;
+		public EngagementMotion Motion;
+		public Dictionary<uint, int> TargetHp;
+		public long DealtDamage, OverkillDamage;
+		public Dictionary<uint, EngagementGarrison> Garrisons;
 
 		public EngagementSeen SeenStart, SeenEnd;
 		public EngagementTruth TruthStart, TruthEnd;

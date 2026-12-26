@@ -139,6 +139,9 @@ namespace OpenRA.Mods.Cameo.Test
 			// CrawlRefineryFollow.ClaimDetailOf. All are reads. The planner's per-tick caches they touch (FieldGateBlocks, DemandVerdict) were already
 			// filled by UpdateAnchorClaim earlier in the same Replan, so a DEV read refreshes nothing the release path would not have.
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs"] = 5,
+			// ENGINEER-SEARCH-COST-01: `new SafeRouteCA.Request(...)`, the input record of a route search, in the DEV check of the skipped search. It orders, claims and draws nothing. The search runs
+			// on a SafeRouteCA of its own, so no slot or memo of the module is used, and it reads the cells the real search of the same tick has already priced (else it reports MISMATCH).
+			["OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.SearchCost01.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 3, // P4 order_src, log-only; M2-e shadow: TransportOrderAdmission.OrderIssuer, a pure name lookup for the DEV refusal counters
 			["OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs"] = 3, // P4 order_src, log-only
 		};

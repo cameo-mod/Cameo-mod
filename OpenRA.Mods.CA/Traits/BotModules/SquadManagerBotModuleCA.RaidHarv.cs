@@ -189,6 +189,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				HarvRaidGateRecord();
 				var actor = RaidTargetResolve(seen.ActorId);
+				HarvRaidWhyRecord(actor, seen);
 				if (actor == null || seen.Owner == null || actor.Owner != seen.Owner
 					|| !RaidHarvObservation.Matches(seen.Harvester, seen.Refinery,
 						actor.Info.HasTraitInfo<HarvesterInfo>(), actor.Info.HasTraitInfo<RefineryInfo>()))

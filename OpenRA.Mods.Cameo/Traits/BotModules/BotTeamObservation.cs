@@ -13,11 +13,59 @@ using System.Collections.Generic;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
+	/// <summary>
+	/// PERF_LATE_11 (TEAM-CLOAK-SCAN-01): the cloak detectors one team pass can meet, listed once per pass. The engine's Cloak.IsVisible walks every DetectCloaked actor of the world for each
+	/// (cloaked enemy, member) pair; late in a 6v6 that was most of the pass. The same facts are read here once per detector: in the world, allied with the member, a shared detection type,
+	/// within the live range (a disabled detector has range 0, as in the engine). Nothing moves inside a pass, so the answers are the same. Holds plain values only, never an actor, and is
+	/// emptied at the end of every pass.
+	/// </summary>
+	internal sealed class CloakDetectorList
+	{
+		readonly List<(WPos Pos, long RangeSquared, BitSet<DetectionType> Types, ulong Members)> detectors = new();
+
+		public int Count => detectors.Count;
+
+		public void Clear() => detectors.Clear();
+
+		/// <summary>Adds one detector. <paramref name="members"/> = the members its owner is allied with; a detector outside the world or allied with no member can never answer.</summary>
+		public void Add(bool inWorld, WPos pos, long rangeSquared, BitSet<DetectionType> types, ulong members)
+		{
+			if (inWorld && members != 0)
+				detectors.Add((pos, rangeSquared, types, members));
+		}
+
+		/// <summary>The <paramref name="wanted"/> members who see through one closed cloak: the ones its owner is allied with, and the ones with a detector in reach.</summary>
+		public ulong SeenBy(WPos pos, BitSet<DetectionType> types, ulong ownerAllies, ulong wanted)
+		{
+			var open = wanted & ownerAllies;
+			var closed = wanted & ~open;
+			return closed == 0 ? open : open | DetectedBy(pos, types, closed);
+		}
+
+		/// <summary>Which of the <paramref name="wanted"/> members detect a cloaked actor at <paramref name="pos"/>. Stops as soon as all of them do.</summary>
+		ulong DetectedBy(WPos pos, BitSet<DetectionType> types, ulong wanted)
+		{
+			var found = 0UL;
+			foreach (var d in detectors)
+			{
+				if ((d.Members & wanted & ~found) == 0 || !types.Overlaps(d.Types) || (pos - d.Pos).LengthSquared > d.RangeSquared)
+					continue;
+
+				found |= d.Members & wanted;
+				if (found == wanted)
+					break;
+			}
+
+			return found;
+		}
+	}
+
 	/// <summary>
 	/// BOT-WORLD-MODEL-01 step 4: one visible-enemy scan per team. The members are the registered bots of one TeamBrain team, in ordinal order of their internal
 	/// names (the bit of a member is its place in that order, fixed once every bot has loaded). A pass walks the world once, in actor-id order, and keeps the
@@ -47,9 +95,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<Actor> candidates = new();
 		int declinedTick = -1;
 
+		// PERF_LATE_11: valid inside one pass only, both emptied when it ends.
+		readonly CloakDetectorList detectors = new();
+		readonly Dictionary<OpenRA.Player, ulong> alliedMembers = new();
+		bool detectorsListed;
+
 		// TEAM-VISIBLE-PERF-01 (fog first): each enemy candidate's default visibility trait, found once per actor id (an actor's trait set never changes). A null value means
 		// no pre-test for that actor (it has none, or more than one): the pass then makes the full engine call alone, exactly as before.
-		readonly Dictionary<uint, (Actor Actor, IDefaultVisibility Visibility)> defaultVisibility = new();
+		readonly Dictionary<uint, (Actor Actor, IDefaultVisibility Visibility, Cloak[] Cloaks)> defaultVisibility = new();
 		readonly List<uint> defaultVisibilityGone = new();
 		readonly bool[] livingMember = new bool[TeamVisibleSetCore<Actor>.MaxMembers];
 		int defaultVisibilityPruneTick;
@@ -145,8 +198,83 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var visibility = count == 1 ? found : null;
-			defaultVisibility[a.ActorID] = (a, visibility);
+			defaultVisibility[a.ActorID] = (a, visibility, visibility == null ? null : CloaksIfOnlyModifiers(a));
 			return visibility;
+		}
+
+		/// <summary>
+		/// PERF_LATE_11: the cloaks of <paramref name="a"/> when they are all of its visibility modifiers and none can be forced open, so this pass can answer for them; null = the full engine
+		/// call decides. Read only after <see cref="DefaultVisibilityOf"/> found a default visibility, which fills the same entry.
+		/// </summary>
+		Cloak[] OwnCloakTestOf(Actor a) => defaultVisibility.TryGetValue(a.ActorID, out var known) ? known.Cloaks : null;
+
+		static Cloak[] CloaksIfOnlyModifiers(Actor a)
+		{
+			var cloaks = new List<Cloak>();
+			foreach (var m in a.TraitsImplementing<IVisibilityModifier>())
+			{
+				if (m is not Cloak cloak || cloak.Info.CanBeForcedUncloak)
+					return null;
+
+				cloaks.Add(cloak);
+			}
+
+			return cloaks.ToArray();
+		}
+
+		/// <summary>PERF_LATE_11: the <paramref name="wanted"/> members for whom every cloak of <paramref name="a"/> is open, the engine's Cloak.IsVisible term for term.</summary>
+		ulong SeenThroughCloaks(World world, Actor a, Cloak[] cloaks, ulong wanted)
+		{
+			foreach (var cloak in cloaks)
+			{
+				if (wanted == 0)
+					break;
+
+				if (!cloak.Cloaked)
+					continue;
+
+				if (!detectorsListed)
+					ListDetectors(world);
+
+				wanted = detectors.SeenBy(a.CenterPosition, cloak.Info.DetectionTypes, AlliedMembers(a.Owner), wanted);
+			}
+
+			return wanted;
+		}
+
+#if CAMEO_DEV_LOGGING
+		static bool AnyCloaked(Cloak[] cloaks)
+		{
+			foreach (var cloak in cloaks)
+				if (cloak.Cloaked)
+					return true;
+
+			return false;
+		}
+#endif
+
+		void ListDetectors(World world)
+		{
+			detectorsListed = true;
+			foreach (var d in world.ActorsWithTrait<DetectCloaked>())
+			{
+				var inWorld = d.Actor.IsInWorld && d.Actor.OccupiesSpace != null;
+				detectors.Add(inWorld, inWorld ? d.Actor.CenterPosition : WPos.Zero, d.Trait.Range.LengthSquared, d.Trait.Info.DetectionTypes, AlliedMembers(d.Actor.Owner));
+			}
+		}
+
+		/// <summary>The living members <paramref name="owner"/> is allied with, read once per owner and pass.</summary>
+		ulong AlliedMembers(OpenRA.Player owner)
+		{
+			if (alliedMembers.TryGetValue(owner, out var mask))
+				return mask;
+
+			for (var i = 0; i < members.Count; i++)
+				if (livingMember[i] && owner.IsAlliedWith(members[i]))
+					mask |= TeamVisibleSetCore<Actor>.BitOf(i);
+
+			alliedMembers[owner] = mask;
+			return mask;
 		}
 
 		/// <summary>TEAM-VISIBLE-PERF-01: every <see cref="DefaultVisibilityPruneTicks"/>, drop the entries of actors that died or left the world (one re-read if they come back).</summary>
@@ -198,6 +326,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var candidateCount = candidates.Count;
 			var fullCalls = 0;
 			var fogSkipped = 0;
+			var cloakedSeen = 0;
 #endif
 
 			var living = 0;
@@ -226,6 +355,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			core.Begin();
 			var fogFirst = FogFirst;
+
+			// PERF_LATE_11: the engine answers a render-phase question from another snapshot, so the pass's own cloak test is for the simulation only (every bot read is).
+			var ownCloakTest = !world.IsRenderTick;
 			for (var i = 0; i < members.Count; i++)
 				livingMember[i] = members[i].WinState == WinState.Undefined;
 
@@ -236,6 +368,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// default visibility first and making the full call only when it says visible gives the same bit, and a cloaked enemy under a member's fog no longer walks the
 				// detectors for that member. pre == null (switch off, or no single default visibility trait) = the full call alone, as before.
 				var pre = fogFirst ? DefaultVisibilityOf(a) : null;
+				var cloaks = pre != null && ownCloakTest ? OwnCloakTestOf(a) : null;
+				var wanted = 0UL;
 				var mask = 0UL;
 				for (var i = 0; i < members.Count; i++)
 				{
@@ -250,6 +384,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 					}
 
+					// PERF_LATE_11: the default visibility said yes and only cloaks are left to ask: they are answered once for all members below, from the pass's detector list.
+					if (cloaks != null)
+					{
+						wanted |= TeamVisibleSetCore<Actor>.BitOf(i);
+						continue;
+					}
+
 #if CAMEO_DEV_LOGGING
 					fullCalls++;
 #endif
@@ -257,10 +398,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						mask |= TeamVisibleSetCore<Actor>.BitOf(i);
 				}
 
+				if (wanted != 0)
+				{
+#if CAMEO_DEV_LOGGING
+					if (AnyCloaked(cloaks))
+						cloakedSeen++;
+#endif
+					mask |= SeenThroughCloaks(world, a, cloaks, wanted);
+				}
+
 				core.Add(a.ActorID, a, mask);
 			}
 
 			core.End(tick);
+#if CAMEO_DEV_LOGGING
+			var detectorCount = detectors.Count;
+#endif
+			detectors.Clear();
+			alliedMembers.Clear();
+			detectorsListed = false;
 			candidates.Clear();
 			if (fogFirst)
 				PruneDefaultVisibility(tick);
@@ -278,7 +434,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (ms >= 1.0)
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}"
-						+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)} alloc_kb={allocBytes / 1024}");
+						+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)} alloc_kb={allocBytes / 1024} cloaked={cloakedSeen} detectors={detectorCount}");
 
 			if (tick - allocWindowStartTick >= 600)
 			{

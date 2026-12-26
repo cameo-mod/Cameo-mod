@@ -3934,6 +3934,8 @@
 		FacingTolerance: 0
 	BodyOrientation:
 		QuantizedFacings: 8
+	# No infantry body and no "run" sequence: a spy disguised as this unit crashed the game when it moved.
+	-Targetable@disguise:
 	-WithInfantryBody:
 	WithSpriteBody:
 	WithMuzzleOverlay:

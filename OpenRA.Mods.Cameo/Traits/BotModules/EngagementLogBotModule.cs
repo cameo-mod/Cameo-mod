@@ -51,7 +51,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		sealed class UnitFlags
 		{
 			public int Value;
-			public bool Building, Armed, Defence, Harvester, Mobile, Combat, BaseBuilding;
+			public bool Building, Armed, Defence, Harvester, Mobile, Combat, BaseBuilding, Deployable, Host;
 			public int RangeCells;
 			public string Name;
 			public BotUnitProfile Profile;
@@ -109,6 +109,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int nextPostureTick = EngagementConstants.PostureIntervalTicks;
 		int postureCount;
 		bool phaseSeeded;
+
+		// MATCH_LOG_ROWS_01 (DEV log only): true while the development log sink is on. Every field and row of that patch is filled or
+		// written only behind this flag, so an official build does none of this work.
+		bool detail;
+		int nextCoverTick = EngagementDetail.CoverIntervalTicks;
+		int coverCount;
+		int[] coverHits, coverLastHitTick;
 
 		/// <summary>Running sum of total_milli over this match's closed non-skirmish engagements (seen-side only).
 		/// Read by the gated InMatchAdaptBotModule; the log itself stays record-only.</summary>
@@ -242,7 +249,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			ev.Hp = 0;
 			ev.MaxHp = 1;
-			if (FlagsOf(subject.Info).Building)
+			if (FlagsOf(subject.Info).Building || (detail && !hurt)) // MATCH_LOG_ROWS_01: the health of every target the bot hits, for overkill
 			{
 				var health = subject.TraitOrDefault<IHealth>();
 				ev.MaxHp = Math.Max(1, health?.MaxHP ?? 1);
@@ -284,6 +291,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				NoteEnemyDefence(state, h.AttackerId, h.AttackerType, h.AttackerInWorld && h.AttackerHasPos, h.AttackerX, h.AttackerY);
 
+				if (detail)
+				{
+					if (state.VictimRole.Length == 0)
+						state.VictimRole = EngagementDetail.VictimRole(f.Harvester, f.Defence, f.Building, f.Building || f.Harvester ? null : Roles()?.PrimaryRoleOf(f.Name));
+					if (f.Harvester)
+						state.OwnHarvesterHurtEvents++;
+					if (h.AttackerInWorld && h.AttackerHasPos)
+						NoteCoverHit(h);
+				}
+
 				if (f.Building)
 				{
 					buildingsUnderAttack[h.SubjectId] = (h.X, h.Y, h.EventTick);
@@ -311,6 +328,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			state.OwnDealtEvents++;
+			if (detail)
+			{
+				// MATCH_LOG_ROWS_01: the health a target had after the bot's last hit on it. A first hit that kills assumes full health; damage
+				// or healing by others between two hits is not seen. The overkill sum is an estimate, not a bound.
+				state.TargetHp ??= new Dictionary<uint, int>();
+				state.DealtDamage += h.Damage;
+				if (h.Dead)
+					state.OverkillDamage += EngagementDetail.Overkill(h.Damage, state.TargetHp.TryGetValue(h.SubjectId, out var left) ? left : h.MaxHp);
+				state.TargetHp[h.SubjectId] = h.Dead ? 0 : h.Hp;
+			}
+
 			if (state.FirstOwnMobileDealtTick < 0 && h.AttackerAlive)
 			{
 				var af = FlagsOf(world.Map.Rules.Actors[h.AttackerType]);
@@ -362,6 +390,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!phaseSeeded)
 			{
 				phaseSeeded = true;
+				detail = world.WorldActor.TraitOrDefault<OpenRA.Mods.CA.Traits.CameoLogHub>()?.Sink.Enabled == true;
+				if (detail && BotSlotPhases.TryResolve(bot, EngagementDetail.CoverIntervalTicks, out var coverPhase))
+					nextCoverTick = EngagementDetail.CoverIntervalTicks + coverPhase; // each bot writes its cover line on its own phase
 				if (BotSlotPhases.TryResolve(bot, EngagementConstants.SampleIntervalTicks, out var samplePhase))
 					nextSampleTick = samplePhase <= world.WorldTick ? 0 : samplePhase; // 0 = unarmed: first visit fires, reload v + K
 				if (BotSlotPhases.TryResolve(bot, EngagementConstants.PostureIntervalTicks, out var posturePhase))
@@ -376,6 +407,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				SampleOwnUnits(tick);
 				UpdateDirectEntry();
+				if (detail && tracker.Open.Count > 0)
+				{
+					SampleMotion(tick);
+					SampleGarrisons();
+				}
 			}
 
 			if (tracker.Open.Count > 0)
@@ -385,6 +421,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				nextPostureTick = tick + EngagementConstants.PostureIntervalTicks;
 				WritePosture(tick);
+			}
+
+			if (detail && tick >= nextCoverTick)
+			{
+				nextCoverTick = tick + EngagementDetail.CoverIntervalTicks;
+				WriteCover(tick);
 			}
 		}
 
@@ -417,6 +459,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			s.ArmyDistAtStartCells = ArmyCentroid(out var ax, out var ay, out _, out _) ? EngagementGeometry.DistCells(ax, ay, x, y) : -1;
 			s.SeenStart = BuildSeen(tick, x, y, s);
 			s.SeenStart.ArmyDistCells = s.ArmyDistAtStartCells;
+			if (detail)
+				CountDeployed(s, x, y);
 			BeginTruth(s, tick, x, y);
 		}
 
@@ -579,6 +623,201 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// ── MATCH_LOG_ROWS_01 (DEV log only; every caller checks `detail`) ───────────────────────────────────────────
+
+		// The own combat units of each open fight, from the snapshot SampleOwnUnits just took (no world query). The motion counts a
+		// unit only when it was in the fight at the last sample too.
+		void SampleMotion(int tick)
+		{
+			var r2 = EngagementConstants.RadiusCells * EngagementConstants.RadiusCells;
+			foreach (var s in tracker.Open)
+			{
+				var motion = s.Motion ??= new EngagementMotion();
+				motion.Begin(tick);
+				var cx = s.CentroidX;
+				var cy = s.CentroidY;
+				foreach (var u in ownUnits)
+				{
+					if (!u.F.Mobile || !u.F.Combat || EngagementGeometry.Dist2(u.X, u.Y, cx, cy) > r2)
+						continue;
+
+					motion.Add(u.Id, u.X, u.Y);
+				}
+
+				motion.End();
+			}
+		}
+
+		// At the first shot of a fight: how many own units in it can deploy, and how many already are. Read from the same snapshot;
+		// the one trait read per deployable unit happens once per fight.
+		void CountDeployed(EngagementState s, int x, int y)
+		{
+			var r2 = EngagementConstants.RadiusCells * EngagementConstants.RadiusCells;
+			s.DeployableUnits = 0;
+			s.DeployedUnits = 0;
+			foreach (var u in ownUnits)
+			{
+				if (!u.F.Deployable || !u.F.Combat || EngagementGeometry.Dist2(u.X, u.Y, x, y) > r2)
+					continue;
+
+				var a = u.Actor;
+				if (a == null || a.Disposed || a.IsDead || !a.IsInWorld)
+					continue;
+
+				s.DeployableUnits++;
+				foreach (var d in a.TraitsImplementing<GrantConditionOnDeploy>())
+				{
+					if (d.IsTraitDisabled || d.DeployState != DeployState.Deployed)
+						continue;
+
+					s.DeployedUnits++;
+					break;
+				}
+			}
+		}
+
+		// An own actor near a base was hit by an attacker the log may name: remember which side of that base the attacker stood on.
+		void NoteCoverHit(EngagementHitEvent h)
+		{
+			if (ownBases.Count == 0)
+				return;
+
+			// A plain loop over the list: no enumerator is boxed on a path that runs once per hit.
+			int bx = 0, by = 0;
+			var best = long.MaxValue;
+			foreach (var c in ownBases)
+			{
+				var d2 = EngagementGeometry.Dist2(h.X, h.Y, c.X, c.Y);
+				if (d2 >= best)
+					continue;
+
+				best = d2;
+				bx = c.X;
+				by = c.Y;
+			}
+
+			if (best > (long)EngagementDetail.CoverRadiusCells * EngagementDetail.CoverRadiusCells)
+				return;
+
+			var sector = EngagementDetail.Sector(h.AttackerX - bx, h.AttackerY - by);
+			if (sector < 0)
+				return;
+
+			coverHits ??= new int[EngagementDetail.Sectors];
+			coverLastHitTick ??= new int[EngagementDetail.Sectors];
+			coverHits[sector]++;
+			coverLastHitTick[sector] = h.EventTick;
+		}
+
+		// One defence_cover line every CoverIntervalTicks: the armed own defences on each of the eight sides of the own bases, beside
+		// the enemy hits that came from that side so far. Reads only the last unit snapshot and the base list.
+		void WriteCover(int tick)
+		{
+			if (ownBases.Count == 0)
+				return;
+
+			var value = new int[EngagementDetail.Sectors];
+			var count = new int[EngagementDetail.Sectors];
+			foreach (var u in ownUnits)
+			{
+				if (!u.F.Defence)
+					continue;
+
+				var b = NearestOf(ownBases, u.X, u.Y);
+				if (EngagementGeometry.DistCells(u.X, u.Y, b.X, b.Y) > EngagementDetail.CoverRadiusCells)
+					continue;
+
+				var sector = EngagementDetail.Sector(u.X - b.X, u.Y - b.Y);
+				if (sector < 0)
+					continue;
+
+				value[sector] += u.F.Value;
+				count[sector]++;
+			}
+
+			var gameUid = world.LobbyInfo.GlobalSettings.GameUid;
+			if (string.IsNullOrEmpty(gameUid))
+				gameUid = sink.FallbackGameUid ?? "";
+
+			sink.Append(EngagementRecord.BuildCover(new EngagementHeader
+			{
+				GameUid = gameUid,
+				MapUid = world.Map.Uid,
+				Player = AiMatchLogWriter.SeatKey(world, player),
+				BotType = player.BotType ?? "",
+				Faction = player.Faction.InternalName,
+				Personality = PersonalityNow(),
+				EndTick = tick,
+			}, coverCount++, ownBases.Count, value, count,
+				coverHits ?? new int[EngagementDetail.Sectors], coverLastHitTick ?? new int[EngagementDetail.Sectors]));
+		}
+
+		// Own actors with fire ports inside an open fight, at the 50-tick sample: how many passengers they hold, how many of those
+		// stand at a port, and which of them have a weapon reloading (it shot since the last sample or is shooting now). A weapon
+		// that reloads in less than one sample period can be missed at one sample; over a fight of several samples it is seen.
+		void SampleGarrisons()
+		{
+			var r2 = EngagementConstants.RadiusCells * EngagementConstants.RadiusCells;
+			foreach (var u in ownUnits)
+			{
+				if (!u.F.Host)
+					continue;
+
+				EngagementState fight = null;
+				foreach (var s in tracker.Open)
+				{
+					if (EngagementGeometry.Dist2(u.X, u.Y, s.CentroidX, s.CentroidY) > r2)
+						continue;
+
+					fight = s;
+					break;
+				}
+
+				var a = u.Actor;
+				if (fight == null || a == null || a.Disposed || a.IsDead || !a.IsInWorld)
+					continue;
+
+				// TraitsImplementing, never TraitOrDefault: an actor with two traits of one type would throw there, inside the bot tick.
+				var stations = a.TraitsImplementing<AttackGarrisoned>().FirstEnabledTraitOrDefault()?.Stations;
+				if (stations == null)
+					continue;
+
+				var passengers = 0;
+				foreach (var cargo in a.TraitsImplementing<Cargo>())
+					passengers += cargo.PassengerCount;
+				foreach (var garrison in a.TraitsImplementing<OpenRA.Mods.AS.Traits.Garrisonable>())
+					passengers += garrison.Garrisoners.Count();
+
+				if (passengers == 0)
+					continue;
+
+				fight.Garrisons ??= new Dictionary<uint, EngagementGarrison>();
+				if (!fight.Garrisons.TryGetValue(u.Id, out var g))
+					fight.Garrisons[u.Id] = g = new EngagementGarrison { Id = u.Id, Name = u.F.Name, X = u.X, Y = u.Y, Ports = stations.Count };
+
+				var stationed = 0;
+				for (var i = 0; i < stations.Count; i++)
+				{
+					var o = stations[i].Occupant;
+					if (o == null || o.Disposed || o.IsDead)
+						continue;
+
+					stationed++;
+					foreach (var arm in o.TraitsImplementing<Armament>())
+					{
+						if (arm.IsTraitDisabled || arm.FireDelay <= 0)
+							continue;
+
+						g.Fired.Add(o.ActorID);
+						break;
+					}
+				}
+
+				g.Passengers = Math.Max(g.Passengers, passengers);
+				g.Stationed = Math.Max(g.Stationed, stationed);
+			}
+		}
+
 		bool ArmyCentroid(out int x, out int y, out int units, out int value)
 		{
 			long sx = 0, sy = 0;
@@ -623,6 +862,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Combat = hasAttack && !building && !harvester,
 				Mobile = !building && (info.HasTraitInfo<MobileInfo>() || info.HasTraitInfo<AircraftInfo>()),
 				BaseBuilding = building && info.HasTraitInfo<BaseBuildingInfo>(),
+				Deployable = !building && info.HasTraitInfo<GrantConditionOnDeployInfo>(),
+				Host = info.HasTraitInfo<AttackGarrisonedInfo>(),
 				RangeCells = (profile.MaxRange.Length + 1023) / 1024,
 			};
 			return f;
@@ -1007,6 +1248,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				FillBalance(s, header);
 				sink.Append(EngagementRecord.BuildEngagement(header, s, out totalMilli, out isSkirmish));
+				if (s.Garrisons != null) // MATCH_LOG_ROWS_01
+					foreach (var g in s.Garrisons.Values)
+						sink.Append(EngagementRecord.BuildGarrison(header, s, g));
 			}
 			else
 				EngagementRecord.ScoreOnly(header, s, out totalMilli, out isSkirmish);
@@ -1271,6 +1515,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			AiMatchLogWriter.AppendString(b, "centroid", s.CentroidX + "," + s.CentroidY);
 			AiMatchLogWriter.AppendString(b, "kind", h.Kind);
 			AiMatchLogWriter.AppendBoolean(b, "skirmish", skirmish);
+			AiMatchLogWriter.AppendString(b, "victim_role", s.VictimRole); // MATCH_LOG_ROWS_01, "" = not measured
 
 			AiMatchLogWriter.AppendObjectPropertyStart(b, "context");
 			AiMatchLogWriter.AppendNumber(b, "dist_own_base", h.DistOwnBase, true);
@@ -1286,7 +1531,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			AppendSeen(b, "end", s.SeenEnd);
 			b.Append('}');
 
-			if (h.Kind == "defend")
+			if (h.Kind == "defend" || s.VictimRole == "harvester") // MATCH_LOG_ROWS_01: a harvester hit away from the base gets its answer time too
 			{
 				AiMatchLogWriter.AppendObjectPropertyStart(b, "response");
 				AiMatchLogWriter.AppendNumber(b, "first_own_hurt_tick", s.FirstOwnHurtTick, true);
@@ -1307,6 +1552,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			AiMatchLogWriter.AppendNumber(b, "defence_points", s.Defences.Count);
 			AiMatchLogWriter.AppendNumber(b, "own_hurt_events", s.OwnHurtEvents);
 			AiMatchLogWriter.AppendNumber(b, "own_dealt_events", s.OwnDealtEvents);
+
+			// MATCH_LOG_ROWS_01 (DEV log only); -1 = not measured.
+			AiMatchLogWriter.AppendNumber(b, "own_harvester_hurt_events", s.OwnHarvesterHurtEvents);
+			AiMatchLogWriter.AppendNumber(b, "deployable_units", s.DeployableUnits);
+			AiMatchLogWriter.AppendNumber(b, "deployed_units", s.DeployedUnits);
+			AiMatchLogWriter.AppendNumber(b, "direction_flips", s.Motion?.DirectionFlips ?? -1);
+			AiMatchLogWriter.AppendNumber(b, "pursuit_cells_max", s.Motion?.PursuitCellsMax ?? -1);
+			AiMatchLogWriter.AppendNumber(b, "targets_damaged", s.TargetHp?.Count ?? -1);
+			AiMatchLogWriter.AppendNumber(b, "targets_killed", s.EnemyKilledUnits + s.EnemyKilledDefences + s.EnemyBuildingsKilled + s.EnemyHarvestersKilled);
+			AiMatchLogWriter.AppendNumber(b, "overkill_milli", s.TargetHp == null ? -1 : EngagementDetail.OverkillMilli(s.OverkillDamage, s.DealtDamage));
 			b.Append('}');
 
 			AiMatchLogWriter.AppendObjectPropertyStart(b, "outcome");
@@ -1410,6 +1665,60 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			b.Append('}');
+		}
+
+		// MATCH_LOG_ROWS_01 (DEV log only). The four lists hold one number per side of the base, in EngagementDetail.Sector order
+		// (east, south-east, south, south-west, west, north-west, north, north-east).
+		public static string BuildCover(EngagementHeader h, int index, int bases, int[] defenceValue, int[] defenceCount, int[] enemyHits, int[] lastHitTick)
+		{
+			var b = new StringBuilder();
+			AiMatchLogWriter.AppendObjectStart(b);
+			AiMatchLogWriter.AppendString(b, "schema", Schema, true);
+			AiMatchLogWriter.AppendString(b, "record", "defence_cover");
+			AiMatchLogWriter.AppendString(b, "game_uid", h.GameUid);
+			AiMatchLogWriter.AppendString(b, "record_id", h.GameUid + "|" + h.Player + "|c" + index);
+			AiMatchLogWriter.AppendString(b, "map_uid", h.MapUid);
+			AiMatchLogWriter.AppendString(b, "seat", h.Player);
+			AiMatchLogWriter.AppendString(b, "bot_type", h.BotType);
+			AiMatchLogWriter.AppendString(b, "faction", h.Faction);
+			AiMatchLogWriter.AppendString(b, "personality", h.Personality);
+			AiMatchLogWriter.AppendNumber(b, "tick", h.EndTick);
+			AiMatchLogWriter.AppendNumber(b, "bases", bases);
+			AiMatchLogWriter.AppendNumber(b, "radius_cells", EngagementDetail.CoverRadiusCells);
+			AiMatchLogWriter.AppendString(b, "defence_value", EngagementDetail.Join(defenceValue));
+			AiMatchLogWriter.AppendString(b, "defence_count", EngagementDetail.Join(defenceCount));
+			AiMatchLogWriter.AppendString(b, "enemy_hits", EngagementDetail.Join(enemyHits));
+			AiMatchLogWriter.AppendString(b, "last_hit_tick", EngagementDetail.Join(lastHitTick));
+			b.Append("}\n");
+			return b.ToString();
+		}
+
+		// MATCH_LOG_ROWS_01 (DEV log only): one line per own actor with fire ports that held passengers in a closed fight (R54).
+		// passengers_fired below passengers = soldiers inside that never shot; stationed below passengers = soldiers without a port.
+		public static string BuildGarrison(EngagementHeader h, EngagementState s, EngagementGarrison g)
+		{
+			var b = new StringBuilder();
+			AiMatchLogWriter.AppendObjectStart(b);
+			AiMatchLogWriter.AppendString(b, "schema", Schema, true);
+			AiMatchLogWriter.AppendString(b, "record", "garrison_fire");
+			AiMatchLogWriter.AppendString(b, "game_uid", h.GameUid);
+			AiMatchLogWriter.AppendString(b, "record_id", h.GameUid + "|" + h.Player + "|" + s.Id + "|g" + g.Id);
+			AiMatchLogWriter.AppendString(b, "map_uid", h.MapUid);
+			AiMatchLogWriter.AppendString(b, "seat", h.Player);
+			AiMatchLogWriter.AppendString(b, "faction", h.Faction);
+			AiMatchLogWriter.AppendNumber(b, "tick", h.EndTick);
+			AiMatchLogWriter.AppendNumber(b, "engagement_id", s.Id);
+			AiMatchLogWriter.AppendNumber(b, "start_tick", s.StartTick);
+			AiMatchLogWriter.AppendString(b, "kind", h.Kind);
+			AiMatchLogWriter.AppendString(b, "actor", g.Name);
+			AiMatchLogWriter.AppendNumber(b, "actor_id", (long)g.Id);
+			AiMatchLogWriter.AppendString(b, "cell", g.X + "," + g.Y);
+			AiMatchLogWriter.AppendNumber(b, "passengers", g.Passengers);
+			AiMatchLogWriter.AppendNumber(b, "fire_ports", g.Ports);
+			AiMatchLogWriter.AppendNumber(b, "stationed", g.Stationed);
+			AiMatchLogWriter.AppendNumber(b, "passengers_fired", g.Fired.Count);
+			b.Append("}\n");
+			return b.ToString();
 		}
 
 		public static string BuildPosture(EngagementHeader h, int index, int armyX, int armyY, int units, int value, int distOwnBase,

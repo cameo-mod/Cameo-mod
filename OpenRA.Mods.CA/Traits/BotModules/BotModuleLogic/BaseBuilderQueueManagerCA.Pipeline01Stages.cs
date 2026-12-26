@@ -230,6 +230,7 @@ namespace OpenRA.Mods.CA.Traits
 					Cost: baseBuilder.ProductionCost(queue, item)));
 			}
 
+			baseBuilder.NoteCrawlPath5Core(inputs); // CRAWL-PATH5-01: a forecast for the plan, read by no pick
 			return CoreOnceCA.Order(inputs);
 		}
 

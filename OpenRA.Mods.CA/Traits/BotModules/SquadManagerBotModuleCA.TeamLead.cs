@@ -748,6 +748,18 @@ namespace OpenRA.Mods.CA.Traits
 			if (!picked)
 				return;
 
+			// TEAM-ORDER-FIT-01 (row team_order_fit_01): the net-fight test above did not know the target yet. A blob that beats no known target publishes at most the rally order.
+			if (!TeamOrderFitPicked(readyBlob.Value, why == TeamLeadCA.PublishWhy.Ready, allIn != null, team.NetHoldStart, now, ref target, ref targetId))
+			{
+				if (!TeamOrderFitRally(team, blob.Units, blob.Value, minUnits, minValue, now))
+				{
+					ArmyLivePublishWhy("net_target_short", now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
+					return;
+				}
+
+				why = TeamLeadCA.PublishWhy.Gather;
+			}
+
 			// LATEPUSH-01 P1 (design 02 D-3): the map context of the next bar reads this pick (the bar of this very order was needed before the target was known).
 			team.NoteTarget(target, now);
 			var forced = TeamLeadCA.FallbackForced(now, team.LastOrderTick, Info.TeamLeadFallbackTicks);
@@ -788,6 +800,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue))
 				barsReady = false;
 
+			var netHold = teamLeadTeam?.NetHoldStart ?? -1;
 			// ATTACK-NET-PUBLISH-01: the promotion to an attack order asks the same net-fight test as the publish, ends the episode and carries a lift.
 			if (!AttackNetReady(barsReady, units, value, minValue, order.AllIn, true, now, "promote", out _))
 				return;
@@ -800,6 +813,13 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				target = order.Target;
 				targetId = order.TargetActorId;
+			}
+
+			// TEAM-ORDER-FIT-01: the same test at the picked target. Not beaten there = it stays a rally order and the hold clock goes on.
+			if (!TeamOrderFitPicked(value, true, order.AllIn, netHold, now, ref target, ref targetId))
+			{
+				teamLeadContestOwn = -1;
+				return;
 			}
 
 			teamLeadContestOwn = -1;
@@ -1230,6 +1250,9 @@ namespace OpenRA.Mods.CA.Traits
 				order.HandOver(team.Election.Leader);
 			}
 
+			// TEAM-ORDER-FIT-01 (row team_order_fit_01): a push held below the engage line looks for a target its blob beats, before the timeout and the push below read the target.
+			TeamOrderFitAim(team, order, now);
+
 			// CONSOLIDATE-02 D1 (tl_bar_arrived_only): a held push that reached its timeout goes out when the arrived blob passes WAVE-MIN, instead of being dissolved below.
 			if (order.LeaderKey == team.Election.Leader && !order.GatherOnly && TeamLeadBarTimeoutPush(order, now))
 				return;
@@ -1249,6 +1272,10 @@ namespace OpenRA.Mods.CA.Traits
 				order.TrackGather(now, order.CommittedTotals().Units, order.ArrivedTotals().Value);
 				var holdSince = order.PushBarSince >= 0 ? order.PushBarSince : order.GatherOnly || order.Pincer ? order.IssueTick : -1;
 				cancel = TeamLeadCA.GatherStall(now, order.EmptySince, holdSince, order.ProgressTick, Info.PressureOrderEmptyTicks, Info.PressureGatherStallTicks);
+
+				// TEAM-ORDER-FIT-01: no known target fits the blob and nobody else is coming.
+				if (cancel == null && TeamOrderFitGivesUp(order, now))
+					cancel = "no_fit";
 			}
 
 			if (cancel != null)
@@ -1350,6 +1377,8 @@ namespace OpenRA.Mods.CA.Traits
 			var committedUnits = order.CommittedTotals().Units;
 			var teamIdle = (teamLeadTeam?.Pool(now, Info.TeamLeadPoolMaxAgeTicks).Units ?? 0) + committedUnits;
 			var needUnits = TeamLeadArrivedBarOn ? TeamLeadCA.ArrivedBarUnits(minUnits, committedUnits, Info.TeamLeadBarArrivedPercent) : BlobLaunch01CA.MinUnits(minUnits, teamIdle);
+			// TEAM-ORDER-FIT-01 (row team_order_fit_01): once nobody else is coming, the units that did not arrive no longer hold the push.
+			needUnits = TeamOrderFitNeed(order, needUnits, minUnits, now);
 			// ARMY-BLOB-01 F1d (tl_engage_line): past the bars, the push also waits while the blob is below the engage line against the observed enemy at the target.
 			if (TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue) && !TeamLeadEngageHeld(order, value, now))
 				return false;

@@ -73,18 +73,28 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("min_units", Info.HarassMinUnits));
 		}
 
-		/// <summary>A launch, a merge-back or an abort: every one is written (not deduplicated).</summary>
-		void NoteRaidEvent(string reason, SquadCA squad, string detail)
+		/// <summary>
+		/// A launch, a merge-back or an abort: every one is written (not deduplicated).
+		/// MATCH_LOG_ROWS_01 (R67b): a launch may give the highest remembered threat on its route (route_threat_value; -1 = the route
+		/// was planned without the threat memory). Only the waypoints are read, not the cells between them. A release row carries its own tick as leave_tick.
+		/// </summary>
+		void NoteRaidEvent(string reason, SquadCA squad, string detail, int routeThreat = int.MinValue)
 		{
 			if (!DecisionLogOn)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+			var line = BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 				.Int("seat", DecisionSeat)
 				.Str("topic", "raid_harass")
 				.Str("reason", reason)
 				.Int("units", squad.Units.Count)
-				.Str("detail", detail));
+				.Str("detail", detail);
+			if (routeThreat != int.MinValue)
+				line = line.Int("route_threat_value", routeThreat);
+			if (reason == "raid_release")
+				line = line.Int("leave_tick", World.WorldTick);
+
+			decisionHub.Decisions.Commit(line);
 		}
 	}
 }

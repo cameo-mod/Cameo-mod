@@ -190,6 +190,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 #endif
+			// CRAWL-PATH5-01: the planned spot first. It was chosen before the building was finished.
+			if (TryCrawlPath5(bot, queue, item, actor, orderString, out active))
+				return true;
+
 			if (TryBuildForward(bot, queue, item, actor, orderString, out active))
 				return true;
 

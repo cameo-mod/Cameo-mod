@@ -103,9 +103,41 @@ namespace OpenRA.Mods.CA.Traits
 			if (hasProduction && baseBuilder.EarlyFirstProductionTick < 0)
 				baseBuilder.EarlyFirstProductionTick = world.WorldTick;
 
+			// EARLY-DEF-SET-01: the early set does not wait for a sighting.
+			if (baseBuilder.EarlyDefenceSetArmed)
+			{
+				EarlyDefenceSetResult();
+				return EarlyDefenceSetWanted(hasProduction);
+			}
+
 			// DEFENCE-ON-SIGHT-01: nothing is wanted before the second refinery while no danger to the base was seen (a turtle may start one).
 			return EarlyDefencePlan.Wanted(hasProduction, EarlyDefenceHave(), EarlyDefenceCount()) && !EarlyDefenceUnseen();
 		}
+
+		// EARLY-DEF-SET-01: never before the first refinery stands; on a long way the set starts later.
+		bool EarlyDefenceSetWanted(bool hasProduction)
+		{
+			var b = baseBuilder.Info;
+			// The first refinery must stand: a queued one still takes its payments, and the set would share them (order item 5).
+			if (b.RefineryTypes.Count > 0 && AIUtils.CountActorByCommonName(baseBuilder.RefineryBuildings) <= 0)
+				return false;
+
+			var distance = baseBuilder.EarlyDefenceMapDistance();
+			var offset = distance < 0 ? 0 : EarlyDefencePlan.ByDistance(distance, b.EarlyDefenceSetNearCells, b.EarlyDefenceSetMidCells, b.EarlyDefenceSetFarCells,
+				0, EarlyDefencePlan.MaxStartOffsetTicks / 2, EarlyDefencePlan.MaxStartOffsetTicks);
+
+			return EarlyDefencePlan.StartOpen(hasProduction, baseBuilder.EarlyFirstProductionTick, world.WorldTick, offset)
+				&& EarlyDefencePlan.Wanted(hasProduction, EarlyDefenceHave(), EarlyDefenceCount());
+		}
+
+		// EARLY-DEF-SET-01 (order item 6): a defence never takes a cell kept for a refinery or a planned crawl building, also while the local sites are off.
+		bool EarlyDefenceKept(string item, BuildingInfo bi, CPos cell) => baseBuilder.EarlyDefenceSetArmed
+			&& baseBuilder.PlacementMasked(item, cell, bi, baseBuilder.RefineryLawProvider(), out _);
+
+		// EARLY-DEF-SET-01: DEV only, the values of the result row.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void EarlyDefenceSetResult() => baseBuilder.EarlyDefenceSetResult(EarlyDefenceCount(), EarlyDefenceHave(),
+			playerBuildings.Where(a => IsGroundDefence(a.Info)).Sum(a => ValuedCost(a.Info)));
 
 		// The ground defences owned (standing) or queued (in flight): the count the S4 test and the waiver both read.
 		int EarlyDefenceHave()
@@ -123,6 +155,18 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var b = baseBuilder.Info;
 			var count = EarlyDefencePlan.Count(botLimits != null ? botLimits.Info.ArmyShareTargetPermille : -1, b.AntiRushBaseMin, b.AntiRushBaseMax);
+
+			// EARLY-DEF-SET-01: the size follows the map; the tier line (personality, difficulty) still picks between min and max.
+			var distance = baseBuilder.EarlyDefenceSetArmed ? baseBuilder.EarlyDefenceMapDistance() : -1;
+			if (distance >= 0)
+			{
+				var min = EarlyDefencePlan.ByDistance(distance, b.EarlyDefenceSetNearCells, b.EarlyDefenceSetMidCells, b.EarlyDefenceSetFarCells,
+					b.EarlyDefenceSetNearMin, b.AntiRushBaseMin, b.EarlyDefenceSetFar);
+				var max = EarlyDefencePlan.ByDistance(distance, b.EarlyDefenceSetNearCells, b.EarlyDefenceSetMidCells, b.EarlyDefenceSetFarCells,
+					b.EarlyDefenceSetNearMax, b.AntiRushBaseMax, b.EarlyDefenceSetFar);
+				count = EarlyDefencePlan.Count(botLimits != null ? botLimits.Info.ArmyShareTargetPermille : -1, min, max);
+			}
+
 			if (baseBuilder.EarlyDefLearnArmed)
 				count = EarlyDefencePlan.LearnedCount(count, EarlyDefencePlan.MapMilli(0, b.EarlyDefReferencePathCells), EarlyDefencePlan.Neutral, b.EarlyDefCountMax);
 

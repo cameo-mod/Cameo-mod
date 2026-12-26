@@ -306,6 +306,149 @@
      "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/aircraft.yaml#Aircraft.TurnSpeed",
      "v": "20"
     }
+   },
+   "atreides_ornithopter_strike": {
+    "armaments": [
+     {
+      "burst": "5",
+      "burstdelays": "5",
+      "damage_warheads": [
+       {
+        "damage": "7500",
+        "falloff": "100, 50, 25, 0",
+        "spread": "1250",
+        "tag": "Demolition_Heavy",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Atreides/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "pricing": true,
+      "range": "2500",
+      "reloaddelay": "25",
+      "slot": "Armament@PRIMARY",
+      "versus_templates": [
+       "^Warhead_Demolition_Heavy_D2K_Orni",
+       "^Projectile_GravityBomb_D2K",
+       "^Effect_Demolition_Heavy_D2K_Orni"
+      ],
+      "warheads": [
+       "^Warhead_Demolition_Heavy_D2K_Orni",
+       "^Warhead_Demolition_Heavy"
+      ],
+      "weapon": "OrniBomb",
+      "weapon_class_source": "template"
+     },
+     {
+      "burst": "2",
+      "burstdelays": "6",
+      "damage_warheads": [
+       {
+        "damage": "13345",
+        "falloff": "100, 45, 15, 0",
+        "spread": "200",
+        "tag": "MissileHE_Heavy",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Atreides/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "minrange": "1335",
+      "pricing": true,
+      "range": "6666",
+      "reloaddelay": "66",
+      "slot": "Armament@SECONDARY",
+      "versus_templates": [
+       "PhoenixRocket",
+       "^Warhead_MissileHE_Heavy"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Heavy",
+       "^Warhead_MissileHE_Heavy"
+      ],
+      "weapon": "OrniMissile",
+      "weapon_class_source": "template"
+     },
+     {
+      "burst": "5",
+      "burstdelays": "2",
+      "damage_warheads": [
+       {
+        "damage": "3333",
+        "falloff": "100, 33",
+        "spread": "333",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "6666",
+      "reloaddelay": "25",
+      "slot": "Armament@GUN",
+      "versus_templates": [
+       "^d2k_shared_ornigun"
+      ],
+      "warheads": [],
+      "weapon": "OrniGun",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "inherited",
+     "v": "Light"
+    },
+    "buildable": false,
+    "cost": {
+     "src": "inherited",
+     "v": "1500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Aircraft",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "50000"
+    },
+    "integrity_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "name": "actor_atreides_ornithopter.name",
+    "repairable_hp_per_step": {
+     "src": "inherited",
+     "v": "2500"
+    },
+    "resolved_firepower_modifiers": [],
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "inherited",
+     "v": "5c0"
+    },
+    "speed_air": {
+     "src": "inherited",
+     "v": "224"
+    },
+    "turn_speed_air": {
+     "src": "inherited",
+     "v": "20"
+    }
    }
   },
   "buildings": {

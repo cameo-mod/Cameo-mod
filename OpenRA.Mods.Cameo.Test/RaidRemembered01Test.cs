@@ -153,7 +153,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheLaunchRowAndTheReleaseRowCarryOneRaidId()
 		{
 			var run = Flat(RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs"));
-			Assert.That(run, Does.Contain("+ \" raid=\" + cand.TargetId + \"@\" + now);"), "the launch row");
+			Assert.That(run, Does.Contain("+ \" raid=\" + cand.TargetId + \"@\" + now, RaidPathThreatOn ? RaidRoute.MaxThreat(plan.Waypoints, RaidPathThreatAt) : -1);"), "the launch row (MATCH_LOG_ROWS_01 added the route threat after it)");
 			Assert.That(run, Does.Contain("+ \" raid=\" + run.TargetId + \"@\" + run.StartTick);"), "the release row");
 			Assert.That(run, Does.Contain("PackageValue = packageValue, StartTick = now,"), "both are the launch tick");
 		}

@@ -147,6 +147,8 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < HarvRaidGateKeys.Length; i++)
 				line.Int(HarvRaidGateKeys[i], harvRaidGateCounts[i]);
 
+			HarvRaidWhyFields(line); // RAID-HARV-WHY-01: the reasons behind route_hold and known_no_candidate
+
 			sink.Commit(line);
 #endif
 		}

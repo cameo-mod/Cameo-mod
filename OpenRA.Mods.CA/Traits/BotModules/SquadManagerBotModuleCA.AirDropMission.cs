@@ -278,6 +278,9 @@ namespace OpenRA.Mods.CA.Traits
 			flightPlan = plan;
 			foreach (var passenger in carrier.Trait<Cargo>().Passengers)
 				dropParty.Add(passenger);
+#if CAMEO_DEV_LOGGING
+			EarlyDropLaunch(plan, now); // EARLY_PLAY_ROW_01
+#endif
 			dropHealth = RepairHealthPerMille(carrier);
 			dropVolley = false;
 			dropEmergency = false;
@@ -495,6 +498,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void ReleaseDrop(IBotUnitLeases leases, int now)
 		{
+#if CAMEO_DEV_LOGGING
+			EarlyDropEnd(); // EARLY_PLAY_ROW_01
+#endif
 			foreach (var member in dropParty.OrderBy(a => a.ActorID))
 				BotMissionLease.EndOwned(leases, member, LeaseOwner, BotLeasePurpose.Mission);
 			if (dropCarrier != null)

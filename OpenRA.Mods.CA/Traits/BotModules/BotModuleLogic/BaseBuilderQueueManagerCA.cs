@@ -1711,6 +1711,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Check if Building is a plug for other Building
 				var actorInfo = world.Map.Rules.Actors[currentBuilding.Item];
 				var plugInfo = actorInfo.TraitInfoOrDefault<PlugInfo>();
+				baseBuilder.CrawlPath5Ask(currentBuilding); // CRAWL-PATH5-01: the checks of this visit are this building's
 				BeginFragileRear(currentBuilding, actorInfo);
 				if (FragileRearCancelInFlight(currentBuilding))
 					return false;
@@ -2054,6 +2055,7 @@ namespace OpenRA.Mods.CA.Traits
 			ExpansionDemand heldDemand = null)
 		{
 			baseBuilder.RefSiteAsk(currentBuilding); // REF-SITE-PROTECT-01: the checks of this visit are this item's (only a waiver reads it)
+			baseBuilder.CrawlPath5Ask(currentBuilding); // CRAWL-PATH5-01: the same for the planned ground
 
 			// Lane C resumes without advisor credit. The item type controls the veto.
 			var releasedObjective = ResumingReleasedObjective(currentBuilding);
@@ -2182,6 +2184,13 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
+					// CRAWL-PATH5-01: the search ended because the plan holds the ground. The plan gives way; the building is neither failed nor cancelled.
+					if (baseBuilder.CrawlPath5Give(currentBuilding))
+					{
+						KeepPendingAnywhere(queue, currentBuilding, type);
+						return false;
+					}
+
 					if (FragileRearHandles(currentBuilding))
 					{
 						if (FragileRearHolding(currentBuilding))
@@ -2378,6 +2387,13 @@ namespace OpenRA.Mods.CA.Traits
 				if (plugInfo == null && baseBuilder.RefSiteFinalVeto(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value))
 					return false;
 
+				// CRAWL-PATH5-01: and the same for the ground of the planned buildings.
+				if (plugInfo == null && baseBuilder.CrawlPath5FinalVeto(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value))
+				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
+					return false;
+				}
+
 				if (placeAnywhereLastResort)
 					LogCrawlLastResort(currentBuilding.Item, location.Value, releasedObjective);
 
@@ -2401,6 +2417,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				// REF-SITE-PROTECT-01: an order sent takes its ground at once, so a second order of this tick cannot take the other last site.
 				baseBuilder.NoteRefSiteOrder(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value);
+				if (plugInfo == null)
+					baseBuilder.CrawlPath5NoteOrder(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value);
+
 				if (bunkerSite)
 					baseBuilder.NoteBunkerSiteIntent(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value);
 
@@ -2523,7 +2542,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 #if CAMEO_DEV_LOGGING
-			LogRefineryFieldStatePlacement(item.Item, cell, claim, "episode", refineryClaimCommitted);
+			LogRefineryFieldStatePlacement(item.Item, cell, claim, "episode", refineryClaimCommitted, producer: queue.Actor);
 #endif
 
 			if (requestRef != null)
@@ -2577,7 +2596,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 #if CAMEO_DEV_LOGGING
 		void LogRefineryFieldStatePlacement(string actorType, CPos cell, RefineryAnchorClaim? claim, string path,
-			bool claimCommitted, CPos? targetField = null)
+			bool claimCommitted, CPos? targetField = null, Actor producer = null)
 		{
 			if (!baseBuilder.Info.RefineryTypes.Contains(actorType))
 				return;
@@ -2604,7 +2623,31 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("field_id", -1).Int("field_size", -1).Int("field_tier", 0)
 					.Str("own_refineries_by_claim", "unknown");
 
+			// MATCH_LOG_ROWS_02: the same producer as the queue_accept row writes, so a placement without a claim (the fallback paths) still joins to its order.
+			line.Long("producer", producer != null ? producer.ActorID : -1L);
+			RefSiteFields(line, claim, "site_at_place", cell);
 			sink.Commit(line);
+		}
+
+		// MATCH_LOG_ROWS_02 (R21, DEV only): the field a refinery item belongs to and the best legal site the flush-site owner knows at this moment (its last
+		// finished scan; no scan is started). Written at the order (site_at_order) and at the placement (site_at_place, with the distance of the placed cell
+		// from it). An item without a claim has no field here: nothing is added and the reader gives no verdict.
+		void RefSiteFields(BotDecisionLine line, RefineryAnchorClaim? claim, string name, CPos? placed)
+		{
+			if (claim is not { } c)
+				return;
+
+			line.Str("field_cell", $"{c.FieldCenter.X},{c.FieldCenter.Y}");
+			var law = baseBuilder.RefineryLawProvider();
+			if (law == null || !law.RefSiteBest(c.FieldId, out var site, out var gap))
+			{
+				line.Str(name, "unknown");
+				return;
+			}
+
+			line.Str(name, $"{site.X},{site.Y}").Int(name + "_gap", gap);
+			if (placed is { } p)
+				line.Int("off_site_cells", RefSiteProtectCA.Off(p, site));
 		}
 
 		void LogRefineryFieldStateQueueAccepted(ProductionQueue queue, string actorType, string rule, RefineryAnchorClaim? claim)
@@ -2646,6 +2689,7 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("field_id", -1).Int("field_size", -1).Int("field_tier", 0)
 					.Str("own_refineries_by_claim", "unknown_at_start");
 
+			RefSiteFields(line, claim, "site_at_order", null);
 			sink.Commit(line);
 		}
 #endif
@@ -5587,7 +5631,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (!CanPlace(cell))
 					return false;
 				if (!site.HasValue)
-					return !DefenseMasked(actorInfo.Name, bi, cell);
+					return !DefenseMasked(actorInfo.Name, bi, cell) && !EarlyDefenceKept(actorInfo.Name, bi, cell);
 
 				var masked = baseBuilder.PlacementMasked(actorInfo.Name, cell, bi, defenseProvider, out var crawlOnly);
 				if (crawlOnly)
@@ -6249,7 +6293,7 @@ namespace OpenRA.Mods.CA.Traits
 								law.RefineryHandoffPlacementCommitted(handoffId);
 								law.RefineryHandoffOrdered(handoffId, placed.Location.Value);
 #if CAMEO_DEV_LOGGING
-								LogRefineryFieldStatePlacement(actorType, placed.Location.Value, c, "anchor_claim", true);
+								LogRefineryFieldStatePlacement(actorType, placed.Location.Value, c, "anchor_claim", true, producer: producer);
 								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 									Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
 #endif
@@ -6281,7 +6325,7 @@ namespace OpenRA.Mods.CA.Traits
 								{
 									law.RefineryHandoffFartherCommitted(handoffId, farther.Value);
 #if CAMEO_DEV_LOGGING
-									LogRefineryFieldStatePlacement(actorType, farther.Value, null, "handoff_farther", false);
+									LogRefineryFieldStatePlacement(actorType, farther.Value, null, "handoff_farther", false, producer: producer);
 									if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 										Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
 #endif
@@ -6313,7 +6357,7 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							law.RefinerySiteCommitted(fallbackSite.Value);
 #if CAMEO_DEV_LOGGING
-							LogRefineryFieldStatePlacement(actorType, fallbackSite.Value, null, "widened_fallback", false);
+							LogRefineryFieldStatePlacement(actorType, fallbackSite.Value, null, "widened_fallback", false, producer: producer);
 							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 								Log.Write("debug", $"AI ({player.ClientIndex}): REF-2 P1a refinery {actorType} at widened site {fallbackSite.Value} at tick {world.WorldTick}");
 #endif
@@ -6361,7 +6405,7 @@ namespace OpenRA.Mods.CA.Traits
 						if (claim.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
-							LogRefineryFieldStatePlacement(actorType, claim.Location.Value, null, "expansion_target_unclaimed", false, field);
+							LogRefineryFieldStatePlacement(actorType, claim.Location.Value, null, "expansion_target_unclaimed", false, field, producer: producer);
 							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 								Log.Write("debug", $"AI ({player.ClientIndex}): EX-2 refinery {actorType} at {claim.Location.Value} claims field {field} at tick {world.WorldTick}");
 #endif
@@ -6431,7 +6475,7 @@ namespace OpenRA.Mods.CA.Traits
 								if (baseBuilder.RequestedRefineries.Count > 0)
 									baseBuilder.RequestedRefineries.Remove(requestRef);
 #if CAMEO_DEV_LOGGING
-								LogRefineryFieldStatePlacement(actorType, found.Location.Value, null, "resource_fallback", false);
+								LogRefineryFieldStatePlacement(actorType, found.Location.Value, null, "resource_fallback", false, producer: producer);
 #endif
 								return found;
 							}
@@ -6445,7 +6489,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 					var fallbackPlacement = findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);
 					if (fallbackPlacement.Location != null)
-						LogRefineryFieldStatePlacement(actorType, fallbackPlacement.Location.Value, null, "base_fallback", false);
+						LogRefineryFieldStatePlacement(actorType, fallbackPlacement.Location.Value, null, "base_fallback", false, producer: producer);
 					return fallbackPlacement;
 #else
 					return findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius, baseBuilder.Info.MaxBaseRadius);

@@ -75,8 +75,18 @@ namespace OpenRA.Mods.Cameo.Traits
 			public int Loaded;
 			public int Deploys;
 			public bool Captured;
+			public readonly HashSet<IIssueDeployOrder> Aimed = [];
 			public string Key => Info.Name + " " + Ending.ToString().ToLowerInvariant();
 		}
+
+		// Deploy traits that open target picking, and the order by which the picked target then reaches them (trait class name -> order).
+		static readonly Dictionary<string, string> AimedOrders = new(StringComparer.Ordinal)
+		{
+			{ "GeneralsBombAbility", "GeneralsBombAttack" },
+			{ "GeneralsTargetedAttackAbility", "GeneralsTargetedAttackAbilityAttack" },
+			{ "PortableChronoCA", "PortableChronoTeleport" },
+			{ "TargetedAttackAbility", "TargetedAttackAbilityAttack" },
+		};
 
 		// One fixed time line per batch, in ticks. Every life is forced to its planned ending at EndAt; END is written at FinishAt.
 		const int CreateAt = 1;
@@ -627,7 +637,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				victim.InflictDamage(Alive(attacker) ? attacker : victim, new Damage(health.MaxHP / 2));
 		}
 
-		static void Deploy(Life life)
+		// Some deploy orders open target picking, which changes World.OrderGenerator. Only unsynced code (the UI, bots) may do that:
+		// issue the order as they do, close the picker again, and resolve the order here in the synced tick.
+		void Deploy(Life life)
 		{
 			var subject = life.Subject;
 			if (!Alive(subject))
@@ -641,13 +653,94 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!deploy.CanIssueDeployOrder(subject, false))
 					continue;
 
-				var order = deploy.IssueDeployOrder(subject, false);
+				var order = Sync.RunUnsynced(world, () =>
+				{
+					var before = world.OrderGenerator;
+					var issued = deploy.IssueDeployOrder(subject, false);
+					if (world.OrderGenerator != before)
+						world.CancelInputMode();
+
+					return issued;
+				});
+
 				if (order == null)
 					continue;
 
 				subject.ResolveOrder(order);
 				life.Deploys++;
+
+				// Closing the picker would leave the ability itself untested: give it the target a player would pick, once.
+				var trait = deploy.GetType().Name;
+				if (AimedOrders.TryGetValue(trait, out var aimed) && life.Aimed.Add(deploy))
+					Aim(life, trait, aimed);
 			}
+		}
+
+		void Aim(Life life, string trait, string order)
+		{
+			var subject = life.Subject;
+			if (!Alive(subject))
+				return;
+
+			var target = Target.Invalid;
+			var name = "none";
+			if (order == "PortableChronoTeleport")
+			{
+				var cell = Spot(life.Info, life.Cell, 3, 6, false, false);
+				if (cell != null)
+				{
+					target = Target.FromCell(world, cell.Value);
+					name = "cell";
+				}
+			}
+			else
+			{
+				var prey = Prey(life, trait);
+				if (prey != null)
+				{
+					target = Target.FromActor(prey);
+					name = prey.Info.Name;
+				}
+			}
+
+			if (target.Type != TargetType.Invalid)
+				subject.ResolveOrder(new Order(order, subject, target, false));
+
+			Line($"AIM {life.Key} trait={trait} target={name} activity={subject.CurrentActivity?.GetType().Name ?? "none"} tick={world.WorldTick}");
+		}
+
+		// One more actor that a weapon of the ability may hit, found in the rules like the other targets. An enemy, or our own where the
+		// ability takes no enemy. The armament names are read by field name: this assembly does not reference the Generals one.
+		Actor Prey(Life life, string trait)
+		{
+			var names = new HashSet<string>(StringComparer.Ordinal);
+			var relations = PlayerRelationship.Enemy;
+			foreach (var traitInfo in life.Info.TraitInfos<ITraitInfoInterface>())
+			{
+				var type = traitInfo.GetType();
+				if (type.Name != trait + "Info")
+					continue;
+
+				if (type.GetField("ArmamentNames")?.GetValue(traitInfo) is string[] many)
+					names.UnionWith(many);
+
+				if (type.GetField("ArmamentName")?.GetValue(traitInfo) is string one)
+					names.Add(one);
+
+				if (type.GetField("TargetRelationships")?.GetValue(traitInfo) is PlayerRelationship allowed)
+					relations = allowed;
+			}
+
+			var owner = relations.HasRelationship(PlayerRelationship.Enemy) ? ownerB : ownerA;
+			foreach (var arm in life.Subject.TraitsImplementing<Armament>().Where(a => names.Contains(a.Info.Name)))
+			{
+				var prey = arm.Weapon != null ? TargetFor(arm.Weapon) : null;
+				var at = prey != null ? Spot(prey, life.Cell, 2, 6, false, false) : null;
+				if (at != null)
+					return Spawn(prey, owner, at.Value);
+			}
+
+			return null;
 		}
 
 		void End(Life life)

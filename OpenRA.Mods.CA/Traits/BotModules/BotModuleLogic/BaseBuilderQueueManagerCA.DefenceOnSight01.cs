@@ -23,7 +23,9 @@ namespace OpenRA.Mods.CA.Traits
 			&& DefenceSightGate.Holds(true, Ref2Personality() == DefenceRatioPersonality.Turtle, EarlyDefenceHave());
 
 		bool DefenceUnseen(BaseBuildCandidate candidate) =>
-			(candidate.Stage is BaseBuildStage.S9ExtraDefence or BaseBuildStage.S10Fractions && baseBuilder.DefenceSightClosed || baseBuilder.DefenceAwaitsFirstSight)
+			// EARLY-DEF-SET-01: the early set (stage S4) is not held; every defence beyond it still is.
+			!(candidate.Stage == BaseBuildStage.S4AntiRush && baseBuilder.EarlyDefenceSetArmed)
+			&& (candidate.Stage is BaseBuildStage.S9ExtraDefence or BaseBuildStage.S10Fractions && baseBuilder.DefenceSightClosed || baseBuilder.DefenceAwaitsFirstSight)
 			&& DefenceHeld(candidate.Name);
 
 		// DEFENCE-ON-FIRST-SIGHT-01: before the first sight every stage asks, so only what a defence queue builds is held: a barracks or an airfield with a weapon is production.

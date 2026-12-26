@@ -172,6 +172,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>ENGINEER-SEARCH-COST-01: true when Summarize would give ThreatValue 0 for the target disc and its landing ring, with no route samples. The samples
+		/// all lie within two cells beyond the disc on either axis, so a threat further from the target than that corner plus its reach cannot touch one
+		/// and is passed over without a look at the samples. A threat value is a unit cost, never negative.</summary>
+		public static bool ThreatFree(CPos center, int radiusCells, IReadOnlyList<AreaThreat> threats)
+		{
+			var side = Math.Max(1, radiusCells) + 2;
+			var corner = side;
+			while ((long)corner * corner < 2L * side * side)
+				corner++;
+
+			CPos[] samples = null;
+			foreach (var t in threats)
+			{
+				if (t.Value == 0 || (!t.Defence && !t.Army && !t.AntiAir))
+					continue;
+
+				var reach = Math.Max(0, t.RangeCells);
+				var toCenter = (long)(t.Cell - center).LengthSquared;
+				if (toCenter <= (long)(radiusCells + reach) * (radiusCells + reach))
+					return false;
+
+				var near = Math.Max(1, reach);
+				if (toCenter > (long)(corner + near) * (corner + near))
+					continue;
+
+				samples ??= SampleCells(center, radiusCells, [], Ring(center, radiusCells, 24)).Samples;
+				foreach (var s in samples)
+					if ((s - t.Cell).LengthSquared <= (long)near * near)
+						return false;
+			}
+
+			return true;
+		}
+
 		/// <summary>Threat inside the area: a threat counts when the target disc lies within its reach, or any approach/landing sample does.</summary>
 		public static AreaIntel Summarize(bool known, int oldestObserved, CPos center, int radiusCells, IReadOnlyList<CPos> samples, IReadOnlyList<AreaThreat> threats)
 		{
@@ -231,6 +265,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			stamps.Observe(center, radiusCells, approach, VisibilityStamps.Ring(center, radiusCells, 24),
 				c => shroud != null && map.Contains(c) && shroud.IsVisible(c), now);
 		}
+
+		/// <summary>ENGINEER-SEARCH-COST-01: Assess(...).ThreatValue == 0 for a target without route samples, without building what only the other fields need.</summary>
+		public bool ThreatFree(CPos center, int radiusCells) => VisibilityStamps.ThreatFree(center, radiusCells, threats());
 
 		public AreaIntel Assess(CPos center, int radiusCells, IReadOnlyList<CPos> approach, IReadOnlyList<CPos> landing, int nowTick, int freshTicks)
 		{

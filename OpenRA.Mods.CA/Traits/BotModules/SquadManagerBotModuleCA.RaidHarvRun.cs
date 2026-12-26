@@ -160,6 +160,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var cand = sharedTier ? RaidSharedEconomyTarget() : RaidPickCandidate(squad.Units[0].Actor.CenterPosition);
 			HarvRaidGateSeen(cand != null, sharedTier);
+			HarvRaidWhyNoCandidate(cand == null && !sharedTier);
 			if (cand == null)
 				return !sharedTier && TryRaidRemembered(squad, raidPickEconomy, now);
 
@@ -269,6 +270,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (plans.Count == 0)
 			{
 				HarvRaidGateCount(HarvRaidGate.RouteHold, firstHold != null);
+				HarvRaidWhyHold(firstHold?.Hold);
 				if (firstHold != null)
 				{
 					RaidAskScout(firstHold.ScoutAim, now);
@@ -413,6 +415,7 @@ namespace OpenRA.Mods.CA.Traits
 				raidRememberedTried[cand.TargetId] = (cand.SeenTick, now + RaidValue(RaidKey.IncidentDecay));
 #if CAMEO_DEV_LOGGING
 			RaidLogStart(run, plan, cand, target, now);
+			EarlyRaidLaunch(squad, target, cand.Cell, run.StartValue, now); // EARLY_PLAY_ROW_01
 #endif
 			// A remembered goal has no actor yet (null gives the invalid target); the step sets it once the resolver sees it.
 			squad.TargetActor = target;
@@ -425,7 +428,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			squad.FuzzyStateMachine.ChangeState(squad, new RaidHarvState(run), false);
 			if (DecisionLogOn)
-				NoteRaidEvent("raid_launch", squad, "target=" + (target?.Info.Name ?? "remembered id=" + cand.TargetId + " cell=" + cand.Cell) + " package=" + packageValue + " eta=" + plan.EtaTicks + " raid=" + cand.TargetId + "@" + now);
+				NoteRaidEvent("raid_launch", squad, "target=" + (target?.Info.Name ?? "remembered id=" + cand.TargetId + " cell=" + cand.Cell) + " package=" + packageValue + " eta=" + plan.EtaTicks + " raid=" + cand.TargetId + "@" + now,
+					RaidPathThreatOn ? RaidRoute.MaxThreat(plan.Waypoints, RaidPathThreatAt) : -1); // MATCH_LOG_ROWS_01: route_threat_value
 			RaidRow(squad, "raid_harv_route", "go: waypoints=" + plan.Waypoints.Count + " eta=" + plan.EtaTicks + " package=" + packageValue + " joint=" + joint);
 		}
 
@@ -945,6 +949,7 @@ namespace OpenRA.Mods.CA.Traits
 			var lost = Math.Max(0, run.StartValue - SquadValueOf(squad));
 #if CAMEO_DEV_LOGGING
 			RaidLogRelease(run, lost, now);
+			EarlyRaidEnd(squad, run, reason, lost); // EARLY_PLAY_ROW_01
 #endif
 			if (DecisionLogOn)
 				NoteRaidEvent("raid_release", squad, reason + " lost=" + lost + " kill=" + run.KillObserved + " raid=" + run.TargetId + "@" + run.StartTick);

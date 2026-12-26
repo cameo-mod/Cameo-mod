@@ -60,7 +60,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	public class ContextFeatureProviderBotModule : ConditionalTrait<ContextFeatureProviderBotModuleInfo>,
-		IBotMapFeatures, IBotOpponentFeatures, IWorldLoaded, IBotTick, IGameOver
+		IBotMapFeatures, IBotPossibleStartDistance, IBotOpponentFeatures, IWorldLoaded, IBotTick, IGameOver
 	{
 		static readonly CVec[] NeighborDeltas = [new(0, -1), new(1, 0), new(0, 1), new(-1, 0)];
 
@@ -104,6 +104,49 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		public ContextFeatureVector MapFeatures => mapFeatures ?? MissingMap;
+
+		// EARLY-DEF-SET-01: set once by BuildFeatures; 0 side = not built.
+		int possibleStartPath, possibleStartSide;
+
+		bool IBotPossibleStartDistance.TryPossibleStartDistance(out int pathCells, out int sideCells)
+		{
+			pathCells = possibleStartPath;
+			sideCells = possibleStartSide;
+			return possibleStartSide > 0;
+		}
+
+		CPos? possibleStartWay;
+
+		bool IBotPossibleStartDistance.TryPossibleStartWayCell(out CPos cell)
+		{
+			cell = possibleStartWay ?? CPos.Zero;
+			return possibleStartWay.HasValue;
+		}
+
+		// The same map scope as the features (this graph), but to every start an enemy could hold: assigned spawns are private when chosen at random.
+		void BuildPossibleStartDistance(World w, BuiltMapGeometry geometry, IReadOnlyList<OpenRA.Player> eligible, int ownStart)
+		{
+			var homes = eligible.Where(p => p == player || p.AlliedPlayersMask.Overlaps(player.PlayerMask)).Select(p => p.HomeLocation).ToArray();
+			var starts = w.Map.ActorDefinitions
+				.Where(d => d.Value.Value == "mpspawn")
+				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)
+				.Where(s => !homes.Any(h => (h - s).LengthSquared <= 100))
+				.ToArray();
+			if (starts.Length == 0)
+				return;
+
+			var distances = geometry.Graph.Distances(ownStart);
+			possibleStartPath = OpenRA.Mods.CA.Traits.EarlyDefencePlan.NearestPath(starts.Where(geometry.IndexOf.ContainsKey).Select(s => distances[geometry.IndexOf[s]]));
+			possibleStartSide = (w.Map.Bounds.Width + w.Map.Bounds.Height) / 2;
+			if (possibleStartPath == int.MaxValue)
+				return;
+
+			// The way itself, for the placement: walked from home towards the nearest of those starts.
+			var nearest = starts.Where(geometry.IndexOf.ContainsKey).Select(s => geometry.IndexOf[s]).First(n => distances[n] == possibleStartPath);
+			var toStart = geometry.Graph.Distances(nearest);
+			possibleStartWay = OpenRA.Mods.CA.Traits.EarlyDefencePlan.WayCell(player.HomeLocation,
+				c => geometry.IndexOf.TryGetValue(c, out var n) ? toStart[n] : -1, OpenRA.Mods.CA.Traits.EarlyDefencePlan.WayCells);
+		}
 
 		bool IBotOpponentFeatures.TryObservedFeatures(int currentEnemySeat, out ContextFeatureVector features)
 		{
@@ -418,6 +461,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// The all-missing vector is the safe fallback. In DEV the failure is named once per seat, so an all-missing vector is never silent (MAPFEAT-LOG-01).
 				mapFeatures = null;
+				ReportMapFailure(e);
+			}
+
+			// EARLY-DEF-SET-01: apart from the features, so a failure of one does not lose the other.
+			try
+			{
+				BuildPossibleStartDistance(w, geometry, eligible, ownStart);
+			}
+			catch (Exception e)
+			{
+				possibleStartSide = 0;
+				possibleStartWay = null;
 				ReportMapFailure(e);
 			}
 		}
