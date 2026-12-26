@@ -4502,7 +4502,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "700"
     },
     "design": {
      "class_anchor": null,
@@ -4549,7 +4549,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Mobile.TurnSpeed",

@@ -324,6 +324,7 @@ protoss_idol:
 	FirepowerMultiplier@TripleBeam:
 		Modifier: 223
 	ProximityExternalCondition@PropagandaEffect:
+		RequiresCondition: !disabled
 		Range: 5000
 		ValidRelationships: Ally
 		Condition: PropagandaEffect

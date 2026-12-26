@@ -759,7 +759,7 @@ tkm_radartruck:
 		BuildPaletteOrder: 25
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_radartruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: Long-range radar support. No direct damage.\n  Pulses mark nearby enemies for allied fire.\n  Marked targets take 25% more damage.
 	Mobile:
 		Speed: 75
 		TurnSpeed: 30
@@ -1053,6 +1053,9 @@ tkm_t30:
 		Locomotor: tracked
 		Speed: 50
 		TurnSpeed: 10
+	ChangesHealth@SelfHealing:
+		Step: 80
+		DamageCooldown: 125
 	Health:
 		HP: 400000
 	Repairable:
@@ -1261,7 +1264,8 @@ tkm_sandmarine:
 	Repairable:
 		HpPerStep: 6000
 	ChangesHealth@SelfHealing:
-		Step: 48
+		Step: 160
+		DamageCooldown: 125
 	Cargo:
 		InitialUnits:
 		Types: Infantry, Hacker, Fremen, Vehicle
@@ -1462,7 +1466,8 @@ tkm_bigshiee:
 	Repairable:
 		HpPerStep: 6000
 	ChangesHealth@SelfHealing:
-		Step: 48
+		Step: 100
+		DamageCooldown: 125
 	#Turreted:
 	#	TurnSpeed: 1023
 	Armament@PRIMARY:

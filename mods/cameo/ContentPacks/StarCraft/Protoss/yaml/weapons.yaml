@@ -1518,6 +1518,10 @@ EpigraphMG:
 		ValidTargets: Ground, Water, Air
 		Damage: 1
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Helicopter: 115
+			Fighter: 106
+			Bomber: 110
 		ValidTargets: Ground, Water, Air
 		Damage: 20000
 	Warhead@FlakWeapon: SpreadDamage

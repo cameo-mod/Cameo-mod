@@ -6948,16 +6948,18 @@
     "armaments": [
      {
       "damage_warheads": [],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
-      "range": "15000",
+      "range": "7000",
       "reloaddelay": "25",
       "slot": "Armament@AG",
-      "versus_templates": [],
+      "versus_templates": [
+       "GLStingerTargeting"
+      ],
       "warheads": [],
-      "weapon": "GLStingerTargeting",
+      "weapon": "LunarGravityFocus",
       "weapon_class_source": "none"
      }
     ],
@@ -7162,7 +7164,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "2100"
     },
     "design": {
      "class_anchor": null,

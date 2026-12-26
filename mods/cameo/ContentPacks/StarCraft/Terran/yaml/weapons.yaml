@@ -2546,6 +2546,10 @@ SunDogRockets:
 		ContrailStartWidth: 50
 		ContrailEndWidth: 100
 	Warhead@MissileAP_Heavy:
+		Versus:
+			Helicopter: 180
+			Fighter: 126
+			Bomber: 150
 		Damage: 10000
 	Inherits@w6fx: ^sc_terran_sundogrockets
 SunDogLaser:

@@ -277,6 +277,16 @@ futuretech_robottank:
 		PlayerPalette: playerra2
 	Targetable@ENERGIZER:
 		TargetTypes: RobotEnergizable
+		RequiresCondition: robotcontrol && !disabled && !untargetable && !RobotEnergizable
+	ExternalCondition@RobotEnergizable:
+		Condition: RobotEnergizable
+		TotalCap: 1
+	SpeedMultiplier@RobotEnergizable:
+		Modifier: 120
+		RequiresCondition: RobotEnergizable
+	ReloadDelayMultiplier@RobotEnergizable:
+		Modifier: 90
+		RequiresCondition: RobotEnergizable
 futuretech_guardiantank:
 	Inherits: ^Tank
 	Inherits@anim: ^RA2Vehicle
@@ -986,6 +996,16 @@ futuretech_futuretank:
 		PlayerPalette: player_rgba
 	Targetable@ENERGIZER:
 		TargetTypes: RobotEnergizable
+		RequiresCondition: robotcontrol && !disabled && !untargetable && !RobotEnergizable
+	ExternalCondition@RobotEnergizable:
+		Condition: RobotEnergizable
+		TotalCap: 1
+	SpeedMultiplier@RobotEnergizable:
+		Modifier: 120
+		RequiresCondition: RobotEnergizable
+	ReloadDelayMultiplier@RobotEnergizable:
+		Modifier: 90
+		RequiresCondition: RobotEnergizable
 ####################################################################################################
 #		Red Alert 2 Future Aircraft
 ####################################################################################################

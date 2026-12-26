@@ -6549,6 +6549,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -6558,14 +6586,12 @@
       "reloaddelay": "8",
       "slot": "Armament@AG1",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Emp_Fx_RA2"
+       "SteelMantaHunterCannons"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "SteelMantaHunterCannons",
+      "weapon": "SteelBarracudaEscort",
       "weapon_class_source": "template"
      },
      {
@@ -6577,6 +6603,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -6586,14 +6640,12 @@
       "reloaddelay": "8",
       "slot": "Armament@AG2",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Emp_Fx_RA2"
+       "SteelMantaHunterCannons"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "SteelMantaHunterCannons",
+      "weapon": "SteelBarracudaEscort",
       "weapon_class_source": "template"
      },
      {
@@ -6799,7 +6851,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/vehicles.yaml#Health.HP",
-     "v": "55000"
+     "v": "65000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6816,7 +6868,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2000"
+     "v": "3250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6834,7 +6886,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "16"
+     "v": "26"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8248,6 +8300,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -8257,14 +8337,12 @@
       "reloaddelay": "20",
       "slot": "Armament@AG1",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_AlliedTigerCannon"
+       "SteelMantaAG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "SteelMantaAG",
+      "weapon": "SteelMantaPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -8275,6 +8353,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/weapons.yaml",
@@ -8284,14 +8390,12 @@
       "reloaddelay": "20",
       "slot": "Armament@AG2",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_AlliedTigerCannon"
+       "SteelMantaAG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "SteelMantaAG",
+      "weapon": "SteelMantaPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -9019,7 +9123,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Consortium/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1300"
     },
     "design": {
      "category": "Vehicles",

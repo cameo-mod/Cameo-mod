@@ -250,9 +250,9 @@ terran_wyvern:
 	Tooltip:
 		Name: Wyvern
 	Valued:
-		Cost: 3600
+		Cost: 3200
 	Power:
-		Amount: -180
+		Amount: -160
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
@@ -275,6 +275,12 @@ terran_wyvern:
 	Armament@SECONDARY2:
 		Weapon: WyvernRockets
 		LocalOffset: 400,-400,0
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	AttackAircraft:
 		FacingTolerance: 40
 		AttackType: Hover

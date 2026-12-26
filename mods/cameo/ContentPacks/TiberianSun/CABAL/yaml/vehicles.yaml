@@ -802,7 +802,7 @@ cabal_heavyreaper:
 	Armor:
 		Type: Medium #Wood
 	Valued:
-		Cost: 1650
+		Cost: 1450
 	Tooltip:
 		Name: Heavy Reaper
 	Buildable:

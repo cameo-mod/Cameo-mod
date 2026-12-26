@@ -4065,7 +4065,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/infantry.yaml#Mobile.Speed",
-     "v": "53"
+     "v": "65"
     }
    },
    "asianalliance_japanesesamurai": {

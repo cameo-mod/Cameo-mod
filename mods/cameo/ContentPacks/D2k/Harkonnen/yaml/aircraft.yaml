@@ -65,7 +65,6 @@ harkonnen_carryall_husk:
 		Explosion: D2KUnitExplodeMed
 harkonnen_gunship:
 	Inherits: ^RANeutralPlane
-	Inherits@reload: ^RearmableAircraft
 	Inherits@exp: ^D2KGainsExperienceRA
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -96,15 +95,25 @@ harkonnen_gunship:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
+		PauseOnCondition: !ammo
 		Weapon: HarkonnenGunshipCannon
 		LocalOffset: 0,0,-128
+	AutoTarget:
+		InitialStance: HoldFire
 	AttackAircraft:
 		FacingTolerance: 48
 	AmmoPool:
 		Ammo: 10
-		ReloadCount: 10
+		AmmoCondition: ammo
 
-		RearmSound: REARM1.WAV
+	ReloadAmmoPool:
+		Count: 10
+		Delay: 30
+		ResetOnFire: true
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 6
 	Targetable:
 		TargetTypes: Air
 	-WithDeathAnimation:

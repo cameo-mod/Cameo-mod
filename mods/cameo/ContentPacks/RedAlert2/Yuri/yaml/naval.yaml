@@ -42,7 +42,7 @@ yuri_boomersubmarine:
 		Damage: 800
 		ReloadDelay: 125
 	MissileSpawnerMasterCA:
-		#ArmamentNames: primary
+		ArmamentNames: primary
 		Actors: yrbsubmisl, yrbsubmisl
 		RespawnTicks: 125
 		SpawnAllAtOnce: true

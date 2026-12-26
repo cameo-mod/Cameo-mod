@@ -20,6 +20,8 @@ latinsyndicate_mortarbike:
 		Name: Mortar Bike
 	Valued:
 		Cost: 500
+	Armor:
+		Type: Scout
 	Health:
 		HP: 28000
 	Repairable:
@@ -279,16 +281,16 @@ latinsyndicate_tortugatank:
 		BuildPaletteOrder: 20
 		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_recyclingcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_latin_buggy.description
+		Description: Slow, heavily armored assault tank.\nScreens lighter units with machine-gun fire.\nCan mount gatling guns with stolen technology.
 	Mobile:
 		Speed: 45
 		TurnSpeed: 9
 	Health:
-		HP: 875000
+		HP: 750000
 	Repairable:
-		HpPerStep: 43750
+		HpPerStep: 37500
 	ChangesHealth@SelfHealing:
-		Step: 350
+		Step: 300
 	Turreted:
 		TurnSpeed: 9
 	Armament:
@@ -1105,6 +1107,12 @@ latinsyndicate_lars:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@EMP: ^FrontalEMP
 	Inherits@gat: ^GatlingSpinUpUnitBehavior

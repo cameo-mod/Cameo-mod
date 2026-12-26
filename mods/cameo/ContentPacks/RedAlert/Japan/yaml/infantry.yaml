@@ -376,40 +376,40 @@ japan_rocketangel:
 		Condition: firing4
 		RevokeDelay: 11
 	DamageMultiplier@firing1:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing1
 	DamageMultiplier@firing2:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing2
 	DamageMultiplier@firing3:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing3
 	DamageMultiplier@firing4:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing4
 	SpeedMultiplier@firing1:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing1
 	TurnSpeedMultiplier@firing1:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing1
 	SpeedMultiplier@firing2:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing2
 	TurnSpeedMultiplier@firing2:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing2
 	SpeedMultiplier@firing3:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing3
 	TurnSpeedMultiplier@firing3:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing3
 	SpeedMultiplier@firing4:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing4
 	TurnSpeedMultiplier@firing4:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing4
 	AttackAircraft:
 		Voice: Attack

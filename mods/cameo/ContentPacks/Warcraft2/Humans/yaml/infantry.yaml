@@ -889,7 +889,7 @@ wc2_humans_highelfsorceress:
 		RequiresCondition: (FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || FSD_cond_2 || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)
 	Armament@HEAL:
 		Name: healing
-		Weapon: wc2paladinhealing
+		Weapon: wc2priesthealing
 		FireDelay: 5
 		TargetRelationships: Ally
 		RequiresCondition: FSD_cond_3 && paladinhealing_upg

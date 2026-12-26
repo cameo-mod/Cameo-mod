@@ -4439,3 +4439,895 @@ ForgottenRaiderPatrol:
 			Medium: 48
 			Heavy: 34
 			Superheavy: 25
+
+
+^MutFlamerChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 275
+	Damage: 42000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 220
+		Superheavy: 200
+		Plate: 192
+		CyborgHeavy: 181
+		Heavy: 170
+		SubmarineHeavy: 154
+		Medium: 148
+		SubmarineLight: 146
+		AntiAirVehicle: 144
+		CyborgMedium: 142
+		Light: 140
+		Flak: 137
+		CyborgHeroic: 137
+		ShipSuperheavy: 130
+		ShipMedium: 126
+		CyborgLight: 125
+		AntiAirInfantry: 123
+		ShipHeavy: 119
+		None: 111
+		AntiAirShip: 108
+		Concrete: 107
+		Scout: 98
+		AntiAirBuilding: 95
+		Heroic: 94
+		FlyingInfantry: 93
+		ShipLight: 92
+		Steel: 84
+		Spaceship: 65
+		Wood: 61
+		Helicopter: 60
+		Bomber: 54
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heroic: 19
+		CyborgHeroic: 19
+		Heavy: 18
+		Plate: 17
+		CyborgHeavy: 17
+		Medium: 16
+		SubmarineHeavy: 16
+		Flak: 15
+		CyborgMedium: 15
+		AntiAirVehicle: 15
+		SubmarineLight: 15
+		Light: 14
+		AntiAirInfantry: 14
+		ShipSuperheavy: 14
+		None: 13
+		CyborgLight: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		Scout: 12
+		AntiAirShip: 12
+		Concrete: 11
+		FlyingInfantry: 11
+		ShipLight: 11
+		Steel: 10
+		AntiAirBuilding: 10
+		Wood: 9
+		Spaceship: 8
+		Helicopter: 7
+		Bomber: 6
+		Fighter: 5
+	ValidRelationships: Enemy
+
+MutFlamerChemSiege:
+	Inherits: MutFlamerChem
+	Warhead@Chemical_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^MutFlamerChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^MutFlamerChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 145
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^MutFlamerChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^MutFlamerChemSiegeEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^MutFlamerChemSiegeEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 72
+			Heavy: 64
+			Superheavy: 58
+
+
+^MutHFlamerChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 60000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 58
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+MutHFlamerChemSiege:
+	Inherits: MutHFlamerChem
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^MutHFlamerChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^MutHFlamerChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 145
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^MutHFlamerChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^MutHFlamerChemSiegeEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^MutHFlamerChemSiegeEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 72
+			Heavy: 64
+			Superheavy: 58
+
+
+^TSInfantryMortarChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 275
+	Damage: 48000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 62
+		BLAST: 72
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 210
+		Superheavy: 183
+		Plate: 176
+		Heavy: 155
+		Medium: 134
+		Light: 127
+		Flak: 125
+		None: 100
+		Concrete: 96
+		Scout: 89
+		Heroic: 85
+		Steel: 76
+		Spaceship: 58
+		Wood: 55
+		Helicopter: 54
+		Bomber: 48
+		Fighter: 40
+		CyborgLight: 113
+		CyborgMedium: 129
+		CyborgHeavy: 165
+		CyborgHeroic: 125
+		AntiAirInfantry: 112
+		AntiAirVehicle: 130
+		AntiAirBuilding: 85
+		ShipLight: 84
+		ShipMedium: 113
+		ShipHeavy: 109
+		ShipSuperheavy: 118
+		AntiAirShip: 97
+		FlyingInfantry: 84
+		SubmarineLight: 132
+		SubmarineHeavy: 141
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heroic: 19
+		Heavy: 18
+		Plate: 17
+		Medium: 16
+		Flak: 15
+		Light: 14
+		None: 13
+		Scout: 12
+		Concrete: 11
+		Steel: 10
+		Wood: 9
+		Spaceship: 8
+		Helicopter: 7
+		Bomber: 6
+		Fighter: 5
+		CyborgLight: 13
+		CyborgMedium: 15
+		CyborgHeavy: 17
+		CyborgHeroic: 19
+		AntiAirInfantry: 14
+		AntiAirVehicle: 15
+		AntiAirBuilding: 10
+		ShipLight: 11
+		ShipMedium: 13
+		ShipHeavy: 13
+		ShipSuperheavy: 14
+		AntiAirShip: 12
+		FlyingInfantry: 11
+		SubmarineLight: 15
+		SubmarineHeavy: 16
+	ValidRelationships: Enemy
+
+TSInfantryMortarChemSiege:
+	Inherits: TSInfantryMortarChem
+	Warhead@Chemical_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSInfantryMortarChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSInfantryMortarChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 130
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSInfantryMortarChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^TSInfantryMortarChemSiegeEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSInfantryMortarChemSiegeEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 94
+			Heavy: 95
+			Superheavy: 72
+
+
+^TSChemMLRSMissileSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 66
+	Damage: 36000
+	Falloff: 100, 82, 61, 38, 0
+	Versus:
+		HAZMAT: 72
+		COMPOSITE: 53
+		BLAST: 71
+		REFLECTOR: 84
+		ARMOR: 70
+		Shield: 226
+		Superheavy: 200
+		Heavy: 175
+		Medium: 156
+		AntiAirVehicle: 150
+		SubmarineHeavy: 149
+		CyborgHeavy: 148
+		SubmarineLight: 146
+		Light: 145
+		Plate: 126
+		ShipMedium: 122
+		CyborgMedium: 118
+		ShipSuperheavy: 118
+		CyborgHeroic: 117
+		ShipHeavy: 111
+		Scout: 109
+		AntiAirShip: 106
+		CyborgLight: 101
+		Spaceship: 99
+		FlyingInfantry: 98
+		Helicopter: 96
+		Concrete: 95
+		ShipLight: 92
+		Flak: 90
+		Bomber: 88
+		AntiAirBuilding: 82
+		AntiAirInfantry: 80
+		None: 71
+		Steel: 70
+		Heroic: 69
+		Fighter: 64
+		Wood: 94
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 33
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 18
+		Medium: 17
+		CyborgHeroic: 16
+		AntiAirVehicle: 16
+		SubmarineLight: 16
+		SubmarineHeavy: 16
+		Light: 15
+		CyborgHeavy: 15
+		Scout: 14
+		ShipMedium: 14
+		ShipSuperheavy: 14
+		Heroic: 13
+		CyborgMedium: 13
+		ShipHeavy: 13
+		AntiAirShip: 13
+		Plate: 12
+		CyborgLight: 12
+		ShipLight: 12
+		Concrete: 11
+		Spaceship: 11
+		FlyingInfantry: 11
+		Flak: 10
+		Steel: 10
+		Helicopter: 10
+		AntiAirBuilding: 10
+		None: 9
+		Wood: 9
+		Bomber: 9
+		AntiAirInfantry: 9
+		Fighter: 8
+	ValidRelationships: Enemy
+
+TSChemMLRSMissileSiege:
+	Inherits: TSChemMLRSMissile
+	Warhead@MissileChem_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSChemMLRSMissileSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSChemMLRSMissileSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 130
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSChemMLRSMissileSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^TSChemMLRSMissileSiegeEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSChemMLRSMissileSiegeEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 94
+			Heavy: 95
+			Superheavy: 72
+
+
+^TSChemVanMissileSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 66
+	Damage: 36000
+	Falloff: 100, 82, 61, 38, 0
+	Versus:
+		HAZMAT: 72
+		COMPOSITE: 53
+		BLAST: 71
+		REFLECTOR: 84
+		ARMOR: 70
+		Shield: 226
+		Superheavy: 200
+		Heavy: 175
+		Medium: 156
+		AntiAirVehicle: 150
+		SubmarineHeavy: 149
+		CyborgHeavy: 148
+		SubmarineLight: 146
+		Light: 145
+		Plate: 126
+		ShipMedium: 122
+		CyborgMedium: 118
+		ShipSuperheavy: 118
+		CyborgHeroic: 117
+		ShipHeavy: 111
+		Scout: 109
+		AntiAirShip: 106
+		CyborgLight: 101
+		Spaceship: 99
+		FlyingInfantry: 98
+		Helicopter: 96
+		Concrete: 95
+		ShipLight: 92
+		Flak: 90
+		Bomber: 88
+		AntiAirBuilding: 82
+		AntiAirInfantry: 80
+		None: 71
+		Steel: 70
+		Heroic: 69
+		Fighter: 64
+		Wood: 94
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 33
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 18
+		Medium: 17
+		CyborgHeroic: 16
+		AntiAirVehicle: 16
+		SubmarineLight: 16
+		SubmarineHeavy: 16
+		Light: 15
+		CyborgHeavy: 15
+		Scout: 14
+		ShipMedium: 14
+		ShipSuperheavy: 14
+		Heroic: 13
+		CyborgMedium: 13
+		ShipHeavy: 13
+		AntiAirShip: 13
+		Plate: 12
+		CyborgLight: 12
+		ShipLight: 12
+		Concrete: 11
+		Spaceship: 11
+		FlyingInfantry: 11
+		Flak: 10
+		Steel: 10
+		Helicopter: 10
+		AntiAirBuilding: 10
+		None: 9
+		Wood: 9
+		Bomber: 9
+		AntiAirInfantry: 9
+		Fighter: 8
+	ValidRelationships: Enemy
+
+TSChemVanMissileSiege:
+	Inherits: TSChemVanMissile
+	Warhead@MissileChem_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSChemVanMissileSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSChemVanMissileSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 130
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSChemVanMissileSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^TSChemVanMissileSiegeEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSChemVanMissileSiegeEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 94
+			Heavy: 95
+			Superheavy: 72
+
+
+^TSCropBombChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 180000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 92
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+TSCropBombChemSiege:
+	Inherits: TSCropBombChem
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSCropBombChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSCropBombChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 145
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSCropBombChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure
+
+
+^TSLocustBombChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 270000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 92
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+TSLocustBombChemSiege:
+	Inherits: TSLocustBombChem
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSLocustBombChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSLocustBombChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 145
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSLocustBombChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure
+
+
+^TSBusMortarChemSiegeEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 128000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 58
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+TSBusMortarChemSiege:
+	Inherits: TSBusMortarChem
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^TSBusMortarChemSiegeEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^TSBusMortarChemSiegeEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 100
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSBusMortarChemSiegeEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure

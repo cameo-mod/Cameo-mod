@@ -1997,12 +1997,12 @@ bigshieemortar:
 		SmudgeType: Crater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 TKMLockOn:
-	ReloadDelay: 20
+	ReloadDelay: 75
 	Range: 10000
 	Projectile: InstantExplode
 	Warhead@Condition: GrantExternalCondition
-		Range: 21500
-		Duration: 500
+		Range: 12500
+		Duration: 150
 		Condition: lockon
 		ValidTargets: lockable
 		ValidRelationships: Enemy

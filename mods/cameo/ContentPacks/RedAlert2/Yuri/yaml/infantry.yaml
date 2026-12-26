@@ -674,16 +674,16 @@ yuri_biotrooper:
 	Mobile:
 		Speed: 64
 	Armament@PRIMARY:
-		Weapon: RA2Chemspray
+		Weapon: RA2ChemsprayAssault
 		LocalOffset: 600,0,512
 		FireDelay: 5
 		RequiresCondition: !rank-elite && !yuri_upgrade_corrosiveammo
 	Armament@Upgrade:
-		Weapon: RA2Chemspray2
+		Weapon: RA2Chemspray2Assault
 		LocalOffset: 0,0,427
 		RequiresCondition: !rank-elite && yuri_upgrade_corrosiveammo
 	Armament@ELITE:
-		Weapon: RA2Chemspray_elite
+		Weapon: RA2Chemspray_eliteAssault
 		LocalOffset: 0,0,427
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:

@@ -479,6 +479,8 @@ army_toaster_artillery:
 		Speed: 58
 		TurnSpeed: 24
 		Locomotor: lighttracked
+	RangeMultiplier@Toaster:
+		Modifier: 115
 	Armament@1:
 		Weapon: armymen_mortar
 		LocalOffset: -624,208,208, -624,-208,208

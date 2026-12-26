@@ -5557,7 +5557,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "v": "100"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6105,7 +6105,7 @@
       "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "10000",
-      "reloaddelay": "20",
+      "reloaddelay": "75",
       "slot": "Armament",
       "versus_templates": [],
       "warheads": [],
@@ -6667,7 +6667,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "v": "160"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6972,8 +6972,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "80"
     },
     "shield_flat": {
      "src": "inherited",

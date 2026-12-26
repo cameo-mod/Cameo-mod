@@ -1151,11 +1151,11 @@ naxis_antitankcannon:
 		Speed: 30
 		TurnSpeed: 12
 	Health:
-		HP: 17500
+		HP: 30000
 	Repairable:
-		HpPerStep: 875
+		HpPerStep: 1500
 	ChangesHealth@SelfHealing:
-		Step: 7
+		Step: 12
 	Armor:
 		Type: Light
 	Armament@PRIMARY:

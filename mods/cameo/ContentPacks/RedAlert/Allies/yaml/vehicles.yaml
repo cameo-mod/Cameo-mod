@@ -620,6 +620,15 @@ ra1_allies_tigerheavytank:
 	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@LaserTargetingSystems: ^LaserTargetingSystems
 	Inherits@ChronoArmor: ^ChronoArmor
+	GrantCondition@disable:
+		RequiresCondition: (superfreeze || chronodisabled || diskdrain || driver-dead || being-captured || leaflet || magnetfreeze) && !invulnerability
+	WithColoredOverlay@disabled:
+		RequiresCondition: diskdrain || leaflet
+	-GrantCondition@electronics:
+	-Integrity:
+	-ExternalCondition@EMP:
+	-TimedConditionBar@EMP:
+	-Targetable@lockdown:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		Prerequisites: ~ra1_allies_warfactory, ~ra1_allies_promotion_tigerheavytank

@@ -123,10 +123,10 @@
    "Helicopter": 68,
    "Heroic": 41,
    "Light": 350,
-   "Medium": 155,
-   "None": 248,
+   "Medium": 157,
+   "None": 245,
    "Plate": 96,
-   "Scout": 72,
+   "Scout": 73,
    "Spaceship": 22,
    "Steel": 37,
    "Superheavy": 102,
@@ -145,7 +145,7 @@
   ],
   "RANGE_WEIGHT": 0.25,
   "TARGETS_FLOOR": 0.5,
-  "median_weapon_range": 5740.0
+  "median_weapon_range": 5740
  },
  "weapon_timing": {
   "ENGINE_DEFAULT_BURST": 1,

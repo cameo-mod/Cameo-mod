@@ -3681,3 +3681,351 @@ YuriInitiateFieldElite:
 			Superheavy: 42
 			Scout: 90
 			Light: 82
+
+
+^RA2ChemsprayAssaultEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 275
+	Damage: 4000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 220
+		Superheavy: 200
+		Plate: 192
+		CyborgHeavy: 181
+		Heavy: 170
+		SubmarineHeavy: 154
+		Medium: 148
+		SubmarineLight: 146
+		AntiAirVehicle: 144
+		CyborgMedium: 142
+		Light: 140
+		Flak: 137
+		CyborgHeroic: 137
+		ShipSuperheavy: 130
+		ShipMedium: 126
+		CyborgLight: 125
+		AntiAirInfantry: 123
+		ShipHeavy: 119
+		None: 111
+		AntiAirShip: 108
+		Concrete: 107
+		Scout: 98
+		AntiAirBuilding: 95
+		Heroic: 94
+		FlyingInfantry: 93
+		ShipLight: 92
+		Steel: 84
+		Spaceship: 65
+		Wood: 61
+		Helicopter: 60
+		Bomber: 54
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, RA2VirusDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heroic: 19
+		CyborgHeroic: 19
+		Heavy: 18
+		Plate: 17
+		CyborgHeavy: 17
+		Medium: 16
+		SubmarineHeavy: 16
+		Flak: 15
+		CyborgMedium: 15
+		AntiAirVehicle: 15
+		SubmarineLight: 15
+		Light: 14
+		AntiAirInfantry: 14
+		ShipSuperheavy: 14
+		None: 13
+		CyborgLight: 13
+		ShipMedium: 13
+		ShipHeavy: 13
+		Scout: 12
+		AntiAirShip: 12
+		Concrete: 11
+		FlyingInfantry: 11
+		ShipLight: 11
+		Steel: 10
+		AntiAirBuilding: 10
+		Wood: 9
+		Spaceship: 8
+		Helicopter: 7
+		Bomber: 6
+		Fighter: 5
+	ValidRelationships: Enemy
+
+RA2ChemsprayAssault:
+	Inherits: RA2Chemspray
+	Warhead@Chemical_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^RA2ChemsprayAssaultEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^RA2ChemsprayAssaultEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 110
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA2ChemsprayAssaultEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^RA2ChemsprayAssaultEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA2ChemsprayAssaultEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 105
+			Heavy: 95
+			Superheavy: 80
+
+
+^RA2Chemspray2AssaultEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 8000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 58
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 9988
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+RA2Chemspray2Assault:
+	Inherits: RA2Chemspray2
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^RA2Chemspray2AssaultEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^RA2Chemspray2AssaultEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 115
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA2Chemspray2AssaultEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^RA2Chemspray2AssaultEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA2Chemspray2AssaultEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 110
+			Heavy: 100
+			Superheavy: 85
+
+
+^RA2Chemspray_eliteAssaultEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 366
+	Damage: 8000
+	Falloff: 100, 88, 72, 50, 0
+	Versus:
+		HAZMAT: 51
+		COMPOSITE: 61
+		BLAST: 73
+		REFLECTOR: 96
+		ARMOR: 70
+		Shield: 236
+		Superheavy: 200
+		Plate: 194
+		CyborgHeavy: 183
+		Heavy: 173
+		SubmarineHeavy: 156
+		SubmarineLight: 153
+		Medium: 149
+		CyborgMedium: 146
+		Flak: 143
+		ShipMedium: 135
+		AntiAirVehicle: 133
+		ShipSuperheavy: 130
+		CyborgHeroic: 129
+		Concrete: 123
+		ShipHeavy: 121
+		Light: 118
+		AntiAirInfantry: 118
+		CyborgLight: 107
+		AntiAirShip: 106
+		AntiAirBuilding: 102
+		None: 97
+		FlyingInfantry: 94
+		Scout: 86
+		Spaceship: 85
+		Steel: 84
+		Heroic: 83
+		ShipLight: 83
+		Helicopter: 68
+		Wood: 58
+		Bomber: 55
+		Fighter: 45
+	DamageTypes: Prone75Percent, TriggerProne, TiberiumDeath
+	PhysicalStates:
+		Corrosion: 100
+	PercentageScale: 9988
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Heavy: 23
+		Plate: 22
+		CyborgHeavy: 22
+		SubmarineHeavy: 22
+		Medium: 21
+		Flak: 20
+		CyborgMedium: 20
+		AntiAirVehicle: 20
+		SubmarineLight: 20
+		Light: 19
+		AntiAirInfantry: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		None: 18
+		CyborgLight: 18
+		ShipMedium: 18
+		Scout: 17
+		AntiAirShip: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		ShipLight: 16
+		Steel: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Spaceship: 13
+		Helicopter: 12
+		Bomber: 11
+		Fighter: 10
+	ValidRelationships: Enemy
+
+RA2Chemspray_eliteAssault:
+	Inherits: RA2Chemspray_elite
+	Warhead@Chemical_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@Surface: AreaDamage
+		Inherits: ^RA2Chemspray_eliteAssaultEnemyHit
+		ValidTargets: Water
+		InvalidTargets: Air
+	Warhead@Siege: AreaDamage
+		Inherits: ^RA2Chemspray_eliteAssaultEnemyHit
+		ValidTargets: Structure
+		InvalidTargets: Water, Air
+		Versus:
+			Wood: 115
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA2Chemspray_eliteAssaultEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Vehicle, Infantry
+	Warhead@DualFoot: AreaDamage
+		Inherits: ^RA2Chemspray_eliteAssaultEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA2Chemspray_eliteAssaultEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 110
+			Heavy: 100
+			Superheavy: 85

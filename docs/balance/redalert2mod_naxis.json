@@ -2648,7 +2648,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "17500"
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2664,7 +2664,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Repairable.HpPerStep",
-     "v": "875"
+     "v": "1500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -2676,7 +2676,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "7"
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9545,8 +9545,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "90"
     },
     "shield_flat": {
      "src": "inherited",

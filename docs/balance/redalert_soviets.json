@@ -5293,14 +5293,12 @@
       "requires": "!ra1_soviets_upgrade_scorchedearth",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Demolition_Light",
-       "^Projectile_Grenade_Light",
-       "^Effect_Demolition_Light"
+       "ra1_soviets_grenadier_grenade"
       ],
       "warheads": [
        "^Warhead_Demolition_Light"
       ],
-      "weapon": "ra1_soviets_grenadier_grenade",
+      "weapon": "ra1_soviets_grenadier_grenade_field",
       "weapon_class_source": "template"
      },
      {
@@ -5364,15 +5362,12 @@
       "requires": "ra1_soviets_upgrade_scorchedearth",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Flame_Light",
-       "^Projectile_Grenade_Light",
-       "^Effect_AlliedTigerCannon",
-       "^Effect_Flame_Heavy"
+       "ra1_soviets_grenadier_grenadethermobaric"
       ],
       "warheads": [
        "^Warhead_Flame_Light"
       ],
-      "weapon": "ra1_soviets_grenadier_grenadethermobaric",
+      "weapon": "ra1_soviets_grenadier_grenadethermobaric_field",
       "weapon_class_source": "template"
      },
      {

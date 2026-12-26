@@ -630,6 +630,10 @@ ra1_soviets_missilesubmarine:
 	Inherits@ThermobaricRocketsUpgradeRA1: ^ThermobaricRocketsUpgradeRA1
 	Inherits@InfernoDoctrineRA1: ^InfernoDoctrineRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 3c0
+	RenderDetectionCircle:
 	Valued:
 		Cost: 3000
 	Tooltip:

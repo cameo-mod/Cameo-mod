@@ -1785,7 +1785,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3600"
+     "v": "3200"
     },
     "design": {
      "category": "Aircraft",

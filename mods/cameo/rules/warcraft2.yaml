@@ -1178,6 +1178,12 @@ wc2_human_transport:
 	Inherits@WC2Ship: ^WC2Ship
 	Inherits@WC2Template: ^WC2Transport
 	Inherits@HNavySUpg: ^WC2HumansStrNavyshield
+	Valued:
+		Cost: 750
+	Health:
+		HP: 70000
+	Armor:
+		Type: Medium
 	Buildable:
 		Prerequisites: ~wc2_human_foundry
 		Queue: Naval, RANaval
@@ -1417,6 +1423,12 @@ wc2_orc_transport:
 	Inherits@WC2Ship: ^WC2Ship
 	Inherits@WC2Template: ^WC2Transport
 	Inherits@ONavySUpg: ^WC2OrcsStrNavyshield
+	Valued:
+		Cost: 750
+	Health:
+		HP: 70000
+	Armor:
+		Type: Medium
 	Buildable:
 		Prerequisites: ~wc2_orc_foundry
 		Queue: Naval, RANaval

@@ -435,7 +435,8 @@ actor_scvalkyrie =
    .description = Air Superiority Fighter that fires a burst of 8 missiles. Can only attack air.
 
 actor_scwyvern =
-   .description = Air Superiority Fighter that fires a burst of 8 missiles. Can only attack air.
+   .description = Heavy gunship firing eight missiles per salvo.
+      Prioritizes aircraft. Can attack ground and naval targets.
 
 actor_scraven =
    .description = Repairs allied vehicles and detects cloaked units.
@@ -500,7 +501,7 @@ actor_upraven =
    .description = Allows construction of the Raven.
 
 actor_upwyvern =
-   .description = Allows training of the Desolator. Infantry becomes immune to radiation.
+   .description = Replaces the Valkyrie with the Wyvern.
 
 actor_upphobos =
    .description = Allows construction of the Phobos.

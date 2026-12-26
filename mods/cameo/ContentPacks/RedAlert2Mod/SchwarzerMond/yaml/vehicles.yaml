@@ -721,6 +721,12 @@ schwarzermond_komet:
 	Inherits@Template: ^SupportVehicleTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	Inherits@vo: ^AttackTurretedVoice
 	Inherits@EMP: ^TurretEMP
 	Inherits@Helium3: ^NaxiHelium3
@@ -728,9 +734,9 @@ schwarzermond_komet:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 80
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar, ~!schwarzermond_promotion_mars
-		Description: actor_v3.description
+		Description: Twin missile launcher with long-range air cover.\nPrioritizes aircraft and can engage ground and naval targets.\nVulnerable inside minimum range.
 	Valued:
-		Cost: 2500
+		Cost: 2100
 	Tooltip:
 		Name: Komet
 	Health:
@@ -921,7 +927,7 @@ schwarzermond_gravitycoretank:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar, schwarzermond_techcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: Mobile gravity field. Does no direct damage.\n  Slows nearby enemy troops, vehicles and ships.\n  Reduces their weapon range more at close range.
 	Mobile:
 		Locomotor: hover
 		Speed: 40
@@ -937,7 +943,7 @@ schwarzermond_gravitycoretank:
 	Armor:
 		Type: Medium
 	Armament@AG:
-		Weapon: GLStingerTargeting
+		Weapon: LunarGravityFocus
 		LocalOffset: 400,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect

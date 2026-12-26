@@ -15408,3 +15408,17 @@ SovietCommissarFieldPistol:
 	ValidTargets: Infantry, Monster, Garrisoned, Air
 	Warhead@Sniper_Light:
 		ValidTargets: Infantry, Monster, Garrisoned, Air
+
+
+ra1_soviets_grenadier_grenade_field:
+	Inherits: ra1_soviets_grenadier_grenade
+	Projectile: Bullet
+		Speed: 195
+		Inaccuracy: 280
+
+
+ra1_soviets_grenadier_grenadethermobaric_field:
+	Inherits: ra1_soviets_grenadier_grenadethermobaric
+	Projectile: Bullet
+		Speed: 195
+		Inaccuracy: 280

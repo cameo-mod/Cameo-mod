@@ -355,10 +355,12 @@ ixian_resonancedrone:
 	ChangesHealth@SelfHealing:
 		Step: 10
 	ProximityExternalCondition@shieldgen:
+		RequiresCondition: !disabled
 		Range: 6000
 		ValidRelationships: Ally
 		Condition: shieldgen
 	ProximityExternalCondition@PropagandaEffect:
+		RequiresCondition: !disabled
 		Range: 6000
 		ValidRelationships: Ally
 		Condition: PropagandaEffect

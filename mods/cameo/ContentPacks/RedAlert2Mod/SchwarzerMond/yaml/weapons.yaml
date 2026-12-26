@@ -8476,3 +8476,10 @@ schwarzermond_lunarsoldier_rifle_amplified_patrol:
 schwarzermond_lunarsoldier_rifle_amplified_elite_patrol:
 	Inherits: schwarzermond_lunarsoldier_rifle_amplified_elite
 	Inherits@Targets: ^LunarFieldTargets
+
+
+LunarGravityFocus:
+	Inherits: GLStingerTargeting
+	Range: 7000
+	ValidTargets: Infantry, Vehicle, Ship
+	InvalidTargets: Air, Structure, Underwater

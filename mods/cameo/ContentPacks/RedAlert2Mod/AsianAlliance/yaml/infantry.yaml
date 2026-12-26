@@ -226,7 +226,7 @@ asianalliance_flametrooper:
 		Queue: Infantry, RAInfantry
 		Description: actor_e4.description
 	Mobile:
-		Speed: 53
+		Speed: 65
 	Health:
 		HP: 26000
 	ChangesHealth@SelfHealing:

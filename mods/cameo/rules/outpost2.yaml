@@ -3307,7 +3307,7 @@ PLYMOUTH_LYNX_SUPERNOVA:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
-		BuildDuration: 300
+		BuildDuration: 1200
 		BuildPaletteOrder: 90
 		Prerequisites: ~PLYMOUTH_FACTORY_VEHICLE, PLYMOUTH_LAB_ADVANCED
 		Queue: Vehicle, RAVehicle
@@ -3357,7 +3357,7 @@ PLYMOUTH_TIGER_SUPERNOVA:
 	Tooltip:
 		Name: Plymouth Supernova Tiger
 	Buildable:
-		BuildDuration: 300
+		BuildDuration: 1800
 		BuildPaletteOrder: 160
 		Prerequisites: ~PLYMOUTH_FACTORY_VEHICLE, PLYMOUTH_SMELTER_RARE, PLYMOUTH_LAB_ADVANCED
 		Queue: Vehicle, RAVehicle

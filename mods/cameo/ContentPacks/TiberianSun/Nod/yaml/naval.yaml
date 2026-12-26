@@ -4,7 +4,7 @@ ts_nod_hover:
 	Inherits@EXPERIENCE: ^TSGainsExperienceTD
 	Inherits@decoration: ^TSNodRankDecoration
 	Valued:
-		Cost: 1200
+		Cost: 700
 	Tooltip:
 		Name: Transport Hovercraft
 	UpdatesPlayerStatistics:
@@ -15,7 +15,7 @@ ts_nod_hover:
 		Queue: Naval, RANaval
 		Description: Naval Transport, indefense
 	Mobile:
-		Speed: 60
+		Speed: 75
 		TurnSpeed: 12
 		Locomotor: hover
 		RequiresCondition: !notmobile && !disabled

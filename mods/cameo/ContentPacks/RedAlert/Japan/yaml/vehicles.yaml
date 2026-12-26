@@ -863,6 +863,7 @@ japan_chihaheavytank:
 		MuzzleSequence: muzzle
 		RequiresCondition: japan_upgrade_advancedplasmaweapons
 	ProximityExternalCondition@PropagandaEffect:
+		RequiresCondition: !disabled
 		Range: 5000
 		ValidRelationships: Ally
 		Condition: PropagandaEffect
@@ -1481,6 +1482,7 @@ japan_exorcistoitank:
 		Turret: back
 		Sequence: turret2
 	ProximityExternalCondition@Leadership:
+		RequiresCondition: !disabled
 		Range: 6000
 		ValidRelationships: Ally
 		Condition: PropagandaEffect

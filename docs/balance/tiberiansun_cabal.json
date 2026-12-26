@@ -692,7 +692,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3000"
+     "v": "2400"
     },
     "design": {
      "category": "Aircraft",
@@ -2703,7 +2703,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2715,11 +2715,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3038,7 +3038,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3050,11 +3050,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3373,7 +3373,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3385,11 +3385,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3532,7 +3532,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3544,11 +3544,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3695,7 +3695,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3707,11 +3707,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3969,7 +3969,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3981,11 +3981,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4307,7 +4307,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4319,11 +4319,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4512,7 +4512,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4524,11 +4524,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4684,7 +4684,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4696,11 +4696,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4901,7 +4901,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "700"
     },
     "design": {
      "class_anchor": null,
@@ -4948,7 +4948,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Mobile.TurnSpeed",
@@ -7203,7 +7203,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1650"
+     "v": "1450"
     },
     "design": {
      "category": "Vehicles",

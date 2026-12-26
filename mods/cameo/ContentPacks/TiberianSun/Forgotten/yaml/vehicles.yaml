@@ -163,7 +163,7 @@ forgotten_missilevan:
 		LocalOffset: 0,121,271, 0,-121,271
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: TSChemVanMissile
+		Weapon: TSChemVanMissileSiege
 		Recoil: 64
 		RecoilRecovery: 26
 		LocalOffset: 0,121,271, 0,-121,271
@@ -570,7 +570,7 @@ forgotten_closhtank:
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: MutFlamerChem
+		Weapon: MutFlamerChemSiege
 		Recoil: 64
 		RecoilRecovery: 26
 		MuzzleSequence: muzzle
@@ -624,7 +624,7 @@ forgotten_flametank:
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: MutHFlamerChem
+		Weapon: MutHFlamerChemSiege
 		LocalOffset: 512,128,42, 512,-128,42
 		MuzzleSequence: muzzle
 		RequiresCondition: forgotten_upgrade_chemicalweapons
@@ -868,7 +868,7 @@ forgotten_thumperbus:
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: TSBusMortarChem
+		Weapon: TSBusMortarChemSiege
 		Recoil: 100
 		RecoilRecovery: 20
 		LocalOffset: 1200,0,600
@@ -1007,7 +1007,7 @@ forgotten_mlrs:
 	Inherits@TiberiumBoosters: ^TiberiumBoosters
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 2750
+		Cost: 2500
 	Tooltip:
 		Name: actor_forgotten_mlrs.name
 	Buildable:
@@ -1032,7 +1032,7 @@ forgotten_mlrs:
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: TSChemMLRSMissile
+		Weapon: TSChemMLRSMissileSiege
 		Recoil: 32
 		RecoilRecovery: 32
 		LocalOffset: 0,121,271, 0,-121,271

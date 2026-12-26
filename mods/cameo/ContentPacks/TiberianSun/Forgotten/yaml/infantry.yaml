@@ -735,7 +735,7 @@ forgotten_mutantmortarman:
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 		FireDelay: 15
 	Armament@UPGRADE:
-		Weapon: TSInfantryMortarChem
+		Weapon: TSInfantryMortarChemSiege
 		LocalOffset: 128,0,256
 		RequiresCondition: forgotten_upgrade_chemicalweapons
 		FireDelay: 15

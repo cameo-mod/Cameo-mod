@@ -496,7 +496,7 @@ cabal_hunterkillermk1_elite:
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Valued:
-		Cost: 3000
+		Cost: 2400
 	Tooltip:
 		Name: Super Hunter Killer
 	UpdatesPlayerStatistics:

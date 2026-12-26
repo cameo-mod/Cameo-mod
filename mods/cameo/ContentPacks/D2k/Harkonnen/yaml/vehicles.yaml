@@ -116,8 +116,10 @@ harkonnen_assaulttank:
 		Recoil: 64
 		RecoilRecovery: 32
 		LocalOffset: 256,0,0
+	RangeMultiplier@AssaultMount:
+		Modifier: 110
 	AttackFrontal:
-		FacingTolerance: 0
+		FacingTolerance: 24
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeMed
 		EmptyWeapon: D2KUnitExplodeMed

@@ -66,7 +66,6 @@ corrino_carryall_husk:
 
 corrino_gunship:
 	Inherits: ^RANeutralPlane
-	Inherits@reload: ^RearmableAircraft
 	Inherits@exp: ^D2KGainsExperienceRA
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -97,14 +96,24 @@ corrino_gunship:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
+		PauseOnCondition: !ammo
 		Weapon: CorrinoGunshipCannon
 		LocalOffset: 0,0,-128
+	AutoTarget:
+		InitialStance: HoldFire
 	AttackAircraft:
 		FacingTolerance: 48
 	AmmoPool:
 		Ammo: 10
-		ReloadCount: 10
-		RearmSound: REARM1.WAV
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Count: 10
+		Delay: 30
+		ResetOnFire: true
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 6
 	Targetable:
 		TargetTypes: Air
 	-WithDeathAnimation:

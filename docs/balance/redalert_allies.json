@@ -6317,10 +6317,6 @@
      "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/vehicles.yaml#Health.HP",
      "v": "160000"
     },
-    "integrity_pct": {
-     "src": "inherited",
-     "v": "100"
-    },
     "name": "Allied Tiger Heavy Tank",
     "prerequisites": [
      "~ra1_allies_warfactory",

@@ -114,15 +114,18 @@ cabal_cyborginfantry:
 		HP: 45000
 	ChangesHealth@SelfHealing:
 		Step: 45
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 90
+		RegenAmount: 23
 	Armament@PRIMARY:
 		Weapon: CabalCyborgSweepingGun
 		LocalOffset: 128,0,256
@@ -192,15 +195,18 @@ cabal_rocketcyborg:
 		HP: 45000
 	ChangesHealth@SelfHealing:
 		Step: 45
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 90
+		RegenAmount: 23
 	Armament@PRIMARY:
 		Weapon: CabalRocketCyborgRockets
 		LocalOffset: 128,0,256
@@ -303,15 +309,18 @@ cabal_devout:
 		HP: 80000
 	ChangesHealth@SelfHealing:
 		Step: 80
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 160
+		RegenAmount: 40
 	Armament@PRIMARY:
 		Weapon: DevoutAssaultChainguns
 		LocalOffset: 128,-256,256, 128,256,256
@@ -415,15 +424,18 @@ cabal_ascended:
 		HP: 70000
 	ChangesHealth@SelfHealing:
 		Step: 70
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 140
+		RegenAmount: 35
 	Armament@PRIMARY:
 		Weapon: CabalAscendedRockets
 		LocalOffset: 128,-256,256, 128,256,256
@@ -527,15 +539,18 @@ cabal_enlighted:
 		HP: 80000
 	ChangesHealth@SelfHealing:
 		Step: 80
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 160
+		RegenAmount: 40
 	Armament@PRIMARY:
 		Weapon: TSCABALEnlightedLaser
 		LocalOffset: 128,-256,256, 128,256,256
@@ -648,15 +663,18 @@ cabal_hackercyborg:
 		HP: 30000
 	ChangesHealth@SelfHealing:
 		Step: 30
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 60
+		RegenAmount: 15
 	# Only primary attacks notify the mind controller. Keep EMP on other targets.
 	Armament@Anim:
 		Weapon: CabalHackerCharge
@@ -800,15 +818,18 @@ cabal_cyborgcommando:
 		HP: 250000
 	ChangesHealth@SelfHealing:
 		Step: 250
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 500
+		RegenAmount: 125
 	Armament@PRIMARY:
 		Weapon: CabalCommandoPlasma
 		LocalOffset: 128,0,256
@@ -888,15 +909,18 @@ cabal_cyborgcommandov2:
 		HP: 400000
 	ChangesHealth@SelfHealing:
 		Step: 400
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 800
+		RegenAmount: 200
 	Armament@PRIMARY:
 		Weapon: CabalCommandoPlasmaMk2
 		LocalOffset: 128,0,256
@@ -970,15 +994,18 @@ cabal_eliminator800:
 		HP: 85000
 	ChangesHealth@SelfHealing:
 		Step: 85
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 170
+		RegenAmount: 43
 	Mobile:
 		TurnSpeed: 16
 		Speed: 39

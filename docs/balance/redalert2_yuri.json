@@ -1425,6 +1425,41 @@
         "spread": "275",
         "tag": "Chemical_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/weapons.yaml",
@@ -1435,14 +1470,12 @@
       "requires": "!rank-elite && !yuri_upgrade_corrosiveammo",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Chemical_Medium",
-       "^Projectile_Chem_Medium",
-       "^Effect_Chem_Medium"
+       "RA2Chemspray"
       ],
       "warheads": [
        "^Warhead_Chemical_Medium"
       ],
-      "weapon": "RA2Chemspray",
+      "weapon": "RA2ChemsprayAssault",
       "weapon_class_source": "template"
      },
      {
@@ -1454,6 +1487,41 @@
         "falloff": "100, 88, 72, 50, 0",
         "spread": "366",
         "tag": "Chemical_Heavy",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Vehicles",
         "type": "AreaDamage"
        }
       ],
@@ -1465,16 +1533,13 @@
       "requires": "!rank-elite && yuri_upgrade_corrosiveammo",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Chemical_Heavy",
-       "^Projectile_Chem_Heavy",
-       "^Effect_Chem_Heavy",
-       "RA2Chemspray"
+       "RA2Chemspray2"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy",
        "^Warhead_Chemical_Medium"
       ],
-      "weapon": "RA2Chemspray2",
+      "weapon": "RA2Chemspray2Assault",
       "weapon_class_source": "template"
      },
      {
@@ -1487,6 +1552,41 @@
         "spread": "366",
         "tag": "Chemical_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/weapons.yaml",
@@ -1497,13 +1597,13 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "RA2Chemspray2"
+       "RA2Chemspray_elite"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy",
        "^Warhead_Chemical_Medium"
       ],
-      "weapon": "RA2Chemspray_elite",
+      "weapon": "RA2Chemspray_eliteAssault",
       "weapon_class_source": "template"
      },
      {

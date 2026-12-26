@@ -253,7 +253,7 @@ ra1_soviets_grenadier:
 	ChangesHealth@SelfHealing:
 		Step: 14
 	Armament:
-		Weapon: ra1_soviets_grenadier_grenade
+		Weapon: ra1_soviets_grenadier_grenade_field
 		LocalOffset: 0,0,427
 		FireDelay: 15
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
@@ -262,7 +262,7 @@ ra1_soviets_grenadier:
 		Weapon: ra1_soviets_grenadier_grenade
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_grenadier_grenadethermobaric
+		Weapon: ra1_soviets_grenadier_grenadethermobaric_field
 		LocalOffset: 0,0,427
 		FireDelay: 15
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
