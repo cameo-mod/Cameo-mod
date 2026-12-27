@@ -385,10 +385,48 @@ checkbox-heat-distortion = Heat Distortion Effects
 checkbox-shockwave = Shockwave Distortion Effects
 checkbox-screen-shake = Screen Shake Effects
 checkbox-ground-fire-smoke = Ground Fire Smoke Effects
-checkbox-cross-map-sprite-cache-container = Reuse sprite atlases between maps (faster map loads)
+checkbox-cross-map-sprite-cache-container = Reuse game artwork for faster loads (uses more memory, restart required)
 checkbox_flash_transients_container =
     .label = Flash Priority Notifications
     .tooltip = Flash important game-event notifications (base/unit under attack, superweapons) to draw attention
+
+## Startup
+button-cancel-startup-action = Cancel request
+button-local-launches = Launch tools
+button-local-setup = Open last setup
+button-local-rematch = Rematch
+button-local-editor = Edit last map
+label-scenario-filename = Map filename or UID
+button-local-scenario = Play scenario
+startup-loading-maps = Loading maps…
+startup-loading-music = Loading music…
+startup-loading-scenery = Preparing scenery…
+
+## settings-advanced.yaml
+label-startup-section-header = Startup and storage
+checkbox-show-shellmap = Show the live menu shellmap
+label-show-shellmap-desc = Show a live battle instead of the default black background. Applies the next time the menu loads.
+label-startup-cache-limit = Startup cache limit
+startup-cache-limit-disabled = Disabled (0 MiB)
+startup-cache-limit-mib = { $mib } MiB
+startup-cache-limit-gib = { $gib } GiB
+startup-cache-usage = Current cache usage: { $usage }
+startup-cache-unavailable = Current cache usage: unavailable
+startup-cache-updating = Updating cache…
+button-clear-startup-cache = Clear Cache
+label-clear-startup-cache-desc = Clears generated files and pauses caching until the next launch or limit change. Your installed content and saves are kept.
+checkbox-shellmap-on-demand = Load menu artwork as needed
+label-shellmap-on-demand-desc = Applies only to the live shellmap. Saves memory before play. The first match may load more slowly.
+checkbox-show-launch-menu = Show launch tools
+label-show-launch-menu-desc = Adds local game, scenario and editor shortcuts under Singleplayer.
+button-forget-startup-history = Forget history
+label-forget-startup-history-desc = Forget the last setup, match and editor map. Saves and replays stay on disk.
+prompt-forget-history-title = Forget launch history?
+prompt-forget-history-message = Remove your local shortcuts and recovery hint?
+    Saves, maps and replays will be kept.
+prompt-forget-history-failed = Could not clear the local history file.
+checkbox-offer-crash-recovery = Offer recovery after a crash
+label-offer-crash-recovery-desc = Show recovery options after an unexpected shutdown. No game is started automatically.
 
 ## settings_gameplay.yaml
 checkbox-building-counts =
@@ -704,3 +742,12 @@ repair-queue-depot-off = depot out of order
 repair-queue-blocked = cannot reach the pad now
 repair-queue-moved-back = { $status } (another unit goes first)
 repair-queue-other-unit = Other unit
+
+button-reopen-saved-map = Reopen last saved editor map
+button-restore-skirmish = Restore interrupted skirmish setup
+prompt-local-start-title = Local start unavailable
+prompt-local-start-unavailable = Check the installed map and your local profile.
+prompt-local-scenario-unavailable = Check the map filename or ID.
+    Choose an installed map you can play alone.
+prompt-local-scenario-title = Starting scenario
+prompt-local-scenario-connecting = Waiting for the local game to start…

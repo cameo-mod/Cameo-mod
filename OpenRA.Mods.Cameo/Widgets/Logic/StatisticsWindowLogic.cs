@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 			// Selectable, non-random factions, with their localized display names. These define
 			// the per-faction rows (unplayed factions appear with zeroed totals so the player can
 			// see which factions they have yet to play).
-			var factions = world.WorldActor.Info.TraitInfos<FactionInfo>()
+			var factions = (world?.WorldActor.Info ?? Game.ModData.DefaultRules.Actors[SystemActors.World]).TraitInfos<FactionInfo>()
 				.Where(f => f.Selectable && !IsRandom(f))
 				.OrderBy(ResolveName, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();

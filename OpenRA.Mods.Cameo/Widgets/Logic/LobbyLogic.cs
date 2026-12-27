@@ -414,7 +414,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 			var musicBin = Ui.LoadWidget("LOBBY_MUSIC_BIN", lobby.Get("TOP_PANELS_ROOT"), new WidgetArgs
 			{
 				{ "onExit", DoNothing },
-				{ "world", worldRenderer.World }
+				{ "world", worldRenderer?.World }
 			});
 			musicBin.IsVisible = () => panel == PanelType.Music;
 
@@ -642,7 +642,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 
 			var chatWasEnabled = chatEnabled;
 			chatEnabled =
-				worldRenderer.World.IsReplay ||
+				worldRenderer?.World.IsReplay == true ||
 				(Game.RunTime >= TextNotificationsManager.ChatDisabledUntil && TextNotificationsManager.ChatDisabledUntil != uint.MaxValue);
 
 			if (chatEnabled && !chatWasEnabled)
@@ -712,6 +712,9 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 		{
 			if (orderManager.LocalClient == null)
 				return;
+
+			if (skirmishMode)
+				Game.RememberLocalSkirmish(orderManager, playing: false);
 
 			// Check if we are not assigned to any team, and are no spectator
 			// If we are a spectator, check if there are more and enable spectator chat
@@ -988,6 +991,8 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 
 		void OnGameStart()
 		{
+			if (skirmishMode)
+				Game.RememberLocalSkirmish(orderManager, playing: true);
 			Ui.CloseWindow();
 
 			var state = skirmishMode ? DiscordState.PlayingSkirmish : DiscordState.PlayingMultiplayer;

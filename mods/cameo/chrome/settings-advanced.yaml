@@ -120,6 +120,156 @@ Container@ADVANCED_PANEL:
 									WordWrap: True
 									Text: label-sendsysinfo-checkbox-container-desc
 				Container@SPACER:
+				Background@STARTUP_SECTION_HEADER:
+					X: 5
+					Width: PARENT_WIDTH - 24 - 10
+					Height: 13
+					Background: separator
+					ClickThrough: True
+					Children:
+						Label@LABEL:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							Font: TinyBold
+							Align: Center
+							Text: label-startup-section-header
+				Container@ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 50
+					Children:
+						Container@SHOW_SHELLMAP_CONTAINER:
+							X: 10
+							Width: PARENT_WIDTH - 20
+							Children:
+								Checkbox@SHOW_SHELLMAP_CHECKBOX:
+									Width: PARENT_WIDTH
+									Height: 20
+									Font: Regular
+									Text: checkbox-show-shellmap
+								Label@SHOW_SHELLMAP_DESC:
+									Y: 20
+									Width: PARENT_WIDTH
+									Height: 30
+									Font: Tiny
+									WordWrap: True
+									Text: label-show-shellmap-desc
+				Container@ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 50
+					Children:
+						Container@SHELLMAP_ON_DEMAND_CONTAINER:
+							X: 10
+							Width: PARENT_WIDTH - 20
+							Children:
+								Checkbox@SHELLMAP_ON_DEMAND_CHECKBOX:
+									Width: PARENT_WIDTH
+									Height: 20
+									Font: Regular
+									Text: checkbox-shellmap-on-demand
+								Label@SHELLMAP_ON_DEMAND_DESC:
+									Y: 20
+									Width: PARENT_WIDTH
+									Height: 30
+									Font: Tiny
+									WordWrap: True
+									Text: label-shellmap-on-demand-desc
+				Container@ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 80
+					Children:
+						Container@STARTUP_CACHE_LIMIT_CONTAINER:
+							X: 10
+							Width: PARENT_WIDTH / 2 - 20
+							Children:
+								Label@STARTUP_CACHE_LIMIT_LABEL:
+									Width: PARENT_WIDTH
+									Height: 20
+									Font: Regular
+									Text: label-startup-cache-limit
+								DropDownButton@STARTUP_CACHE_LIMIT_DROPDOWN:
+									Y: 25
+									Width: PARENT_WIDTH
+									Height: 25
+									Font: Regular
+								Label@STARTUP_CACHE_USAGE:
+									Y: 54
+									Width: PARENT_WIDTH
+									Height: 20
+									Font: Tiny
+									Text: startup-cache-unavailable
+						Container@CLEAR_STARTUP_CACHE_CONTAINER:
+							X: PARENT_WIDTH / 2 + 10
+							Width: PARENT_WIDTH / 2 - 20
+							Children:
+								Button@CLEAR_STARTUP_CACHE:
+									Width: PARENT_WIDTH
+									Height: 25
+									Font: Regular
+									Text: button-clear-startup-cache
+								Label@CLEAR_STARTUP_CACHE_DESC:
+									Y: 30
+									Width: PARENT_WIDTH
+									Height: 45
+									Font: Tiny
+									WordWrap: True
+									Text: label-clear-startup-cache-desc
+				Container@ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 50
+					Children:
+						Container@OFFER_CRASH_RECOVERY_CONTAINER:
+							X: 10
+							Width: PARENT_WIDTH - 20
+							Children:
+								Checkbox@OFFER_CRASH_RECOVERY_CHECKBOX:
+									Width: PARENT_WIDTH
+									Height: 20
+									Font: Regular
+									Text: checkbox-offer-crash-recovery
+								Label@OFFER_CRASH_RECOVERY_DESC:
+									Y: 20
+									Width: PARENT_WIDTH
+									Height: 30
+									Font: Tiny
+									WordWrap: True
+									Text: label-offer-crash-recovery-desc
+				Container@ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 80
+					Children:
+						Container@SHOW_LAUNCH_MENU_CONTAINER:
+							X: 10
+							Width: PARENT_WIDTH / 2 - 20
+							Children:
+								Checkbox@SHOW_LAUNCH_MENU_CHECKBOX:
+									Width: PARENT_WIDTH
+									Height: 25
+									Font: Regular
+									Text: checkbox-show-launch-menu
+								Label@SHOW_LAUNCH_MENU_DESC:
+									Y: 30
+									Width: PARENT_WIDTH
+									Height: 45
+									Font: Tiny
+									WordWrap: True
+									Text: label-show-launch-menu-desc
+						Container@FORGET_STARTUP_HISTORY_CONTAINER:
+							X: PARENT_WIDTH / 2 + 10
+							Width: PARENT_WIDTH / 2 - 20
+							Children:
+								Button@FORGET_STARTUP_HISTORY:
+									Width: PARENT_WIDTH
+									Height: 25
+									Font: Regular
+									Text: button-forget-startup-history
+								Label@FORGET_STARTUP_HISTORY_DESC:
+									Y: 30
+									Width: PARENT_WIDTH
+									Height: 45
+									Font: Tiny
+									WordWrap: True
+									Text: label-forget-startup-history-desc
+				Container@SPACER:
 				Background@DEBUG_SECTION_HEADER:
 					X: 5
 					Width: PARENT_WIDTH - 24 - 10

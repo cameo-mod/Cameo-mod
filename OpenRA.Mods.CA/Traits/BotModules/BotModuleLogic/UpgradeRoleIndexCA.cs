@@ -131,6 +131,11 @@ namespace OpenRA.Mods.CA.Traits
 			var users = new List<User>();
 			foreach (var actor in actors)
 			{
+				// The first shellmap player builds this index for all unit types. Yield UI time
+				// between actors without changing the index, actor order or simulation.
+				if (Game.MenuLoading)
+					Game.PumpStartupMenu();
+
 				var production = actor.TraitInfos<ProductionInfo>().SelectMany(p => p.Produces).Distinct().ToArray();
 				if (production.Length > 0)
 					produces[actor.Name] = production;

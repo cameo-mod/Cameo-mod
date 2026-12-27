@@ -22626,3 +22626,9 @@ instrumented proof stays admission-gated.
 72/72 PASS (AiMatchLogWriterTest, ContextFeaturesTest, AiLogPrivacyRegressionTest,
 BotFogMemory*); boot-gate PASS (menu reached, 0 new exception logs). Branch
 `devin/01a11190-opponent-seam-enable` off master `c4c716d4b`; landed via --no-ff merge.
+
+## 2026-12-26 - Standalone startup menu and content caches
+
+- The local startup branches pair Cameo master with the Cameo engine fork. The configured engine version is unchanged.
+- The main menu handles navigation while the catalog loads. A black background is the default. A live shellmap can be enabled in Advanced settings.
+- Shellmaps can load art as needed. Startup data uses a bounded disk cache. Launch tools restore validated local choices and saved editor maps. See [startup settings and verification](docs/design/STARTUP.md).

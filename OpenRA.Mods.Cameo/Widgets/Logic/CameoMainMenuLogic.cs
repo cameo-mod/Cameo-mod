@@ -10,7 +10,9 @@
 #endregion
 
 using OpenRA.Graphics;
+using OpenRA.Mods.Cameo.FileSystem;
 using OpenRA.Mods.Cameo.Traits;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Widgets;
 using OpenRA.Primitives;
 using OpenRA.Widgets;
@@ -24,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 	{
 		// The menu title labels that carry a themed colour (their bodies/buttons are handled by walk).
 		static readonly string[] TitleIds =
-			["MAINMENU_LABEL_TITLE", "SINGLEPLAYER_MENU_TITLE", "EXTRAS_MENU_TITLE", "MAP_EDITOR_MENU_TITLE"];
+			["MAINMENU_LABEL_TITLE", "SINGLEPLAYER_MENU_TITLE", "EXTRAS_MENU_TITLE", "MAP_EDITOR_MENU_TITLE", "LOCAL_LAUNCH_MENU_TITLE"];
 
 		[ObjectCreator.UseCtor]
 		public CameoMainMenuLogic(Widget widget, World world)
@@ -33,12 +35,44 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 			if (CameoDevArgs.IsEnabled("Cameo.VerifyPlaytest") && Game.ModData.Manifest.Id == "cameo-dev")
 				Game.RunAfterDelay(500, () => VerifyPlaytest(widget));
 #endif
+			// Creating a settings module temporarily changes FieldLoader's error handlers.
+			// Load the optional settings used by the menu before background rule parsing starts.
+			if (Game.LoadingCatalog)
+			{
+				Game.ModData.GetSettings<AutoSaveSettings>();
+				Game.ModData.GetSettings<CameoSettings>();
+				Game.ModData.GetSettings<CameoDebugSettings>();
+				Game.Settings.GetOrCreate<RemasterSettings>(null);
+			}
+
 			var statisticsButton = widget.GetOrNull<ButtonWidget>("STATISTICS_BUTTON");
 			if (statisticsButton != null)
-				statisticsButton.OnClick = () => Ui.OpenWindow("STATISTICS_PANEL", new WidgetArgs
+				statisticsButton.OnClick = () => Game.WhenMenuReady(() => Ui.OpenWindow("STATISTICS_PANEL", new WidgetArgs
 				{
-					{ "world", world }
-				});
+					{ "world", world ?? Game.MenuWorld }
+				}), MenuRequest.Panel);
+
+			var progress = widget.GetOrNull<LabelWidget>("STARTUP_PROGRESS");
+			if (progress != null)
+			{
+				progress.IsVisible = () => Game.MenuLoading && Ui.CurrentWindow() == null;
+				var maps = FluentProvider.GetMessage("startup-loading-maps");
+				var music = FluentProvider.GetMessage("startup-loading-music");
+				var scenery = FluentProvider.GetMessage("startup-loading-scenery");
+				progress.GetText = () => Game.MenuStage switch
+				{
+					MenuLoadStage.Music => music,
+					MenuLoadStage.Scenery => scenery,
+					_ => maps
+				};
+			}
+
+			var cancel = widget.GetOrNull<ButtonWidget>("CANCEL_STARTUP_ACTION");
+			if (cancel != null)
+			{
+				cancel.IsVisible = () => Game.MenuActionPending && Ui.CurrentWindow() == null;
+				cancel.OnClick = Game.CancelMenuAction;
+			}
 
 			// Resolve the active theme. When the setting is "random" the concrete pick lives in the
 			// static CurrentTheme (set by the loadscreen at boot); a fixed theme names itself.

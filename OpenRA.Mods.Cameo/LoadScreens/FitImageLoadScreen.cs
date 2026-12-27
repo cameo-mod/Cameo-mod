@@ -20,41 +20,38 @@ using OpenRA.FileSystem;
 using OpenRA.Graphics;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Common.LoadScreens;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 
 namespace OpenRA.Mods.Cameo.LoadScreens
 {
-	public sealed class FitImageLoadScreen : SheetLoadScreen
+	public sealed class FitImageLoadScreen : SheetLoadScreen, IStartupMenu
 	{
 		const double NewSessionGapSeconds = 5.0;
 
-		// On the very first load the splash plays a short intro, then hands off to the normal randomized loading
-		// screen: FadingIn -> Holding -> (hard cut: retire splash, swap image at full) -> Done. The hand-off is a
-		// CUT, not a fade: the random screen is held STATIC through the heavy blocking-load window
-		// (LoadSequences/LoadSprites, ~17s) where Display() isn't called for 1-2s — a static image can't stall,
-		// but a fade there freezes mid-ramp. The fade-IN is smooth only because it runs in the early, checkpoint-
-		// dense phase before that window. After Done it behaves like any normal loadscreen. Non-splash: start Done.
-		enum IntroPhase { FadingIn, Holding, Done }
-
-		// Fade-IN is wall-clock based and deliberately long: at startup the OS/compositor shows the freshly-
-		// created window as black for the first ~1-2.5s before it presents our composited frames. A short fade
-		// is entirely consumed inside that invisible cold-start window, so the splash appears to "pop" to full.
-		// A longer fade keeps the tail ramping once the window is actually visible. Spec-robust: cold-start
-		// latency is roughly OS-fixed (not CPU-scaled), and slower machines load longer => more fade time.
-		// NOTE: this is ~2s longer than the *visible* fade-in. The first ~2s is spent inside the cold-start black,
-		// so 4.0 here yields a ~2s visible ramp. For a literal 2s fade-in, set this to 2.0 (it will mostly pop).
-		const double SplashFadeSeconds = 4.0;
-
-		// Hold the fully-lit splash for a beat before cutting to the loading screen.
+		// Hold the first full-brightness logo without delaying the work underneath it.
 		const double SplashHoldSeconds = 4.0;
+		readonly Stopwatch splash = new();
+		bool showingSplash;
+		bool drawingBackground;
 
-		// Cap how much alpha can advance per painted frame so a single long blocking load between paints
-		// can't skip the fade-in in one step — keeps it visibly stepping even if checkpoints are sparse.
-		const float MaxAlphaStepPerFrame = 0.06f;
+		public bool SplashComplete => !showingSplash || splash.Elapsed.TotalSeconds >= SplashHoldSeconds;
 
-		readonly Stopwatch phaseTimer = new Stopwatch();
-		IntroPhase phase = IntroPhase.Done;
-		float introAlpha;
+		public void DrawMenuBackground(Renderer renderer)
+		{
+			drawingBackground = true;
+			try
+			{
+				DisplayInner(renderer, null, 1);
+			}
+			finally
+			{
+				drawingBackground = false;
+			}
+		}
+
+		public void StartMenuMusic(Ruleset rules) => MusicPlaylist.StartMenuPlaylist(rules);
+		public void EndMenuMusic() => MusicPlaylist.ReleaseMenuPlaylist();
 
 		// True once the initial shellmap (menu background) has finished loading — i.e. the first, cold load is
 		// over. Re-randomization is suppressed entirely until then, because that cold load has several
@@ -117,8 +114,7 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 					currentImage = splashImage;
 					splashShown = true;
 
-					// Kick off the splash intro state machine. Non-splash loads stay at Done (no intro).
-					phase = IntroPhase.FadingIn;
+					showingSplash = true;
 				}
 				else
 					currentImage = images[Game.CosmeticRandom.Next(images.Length)];
@@ -143,14 +139,10 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 			if (Game.Renderer == null)
 				return;
 
-			// The base SheetLoadScreen caps load-screen repaints at 5 FPS to avoid stealing CPU from loading,
-			// which makes a fade visibly step ~once per 200ms. While the splash fade-in is in progress, repaint as
-			// fast as loading checkpoints allow (up to 60 FPS) so the ramp is smooth; during the static hold and
-			// once the intro is Done (or this isn't the splash) fall back to the lazy 5 FPS. We reimplement rather
-			// than call base because this screen manages its own sheet and ignores the base's cached one.
-			var fading = phase == IntroPhase.FadingIn;
-			var minInterval = fading ? 1 / 60.0 : 0.2;
-			if (sinceLastPaint.IsRunning && sinceLastPaint.Elapsed.TotalSeconds < minInterval)
+			if (SplashComplete && Game.PumpStartupMenu())
+				return;
+
+			if (sinceLastPaint.IsRunning && sinceLastPaint.Elapsed.TotalSeconds < 0.2)
 				return;
 
 			sinceLastPaint.Restart();
@@ -163,11 +155,11 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 		public override void DisplayInner(Renderer r, Sheet s, int density)
 		{
 			// Re-randomize when DisplayInner hasn't fired for a while — i.e. the player was at the menu between loads.
-			// Gated to Done AND shellmapLoaded: the first (cold) load has several multi-second blocking gaps
+			// Only after the first shellmap: the first (cold) load has several multi-second blocking gaps
 			// (LoadSequences, LoadSprites) that would otherwise look like new sessions and flip the screen mid-load,
 			// so we suppress re-randomization entirely until the initial shellmap has loaded (see shellmapLoaded).
 			// Warm later loads re-randomize normally.
-			var isNewSession = phase == IntroPhase.Done && shellmapLoaded && timeSinceLastDisplay.Elapsed.TotalSeconds > NewSessionGapSeconds;
+			var isNewSession = !showingSplash && !drawingBackground && shellmapLoaded && timeSinceLastDisplay.Elapsed.TotalSeconds > NewSessionGapSeconds;
 			timeSinceLastDisplay.Restart();
 
 			if (isNewSession)
@@ -190,47 +182,17 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 				}
 			}
 
-			// Drive the splash intro BEFORE loading the sheet, so the hand-off (which swaps currentImage at the end
-			// of the hold) takes effect this same frame: the new image loads just below and its logo is rebuilt, so
-			// we never draw a sprite backed by a sheet we just disposed (that would flash recycled GPU memory —
-			// e.g. garbage glyphs). The fade-in uses a wall-clock target clamped by a per-frame cap so a long
-			// blocking load between paints can't jump the ramp. Done => full alpha.
-			var alpha = 1f;
-			switch (phase)
+			if (showingSplash && !splash.IsRunning)
+				splash.Start();
+
+			if (showingSplash && SplashComplete)
 			{
-				case IntroPhase.FadingIn:
-					if (!phaseTimer.IsRunning)
-						phaseTimer.Start();
+				ownSheet?.Dispose();
+				ownSheet = null;
+				if (images is { Length: > 0 })
+					currentImage = images[Game.CosmeticRandom.Next(images.Length)];
 
-					// Ramp toward 1 over SplashFadeSeconds, but no faster than the per-frame cap.
-					var target = (float)Math.Min(1.0, phaseTimer.Elapsed.TotalSeconds / SplashFadeSeconds);
-					introAlpha = Math.Min(target, introAlpha + MaxAlphaStepPerFrame);
-					alpha = introAlpha;
-					if (introAlpha >= 1f)
-					{
-						phase = IntroPhase.Holding;
-						phaseTimer.Restart();
-					}
-
-					break;
-
-				case IntroPhase.Holding:
-					if (phaseTimer.Elapsed.TotalSeconds >= SplashHoldSeconds)
-					{
-						// Hard-cut hand-off: retire the splash and swap to a random loading screen, shown at full.
-						// A cut, not a fade — the random screen is then held static through the heavy blocking-load
-						// window, where a fade would freeze. The new sheet loads and the logo rebuilds just below
-						// this same frame, so the cut is one clean frame: no black gap, no disposed-sheet draw.
-						ownSheet?.Dispose();
-						ownSheet = null;
-
-						if (images != null && images.Length > 0)
-							currentImage = images[Game.CosmeticRandom.Next(images.Length)];
-
-						phase = IntroPhase.Done;
-					}
-
-					break;
+				showingSplash = false;
 			}
 
 			if (ownSheet == null && currentImage != null)
@@ -272,23 +234,20 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 					: new Vector2(0, (-sheet.Size.Height * scale.X + r.Resolution.Height) / 2);
 			}
 
-			// Fade by scaling the tint RGB (darkening toward black), NOT the tint alpha. The sprite shader uses
-			// premultiplied-alpha blending (GL_ONE, GL_ONE_MINUS_SRC_ALPHA) and does c *= vTint, so reducing only
-			// the alpha channel leaves the colour at full brightness over the black background — no visible fade.
 			if (logo != null)
-				r.RgbaSpriteRenderer.DrawSprite(logo, new Vector3(logoPos, 0), 1f, new Vector3(alpha, alpha, alpha), 1f);
-
-			// Tips belong to the loading screen, not the branding splash — only draw them once we've cut to the
-			// random screen (Done). Keeps the splash clean and shows each tip exactly once.
-			var showTips = phase == IntroPhase.Done;
-			if (r.Fonts != null && messages.Length > 0 && showTips)
 			{
-				// Same reasoning for text: scale the colour toward black rather than dropping its alpha.
-				var lit = (int)(255 * alpha);
+				// A constant tint keeps the live menu readable over the brighter loading art.
+				// The splash and regular loading screens always use the original colours.
+				var tint = drawingBackground && !showingSplash ? new Vector3(0.55f) : Vector3.One;
+				r.RgbaSpriteRenderer.DrawSprite(logo, new Vector3(logoPos, 0), 1f, tint, 1f);
+			}
+
+			if (r.Fonts != null && messages.Length > 0 && !showingSplash && !drawingBackground)
+			{
 				var textSize = r.Fonts["Bold"].Measure(text);
 				r.Fonts["Bold"].DrawTextWithContrast(text,
 					new Vector2(r.Resolution.Width - textSize.X - 20, r.Resolution.Height - textSize.Y - 20),
-					Color.FromArgb(lit, lit, lit), Color.Black, 2);
+					Color.White, Color.Black, 2);
 			}
 		}
 
@@ -297,6 +256,7 @@ namespace OpenRA.Mods.Cameo.LoadScreens
 			if (disposing)
 			{
 				Game.OnShellmapLoaded -= MarkShellmapLoaded;
+				EndMenuMusic();
 				ownSheet?.Dispose();
 			}
 
