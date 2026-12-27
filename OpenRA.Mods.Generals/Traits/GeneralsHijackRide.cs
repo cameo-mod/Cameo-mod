@@ -120,6 +120,10 @@ namespace OpenRA.Mods.Generals.Traits
 
 		void ITick.Tick(Actor self)
 		{
+			// on most ticks nobody rides, and the list is not copied
+			if (rides.Count == 0)
+				return;
+
 			foreach (var ride in rides.ToList())
 			{
 				// a vehicle that is only out of the world (carried) keeps its rider

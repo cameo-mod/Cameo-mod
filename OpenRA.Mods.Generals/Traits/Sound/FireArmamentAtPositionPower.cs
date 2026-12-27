@@ -189,11 +189,19 @@ namespace OpenRA.Mods.Generals.Traits
 			return Instances.OfType<FireArmamentAtPositionPower>().Where(p => !p.IsTraitDisabled && !p.IsTraitPaused && p.Self.IsInWorld && !p.Self.IsDead);
 		}
 
+		/// <summary>The shorter of two waits in ticks; -1 means there is none yet.</summary>
+		public static int Shorter(int soFar, int wait) { return soFar < 0 || wait < soFar ? wait : soFar; }
+
 		public override void Tick()
 		{
-			var units = Units().ToList();
-			if (units.Count > 0)
-				remainingSubTicks = units.Min(u => u.WaitTicks) * 100;
+			// the same units as Units(), walked without building a list: this runs every tick
+			var shortest = -1;
+			for (var i = 0; i < Instances.Count; i++)
+				if (Instances[i] is FireArmamentAtPositionPower p && !p.IsTraitDisabled && !p.IsTraitPaused && p.Self.IsInWorld && !p.Self.IsDead)
+					shortest = Shorter(shortest, p.WaitTicks);
+
+			if (shortest >= 0)
+				remainingSubTicks = shortest * 100;
 
 			base.Tick();
 		}
