@@ -33,7 +33,7 @@ td_nod_minigunner:
 		Queue: Infantry, RAInfantry
 		Description: actor_e1.description
 	Armament@PRIMARY:
-		Weapon: td_nod_minigunner_minigun
+		Weapon: td_nod_minigunner_minigun_field
 		RequiresCondition: !td_nod_upgrade_blackmarketupgrades
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -41,7 +41,7 @@ td_nod_minigunner:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !td_nod_upgrade_blackmarketupgrades
 	Armament@Upgrade:
-		Weapon: td_nod_minigunner_minigun_laser
+		Weapon: NodMinigunnerFieldLaser
 		LocalOffset: 300,0,200
 		FireDelay: 5
 		RequiresCondition: td_nod_upgrade_blackmarketupgrades
@@ -77,7 +77,7 @@ td_nod_rocketsoldier:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_tiberiuminfusion, td_nod_upgrade_cyberneticmodifications
 
 	Armament@PRIMARY:
-		Weapon: td_nod_rocketsoldier_rockets
+		Weapon: NodAntiTankRocket
 	Armament@GARRISONED:
 		Weapon: td_nod_rocketsoldier_rockets
 td_nod_flamethrower:
@@ -221,7 +221,7 @@ td_nod_commando:
 		BuildLimit: 1
 		BuildPaletteOrder: 50
 		Queue: Infantry, RAInfantry
-		Prerequisites: ~td_nod_handofnod, td_nod_templeofnod, ~!td_nod_promotion_upgradeupnodvenomname
+		Prerequisites: ~td_nod_handofnod, td_nod_templeofnod, ~!td_nod_promotion_upgradeupnodvenomname_available
 		Description: Elite commando unit.\n  Strong vs Infantry, Buildings\n  Can detect cloaked units
 	Mobile:
 		Speed: 65
@@ -386,6 +386,8 @@ td_nod_lasertrooper:
 	RenderSprites:
 	ActorStatValues:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_elitecapacitors, td_nod_upgrade_tiberiuminfusion, td_nod_upgrade_cyberneticmodifications
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Modifier: 77
 
 td_nod_blackhandflamer:
 	Inherits: ^Soldier
@@ -422,7 +424,7 @@ td_nod_blackhandflamer:
 	Mobile:
 		Speed: 66
 	Armament@PRIMARY:
-		Weapon: td_nod_blackhandflamer_blackhandflamer
+		Weapon: BlackHandFieldJet
 		LocalOffset: 384,0,256
 		FireDelay: 5
 	Armament@Garrison:
@@ -564,6 +566,7 @@ td_nod_lasercommando:
 		Name: garrisoned
 		Weapon: td_nod_lasercommando_nodcommandolaser
 	Armament@c4:
+		Name: secondary
 		Weapon: GenericC4
 		Cursor: c4
 		OutsideRangeCursor: c4
@@ -573,7 +576,7 @@ td_nod_lasercommando:
 		Weapon: td_nod_lasercommando_nodcommandolaser
 	AmmoPool@pld:
 		Ammo: 24
-		Armaments: primary, pointdefense
+		Armaments: primary, secondary, pointdefense
 	ReloadAmmoPool@pld:
 		Delay: 16
 		Count: 1
@@ -598,6 +601,15 @@ td_nod_lasercommando:
 	GrantCondition@gatling:
 		Condition: cloak-force-disabled
 		RequiresCondition: gatling
+	GrantConditionOnAttack@gatling:
+		ArmamentNames: primary, secondary, garrisoned
+	GrantConditionOnAttack@elitegatling:
+		ArmamentNames: primary, secondary, garrisoned
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary, pointdefense, garrisoned
+		Modifier: 77
+	FirepowerMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary, pointdefense, garrisoned
 	ActorStatValues:
 		Upgrades: td_nod_upgrade_guerillatactics, td_nod_upgrade_advancedguerillatactics, td_nod_upgrade_elitecapacitors, td_nod_upgrade_tiberiuminfusion, td_nod_upgrade_cyberneticmodifications
 

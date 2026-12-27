@@ -631,6 +631,12 @@ ra1_soviets_techcenter:
 		PlayerPalette: raplayer
 	WithDeathAnimation:
 		DeathSequencePalette: raplayer
+	GrantConditionOnPrerequisite@Replacementgrad:
+		Prerequisites: ra1_soviets_doctrine_heavyarmor
+		Condition: promoted-grad
+	ProvidesPrerequisite@Replacementgrad:
+		Prerequisite: ra1_soviets_doctrine_heavyarmor_available
+		RequiresCondition: promoted-grad && !(powerdown || infiltrated)
 
 ra1_soviets_servicedepot:
 	Inherits: ^RAFIX

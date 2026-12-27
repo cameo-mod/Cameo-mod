@@ -79,7 +79,7 @@ cabal_promotion_manticore:
 cabal_promotion_widow:
 	Inherits: ^PromotionUpgradeTemplate
 	Tooltip:
-		Name: Unlock Widow
+		Name: actor_cabal_promotion_widow.name
 	Buildable:
 		BuildPaletteOrder: 8
 		Queue: Promotions

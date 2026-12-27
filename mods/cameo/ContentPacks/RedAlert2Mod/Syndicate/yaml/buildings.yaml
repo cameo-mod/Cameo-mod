@@ -329,6 +329,11 @@ latinsyndicate_defensebureau:
 	Inherits@Template: ^BasicDefenseTemplate
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^3x3Shape
 	Inherits@Bot: ^BotMicromanageable
 	Inherits@AUTOTARGET: ^AutoTargetAll
@@ -340,7 +345,7 @@ latinsyndicate_defensebureau:
 		Name: Defense Bureau
 	Buildable:
 		BuildLimit: 1
-		Prerequisites: ~latinsyndicate_syndicateconstructionyard, latinsyndicate_spycenter, derricklimit
+		Prerequisites: ~latinsyndicate_syndicateconstructionyard, latinsyndicate_spycenter, derricklimit_tech_access
 		Description: actor_oilb.description
 	ProvidesPrerequisite:
 	Building:
@@ -384,11 +389,24 @@ latinsyndicate_defensebureau:
 		Modifier: 50
 	RevealsShroud:
 		Range: 10000
+	GrantConditionOnPrerequisite@BurritoReplacement:
+		Prerequisites: latinsyndicate_promotion_burritos
+		Condition: burritos-promoted
+	ProvidesPrerequisite@BurritoReplacement:
+		Prerequisite: latinsyndicate_burritos_active
+		RequiresCondition: burritos-promoted
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 latinsyndicate_recyclingcenter:
 	Inherits: ^RA2Building
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^3x2Shape
 	Inherits@sell: ^SyndicateSpawnActorsOnSell
 	Selectable:
@@ -396,7 +414,7 @@ latinsyndicate_recyclingcenter:
 	Buildable:
 		BuildLimit: 1
 		Description: actor_latin_cgte.description
-		Prerequisites: ~latinsyndicate_syndicateconstructionyard, latinsyndicate_defensebureau, derricklimit
+		Prerequisites: ~latinsyndicate_syndicateconstructionyard, latinsyndicate_defensebureau, derricklimit_tech_access
 	Tooltip:
 		Name: Recycling Center
 	Building:
@@ -473,6 +491,8 @@ latinsyndicate_recyclingcenter:
 	AcceptsDeliveredCash:
 		ValidTypes: GrinderCash
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 latinsyndicate_topolsilo:
 	Inherits: ^RA2Building
 	Inherits@SW: ^PrimarySuperweapon

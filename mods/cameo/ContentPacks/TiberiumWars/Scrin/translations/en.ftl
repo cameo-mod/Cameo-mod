@@ -1,9 +1,10 @@
 faction_scrin =
-   .description = Alien invasion force from Command & Conquer 3: Tiberium Wars.
-      Structures, defenses, infantry, and an initial vehicle roster are
-      available as map/editor visuals. The Drone Ship deployment path is
-      implemented; the production chain, broader aircraft roster, weapons, AI,
-      upgrades, and final balance are not implemented yet.
+   .description = Alien invasion force from Command & Conquer 3.
+      Screen Disintegrators with Buzzers, hunt armour with hover tanks,
+      then break defensive lines with Tripods and siege aircraft.
+
+actor_scrin_buzzers =
+   .name = Buzzers
 
 actor_scrin_drone_platform =
    .name = Scrin Drone Platform
@@ -80,15 +81,25 @@ actor_scrin_outpost =
 
 actor_scrin_control_node =
    .name = Scrin Control Node
+   .description = Your mobile units take 15% less incoming damage.
+      Their weapons have 10% shorter cooldowns.
+      Requires power. Does not stack.
 
 actor_scrin_phase_generator =
    .name = Scrin Phase Generator
+   .description = Recharges shields on nearby allied units and structures.
+      Shuts down on low power.
 
 actor_scrin_lifeform_recycling_plant =
    .name = Scrin Lifeform Recycling Plant
+   .description = Recycle your Scrin infantry for full list price.
+      Includes discounted troops and passengers.
+      Requires power.
 
 actor_scrin_terraforming_nexus =
    .name = Scrin Terraforming Nexus
+   .description = Seeds green Tiberium on visible, empty terrain.
+      Requires power. Anyone can harvest the patch.
 
 actor_scrin_eradicator_hexapod =
    .name = Scrin Eradicator Hexapod
@@ -161,3 +172,8 @@ actor_scrin_mothership =
 
 support-power-scrin-rift =
    .description = Open a ten-second spatial rift that distorts the surrounding battlefield.
+
+support-power-scrin-terraform =
+   .name = Seed Tiberium
+   .description = Place green Tiberium on up to five visible cells.
+      Target clear ground without existing resources.

@@ -289,7 +289,7 @@ ra1_allies_longbow_missile_cryo:
 			Heroic: 70
 			Bomber: 69
 			Fighter: 71
-			Helicopter: 56
+			Helicopter: 128
 			Spaceship: 52
 			ARMOR: 70
 			BLAST: 60
@@ -676,6 +676,20 @@ ra1_allies_sheridanassaulttank_chaingun_cryo:
 		PercentageScale: 10000
 		Damage: 1000
 		ValidTargets: Ground, Water, Air
+	Warhead@CryoFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Air, Water, Structure, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 46
+		Falloff: 100, 48, 0
+		Damage: 2000
+		Versus:
+			None: 200
+			Flak: 146
+			Plate: 140
+			Heroic: 70
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 ra1_allies_rapierjumpjet_bomb:
 	Inherits@wh: ^Warhead_Demolition_Heavy
 	Inherits@fx: ^Effect_Demolition_Heavy
@@ -2841,6 +2855,10 @@ ra1_allies_alliedmediumtank_cannon:
 		Speed: 515
 	Warhead@CannonHE_Medium:
 		Damage: 14554
+		Versus:
+			Medium: 184
+			Heavy: 161
+			Superheavy: 146
 	Warhead@Effect: CreateEffect
 		Explosions: small_poof
 
@@ -3606,3 +3624,1131 @@ ra1_allies_alliedartillery_155mmcryo:
 	MinRange: 2365
 	Warhead@Concussion_Heavy:
 		Damage: 58173
+
+AlliedTigerDuel:
+	Inherits: ra1_allies_alliedtigerheavytank_cannon
+	Warhead@FieldPressure: SpreadDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Damage: 10000
+		Spread: 80
+		Falloff: 100, 0
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+
+AlliedTigerDuelCryo:
+	Inherits: ra1_allies_alliedtigerheavytank_cannon_cryo
+	Warhead@FieldPressure: SpreadDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Damage: 10000
+		Spread: 80
+		Falloff: 100, 0
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+
+
+^AlliedRangerFieldGunImpact:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 85
+	Damage: 33000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 94
+		COMPOSITE: 44
+		BLAST: 69
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 158
+		Superheavy: 196
+		Spaceship: 175
+		Heavy: 168
+		SubmarineHeavy: 152
+		SubmarineLight: 147
+		Medium: 144
+		AntiAirVehicle: 133
+		Helicopter: 128
+		ShipMedium: 128
+		ShipSuperheavy: 128
+		CyborgHeavy: 126
+		Light: 123
+		ShipHeavy: 118
+		Concrete: 113
+		Scout: 106
+		AntiAirShip: 106
+		Bomber: 104
+		CyborgMedium: 101
+		FlyingInfantry: 99
+		CyborgHeroic: 99
+		AntiAirBuilding: 97
+		Plate: 95
+		ShipLight: 87
+		Steel: 83
+		CyborgLight: 76
+		Fighter: 74
+		Flak: 71
+		Wood: 62
+		AntiAirInfantry: 58
+		Heroic: 50
+		None: 47
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 1210
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heavy: 24
+		Medium: 23
+		Light: 22
+		AntiAirVehicle: 22
+		SubmarineHeavy: 22
+		Scout: 21
+		SubmarineLight: 21
+		Spaceship: 20
+		Helicopter: 19
+		ShipMedium: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		Bomber: 18
+		CyborgHeroic: 18
+		ShipLight: 18
+		AntiAirShip: 18
+		Fighter: 17
+		CyborgHeavy: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		CyborgMedium: 16
+		Steel: 15
+		CyborgLight: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Heroic: 13
+		Plate: 12
+		Flak: 11
+		None: 10
+		AntiAirInfantry: 10
+
+AlliedRangerFieldGun:
+	ReloadDelay: 64
+	Range: 4925
+	Report: missile6.aud
+	Projectile: Missile
+		Duration: 16
+		Inaccuracy: 25
+		BeamColor: 0080FFC8
+		HelixPlayerColor: true
+		Blockable: false
+		ZOffset: 2048
+		HitAnim:
+		Speed: 666
+		InaccuracyType: PerCellIncrement
+		Image: d2k_RPG
+		Palette: d2keffect
+		TrailImage: bazooka_trail2
+		TrailPalette: effect75alpha
+		TrailInterval: 1
+		LaunchAngle: 125
+		Acceleration: 6
+		MaximumLaunchSpeed: 222
+		MinimumLaunchSpeed: 222
+		HorizontalRateOfTurn: 22
+		VerticalRateOfTurn: 22
+		ContrailZOffset: 4000
+		ContrailStartColor: FF884400
+		ContrailEndColor: 000000FF
+		ContrailStartWidth: 50
+		ContrailEndWidth: 100
+		ContrailLength: 0
+		Shadow: true
+		Arm: 0
+		AllowSnapping: true
+		HomingActivationDelay: 2
+		PointDefenseTypes: Missile
+	Warhead@RailgunWeaponPercentage: AreaDamagePercentage
+		AffectsParent: false
+		Spread: 125
+		Damage: 2
+		Versus:
+			REFLECTOR: 50
+			Shield: 35
+			Superheavy: 25
+			Heavy: 24
+			Medium: 23
+			Light: 22
+			Scout: 21
+			Heroic: 20
+			Plate: 19
+			Flak: 18
+			None: 17
+			Steel: 16
+			Concrete: 15
+			Wood: 14
+			Spaceship: 13
+			Helicopter: 12
+			Bomber: 11
+			Fighter: 10
+			CyborgLight: 19
+			CyborgMedium: 20
+			CyborgHeavy: 21
+			CyborgHeroic: 22
+			AntiAirInfantry: 17
+			AntiAirVehicle: 22
+			AntiAirBuilding: 15
+			ShipLight: 18
+			ShipMedium: 19
+			ShipHeavy: 20
+			ShipSuperheavy: 20
+			AntiAirShip: 18
+			FlyingInfantry: 17
+			SubmarineLight: 21
+			SubmarineHeavy: 22
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath, Incendiary
+		UpdatesUnitStatistics: false
+		ValidTargets: Ground, Water, Air
+	Warhead@Effect: CreateEffect
+		Explosions: small_poof
+		ImpactSounds: xplos.aud
+		ValidTargets: Ground, Air
+		ExplosionPalette: effect75alpha
+		ImpactActors: false
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 12
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@Concrete: DamagesConcrete
+		Damage: 240
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_shell_hit1.wav, shielded_shell_hit2.wav, shielded_shell_hit3.wav, shielded_shell_hit4.wav
+		ValidTargets: Shielded
+	ValidTargets: Ground, Water, Air
+	TargetActorCenter: true
+	Warhead@MissileAP_Heavy: AreaDamage
+		Inherits: ^AlliedRangerFieldGunImpact
+		ValidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^AlliedRangerFieldGunImpact
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^AlliedRangerFieldGunImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^AlliedRangerFieldGunImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Versus:
+			Medium: 54
+			Heavy: 44
+	Warhead@Glow: GlowImpact
+		Color: FFB84D
+		Scale: 0.8
+		FadeFrames: 15
+	Warhead@Smudge: LeaveSmudge
+		SmudgeType: SandCrater, RockCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@EffectAir: CreateEffect
+		Explosions: big_explosion_air
+		ImpactSounds: EXPLLG2.WAV
+		ImpactActors: false
+		ValidTargets: Air
+	Warhead@GrenadePercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 200
+		Damage: 2
+		Falloff: 100, 50, 33, 25, 20
+		Versus:
+			Shield: 17
+			Scout: 16
+			Wood: 15
+			Light: 14
+			Concrete: 13
+			Medium: 12
+			Steel: 11
+			Heavy: 10
+			None: 9
+			Superheavy: 8
+			Flak: 7
+			Plate: 6
+			Heroic: 5
+			Fighter: 4
+			Bomber: 3
+			Helicopter: 2
+			Spaceship: 1
+			FlyingInfantry: 6
+			CyborgLight: 11
+			CyborgMedium: 9
+			CyborgHeavy: 8
+			CyborgHeroic: 6
+			AntiAirInfantry: 8
+			AntiAirVehicle: 13
+			AntiAirBuilding: 12
+			ShipLight: 14
+			ShipMedium: 12
+			ShipHeavy: 10
+			ShipSuperheavy: 9
+			AntiAirShip: 13
+			SubmarineLight: 11
+			SubmarineHeavy: 9
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		UpdatesUnitStatistics: false
+	Warhead@DuneRock: LeaveSmudge
+		SmudgeType: RockCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@DuneSand: LeaveSmudge
+		SmudgeType: SandCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@EffectWater: CreateEffect
+		Explosions: med_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Warhead@ShrapnelWeaponPercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 300
+		Damage: 2
+		Falloff: 100, 75, 50, 25
+		Versus:
+			Shield: 25
+			Scout: 20
+			None: 19
+			Wood: 18
+			Light: 17
+			Flak: 16
+			Concrete: 15
+			Medium: 14
+			Plate: 13
+			Steel: 12
+			Heavy: 11
+			Heroic: 10
+			Superheavy: 9
+			Fighter: 8
+			Bomber: 7
+			Helicopter: 6
+			Spaceship: 5
+			FlyingInfantry: 12
+			CyborgLight: 18
+			CyborgMedium: 15
+			CyborgHeavy: 12
+			CyborgHeroic: 9
+			AntiAirInfantry: 17
+			AntiAirVehicle: 15
+			AntiAirBuilding: 13
+			ShipLight: 17
+			ShipMedium: 14
+			ShipHeavy: 11
+			ShipSuperheavy: 10
+			AntiAirShip: 15
+			SubmarineLight: 12
+			SubmarineHeavy: 10
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		UpdatesUnitStatistics: false
+	Warhead@ChaingunPercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 100
+		Damage: 2
+		Versus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			Plate: 18
+			Heroic: 17
+			Scout: 16
+			Fighter: 15
+			Wood: 14
+			Light: 13
+			Bomber: 12
+			Concrete: 11
+			Medium: 10
+			Helicopter: 9
+			Steel: 8
+			Heavy: 7
+			Spaceship: 6
+			Superheavy: 5
+			FlyingInfantry: 14
+			CyborgLight: 16
+			CyborgMedium: 14
+			CyborgHeavy: 11
+			CyborgHeroic: 9
+			AntiAirInfantry: 19
+			AntiAirVehicle: 11
+			AntiAirBuilding: 9
+			ShipLight: 13
+			ShipMedium: 10
+			ShipHeavy: 7
+			ShipSuperheavy: 6
+			AntiAirShip: 11
+			SubmarineLight: 8
+			SubmarineHeavy: 6
+		DamageTypes: Prone75Percent, TriggerProne, RippedApartDeath
+		UpdatesUnitStatistics: false
+	Warhead@FlakWeaponPercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 125
+		Damage: 2
+		Versus:
+			Shield: 25
+			Fighter: 20
+			Bomber: 19
+			Helicopter: 18
+			Spaceship: 17
+			None: 16
+			Flak: 15
+			Plate: 14
+			Heroic: 13
+			Scout: 12
+			Light: 11
+			Medium: 10
+			Heavy: 9
+			Superheavy: 8
+			Wood: 7
+			Concrete: 6
+			Steel: 5
+			FlyingInfantry: 15
+			CyborgLight: 13
+			CyborgMedium: 12
+			CyborgHeavy: 11
+			CyborgHeroic: 10
+			AntiAirInfantry: 15
+			AntiAirVehicle: 10
+			AntiAirBuilding: 5
+			ShipLight: 9
+			ShipMedium: 8
+			ShipHeavy: 7
+			ShipSuperheavy: 6
+			AntiAirShip: 8
+			SubmarineLight: 8
+			SubmarineHeavy: 7
+		DamageTypes: Prone75Percent, TriggerProne, DefaultDeath
+		UpdatesUnitStatistics: false
+	Warhead@TankDestroyerCannonPercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 75
+		Damage: 2
+		Versus:
+			Shield: 17
+			Superheavy: 16
+			Heavy: 15
+			Medium: 14
+			Light: 13
+			Scout: 12
+			Steel: 11
+			Concrete: 10
+			Wood: 9
+			Plate: 8
+			Flak: 7
+			None: 6
+			Heroic: 5
+			Spaceship: 4
+			Helicopter: 3
+			Bomber: 2
+			Fighter: 1
+			FlyingInfantry: 6
+			CyborgLight: 9
+			CyborgMedium: 10
+			CyborgHeavy: 11
+			CyborgHeroic: 9
+			AntiAirInfantry: 6
+			AntiAirVehicle: 13
+			AntiAirBuilding: 10
+			ShipLight: 11
+			ShipMedium: 12
+			ShipHeavy: 13
+			ShipSuperheavy: 13
+			AntiAirShip: 11
+			SubmarineLight: 13
+			SubmarineHeavy: 14
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		UpdatesUnitStatistics: false
+	Warhead@RA2Crater: LeaveSmudge
+		SmudgeType: RA2Crater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@MediumMissilePercentage: AreaDamagePercentage
+		ValidTargets: Ground, Water, Air
+		Spread: 200
+		Damage: 2
+		Versus:
+			Shield: 25
+			Superheavy: 20
+			Spaceship: 19
+			Heavy: 18
+			Helicopter: 17
+			Steel: 16
+			Medium: 15
+			Bomber: 14
+			Concrete: 13
+			Light: 12
+			Fighter: 11
+			Wood: 10
+			Scout: 9
+			Plate: 8
+			Flak: 7
+			None: 6
+			Heroic: 5
+			FlyingInfantry: 10
+			CyborgLight: 8
+			CyborgMedium: 10
+			CyborgHeavy: 12
+			CyborgHeroic: 10
+			AntiAirInfantry: 6
+			AntiAirVehicle: 13
+			AntiAirBuilding: 14
+			ShipLight: 11
+			ShipMedium: 14
+			ShipHeavy: 17
+			ShipSuperheavy: 18
+			AntiAirShip: 12
+			SubmarineLight: 16
+			SubmarineHeavy: 18
+		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
+		UpdatesUnitStatistics: false
+
+
+^SheridanFieldChainGunEnemyHit:
+	PercentageDenominator: 10000
+	Damage: 1000
+	PercentageScale: 9975
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+SheridanFieldChainGun:
+	Inherits: ra1_allies_sheridanassaulttank_chaingun
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^SheridanFieldChainGunEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^SheridanFieldChainGunEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^SheridanFieldChainGunEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^SheridanFieldChainGunEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 3000
+		PercentageScale: 3325
+
+
+^RA1AlliedFieldRocketEnemyHit:
+	Damage: 11500
+	PercentageScale: 9995
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 95
+		COMPOSITE: 44
+		BLAST: 68
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 145
+		Superheavy: 200
+		Heavy: 177
+		Medium: 161
+		Light: 146
+		Spaceship: 124
+		Helicopter: 123
+		Scout: 114
+		Bomber: 112
+		Concrete: 82
+		Fighter: 75
+		Plate: 64
+		Steel: 55
+		Wood: 53
+		Flak: 44
+		Heroic: 37
+		None: 33
+		FlyingInfantry: 85
+		CyborgLight: 69
+		CyborgMedium: 84
+		CyborgHeavy: 106
+		CyborgHeroic: 86
+		AntiAirInfantry: 38
+		AntiAirVehicle: 153
+		AntiAirBuilding: 67
+		ShipLight: 88
+		ShipMedium: 115
+		ShipHeavy: 99
+		ShipSuperheavy: 105
+		AntiAirShip: 101
+		SubmarineLight: 143
+		SubmarineHeavy: 141
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 19
+		Medium: 18
+		Light: 17
+		Scout: 16
+		Spaceship: 15
+		Helicopter: 14
+		Bomber: 13
+		Fighter: 12
+		Concrete: 11
+		Steel: 10
+		Wood: 9
+		Heroic: 8
+		Plate: 7
+		Flak: 6
+		None: 5
+		FlyingInfantry: 11
+		CyborgLight: 9
+		CyborgMedium: 10
+		CyborgHeavy: 12
+		CyborgHeroic: 13
+		AntiAirInfantry: 5
+		AntiAirVehicle: 17
+		AntiAirBuilding: 10
+		ShipLight: 12
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		AntiAirShip: 13
+		SubmarineLight: 16
+		SubmarineHeavy: 17
+	ValidRelationships: Enemy
+
+RA1AlliedFieldRocket:
+	Inherits: ra1_allies_alliedrocketsoldier_rocketsra
+	Warhead@MissileAP_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^RA1AlliedFieldRocketEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA1AlliedFieldRocketEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^RA1AlliedFieldRocketEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA1AlliedFieldRocketEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Light: 190
+			Medium: 255
+			Heavy: 285
+			Superheavy: 300
+
+
+^RA1AlliedCryoFieldRocketEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 40
+	Damage: 11500
+	Falloff: 100, 60, 27, 0
+	Versus:
+		HAZMAT: 72
+		COMPOSITE: 68
+		BLAST: 79
+		REFLECTOR: 61
+		ARMOR: 70
+		Shield: 186
+		Scout: 200
+		Light: 158
+		AntiAirVehicle: 156
+		Medium: 155
+		ShipLight: 150
+		Wood: 143
+		AntiAirShip: 131
+		CyborgLight: 129
+		Heavy: 125
+		SubmarineLight: 120
+		Superheavy: 118
+		ShipMedium: 115
+		SubmarineHeavy: 112
+		Fighter: 106
+		ShipHeavy: 106
+		None: 105
+		FlyingInfantry: 105
+		CyborgMedium: 103
+		ShipSuperheavy: 103
+		Bomber: 100
+		Steel: 90
+		AntiAirBuilding: 88
+		Concrete: 86
+		AntiAirInfantry: 85
+		Helicopter: 83
+		CyborgHeavy: 83
+		CyborgHeroic: 81
+		Flak: 69
+		Spaceship: 66
+		Plate: 55
+		Heroic: 55
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Temperature: -100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 15
+		Light: 15
+		Medium: 15
+		Heavy: 15
+		Superheavy: 15
+		AntiAirVehicle: 15
+		ShipLight: 14
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		AntiAirShip: 14
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+		Wood: 13
+		Steel: 13
+		Concrete: 13
+		AntiAirBuilding: 13
+		FlyingInfantry: 12
+		CyborgLight: 12
+		CyborgMedium: 12
+		CyborgHeavy: 12
+		CyborgHeroic: 12
+		Helicopter: 11
+		Spaceship: 11
+		Flak: 10
+		Plate: 10
+		Heroic: 10
+		Bomber: 10
+		None: 9
+		Fighter: 9
+		AntiAirInfantry: 9
+	ValidRelationships: Enemy
+
+RA1AlliedCryoFieldRocket:
+	Inherits: ra1_allies_alliedrocketsoldier_rocketsracryo
+	Warhead@MissileCryo_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^RA1AlliedCryoFieldRocketEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA1AlliedCryoFieldRocketEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^RA1AlliedCryoFieldRocketEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA1AlliedCryoFieldRocketEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Light: 205
+			Medium: 245
+			Heavy: 200
+			Superheavy: 177
+
+
+^AlliedFieldCryoRangerEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 85
+	Damage: 33000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 94
+		COMPOSITE: 44
+		BLAST: 69
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 158
+		Superheavy: 196
+		Spaceship: 175
+		Heavy: 168
+		SubmarineHeavy: 152
+		SubmarineLight: 147
+		Medium: 144
+		AntiAirVehicle: 133
+		Helicopter: 128
+		ShipMedium: 128
+		ShipSuperheavy: 128
+		CyborgHeavy: 126
+		Light: 123
+		ShipHeavy: 118
+		Concrete: 113
+		Scout: 106
+		AntiAirShip: 106
+		Bomber: 104
+		CyborgMedium: 101
+		FlyingInfantry: 99
+		CyborgHeroic: 99
+		AntiAirBuilding: 97
+		Plate: 95
+		ShipLight: 87
+		Steel: 83
+		CyborgLight: 76
+		Fighter: 74
+		Flak: 71
+		Wood: 62
+		AntiAirInfantry: 58
+		Heroic: 50
+		None: 47
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 1210
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heavy: 24
+		Medium: 23
+		Light: 22
+		AntiAirVehicle: 22
+		SubmarineHeavy: 22
+		Scout: 21
+		SubmarineLight: 21
+		Spaceship: 20
+		Helicopter: 19
+		ShipMedium: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 19
+		Bomber: 18
+		CyborgHeroic: 18
+		ShipLight: 18
+		AntiAirShip: 18
+		Fighter: 17
+		CyborgHeavy: 17
+		Concrete: 16
+		FlyingInfantry: 16
+		CyborgMedium: 16
+		Steel: 15
+		CyborgLight: 15
+		AntiAirBuilding: 15
+		Wood: 14
+		Heroic: 13
+		Plate: 12
+		Flak: 11
+		None: 10
+		AntiAirInfantry: 10
+	ValidRelationships: Enemy
+
+AlliedFieldCryoRanger:
+	Inherits: ra1_allies_reconranger_recoillessgun_cryo
+	Warhead@MissileAP_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedFieldCryoRangerEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedFieldCryoRangerEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedFieldCryoRangerEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedFieldCryoRangerEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 72
+			Heavy: 59
+
+
+^AlliedRangerPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 3137
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+AlliedRangerPatrol:
+	Inherits: ra1_allies_ranger_machinegun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedRangerPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 290
+			None: 290
+
+
+^AlliedRangerPatrolCryoEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 30
+	Damage: 3137
+	Falloff: 100, 48, 0
+	Versus:
+		HAZMAT: 79
+		COMPOSITE: 56
+		BLAST: 85
+		REFLECTOR: 60
+		ARMOR: 70
+		Shield: 161
+		None: 200
+		AntiAirInfantry: 177
+		Scout: 164
+		Flak: 157
+		CyborgLight: 157
+		Wood: 141
+		ShipLight: 132
+		Light: 123
+		Fighter: 121
+		FlyingInfantry: 120
+		Plate: 118
+		CyborgMedium: 116
+		AntiAirVehicle: 103
+		AntiAirShip: 100
+		Heroic: 97
+		CyborgHeavy: 95
+		Steel: 89
+		Medium: 86
+		ShipHeavy: 82
+		Bomber: 81
+		CyborgHeroic: 79
+		AntiAirBuilding: 78
+		Heavy: 76
+		ShipMedium: 76
+		SubmarineLight: 76
+		ShipSuperheavy: 75
+		SubmarineHeavy: 72
+		Concrete: 68
+		Helicopter: 67
+		Superheavy: 64
+		Spaceship: 58
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Temperature: -100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 12
+		Flak: 12
+		Plate: 12
+		AntiAirInfantry: 12
+		Heroic: 11
+		Scout: 10
+		CyborgLight: 10
+		Wood: 9
+		CyborgMedium: 9
+		Light: 8
+		Steel: 8
+		FlyingInfantry: 8
+		CyborgHeavy: 8
+		ShipLight: 8
+		Medium: 7
+		Concrete: 7
+		Fighter: 7
+		CyborgHeroic: 7
+		AntiAirVehicle: 7
+		AntiAirBuilding: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		AntiAirShip: 7
+		Heavy: 6
+		Bomber: 6
+		ShipSuperheavy: 6
+		SubmarineLight: 6
+		SubmarineHeavy: 6
+		Superheavy: 5
+		Helicopter: 5
+		Spaceship: 4
+	ValidRelationships: Enemy
+
+AlliedRangerPatrolCryo:
+	Inherits: ra1_allies_ranger_machinegun_cryo
+	Warhead@BulletCryo_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedRangerPatrolCryoEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 280
+			None: 290

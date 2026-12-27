@@ -36,11 +36,11 @@ asianalliance_militia:
 	FirepowerMultiplier@asianalliance_militia:
 		Modifier: 83
 	Armament@PRIMARY:
-		Weapon: asianalliance_asianmilitia_shotgun
+		Weapon: asianalliance_asianmilitia_shotgun_field
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: asianalliance_asianmilitia_shotgun_elite
+		Weapon: MilitiaEliteFieldShotgun
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GRENADE:
@@ -180,12 +180,12 @@ asianalliance_plasmatrooper:
 		Step: 64
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: AsianSinglePlasma
+		Weapon: AsianFieldPlasma
 		LocalOffset: 427,0,341
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
 		Name: primary
-		Weapon: AsianSinglePlasma_elite
+		Weapon: AsianFieldPlasma_elite
 		LocalOffset: 427,0,341
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
@@ -226,7 +226,7 @@ asianalliance_flametrooper:
 		Queue: Infantry, RAInfantry
 		Description: actor_e4.description
 	Mobile:
-		Speed: 53
+		Speed: 65
 	Health:
 		HP: 26000
 	ChangesHealth@SelfHealing:
@@ -406,11 +406,11 @@ asianalliance_veteranarcher:
 	ChangesHealth@SelfHealing:
 		Step: 14
 	Armament@PRIMARY:
-		Weapon: AsianMaidenBow
+		Weapon: AsianMaidenBowField
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: AsianMaidenBow_elite
+		Weapon: AsianMaidenBow_eliteField
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
@@ -606,10 +606,10 @@ asianalliance_alligator:
 	Armor:
 		Type: None
 	Armament@PRIMARY:
-		Weapon: AsianCrocBite
+		Weapon: AsianCrocBiteContact
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: AsianCrocBite_elite
+		Weapon: AsianCrocBite_eliteContact
 		RequiresCondition: rank-elite
 	AttackFrontal:
 		FacingTolerance: 0

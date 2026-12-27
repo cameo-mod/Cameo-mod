@@ -10742,3 +10742,25 @@ IronTrooperCurtain:
 		Explosions: ra2_ironblast
 		ImpactActors: false
 		ValidTargets: Ground, Water, Air
+
+
+RA2V3EliteFireFragments:
+	ValidTargets: Ground, Water
+	Range: 20000
+	Projectile: InstantHit
+	Warhead@FireShrapnel: FireShrapnel
+		Weapon: AsianOilBombFragments
+		Amount: 1
+		AimChance: 0
+		AimTargetStances: Enemy, Neutral
+
+
+RA2V3EliteTeslaFragments:
+	ValidTargets: Ground, Water
+	Range: 20000
+	Projectile: InstantHit
+	Warhead@FireShrapnel: FireShrapnel
+		Weapon: TeslaFragmentLarge
+		Amount: 1
+		AimChance: 100
+		AimTargetStances: Enemy, Neutral

@@ -61,6 +61,8 @@ cabal_overkillgunship:
 	RenderSprites:
 		Image: cabal_overkillgunship
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterkillermk1:
 	Inherits: ^Helicopter
@@ -128,6 +130,8 @@ cabal_hunterkillermk1:
 	RenderSprites:
 		Image: cabal_hunterkillermk1
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterdronecarrier:
 	Inherits: ^Helicopter
@@ -183,10 +187,35 @@ cabal_hunterdronecarrier:
 		Ammo: 100
 		InitialAmmo: 0
 		AmmoCondition: charged
+	# Keep one-tick drains at one tick. Apply rank speed only to positive regeneration.
+	ReloadAmmoDelayMultiplier@RANK-1:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-2:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-3:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 100
 	ReloadAmmoPoolCA@charged:
-		Count: 100
 		Delay: 50
-		RequiresCondition: charging
+		Count: 100
+		RequiresCondition: charging && !rank-veteran && !rank-elite
+	ReloadAmmoPoolCA@chargedRank1:
+		Delay: 42
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 1 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank2:
+		Delay: 35
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 2 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank3:
+		Delay: 27
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 3 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank4:
+		Delay: 20
+		Count: 100
+		RequiresCondition: charging && rank-elite
 	ReloadAmmoPoolCA@discharge:
 		Count: -1
 		Delay: 1
@@ -220,6 +249,8 @@ cabal_hunterdronecarrier:
 	RenderSprites:
 		Image: cabal_hunterdronecarrier
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_hunterdrone:
 	Inherits: ^RANeutralPlane
@@ -280,6 +311,8 @@ cabal_hunterdrone:
 	RenderSprites:
 		Image: cabal_hunterdrone
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 cabal_orbdrone:
 	Inherits: ^JumpjetInfantry
@@ -307,7 +340,7 @@ cabal_orbdrone:
 	ChangesHealth@SelfHealing:
 		Step: 25
 	Armament@PRIMARY:
-		Weapon: CabalWaspLaser
+		Weapon: CabalOrbPatrolLaser
 		LocalOffset: 512,-512,512, 512,512,512
 		FireDelay: 10
 	AttackAircraft:
@@ -333,6 +366,7 @@ cabal_orbdrone_slave:
 		Delay: 100
 		Count: 1
 	Armament@PRIMARY:
+		Weapon: CabalWaspLaser
 		AmmoUsage: 1
 		PauseOnCondition: !ammo
 	Valued:
@@ -381,7 +415,7 @@ cabal_cyborgassassin:
 	ChangesHealth@SelfHealing:
 		Step: 30
 	Armament@PRIMARY:
-		Weapon: CabalWaspLaserStriker
+		Weapon: CabalAssassinPatrolLaser
 		LocalOffset: 512,-512,512, 512,512,512
 		FireDelay: 10
 	AttackAircraft:
@@ -448,6 +482,8 @@ cabal_mothership:
 	RenderSprites:
 		Image: cabal_mothership
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 
 cabal_hunterkillermk1_elite:
@@ -460,7 +496,7 @@ cabal_hunterkillermk1_elite:
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Valued:
-		Cost: 3000
+		Cost: 2400
 	Tooltip:
 		Name: Super Hunter Killer
 	UpdatesPlayerStatistics:
@@ -517,6 +553,8 @@ cabal_hunterkillermk1_elite:
 	RenderSprites:
 		Image: cabal_hunterkillermk1
 		PlayerPalette: player_rgba
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol
 
 
 cabal_repairdrone:
@@ -566,3 +604,5 @@ cabal_repairdrone:
 	RenderSprites:
 		Image: cabal_repairdrone
 		PlayerPalette: playerra2
+	Capturable:
+		RequiresCondition: !untargetable && !airborne && !cabal_upgrade_firewallprotocol

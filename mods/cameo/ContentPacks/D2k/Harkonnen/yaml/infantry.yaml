@@ -26,7 +26,7 @@ harkonnen_lightinfantry:
 	Mobile:
 		Speed: 56
 	Armament@PRIMARY:
-		Weapon: light_inf_lmg
+		Weapon: DuneFieldInfantryLMG
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -52,7 +52,7 @@ harkonnen_rockettrooper:
 	Tooltip:
 		Name: actor_harkonnen_rockettrooper.name
 	Valued:
-		Cost: 200
+		Cost: 300
 	Buildable:
 		BuildPaletteOrder: 20
 		Queue: Infantry, RAInfantry
@@ -60,7 +60,7 @@ harkonnen_rockettrooper:
 		IconPalette: d2kunit
 		Prerequisites: ~harkonnen_barracks
 	Health:
-		HP: 40000
+		HP: 20000
 	Mobile:
 		Speed: 42
 	Armament@PRIMARY:
@@ -86,7 +86,7 @@ harkonnen_engineer:
 	Tooltip:
 		Name: actor_harkonnen_engineer.name
 	Valued:
-		Cost: 250
+		Cost: 600
 	Buildable:
 		BuildPaletteOrder: 30
 		Queue: Infantry, RAInfantry
@@ -94,7 +94,7 @@ harkonnen_engineer:
 		IconPalette: d2kunit
 		Prerequisites: ~harkonnen_barracks
 	Health:
-		HP: 20000
+		HP: 10000
 	Mobile:
 		Speed: 56
 	WithInfantryBody:
@@ -148,10 +148,20 @@ harkonnen_sardaukar:
 		MuzzleSequence: garrison-muzzle
 		MuzzlePalette: d2keffect
 		RequiresCondition: !rank-elite
+	Armament@GARRISONEDELITE:
+		Name: garrisoned
+		Weapon: D2K_TowerMissile
+		MuzzleSequence: garrison-muzzle
+		MuzzlePalette: d2keffect
+		RequiresCondition: rank-elite
 	WithInfantryBody:
 		IdleSequences: stand
 		StandSequences: stand
 		DefaultAttackSequence: shoot
+	# The Baron sheet has one directional death and a separate crushed sequence.
+	WithDeathAnimation:
+		UseDeathTypeSuffix: false
+	-WithDeathAnimation@effect:
 	RenderSprites:
 		Image: harkonnen_sardaukar_baron_elite
 	Voiced:

@@ -182,7 +182,7 @@ wc2_humans_elvenarcher:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry. Not as durable as Footman.\nCan attack air.
 	Armament:
-		Weapon: wc2arrowFire
+		Weapon: ElvenFieldArrow
 		FireDelay: 7
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -239,7 +239,7 @@ wc2_humans_highelvenarcher:
 	Tooltip:
 		Name: High Elven Archer
 	Valued:
-		Cost: 1100
+		Cost: 925
 	Power:
 		Amount: -55
 	Health:
@@ -254,7 +254,7 @@ wc2_humans_highelvenarcher:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry. Not as durable as Footman.\nCan attack air.
 	Armament:
-		Weapon: wc2highArrowFire
+		Weapon: HighElvenFieldArrow
 		FireDelay: 7
 		LocalOffset: 0,0,256
 	Armament@GARRISONED:
@@ -401,6 +401,7 @@ wc2_humans_knight:
 		TargetTypes: Ground, Vehicle, Monster
 	#Weapons
 	Inherits@attacks_and_spells: ^WC2KnightPaladinAttacksSpells
+	Inherits@ManaRank: ^WC2HumansManaRank1
 	Garrisoner:
 		GarrisonType: Infantry
 	ActorStatValues:
@@ -460,6 +461,7 @@ wc2_humans_mage:
 	Inherits@wc2_h_mage_slow: ^WC2HumansMageSlow
 	Inherits@wc2_h_mage_polymorph: ^WC2HumansMagePolymorph
 	Inherits@wc2_h_mage_blizzard: ^WC2HumansMageBlizzard
+	Inherits@ManaRank: ^WC2HumansManaRank1
 	Tooltip:
 		Name: Mage
 	Buildable:
@@ -598,6 +600,7 @@ wc2_humans_archmage:
 	Inherits@wc2_h_mage_slow: ^WC2HumansMageSlow
 	Inherits@wc2_h_mage_polymorph: ^WC2HumansMagePolymorph
 	Inherits@wc2_h_mage_blizzard: ^WC2HumansMageBlizzard
+	Inherits@ManaRank: ^WC2HumansManaRank1
 	Tooltip:
 		Name: Archmage
 	Buildable:
@@ -739,6 +742,7 @@ wc2_humans_highelfpriest:
 	Inherits@EXP: ^GainsExperienceTD
 	Inherits@paladin_healing_upgrade: ^WC2HumansPaladinHealing
 	Inherits@paladin_exorcism_upgrade: ^WC2HumansPaladinExorcism
+	Inherits@ManaRank: ^WC2HumansManaRank5
 	Tooltip:
 		Name: High Elf priest
 	Buildable:
@@ -756,16 +760,16 @@ wc2_humans_highelfpriest:
 		Armaments: primary, healing, exorcism
 		FacingTolerance: 0
 	AutoTargetPriority@DEFAULT:
-		RequiresCondition: !stance-attackanything && !assault-move && !FSD_cond_2
+		RequiresCondition: !stance-attackanything && !assault-move
 	AutoTargetPriority@ATTACKANYTHING:
-		RequiresCondition: (stance-attackanything || assault-move) && !FSD_cond_2
+		RequiresCondition: (stance-attackanything || assault-move)
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 7
 	Armament:
 		Weapon: wc2mageFire
 		FireDelay: 7
-		RequiresCondition: (FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)
+		RequiresCondition: (FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || FSD_cond_2 || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)
 	Armament@HEAL:
 		Name: healing
 		Weapon: wc2priesthealing
@@ -855,6 +859,7 @@ wc2_humans_highelfsorceress:
 	Inherits@EXP: ^GainsExperienceTD
 	Inherits@paladin_healing_upgrade: ^WC2HumansPaladinHealing
 	Inherits@paladin_exorcism_upgrade: ^WC2HumansPaladinExorcism
+	Inherits@ManaRank: ^WC2HumansManaRank5
 	Tooltip:
 		Name: High Elf Sorceress
 	Buildable:
@@ -872,19 +877,19 @@ wc2_humans_highelfsorceress:
 		Armaments: primary, healing, exorcism
 		FacingTolerance: 0
 	AutoTargetPriority@DEFAULT:
-		RequiresCondition: !stance-attackanything && !assault-move && !FSD_cond_2
+		RequiresCondition: !stance-attackanything && !assault-move
 	AutoTargetPriority@ATTACKANYTHING:
-		RequiresCondition: (stance-attackanything || assault-move) && !FSD_cond_2
+		RequiresCondition: (stance-attackanything || assault-move)
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 7
 	Armament:
 		Weapon: wc2mageFire
 		FireDelay: 7
-		RequiresCondition: (FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)
+		RequiresCondition: (FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || FSD_cond_2 || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)
 	Armament@HEAL:
 		Name: healing
-		Weapon: wc2paladinhealing
+		Weapon: wc2priesthealing
 		FireDelay: 5
 		TargetRelationships: Ally
 		RequiresCondition: FSD_cond_3 && paladinhealing_upg

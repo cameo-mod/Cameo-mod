@@ -984,7 +984,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicateconstructionyard",
      "latinsyndicate_spycenter",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -1410,7 +1410,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicateconstructionyard",
      "latinsyndicate_defensebureau",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -6851,7 +6851,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicatefactory",
      "latinsyndicate_latinempradar",
-     "~!latinsyndicate_promotion_burritos"
+     "~!latinsyndicate_burritos_active"
     ],
     "queue": [
      "Vehicle",
@@ -7160,8 +7160,8 @@
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "None"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml#Armor.Type",
+     "v": "Scout"
     },
     "buildable": true,
     "cost": {
@@ -7494,6 +7494,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml",
@@ -7504,14 +7532,12 @@
       "requires": "!rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
+       "LatinBuggyMG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "LatinBuggyMG",
+      "weapon": "PatrolLatinBuggyMG",
       "weapon_class_source": "template"
      },
      {
@@ -7524,6 +7550,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml",
@@ -7534,12 +7588,12 @@
       "requires": "rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns",
       "slot": "Armament@Elite",
       "versus_templates": [
-       "LatinBuggyMG"
+       "LatinBuggyMG_elite"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "LatinBuggyMG_elite",
+      "weapon": "PatrolLatinBuggyMG_elite",
       "weapon_class_source": "template"
      },
      {
@@ -7581,6 +7635,34 @@
         "falloff": "100, 0",
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
         "type": "AreaDamage"
        }
       ],
@@ -7592,14 +7674,12 @@
       "requires": "!rank-elite && latinsyndicate_upgrade_yuristolentechchainguns",
       "slot": "Armament@Gatling",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_AlliedTigerCannon"
+       "LatinBuggyChaingun"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "LatinBuggyChaingun",
+      "weapon": "PatrolLatinBuggyChaingun",
       "weapon_class_source": "template"
      },
      {
@@ -7642,6 +7722,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml",
@@ -7652,13 +7760,12 @@
       "requires": "rank-elite && latinsyndicate_upgrade_yuristolentechchainguns",
       "slot": "Armament@GatlingElite",
       "versus_templates": [
-       "LatinBuggyChaingun",
-       "^Effect_AlliedTigerCannon"
+       "LatinBuggyChaingun_elite"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "LatinBuggyChaingun_elite",
+      "weapon": "PatrolLatinBuggyChaingun_elite",
       "weapon_class_source": "template"
      },
      {
@@ -7701,9 +7808,37 @@
         "spread": "64",
         "tag": "MissileAP_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/redalert2mod.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6000",
@@ -7711,14 +7846,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@Rocket",
       "versus_templates": [
-       "^Warhead_MissileAP_Medium",
-       "^Projectile_Missile_Medium",
-       "^Effect_Explosion_Large_RA2"
+       "LatinBuggyRocket"
       ],
       "warheads": [
        "^Warhead_MissileAP_Medium"
       ],
-      "weapon": "LatinBuggyRocket",
+      "weapon": "PatrolLatinBuggyRocket",
       "weapon_class_source": "template"
      },
      {
@@ -7763,9 +7896,37 @@
         "spread": "64",
         "tag": "MissileAP_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "40000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/redalert2mod.yaml",
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7000",
@@ -7773,12 +7934,12 @@
       "requires": "rank-elite",
       "slot": "Armament@RocketElite",
       "versus_templates": [
-       "LatinBuggyRocket"
+       "LatinBuggyRocket_elite"
       ],
       "warheads": [
        "^Warhead_MissileAP_Medium"
       ],
-      "weapon": "LatinBuggyRocket_elite",
+      "weapon": "PatrolLatinBuggyRocket_elite",
       "weapon_class_source": "template"
      }
     ],
@@ -8819,7 +8980,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml#Health.HP",
-     "v": "875000"
+     "v": "750000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8836,7 +8997,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "43750"
+     "v": "37500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8848,7 +9009,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Syndicate/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "350"
+     "v": "300"
     },
     "shield_flat": {
      "src": "inherited",

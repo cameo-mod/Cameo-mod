@@ -365,3 +365,21 @@ futu_landcarr_drone:
 	RejectsOrders:
 	CarrierSlave:
 		LandingDistance: 0
+	GrantConditionOnPrerequisite@futuretech_doctrine_equalizerx1:
+		Condition: futuretech_doctrine_equalizerx1
+		Prerequisites: futuretech_doctrine_equalizerx1
+	FirepowerMultiplier@futuretech_doctrine_equalizerx1:
+		Modifier: 110
+		RequiresCondition: futuretech_doctrine_equalizerx1
+	GrantConditionOnPrerequisite@futuretech_doctrine_equalizerx2:
+		Condition: futuretech_doctrine_equalizerx2
+		Prerequisites: futuretech_doctrine_equalizerx2
+	FirepowerMultiplier@futuretech_doctrine_equalizerx2:
+		Modifier: 110
+		RequiresCondition: futuretech_doctrine_equalizerx2
+	GrantConditionOnPrerequisite@futuretech_doctrine_equalizerx3:
+		Condition: futuretech_doctrine_equalizerx3
+		Prerequisites: futuretech_doctrine_equalizerx3
+	FirepowerMultiplier@futuretech_doctrine_equalizerx3:
+		Modifier: 110
+		RequiresCondition: futuretech_doctrine_equalizerx3

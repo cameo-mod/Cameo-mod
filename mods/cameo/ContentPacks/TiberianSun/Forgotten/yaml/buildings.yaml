@@ -462,6 +462,18 @@ forgotten_church:
 	RenderSprites:
 		Image: forgot_church
 		PlayerPalette: player_rgba
+	GrantConditionOnPrerequisite@Replacementflametank:
+		Prerequisites: forgotten_promotion_flametank
+		Condition: promoted-flametank
+	ProvidesPrerequisite@Replacementflametank:
+		Prerequisite: forgotten_promotion_flametank_available
+		RequiresCondition: promoted-flametank && !(powerdown || infiltrated)
+	GrantConditionOnPrerequisite@Replacementwarriortank:
+		Prerequisites: forgotten_promotion_warriortank
+		Condition: promoted-warriortank
+	ProvidesPrerequisite@Replacementwarriortank:
+		Prerequisite: forgotten_promotion_warriortank_available
+		RequiresCondition: promoted-warriortank && !(powerdown || infiltrated)
 
 forgotten_chemicalplant:
 	Inherits: ^BaseBuilding

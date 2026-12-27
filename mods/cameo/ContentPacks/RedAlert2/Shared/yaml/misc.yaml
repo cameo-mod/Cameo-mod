@@ -618,6 +618,12 @@ ra2v3rocketelite:
 		EmptyWeapon: RA2SCUDELITE
 		-RequiresCondition:
 	-SpawnedExplodes@rad:
+	SpawnedExplodes@fire:
+		Weapon: RA2V3EliteFireFragments
+		EmptyWeapon: RA2V3EliteFireFragments
+	SpawnedExplodes@tesla:
+		Weapon: RA2V3EliteTeslaFragments
+		EmptyWeapon: RA2V3EliteTeslaFragments
 
 ra2lcrf:
 	Inherits: ^BoatUnit

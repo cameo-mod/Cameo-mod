@@ -9,6 +9,8 @@ ixian_constructionyard:
 
 ixian_windtrap:
 	Inherits: ^WindTrap
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@d2k_wind_trap_upgrade:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard
 		Description: Provides power to the base.
@@ -49,7 +51,7 @@ ixian_barracks:
 	GrantConditionOnPrerequisite@UPGRADEABLE:
 		Prerequisites: upgrade_barracks
 	DamageMultiplier@upgrade_barracks:
-		RequiresCondition: upgrade_barracks
+		RequiresCondition: stardecoration
 		Modifier: 75
 	ActorStatValues:
 		Upgrades: upgrade_barracks

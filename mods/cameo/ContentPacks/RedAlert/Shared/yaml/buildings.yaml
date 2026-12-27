@@ -7,6 +7,8 @@ ra1_powerplant:
 	HitShape:
 		UseTargetableCellsOffsets: false
 		TargetableOffsets: 0,0,0, 640,-384,0, 640,512,0, -710,-512,0, -710,512,0
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 10
@@ -46,6 +48,8 @@ ra1_advancedpowerplant:
 	Inherits@ReinforcedStructures: ^ReinforcedStructures
 	HitShape:
 		TargetableOffsets: -355,-1024,0
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 110
@@ -119,6 +123,8 @@ ra1_oresilo:
 	Inherits@shape: ^1x1Shape
 	Inherits@storage: ^StoresResources
 	Inherits@ReinforcedStructures: ^ReinforcedStructures
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@ra1_allies_upgrade_reinforcedstructures:
 	Buildable:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 10

@@ -338,7 +338,7 @@ wc2_humans_upgrade_polymorph:
 	Buildable:
 		BuildPaletteOrder: 30
 		Queue: Research
-		Description: Allows Mages to cast Polymorph.\nToggle Mage's modes by deploying them.\nTurns target into a\nharmless critter.\nUses 200 mana.
+		Description: Unlocks Polymorph for Mages.\nDeploy to switch modes.\nTurns an enemy unit into a critter.\nExcludes structures and epic units.\nUses 200 mana.
 		Prerequisites: ~!wc2_humans_upgrade_polymorph, ~wc2_humans_blacksmith, wc2_humans_magetower
 	Valued:
 		Cost: 2500

@@ -217,7 +217,7 @@ NaxiWW2KübelwagenMachinegun:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water, Air
@@ -320,7 +320,7 @@ NaxiWW2Machinegun:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water
@@ -423,7 +423,7 @@ NaxiWW2Machinegun_AA:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Air
@@ -512,7 +512,7 @@ NaxiWW2MachinegunSmall:
 	Inherits@xNaxiWW2Machinegun1: ^Projectile_Bullet_Medium
 	Inherits@xNaxiWW2Machinegun2: ^Effect_Bullet_Medium_RA2
 	Report: ra2m_shared_sounds|bghmga.wav, ra2m_shared_sounds|bghmgb.wav, ra2m_shared_sounds|bghmgc.wav, ra2m_shared_sounds|bghmgd.wav
-	ReloadDelay: 60
+	ReloadDelay: 42
 	Burst: 3
 	BurstDelays: 4
 	Range: 5570
@@ -526,7 +526,7 @@ NaxiWW2MachinegunSmall:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 220
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water
@@ -2105,7 +2105,7 @@ NaxiShrek:
 	-Warhead@MissileAP_Medium:
 	Warhead@MissileHE_Medium: AreaDamage
 		Versus:
-			None: 106
+			None: 58
 			Light: 162
 			Medium: 161
 			Heavy: 125
@@ -2115,7 +2115,7 @@ NaxiShrek:
 			Concrete: 99
 			Wood: 194
 			Steel: 127
-			Flak: 66
+			Flak: 42
 			Heroic: 35
 			Bomber: 104
 			Fighter: 122
@@ -2465,7 +2465,7 @@ NaxiShrek_elite:
 		ContrailEndColor: FFFFFF
 	Warhead@MissileHE_Medium: AreaDamage
 		Versus:
-			None: 106
+			None: 58
 			Light: 162
 			Medium: 161
 			Heavy: 125
@@ -2475,7 +2475,7 @@ NaxiShrek_elite:
 			Concrete: 99
 			Wood: 194
 			Steel: 127
-			Flak: 66
+			Flak: 42
 			Heroic: 35
 			Bomber: 104
 			Fighter: 122
@@ -3064,7 +3064,7 @@ NaxiHetzerDestroyer_elite:
 	Inherits@wh: ^Warhead_CannonAP
 	Report: cannon1.aud
 	ReloadDelay: 80
-	Range: 6000
+	Range: 7132
 	Projectile: Bullet
 		Speed: 713
 	Warhead@CannonAP:
@@ -5578,7 +5578,7 @@ NaxPlanegun_elite:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 600
+		Inaccuracy: 250
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water, Air
@@ -7109,3 +7109,335 @@ NaxisSarubianTarget:
 	MinRange: 1560
 	Projectile: InstantHit
 		Inaccuracy: 1000
+
+
+^NaxisFieldRifleEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+NaxisFieldRifle:
+	Inherits: naxis_naxiriflesoldier_rifle
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^NaxisFieldRifleEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^NaxisFieldRifleEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^NaxisFieldRifleEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^NaxisFieldRifleEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 6250
+		PercentageScale: 6400
+
+
+^NaxQuadCannonPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 110
+	Damage: 7000
+	Falloff: 100, 58, 32, 16, 6, 0
+	Versus:
+		HAZMAT: 88
+		COMPOSITE: 63
+		BLAST: 58
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 171
+		None: 200
+		Fighter: 197
+		Bomber: 196
+		AntiAirInfantry: 179
+		Helicopter: 165
+		Spaceship: 162
+		Flak: 160
+		Plate: 132
+		FlyingInfantry: 129
+		CyborgLight: 126
+		CyborgMedium: 110
+		CyborgHeavy: 95
+		Scout: 81
+		Light: 80
+		AntiAirVehicle: 78
+		Medium: 76
+		ShipLight: 76
+		Wood: 73
+		AntiAirShip: 70
+		Heavy: 68
+		SubmarineLight: 66
+		ShipMedium: 64
+		ShipHeavy: 62
+		SubmarineHeavy: 60
+		Superheavy: 58
+		Steel: 57
+		ShipSuperheavy: 57
+		CyborgHeroic: 55
+		AntiAirBuilding: 55
+		Concrete: 54
+		Heroic: 53
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 2857
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Fighter: 20
+		Bomber: 19
+		Helicopter: 18
+		Spaceship: 17
+		None: 16
+		Flak: 15
+		FlyingInfantry: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		CyborgLight: 13
+		Scout: 12
+		CyborgMedium: 12
+		Light: 11
+		CyborgHeavy: 11
+		Medium: 10
+		CyborgHeroic: 10
+		AntiAirVehicle: 10
+		Heavy: 9
+		ShipLight: 9
+		Superheavy: 8
+		AntiAirShip: 8
+		SubmarineLight: 8
+		Wood: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Steel: 6
+		Concrete: 5
+		AntiAirBuilding: 5
+	PercentageDenominator: 10000
+	ValidRelationships: Enemy
+
+NaxQuadCannonPatrol:
+	Inherits: NaxQuadCannon
+	Warhead@Flak_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^NaxQuadCannonPatrolEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^NaxQuadCannonPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^NaxQuadCannonPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^NaxQuadCannonPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 245
+			None: 260
+
+
+^NaxQuadCannon_elitePatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 110
+	Damage: 7000
+	Falloff: 100, 58, 32, 16, 6, 0
+	Versus:
+		HAZMAT: 88
+		COMPOSITE: 63
+		BLAST: 58
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 171
+		None: 200
+		Fighter: 197
+		Bomber: 196
+		AntiAirInfantry: 179
+		Helicopter: 165
+		Spaceship: 162
+		Flak: 160
+		Plate: 132
+		FlyingInfantry: 129
+		CyborgLight: 126
+		CyborgMedium: 110
+		CyborgHeavy: 95
+		Scout: 81
+		Light: 80
+		AntiAirVehicle: 78
+		Medium: 76
+		ShipLight: 76
+		Wood: 73
+		AntiAirShip: 70
+		Heavy: 68
+		SubmarineLight: 66
+		ShipMedium: 64
+		ShipHeavy: 62
+		SubmarineHeavy: 60
+		Superheavy: 58
+		Steel: 57
+		ShipSuperheavy: 57
+		CyborgHeroic: 55
+		AntiAirBuilding: 55
+		Concrete: 54
+		Heroic: 53
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 2857
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Fighter: 20
+		Bomber: 19
+		Helicopter: 18
+		Spaceship: 17
+		None: 16
+		Flak: 15
+		FlyingInfantry: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		CyborgLight: 13
+		Scout: 12
+		CyborgMedium: 12
+		Light: 11
+		CyborgHeavy: 11
+		Medium: 10
+		CyborgHeroic: 10
+		AntiAirVehicle: 10
+		Heavy: 9
+		ShipLight: 9
+		Superheavy: 8
+		AntiAirShip: 8
+		SubmarineLight: 8
+		Wood: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Steel: 6
+		Concrete: 5
+		AntiAirBuilding: 5
+	PercentageDenominator: 10000
+	ValidRelationships: Enemy
+
+NaxQuadCannon_elitePatrol:
+	Inherits: NaxQuadCannon_elite
+	Warhead@Flak_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^NaxQuadCannon_elitePatrolEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^NaxQuadCannon_elitePatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^NaxQuadCannon_elitePatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^NaxQuadCannon_elitePatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 245
+			None: 260
+
+
+NaxiSniperPatrol:
+	Inherits: NaxiSniper
+	ReloadDelay: 85
+
+
+NaxiSniper_elitePatrol:
+	Inherits: NaxiSniper_elite
+	ReloadDelay: 85

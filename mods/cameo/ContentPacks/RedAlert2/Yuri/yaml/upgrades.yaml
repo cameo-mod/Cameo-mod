@@ -221,7 +221,7 @@ yuri_upgrade_corrosiveammo:
 		Name: Corrosive Ammo
 	Buildable:
 		Queue: Research
-		Description: Adds a powerful corrosive effect to the Virus Sniper that slows down enemy vehicles and deals damage over time. Increases Firepower by 33%.
+		Description: Upgrades Virus Snipers and Bio Troopers.\n  Sniper shots corrode susceptible targets.\n  Bio Troopers gain a stronger chemical spray.\n  Elite weapons are unchanged.
 		Prerequisites: ~yuri_battlelab, yuri_lunarcommandcenter, yuri_upgrade_meltingvirus, !yuri_upgrade_corrosiveammo
 	RenderSprites:
 		Image: yuri_upgrade_corrosiveammo
@@ -269,7 +269,7 @@ yuri_upgrade_psychicrange:
 		Name: Psychic Range
 	Buildable:
 		Queue: Research
-		Description: Increases Mind Control Range of all Psychic Units by 15%. Pyshic Towers gain 30% more Range.
+		Description: Increases Mind Control Range of all Psychic Units by 15%. Psychic Towers gain 30% more Range.
 		Prerequisites: ~yuri_battlelab, yuri_lunarcommandcenter, !yuri_upgrade_psychicrange
 	RenderSprites:
 		Image: yuri_upgrade_psychicrange

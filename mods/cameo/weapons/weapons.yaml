@@ -16255,6 +16255,10 @@ DefuseKit:
 			FlyingInfantry: 69
 			SubmarineLight: 90
 			SubmarineHeavy: 91
+			COMPOSITE: 84
+			BLAST: 62
+			REFLECTOR: 84
+			ARMOR: 70
 		DamageTypes: Prone75Percent, TriggerProne, RadiationDeath
 	Warhead@Nuclear_Super_Percentage: AreaDamagePercentage
 		ValidTargets: Ground, Water, Air
@@ -16343,6 +16347,11 @@ DefuseKit:
 			FlyingInfantry: 49
 			SubmarineLight: 52
 			SubmarineHeavy: 50
+			HAZMAT: 99
+			COMPOSITE: 39
+			BLAST: 71
+			REFLECTOR: 70
+			ARMOR: 70
 		DamageTypes: Prone75Percent, TriggerProne, RippedApartDeath
 	Warhead@Sniper_Light_Percentage: AreaDamagePercentage
 		ValidTargets: Infantry, Monster, Garrisoned
@@ -32084,3 +32093,182 @@ generic_bullet_casing:
 		Range: 558
 		ValidRelationships: Enemy, Neutral
 		ValidTargets: Ground, Water, Structure, wall
+
+# Field weapons split the first impact by target and relationship.
+# Keep all four damage branches ahead of effects and shield triggers.
+
+^FieldRifleHit:
+	ValidRelationships: Ally, Neutral, Enemy
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	ValidTargets: Ground, Water, Air
+	Spread: 67
+	Damage: 2000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+
+^FieldRifleOrder:
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 12
+	Range: 4062
+	TargetActorCenter: true
+	Warhead@Bullet_Light: AreaDamage
+
+^FieldWalkerHit:
+	ValidRelationships: Ally, Neutral, Enemy
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	ValidTargets: Ground, Water, Air
+	Spread: 100
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		FlyingInfantry: 112
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 9975
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		FlyingInfantry: 14
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+
+^FieldWalkerOrder:
+	Warhead@Bullet_Medium_Flat: AreaDamage

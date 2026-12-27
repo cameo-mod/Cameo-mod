@@ -543,6 +543,8 @@ protoss_carrier:
 		Step: 120
 	Shielded:
 		RegenAmount: 240
+	ChangesShield@personal_shield:
+		Step: 48
 	Armament:
 		Weapon: InterceptorLauncher
 	AttackAircraft:
@@ -615,6 +617,8 @@ protoss_starshipsovereign:
 		Step: 300
 	Shielded:
 		RegenAmount: 600
+	ChangesShield@personal_shield:
+		Step: 120
 	Armament:
 		Weapon: StarshipSovereignBeam
 		LocalOffset: 1700,0,25

@@ -9,6 +9,8 @@ atreides_constructionyard:
 
 atreides_windtrap:
 	Inherits: ^WindTrap
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@d2k_wind_trap_upgrade:
 	Buildable:
 		Factions: atreides
 		Prerequisites: ~atreides_constructionyard
@@ -76,12 +78,12 @@ atreides_barracks:
 	ProvidesPrerequisite@factionbarracks:
 		Prerequisite: atreides_barracks
 	GrantConditionOnPrerequisite@UPGRADEABLE:
-		Prerequisites: atreides_upgrade_barracks
+		Prerequisites: upgrade_barracks
 	DamageMultiplier@upgrade_barracks:
-		RequiresCondition: upgrade_barracks
+		RequiresCondition: stardecoration
 		Modifier: 75
 	ActorStatValues:
-		Upgrades: atreides_upgrade_barracks
+		Upgrades: upgrade_barracks
 	-WithDeathAnimation:
 	SpawnActorOnDeath@death1:
 		Actor: light_inf
@@ -105,6 +107,9 @@ atreides_lightfactory:
 		IconPalette: d2kunit
 	ProvidesPrerequisite@vehicle_production:
 		Prerequisite: atreides_light_vehicle_production
+	DamageMultiplier@PaidLightArmor:
+		RequiresCondition: ordos_upgrade_lightfactory
+		Modifier: 75
 
 atreides_heavyfactory:
 	Inherits: ^HeavyFactory
@@ -173,6 +178,18 @@ atreides_outpost:
 		# Offset: -30,-60,0
 	GrantConditionOnDamageState@STOPDISH:
 		Condition: severe-damaged
+	GrantConditionOnPrerequisite@OutpostRadar:
+		Condition: outpost-radar-upgrade
+		Prerequisites: atreides_upgrade_radar
+	RevealsShroud:
+		RequiresCondition: !disabled && !outpost-radar-upgrade
+	RevealsShroud@OutpostRadar:
+		Range: 11000
+		RevealGeneratedShroud: False
+		RequiresCondition: !disabled && outpost-radar-upgrade
+	DetectCloakedMultiplier@OutpostRadar:
+		RequiresCondition: !disabled && outpost-radar-upgrade
+		Modifier: 110
 	-WithDeathAnimation:
 	FireProjectilesOnDeath:
 		Weapons: Debris2, Debris3
@@ -235,7 +252,17 @@ atreides_ixresearchcenter:
 		Roles: tech
 	-WithDeathAnimation:
 	Inherits@shape: ^2x2Shape
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 500000
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -100
 	Buildable:
+		BuildDuration: 1500
+		BuildDurationModifier: 100
 		Factions: atreides
 		Queue: Building, RABuilding
 		Prerequisites: ~atreides_heavyfactory
@@ -251,6 +278,10 @@ atreides_ixresearchcenter:
 		Image: atreides_research
 	ProvidesPrerequisite@research:
 		Prerequisite: research_centre
+	Production@Research:
+		Produces: Research
+	ProductionBar@Research:
+		ProductionType: Research
 
 atreides_starport:
 	Inherits: ^D2KBuilding
@@ -332,11 +363,12 @@ atreides_palace:
 		SupportPowerPaletteOrder: 10
 	ProduceActorPower@fremenguerilla:
 		Names:
-			1: Fremen Guerilla
+			1: actor_atreides_fremen.name
 		Descriptions:
-			1: Deploys 3 Fremen warriors anywhere on map
+			1: Automatically produces three Desert Phantoms at open Palace exits.
+		IconImage: fremen_faction
 		Icons:
-			1: fremen
+			1: icon
 		IconPalette: d2kunit
 		AllowMultiple: True
 		PauseOnCondition: disabled

@@ -113,6 +113,7 @@ wc2_humans_warcraft3knight:
 		TargetTypes: Ground, Vehicle, Monster
 	#Weapons
 	Inherits@attacks_and_spells: ^WC2KnightPaladinAttacksSpells
+	Inherits@ManaRank: ^WC2HumansManaRank1
 	ActorStatValues:
 		Upgrades: wc2_humans_upgrade_swordstrength, wc2_humans_upgrade_swordstrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii, wc2_humans_upgrade_paladin, wc2_humans_upgrade_healing, wc2_humans_upgrade_exorcism
 

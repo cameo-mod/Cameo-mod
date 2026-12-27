@@ -29,8 +29,6 @@ atreides_mobileconstructionvehicle:
 
 atreides_combattank:
 	Inherits: ^CombatTank
-	BotRoles:
-		Roles: guerrilla
 	Tooltip:
 		Name: actor_atreides_combattank.name
 	Buildable:
@@ -145,6 +143,7 @@ atreides_sonictank:
 		Weapon: Sound
 		LocalOffset: 600,0,427
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeLarge
@@ -206,6 +205,7 @@ atreides_missiletank:
 		Weapon: mtank_pri
 		LocalOffset: -128,128,171, -128,-128,171
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	AutoTarget:
 		DynamicWeaponPriority: true
@@ -256,13 +256,14 @@ atreides_siegetank:
 		Offset: 32,16,0
 		TurnSpeed: 48
 	Armament:
-		Weapon: D2K_155mm
+		Weapon: AtreidesSiegeHowitzer
 		Recoil: 150
 		RecoilRecovery: 19
 		LocalOffset: 512,0,320
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	WithMuzzleOverlay:
 	WithSpriteTurret:
@@ -321,9 +322,10 @@ atreides_sandbike:
 		Speed: 90
 		TurnSpeed: 24
 	Armament:
-		Weapon: HMG
+		Weapon: AtreidesBikeHMG
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeSmall
@@ -366,9 +368,10 @@ atreides_trike:
 		Speed: 90
 		TurnSpeed: 24
 	Armament:
-		Weapon: HMG
+		Weapon: AtreidesBikeHMG
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeSmall
@@ -419,6 +422,7 @@ atreides_apc:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	FireWarheadsOnDeath:
@@ -463,6 +467,7 @@ atreides_repairtank:
 		LocalOffset: 256,0,0
 		TargetRelationships: Ally
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 		Armaments: primary
 	AutoTarget:
@@ -495,20 +500,21 @@ atreides_minotaurus:
 		Description: actor_atreides_minotaurus.description
 		IconPalette: d2kunit
 	Valued:
-		Cost: 900
+		Cost: 700
 	Tooltip:
 		Name: actor_atreides_minotaurus.name
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 40000
+		HP: 55000
 	Mobile:
-		Speed: 43
+		Speed: 40
 		TurnSpeed: 48
 	Armament:
-		Weapon: D2K_155mm
+		Weapon: AtreidesMinotaurusShell
 		LocalOffset: 512,0,320
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 10
 		TargetFrozenActors: true
 	AutoTarget:
@@ -559,6 +565,7 @@ atreides_mongoose:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	FireWarheadsOnDeath:

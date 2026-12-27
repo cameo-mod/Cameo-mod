@@ -808,8 +808,13 @@ psi_blades:
 	ReloadDelay: 30
 	Burst: 2
 	BurstDelays: 6
-	Range: 1335
+	Range: 1536
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 285
+			Medium: 65
+			Heavy: 45
+			Superheavy: 40
 		Damage: 8000
 	Inherits@w6fx: ^sc_protoss_psi_blades
 
@@ -824,8 +829,13 @@ psi_spear:
 	Report: pzehit00.aud
 	SoundVolume: 3
 	ReloadDelay: 26
-	Range: 1337
+	Range: 1740
 	Warhead@Melee_Medium:
+		Versus:
+			Flak: 178
+			Medium: 65
+			Heavy: 45
+			Superheavy: 40
 		Damage: 32000
 	Inherits@w6fx: ^sc_protoss_psi_spear
 
@@ -1050,7 +1060,7 @@ ZeratulSlice:
 CorsairFlash:
 	Inherits@finalmain: ^Warhead_Flak_Medium_Flat
 	ValidTargets: Air
-	ReloadDelay: 65
+	ReloadDelay: 36
 	Range: 5500
 	TargetActorCenter: true
 	Inherits@proj: ^Projectile_Flak_Medium
@@ -1508,6 +1518,10 @@ EpigraphMG:
 		ValidTargets: Ground, Water, Air
 		Damage: 1
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Helicopter: 115
+			Fighter: 106
+			Bomber: 110
 		ValidTargets: Ground, Water, Air
 		Damage: 20000
 	Warhead@FlakWeapon: SpreadDamage
@@ -2322,3 +2336,8 @@ ProtossHeal:
 		ValidRelationships: Ally
 		ValidTargets: Heal
 
+
+
+ProtossTemplarStorm:
+	Inherits: PsiStorm
+	TargetActorCenter: false

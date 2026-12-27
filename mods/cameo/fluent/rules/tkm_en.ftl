@@ -35,3 +35,15 @@ faction_tkm =
       - Hybridized paramilitary aesthetic
       - Currently work-in-progress — not in Tournament pool
       - 36 units, 13 buildings, 25 upgrades
+
+actor_tkm_flakbus =
+   .description = Deploy to fire at aircraft. Pack up to move again.
+
+actor_tkm_trooper =
+   .description = Rifle infantry. The GP-25 upgrade adds an underbarrel grenade launcher.
+
+actor_tkm_repairtruck =
+   .description = Repairs allied vehicles in bursts. Unarmed.
+
+actor_tkm_medictruck =
+   .description = Heals nearby allied infantry. Unarmed.

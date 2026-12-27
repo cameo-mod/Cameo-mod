@@ -255,3 +255,71 @@
 		Position: BottomLeft
 		RequiresSelection: True
 		PipCount: 10
+
+
+^WC2HumansManaRank1:
+	# Keep one-tick drains at one tick. Apply rank speed only to positive regeneration.
+	ReloadAmmoDelayMultiplier@RANK-1:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-2:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-3:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 100
+	ReloadAmmoPoolCA@PassiveRegen:
+		RequiresCondition: !rank-veteran && !rank-elite
+	ReloadAmmoPoolCA@PassiveRegenRank1:
+		Delay: 9
+		Count: 1
+		RequiresCondition: rank-veteran == 1 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank2:
+		Delay: 8
+		Count: 1
+		RequiresCondition: rank-veteran == 2 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank3:
+		Delay: 7
+		Count: 1
+		RequiresCondition: rank-veteran == 3 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank4:
+		Delay: 6
+		Count: 1
+		RequiresCondition: rank-elite
+		ShowSelectionBar: false
+
+
+^WC2HumansManaRank5:
+	# Keep one-tick drains at one tick. Apply rank speed only to positive regeneration.
+	ReloadAmmoDelayMultiplier@RANK-1:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-2:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-3:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 100
+	ReloadAmmoPoolCA@PassiveRegen:
+		RequiresCondition: !rank-veteran && !rank-elite
+	ReloadAmmoPoolCA@PassiveRegenRank1:
+		Delay: 9
+		Count: 5
+		RequiresCondition: rank-veteran == 1 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank2:
+		Delay: 8
+		Count: 5
+		RequiresCondition: rank-veteran == 2 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank3:
+		Delay: 7
+		Count: 5
+		RequiresCondition: rank-veteran == 3 && !rank-elite
+		ShowSelectionBar: false
+	ReloadAmmoPoolCA@PassiveRegenRank4:
+		Delay: 6
+		Count: 5
+		RequiresCondition: rank-elite
+		ShowSelectionBar: false

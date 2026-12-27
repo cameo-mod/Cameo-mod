@@ -1445,3 +1445,17 @@ scrin_fx_tiberium_splash:
 		Filename: scrin_sprites|scrin_fx_tiberium_splash.shp
 		Length: *
 		ZOffset: 2047
+
+scrin_buzzers:
+	stand:
+		Filename: scrin_sprites|scrin_buzzers.png
+		Length: 8
+		Tick: 80
+		Offset: 0,-5
+	run:
+		Filename: scrin_sprites|scrin_buzzers.png
+		Length: 8
+		Tick: 60
+		Offset: 0,-5
+	icon:
+		Filename: scrin_sprites|scrin_buzzers_icon.png

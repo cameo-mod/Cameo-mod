@@ -225,7 +225,7 @@ wc2paladinhealing:
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
 		Spread: 128
-		Damage: -4025
+		Damage: -18000
 		Versus:
 			None: 100
 			Wood: 0
@@ -260,7 +260,7 @@ wc2priesthealing:
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
 		Spread: 128
-		Damage: -5000
+		Damage: -6000
 		Versus:
 			None: 100
 			Wood: 0
@@ -309,14 +309,15 @@ wc2healingSuper_hit:
 		Explosions: idle
 
 wc2paladinexorcism:
-	ReloadDelay: 60
-	Range: 5120
+	ReloadDelay: 40
+	Range: 8500
 	Report: wc2_humans_sounds|wc2_exorcism.aud
 	ValidTargets: undeadtarget
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
 		Spread: 128
-		Damage: 4025
+		Damage: 70000
+		ValidRelationships: Enemy
 		Versus:
 			None: 100
 			Wood: 0
@@ -710,7 +711,7 @@ wc2magePolymorph:
 	Range: 8000
 	Report: wc2_humans_sounds|wc2_morph.aud
 	ValidTargets: Ground, Water, Air
-	InvalidTargets: Structure
+	InvalidTargets: Structure, Epic
 	Projectile: Missile
 		Speed: 10c0
 		HorizontalRateOfTurn: 256
@@ -719,6 +720,8 @@ wc2magePolymorph:
 	Inherits@w6fx: ^wc2_humans_wc2magepolymorph
 	Warhead@Polymorph: GrantExternalCondition
 		Condition: wc2_cond_polymorph
+		InvalidTargets: Structure, Epic
+		ValidRelationships: Enemy
 		Duration: 1
 		Range: 341
 		ValidTargets: Ground, Water, Air
@@ -959,3 +962,23 @@ wc2_humans_danath_slice_elite:
 	Inherits@w6fx: ^wc2_humans_wc2_humans_danath_slice_elite
 	Warhead@Effect:
 		ImpactSounds: wc2_shared_sounds|wc2_sword1.aud,wc2_shared_sounds|wc2_sword2.aud,wc2_shared_sounds|wc2_sword3.aud
+
+
+ElvenFieldArrow:
+	Inherits: wc2arrowFire
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 255
+			Medium: 55
+			Heavy: 76
+			Superheavy: 68
+
+
+HighElvenFieldArrow:
+	Inherits: wc2highArrowFire
+	Warhead@CannonHE_Medium: AreaDamage
+		Versus:
+			Flak: 128
+			Medium: 84
+			Heavy: 76
+			Superheavy: 68

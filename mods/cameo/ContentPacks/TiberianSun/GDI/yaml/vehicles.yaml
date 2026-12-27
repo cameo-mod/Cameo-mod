@@ -117,7 +117,7 @@ ts_gdi_amphibiousapc:
 	Inherits@cargo: ^CargoVehicle
 	Inherits@FieldMaintenance: ^FieldMaintenance
 	Valued:
-		Cost: 1640
+		Cost: 3484
 	Tooltip:
 		Name: Amphibious APC
 	UpdatesPlayerStatistics:
@@ -308,7 +308,7 @@ ts_gdi_titanmkii:
 	Inherits@MechEngineering: ^MechEngineering
 	Inherits@RailgunWeaponry: ^RailgunWeaponry
 	Valued:
-		Cost: 1600
+		Cost: 1500
 	Tooltip:
 		Name: Titan MK II
 	Buildable:
@@ -393,6 +393,7 @@ ts_gdi_juggernautmkii:
 	# 	TurnSpeed: 14 #3
 	# 	Offset: -45,0,392
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary
@@ -584,7 +585,7 @@ ts_gdi_hovermlrs:
 	Turreted:
 		TurnSpeed: 16
 	Armament:
-		Weapon: TSHoverMissile
+		Weapon: TSHoverFieldMissile
 		LocalOffset: 0,121,271, 0,-121,271
 	AttackTurreted:
 	SelectionDecorations:
@@ -642,12 +643,12 @@ ts_gdi_wolverine:
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: TSAssaultCannon
+		Weapon: TSWolverineFieldCannon
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: !ts_gdi_upgrade_sonicweaponry
 	Armament@Upgrade:
 		Name: secondary
-		Weapon: TSAssaultCannonSonic
+		Weapon: TSWolverineFieldSonic
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: ts_gdi_upgrade_sonicweaponry
 	QuantizeFacingsFromSequence:
@@ -708,7 +709,7 @@ ts_gdi_wolverinemkii:
 		FacingTolerance: 0
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: TSAssaultCannonTal
+		Weapon: TSWolverineMkIIField
 		LocalOffset: 25,121,171, 0,-121,171
 		RequiresCondition: !ts_gdi_upgrade_sonicweaponry
 	Armament@Upgrade:
@@ -847,6 +848,8 @@ ts_gdi_mammothprototype:
 		Prerequisite: existingmkii
 	ActorStatValues:
 		Upgrades: ts_gdi_upgrade_fieldmaintenance, ts_gdi_upgrade_mechengineering, ts_gdi_upgrade_railgunweaponry
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, railgun, missiles
 
 ts_gdi_mammothmkii:
 	Inherits: ^Tank
@@ -903,12 +906,15 @@ ts_gdi_mammothmkii:
 		Weapon: TSMechMGII
 		LocalOffset: 600,0,350
 	AttackFrontal@primary:
+		PauseOnCondition: disabled || blinded
 		Armaments: railgun
 		FacingTolerance: 0
 	AttackFrontal@secondary:
+		PauseOnCondition: disabled || blinded
 		Armaments: mg
 		FacingTolerance: 256
 	AttackFrontal@upgrade:
+		PauseOnCondition: disabled || blinded
 		Armaments: railgun2
 		FacingTolerance: 0
 	AttackFollow:
@@ -952,6 +958,8 @@ ts_gdi_mammothmkii:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ts_gdi_upgrade_fieldmaintenance, ts_gdi_upgrade_mechengineering, ts_gdi_upgrade_railgunweaponry
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, railgun, railgun2, mg, missiles
 
 ts_gdi_disruptor:
 	Inherits: ^Tank

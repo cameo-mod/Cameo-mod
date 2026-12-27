@@ -535,6 +535,10 @@ ts_gdi_techcenter:
 		DeathPaletteIsPlayerPalette: true
 	RenderSprites:
 		PlayerPalette: playerra2
+	ProvidesPrerequisite@ConventionalTech:
+		Prerequisite: ts_gdi_upgradecenter
+		RequiresPrerequisites: global-swlimit, !techlevel.superweapons
+		RequiresCondition: !(powerdown || infiltrated)
 
 ts_gdi_silo:
 	Inherits: ^BaseBuilding

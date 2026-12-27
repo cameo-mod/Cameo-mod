@@ -38,11 +38,11 @@ tkm_rifleman:
 	FirepowerMultiplier@tkm_rifleman:
 		Modifier: 89
 	Armament@PRIMARY:
-		Weapon: tkm_rifleman_rifle
+		Weapon: tkm_rifleman_rifle_field
 		LocalOffset: 500,0,400
 		RequiresCondition: !tkm_upgrade_semiautoriflesupgrade
 	Armament@PRIMARYUPGRADE:
-		Weapon: tkm_rifleman_semiautorifle
+		Weapon: TKMFieldSKS
 		LocalOffset: 500,0,400
 		RequiresCondition: tkm_upgrade_semiautoriflesupgrade
 	Armament@GARRISONED:
@@ -185,7 +185,7 @@ tkm_juggernaut:
 	AutoTarget:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
-		Weapon: tkm_juggernaut
+		Weapon: TKMJuggernautField
 		LocalOffset: 544,100,256
 		RequiresCondition: !tkm_upgrade_titanarmorpiercingbulletsupgrade
 	Armament@PRIMARYUPGRADE:
@@ -238,6 +238,7 @@ tkm_thermonaut:
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@AntiInf: ^PrioritizeInfantry
 	Inherits@infantryweapon: ^TKMUpgradeInfantryUpgrade
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
 	Valued:
 		Cost: 500
 	Tooltip:
@@ -259,7 +260,7 @@ tkm_thermonaut:
 	AutoTarget:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
-		Weapon: ThermoF
+		Weapon: ThermonautAssaultFlame
 		LocalOffset: 544,100,256
 		MuzzleSequence: muzzle
 	Armament@GARRISONED:
@@ -284,7 +285,7 @@ tkm_thermonaut:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_natoarsenalupgrade
 	ActorStatValues:
-		Upgrades: tkm_upgrade_natoarsenalupgrade, tkm_upgrade_infantryupgrade
+		Upgrades: tkm_upgrade_natoarsenalupgrade, tkm_upgrade_infantryupgrade, ra1_soviets_upgrade_scorchedearth
 	Selectable:
 		Class: tkm_thermonaut
 	Voiced:
@@ -311,6 +312,7 @@ tkm_trooper:
 		Prerequisites: ~tkm_barracks, ~tkm_upgrade_titanarsenalupgrade
 		Queue: Infantry, RAInfantry
 		IconPalette: ra2
+		Description: actor_tkm_trooper.description
 	Tooltip:
 		Name: Trooper
 	UpdatesPlayerStatistics:
@@ -467,6 +469,14 @@ tkm_rocketeer:
 	WithDeathAnimation:
 		DeathSequencePalette: playerra2
 		CrushedSequencePalette: ra2effect
+	Armament@ReserveAA:
+		Weapon: TKMReserveAA
+		LocalOffset: 500,0,400
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
+	Armament@GarrisonReserveAA:
+		Weapon: TKMReserveAA
+		Name: garrisoned
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
 tkm_engineer:
 	Inherits: ^Soldier
 	Inherits@anim: ^TDRAInfantry
@@ -565,7 +575,6 @@ tkm_engineer:
 	AttackFrontal:
 		Voice: Action
 		FacingTolerance: 0
-		RequiresCondition: tkm_upgrade_titanarsenalupgrade
 	RenderSprites:
 		PlayerPalette: playerra2
 	WithDeathAnimation:
@@ -585,7 +594,8 @@ tkm_engineer:
 	DamageMultiplier:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_natoarsenalupgrade
-	GrantConditionOnDeploy:
+	GrantTimedConditionOnDeploy:
+		AmmoPool: summon
 		StartsFullyCharged: true
 		DeployedTicks: 5
 		CooldownTicks: 100
@@ -769,11 +779,13 @@ tkm_von:
 		Condition: upspeed
 		Prerequisites: tkm_upgrade_berezkaarsenalupgrade
 	SpeedMultiplier@berezkacloak:
+		RequiresCondition: upspeed
 		Modifier: 150
 	GrantConditionOnPrerequisite@tkm_upgrade_natoarsenalupgrade:
 		Condition: tkm_upgrade_natoarsenalupgrade
 		Prerequisites: tkm_upgrade_natoarsenalupgrade
 	DamageMultiplier:
+		RequiresCondition: tkm_upgrade_natoarsenalupgrade
 		Modifier: 75
 	Voiced:
 		VoiceSet: TSInfantry

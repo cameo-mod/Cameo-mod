@@ -310,7 +310,7 @@ ra1_soviets_armoredyak:
 		Ammo: 40
 		AmmoCondition: ammo
 	ReloadAmmoPool:
-		Delay: 30
+		Delay: 15
 		Count: 1
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
@@ -587,6 +587,13 @@ ra1_soviets_su57attackbomber:
 		MuzzleSequence: muzzlemissile
 		PauseOnCondition: !ammo
 		RequiresCondition: !ra1_soviets_upgrade_thermobaricrockets
+	Armament@ConventionalAA:
+		Weapon: Su57ConventionalAA
+		LocalOffset: -250,-750,0, -250,750,0
+		LocalYaw: 64, -64
+		MuzzleSequence: muzzlemissile
+		PauseOnCondition: !ammo
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 	Armament@HE:
 		Weapon: ra1_soviets_su57attackbomber_missile_thermobaric
 		LocalOffset: -250,-750,0, -250,750,0
@@ -664,8 +671,10 @@ ra1_soviets_su57attackbomber:
 	# FirepowerMultiplier@ra1_soviets_upgrade_thermobaricrockets:
 		# Modifier: 115
 	RangeMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 115
 	RevealsShroudMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 130
 	ActorStatValues:
 		Upgrades: ra1_soviets_doctrine_heavyarmor, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_incendiarybullets, ra1_soviets_upgrade_afterburners, ra1_soviets_upgrade_stalinium
@@ -689,6 +698,8 @@ ra1_soviets_hindattackhelicopter:
 		BuildPaletteOrder: 20
 		Prerequisites: ~ra1_soviets_airfield, ~!ra1_soviets_doctrine_teslaandexperimentaltech
 		Description: actor_hind.description
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 42
 	Valued:
 		Cost: 1800
 	Tooltip:
@@ -1038,6 +1049,9 @@ ra1_soviets_kamovattackhelicopter:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ra1_soviets_promotion_hurricanerocketpods, ra1_soviets_upgrade_incendiarybullets, ra1_soviets_upgrade_teslaarcing, ra1_soviets_upgrade_teslarockets, ra1_soviets_upgrade_stalinium
+	# 2 ticks at 40 percent truncates to zero and stops the magazine timer.
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 50
 
 ra1_soviets_hiptransport:
 	Inherits: ^Helicopter

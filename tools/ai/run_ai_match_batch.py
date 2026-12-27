@@ -329,7 +329,7 @@ def starting_unit_group(faction: str, cls: str) -> tuple[str, list[str]] | None:
             fac_match = re.search(r"^\s*Factions:\s*(.+)$", block, re.MULTILINE)
             if not cls_match or not fac_match or cls_match.group(1) != cls:
                 continue
-            if faction not in (f.strip() for f in fac_match.group(1).split(",")):
+            if faction not in (f.strip() for f in fac_match.group(1).partition("#")[0].split(",")):
                 continue
             base = re.search(r"^\s*BaseActor:\s*(\S+)\s*$", block, re.MULTILINE)
             supports = re.search(r"^\s*SupportActors:\s*(.+)$", block, re.MULTILINE)

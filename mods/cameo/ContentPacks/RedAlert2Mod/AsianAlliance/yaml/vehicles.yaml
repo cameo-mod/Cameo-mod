@@ -299,7 +299,12 @@ asianalliance_oiltruck:
 		Name: Oil Truck
 	Voiced:
 		VoiceSet: AsianAllianceOilTruckVoice
+	FireWarheadsOnDeath@DragonFire:
+		RequiresCondition: asianalliance_upgrade_dragonfire
+		Weapon: AsianOilBombDragonFire
+		EmptyWeapon: AsianOilBombDragonFire
 	FireWarheadsOnDeath@bomb:
+		RequiresCondition: !asianalliance_upgrade_dragonfire
 		Weapon: AsianOilBomb
 		EmptyWeapon: AsianOilBomb
 	DeathSounds:

@@ -25,7 +25,7 @@ ra1_allies_rifleinfantry:
 		Prerequisites: ~ra1_allies_barracks
 		Description: Basic infantry unit.\n  Strong vs Infantry\n  Weak vs Vehicles
 	Armament@PRIMARY:
-		Weapon: ra1_allies_rifleinfantry_carbine
+		Weapon: ra1_allies_rifleinfantry_carbine_field
 		LocalOffset: 128,0,256
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 	Armament@GARRISONED:
@@ -34,7 +34,7 @@ ra1_allies_rifleinfantry:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 	Armament@Upgrade:
-		Weapon: ra1_allies_rifleinfantry_carbine_cryo
+		Weapon: AlliedFieldCryoCarbine
 		LocalOffset: 128,0,256
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 	Armament@UpgradeGARRISONED:
@@ -122,7 +122,7 @@ ra1_allies_rocketsoldier:
 		Prerequisites: ~ra1_allies_barracks
 		Description: Anti-tank infantry.\n  Strong vs Vehicles, Aircraft\n  Weak vs Infantry
 	Armament@PRIMARY:
-		Weapon: ra1_allies_alliedrocketsoldier_rocketsra
+		Weapon: RA1AlliedFieldRocket
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
@@ -131,7 +131,7 @@ ra1_allies_rocketsoldier:
 		Weapon: ra1_allies_alliedrocketsoldier_rocketsra
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 	Armament@Upgrade:
-		Weapon: ra1_allies_alliedrocketsoldier_rocketsracryo
+		Weapon: RA1AlliedCryoFieldRocket
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: ra1_allies_upgrade_cryomissiles

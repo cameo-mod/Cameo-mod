@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["forgotten_radar", "forgotten_church"],
 			["ts_gdi_radar", "ts_gdi_techcenter"],
 			["ts_nod_radar", "ts_nod_techcenter"],
-			["scrin_nerve_center", "scrin_technology_assembler"],
+			["scrin_nerve_center", "scrin_technology_assembler", "scrin_stasis_chamber"],
 			["plymouth_lab_standard", "plymouth_lab_advanced"],
 			["eden_lab_standard", "eden_lab_advanced"],
 		];

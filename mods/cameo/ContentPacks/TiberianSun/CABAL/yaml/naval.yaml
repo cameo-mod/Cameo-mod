@@ -3,7 +3,7 @@ cabal_lcraft:
 	Inherits@cargo: ^CargoVehicle
 	Inherits@EXPERIENCE: ^TSGainsExperienceRA2
 	Valued:
-		Cost: 1200
+		Cost: 700
 	Tooltip:
 		Name: Landing Craft
 	UpdatesPlayerStatistics:
@@ -14,7 +14,7 @@ cabal_lcraft:
 		Queue: Naval, RANaval
 		Description: Naval Transport, indefense
 	Mobile:
-		Speed: 60
+		Speed: 75
 		TurnSpeed: 12
 		Locomotor: hover
 		RequiresCondition: !notmobile && !disabled
@@ -39,6 +39,30 @@ cabal_lcraft:
 		VoiceSet: TSCABALVehicles
 	RenderSprites:
 		PlayerPalette: player_rgba
+	GrantConditionOnPrerequisite@cabal_upgrade_firewallprotocol:
+		Condition: cabal_upgrade_firewallprotocol
+		Prerequisites: cabal_upgrade_firewallprotocol
+	Targetable@FIREWALLPROTOCOL:
+		TargetTypes: MCImmune
+		RequiresCondition: cabal_upgrade_firewallprotocol
+	Capturable:
+		RequiresCondition: !loaded && !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
+	DamageMultiplier@RANK-1:
+		RequiresCondition: rank-veteran == 1
+	DamageMultiplier@RANK-2:
+		RequiresCondition: rank-veteran == 2
+	DamageMultiplier@RANK-3:
+		RequiresCondition: rank-veteran == 3
+	SpeedMultiplier@RANK-1:
+		RequiresCondition: rank-veteran == 1
+	SpeedMultiplier@RANK-2:
+		RequiresCondition: rank-veteran == 2
+	SpeedMultiplier@RANK-3:
+		RequiresCondition: rank-veteran == 3
+	RevealsShroudMultiplier@RANK-ELITE:
+		RequiresCondition: rank-elite
 
 cabal_lazerboat:
 	Inherits: ^BoatUnit
@@ -55,7 +79,7 @@ cabal_lazerboat:
 		Queue: Naval, RANaval
 		Description: Light hydroboat, high firepower, can shoot air and ground units
 	Valued:
-		Cost: 1500
+		Cost: 1250
 	Tooltip:
 		Name: Laser Hydroboat
 	UpdatesPlayerStatistics:
@@ -103,6 +127,16 @@ cabal_lazerboat:
 	Hovers:
 	Targetable@Hover:
 		TargetTypes: Water, Ship
+	GrantConditionOnPrerequisite@cabal_upgrade_firewallprotocol:
+		Condition: cabal_upgrade_firewallprotocol
+		Prerequisites: cabal_upgrade_firewallprotocol
+	Targetable@FIREWALLPROTOCOL:
+		TargetTypes: MCImmune
+		RequiresCondition: cabal_upgrade_firewallprotocol
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_plasmasub:
 	Inherits: ^BoatUnit
@@ -136,6 +170,7 @@ cabal_plasmasub:
 		Type: Medium
 	Armament:
 		Weapon: CabalSubmarinePlasma
+		PauseOnCondition: !ammo
 		LocalOffset: 800,200,0, 800,-200,0
 	WithMuzzleOverlay:
 	Targetable:
@@ -163,6 +198,10 @@ cabal_plasmasub:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: naxis_upgrade_wunderwaffe
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_radar_cruiser:
 	Inherits: ^BoatUnit
@@ -174,7 +213,8 @@ cabal_radar_cruiser:
 		BuildPaletteOrder: 20
 		Prerequisites: ~cabal_navalyard, cabal_techcenter
 		Queue: Naval, RANaval
-		Description: Can hacks other Navy units and capture and buildings
+		Description: actor_cabal_radar_cruiser.description
+	Valued:
 		Cost: 2500
 	Tooltip:
 		Name: CABAL Hacker Cruiser
@@ -192,15 +232,27 @@ cabal_radar_cruiser:
 	Turreted:
 		TurnSpeed: 24
 		Offset: 512,0,0
+	# Only primary attacks notify the mind controller. Keep EMP on other targets.
 	Armament@Anim:
-		Weapon: TSCABALCharge_EMP
+		Weapon: CabalHackerCharge
 		RequiresCondition: end_disable == 0
 		LocalOffset: -128,0,256
 	Armament@End:
-		Weapon: TSCABALDisable_EMP
+		Weapon: CabalHackerDisable
+		RequiresCondition: end_disable >= 1
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyStart:
+		Name: secondary
+		Weapon: CabalEMPOnlyCharge
+		RequiresCondition: end_disable == 0
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyEnd:
+		Name: secondary
+		Weapon: CabalEMPOnlyDisable
 		RequiresCondition: end_disable >= 1
 		LocalOffset: -128,0,256
 	GrantConditionOnAttack@End:
+		ArmamentNames: primary, secondary
 		Condition: end_disable
 		RequiredShotsPerInstance: 25
 		MaximumInstances: 1
@@ -231,6 +283,16 @@ cabal_radar_cruiser:
 		Range: 8000
 		Type: mindcontrol
 		Color: 663399b0
+	GrantConditionOnPrerequisite@cabal_upgrade_firewallprotocol:
+		Condition: cabal_upgrade_firewallprotocol
+		Prerequisites: cabal_upgrade_firewallprotocol
+	Targetable@FIREWALLPROTOCOL:
+		TargetTypes: MCImmune
+		RequiresCondition: cabal_upgrade_firewallprotocol
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 ####################################################################################################
 #		BUILDINGS
 ####################################################################################################

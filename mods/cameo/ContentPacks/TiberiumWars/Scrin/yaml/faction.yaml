@@ -18,14 +18,14 @@ World:
 		ClassName: Light Support
 		Factions: scrin
 		BaseActor: scrin_drone_ship
-		SupportActors: scrin_disintegrator,scrin_disintegrator,scrin_disintegrator,scrin_disintegrator,scrin_assimilator,scrin_seeker
+		SupportActors: scrin_buzzers,scrin_buzzers,scrin_disintegrator,scrin_disintegrator,scrin_assimilator,scrin_seeker
 
 	StartingUnits@heavyscrin:
 		Class: heavy
 		ClassName: Heavy Support
 		Factions: scrin
 		BaseActor: scrin_drone_ship
-		SupportActors: scrin_disintegrator,scrin_disintegrator,scrin_disintegrator,scrin_assimilator,scrin_gun_walker,scrin_seeker,scrin_devourer_tank
+		SupportActors: scrin_buzzers,scrin_buzzers,scrin_disintegrator,scrin_assimilator,scrin_gun_walker,scrin_seeker,scrin_devourer_tank
 
 ^ScrinFactoryMaterialization:
 	WithActorMaterialization:
@@ -35,3 +35,12 @@ World:
 		ElectricBandHeight: 2
 		ElectricJitter: 0
 		OnlyProducedActors: true
+
+# Mobile combat units gain each rank after destroying twice their value again.
+^ScrinRanks:
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			600: rank-veteran
+			800: rank-veteran

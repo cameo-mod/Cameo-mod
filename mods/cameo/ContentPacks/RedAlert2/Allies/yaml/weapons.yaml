@@ -3177,6 +3177,19 @@ ra2_allies_gi_mg:
 	Report: igiat1a.wav, igiat1b.wav, igiat1c.wav
 	Warhead@Bullet_Light:
 		Damage: 2000
+	Warhead@GILine: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Structure, Air, Water, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 67
+		Falloff: 100, 0
+		Damage: 1200
+		Versus:
+			Flak: 82
+			Plate: 65
+			Shield: 0
+			Heroic: 35
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 ra2_allies_gi_para:
 	Inherits@xra2_allies_gi_para0: ^Warhead_Bullet_Medium
 	Inherits@xra2_allies_gi_para1: ^Projectile_Bullet_Medium
@@ -3192,6 +3205,19 @@ ra2_allies_gi_para:
 		Damage: 2000
 	Warhead@ShieldHit:
 		InvalidTargets: Air
+	Warhead@GILine: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Structure, Air, Water, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 100
+		Falloff: 100, 0
+		Damage: 3600
+		Versus:
+			Flak: 82
+			Plate: 65
+			Shield: 0
+			Heroic: 35
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 RA2vulcan2:
 	Inherits@xGuardianGIMG0: ^Warhead_Bullet_Medium
 	Inherits@xGuardianGIMG1: ^Projectile_Bullet_Medium
@@ -3591,7 +3617,7 @@ RA2MP5_elite:
 	Inherits@fx: ^Effect_Sniper_Light
 	Report: iseaatta.wav, iseaattb.wav
 	ReloadDelay: 10
-	Range: 6000
+	Range: 6386
 	Burst: 8
 	BurstDelays: 3
 	Projectile: Bullet
@@ -3658,13 +3684,13 @@ ra2roktgun:
 			Plate: 151
 			Scout: 117
 			Light: 108
-			Fighter: 99
+			Fighter: 145
 			Wood: 98
-			Bomber: 92
+			Bomber: 135
 			Heroic: 89
 			Steel: 85
 			Medium: 84
-			Helicopter: 75
+			Helicopter: 115
 			Heavy: 67
 			Concrete: 62
 			Spaceship: 57
@@ -3865,3 +3891,99 @@ ra2roktgun:
 		Duration: 4
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+
+AlliedIFVThunderboltMissile:
+	Inherits: RA2HoverMissile
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_elite:
+	Inherits: RA2HoverMissile_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_AA:
+	Inherits: RA2HoverMissile_AA
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVThunderboltMissile_AA_elite:
+	Inherits: RA2HoverMissile_AA_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile:
+	Inherits: RA2MultiHoverMissile
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_elite:
+	Inherits: RA2MultiHoverMissile_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_AA:
+	Inherits: RA2MultiHoverMissile_AA
+	Report: bazook1.aud
+	Projectile:
+		Image: d2k_missile2
+		TrailImage: large_trail
+		TrailInterval: 1
+		Palette: d2keffect
+
+AlliedIFVMultiThunderboltMissile_AA_elite:
+	Inherits: RA2MultiHoverMissile_AA_elite
+	Report: bazook1.aud
+	Projectile:
+		Image: red_dragon
+		TrailImage: red_smokey
+		TrailInterval: 1
+		Palette: d2keffect
+
+
+AlliedIonPulseMark:
+	Inherits: IonPulseDischarge
+	Warhead@Condition1: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition2: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition3: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air
+	Warhead@Condition4: GrantExternalCondition
+		Condition: lockon
+		ValidRelationships: Enemy
+		ValidTargets: lockable
+		InvalidTargets: Air

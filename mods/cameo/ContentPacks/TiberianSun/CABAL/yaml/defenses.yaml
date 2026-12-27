@@ -110,6 +110,9 @@ cabal_stealthgenerator:
 	RenderSprites:
 		PlayerPalette: playerra2
 		Image: cabal_stealthgenerator
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 cabal_heavycabalobelisk:
 	Inherits: ^Defense

@@ -53,6 +53,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -63,14 +91,12 @@
       "requires": "ordos_upgrade_lasercartridges",
       "slot": "Armament@PRIMARYLaser",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^d2k_ordos_d2kcarryallchaingun_upgrade"
+       "d2kCarryallChainGun_upgrade"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "d2kCarryallChainGun_upgrade",
+      "weapon": "OrdosCarryallCartridge",
       "weapon_class_source": "template"
      }
     ],
@@ -107,6 +133,10 @@
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#ChangesHealth.Step",
      "v": "50"
+    },
+    "shield_condition": {
+     "src": "inherited",
+     "v": "!disabled && (ordos_upgrade_shields || shieldgen || shielded)"
     },
     "shield_flat": {
      "src": "inherited",
@@ -555,6 +585,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -565,14 +623,12 @@
       "requires": "ordos_upgrade_lasercartridges",
       "slot": "Armament@PRIMARYLaser",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^d2k_ordos_d2kcarryallchaingun_upgrade"
+       "d2kCarryallChainGun_upgrade"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "d2kCarryallChainGun_upgrade",
+      "weapon": "OrdosCarryallCartridge",
       "weapon_class_source": "template"
      }
     ],
@@ -826,6 +882,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -836,14 +920,12 @@
       "requires": "ordos_upgrade_lasercartridges",
       "slot": "Armament@PRIMARYLaser",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^d2k_ordos_d2kchaingun_upgrade"
+       "d2kChainGun_upgrade"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "d2kChainGun_upgrade",
+      "weapon": "OrdosSwarmerCartridge",
       "weapon_class_source": "template"
      }
     ],
@@ -2911,7 +2993,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
-     "v": "50000"
+     "v": "40000"
     },
     "name": "actor_ordos_leech.name",
     "prerequisites": [
@@ -2973,6 +3055,27 @@
         "spread": "67",
         "tag": "Bullet_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
@@ -2982,13 +3085,9 @@
       "reloaddelay": "20",
       "requires": "!ordos_upgrade_lasercartridges",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light_Flat",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "light_inf_lmg",
+      "weapon": "DuneFieldInfantryLMG",
       "weapon_class_source": "none"
      },
      {
@@ -3006,6 +3105,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -3016,14 +3143,12 @@
       "requires": "ordos_upgrade_lasercartridges",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^d2k_ordos_light_inf_lmg_ordos_upgrade"
+       "light_inf_lmg_ordos_upgrade"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "light_inf_lmg_ordos_upgrade",
+      "weapon": "OrdosFieldLaserCartridge",
       "weapon_class_source": "template"
      },
      {
@@ -3051,6 +3176,76 @@
       ],
       "warheads": [],
       "weapon": "light_inf_lmg",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Bullet_Light_Flat",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "5475",
+      "reloaddelay": "20",
+      "requires": "ordos_upgrade_lasercartridges",
+      "slot": "Armament@CartridgeAir",
+      "versus_templates": [
+       "DuneFieldInfantryLMG"
+      ],
+      "warheads": [],
+      "weapon": "OrdosCartridgeAir",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Bullet_Light_Flat",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": false,
+      "range": "5475",
+      "reloaddelay": "20",
+      "requires": "ordos_upgrade_lasercartridges",
+      "slot": "Armament@CartridgePortAir",
+      "versus_templates": [
+       "light_inf_lmg"
+      ],
+      "warheads": [],
+      "weapon": "OrdosCartridgePortAir",
       "weapon_class_source": "none"
      },
      {
@@ -4113,7 +4308,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/upgrades.yaml#Valued.Cost",
-     "v": "1250"
+     "v": "400"
     },
     "design": {
      "class_anchor": null,
@@ -4192,7 +4387,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/upgrades.yaml#Valued.Cost",
-     "v": "12500"
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -4319,7 +4514,7 @@
     "prerequisites": [
      "~ordos_heavy_vehicle_production",
      "ordos_outpost",
-     "~!ordos_promotion_laboratorycrawler"
+     "~!ordos_promotion_laboratorycrawler_available"
     ],
     "queue": [
      "Vehicle",
@@ -4614,6 +4809,34 @@
         "spread": "100",
         "tag": "ChaingunPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "50000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "448",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -4624,13 +4847,12 @@
       "reloaddelay": "24",
       "slot": "Armament",
       "versus_templates": [
-       "autogun_tank",
-       "^d2k_ordos_autogun_tank_small"
+       "autogun_tank_small"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "autogun_tank_small",
+      "weapon": "OrdosAutogunSupport",
       "weapon_class_source": "template"
      }
     ],
@@ -4742,7 +4964,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5230",
-      "reloaddelay": "44",
+      "reloaddelay": "41",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_CannonHE_Medium",
@@ -5170,7 +5392,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1400"
+     "v": "950"
     },
     "design": {
      "category": "Vehicles",
@@ -5283,6 +5505,34 @@
         "spread": "100",
         "tag": "ChaingunPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "46000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "400",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -5293,16 +5543,12 @@
       "reloaddelay": "24",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Projectile_Missile_Heavy_D2K",
-       "^Effect_MissileAP_Heavy_D2K",
-       "^d2k_ordos_autogun_tank"
+       "autogun_tank"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "autogun_tank",
+      "weapon": "OrdosHeavyAutogunSupport",
       "weapon_class_source": "template"
      }
     ],
@@ -5845,7 +6091,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2400"
+     "v": "2100"
     },
     "design": {
      "category": "Vehicles",
@@ -6469,6 +6715,34 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
@@ -6479,13 +6753,12 @@
       "requires": "ordos_upgrade_lasercartridges",
       "slot": "Armament@damageLaser",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^d2k_ordos_hmgstealth_upgrade"
+       "HMGstealth_upgrade"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "HMGstealth_upgrade",
+      "weapon": "OrdosStealthCartridge",
       "weapon_class_source": "template"
      }
     ],

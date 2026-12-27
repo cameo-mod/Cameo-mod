@@ -72,6 +72,7 @@ schwarzermond_dalek:
 	FirepowerMultiplier@MultiWeapon:
 		Modifier: 50
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	AnnounceOnKill:
 	Voiced:
@@ -203,7 +204,7 @@ schwarzermond_lunarpanzer:
 		Name: Lunar Panzer
 	Buildable:
 		BuildPaletteOrder: 40
-		Prerequisites: ~schwarzermond_warfactory, ~!schwarzermond_promotion_lunartiger
+		Prerequisites: ~schwarzermond_warfactory, ~!schwarzermond_promotion_lunartiger_available
 		Queue: Vehicle, RAVehicle
 		Description: template_mbt.description
 	Mobile:
@@ -372,7 +373,7 @@ schwarzermond_neojagdpanzer:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_techcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_schwarzermond_neojagdpanzer_role.description
 	Mobile:
 		Locomotor: hover
 		Speed: 45
@@ -436,14 +437,14 @@ schwarzermond_lunargrille:
 	Inherits@PUpgrade: ^NaxiVrilPoweredWeapons
 	Inherits@Helium3: ^NaxiHelium3
 	Valued:
-		Cost: 600
+		Cost: 800
 	Tooltip:
 		Name: Lunar Grille
 	Buildable:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_nax_grille.description
 	Mobile:
 		Locomotor: hover
 		Speed: 90
@@ -573,7 +574,7 @@ schwarzermond_crystaltank:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_techcenter, ~schwarzermond_promotion_crystaltank
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: actor_schwarzermond_crystal_combat.description
 	Mobile:
 		Locomotor: hover
 		Speed: 60
@@ -622,6 +623,7 @@ schwarzermond_crystaltank:
 		RequiresCondition: rank-elite
 	RenderRangeCircle:
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	WithMuzzleOverlay:
 	Selectable:
 		DecorationBounds: 1280, 1280
@@ -719,6 +721,12 @@ schwarzermond_komet:
 	Inherits@Template: ^SupportVehicleTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	Inherits@vo: ^AttackTurretedVoice
 	Inherits@EMP: ^TurretEMP
 	Inherits@Helium3: ^NaxiHelium3
@@ -726,9 +734,9 @@ schwarzermond_komet:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 80
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar, ~!schwarzermond_promotion_mars
-		Description: actor_v3.description
+		Description: Twin missile launcher with long-range air cover.\nPrioritizes aircraft and can engage ground and naval targets.\nVulnerable inside minimum range.
 	Valued:
-		Cost: 2500
+		Cost: 2100
 	Tooltip:
 		Name: Komet
 	Health:
@@ -919,7 +927,7 @@ schwarzermond_gravitycoretank:
 		BuildPaletteOrder: 60
 		Prerequisites: ~schwarzermond_warfactory, schwarzermond_radar, schwarzermond_techcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_aaquas.description
+		Description: Mobile gravity field. Does no direct damage.\n  Slows nearby enemy troops, vehicles and ships.\n  Reduces their weapon range more at close range.
 	Mobile:
 		Locomotor: hover
 		Speed: 40
@@ -935,7 +943,7 @@ schwarzermond_gravitycoretank:
 	Armor:
 		Type: Medium
 	Armament@AG:
-		Weapon: GLStingerTargeting
+		Weapon: LunarGravityFocus
 		LocalOffset: 400,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect

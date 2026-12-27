@@ -21,6 +21,9 @@ tkm_constructionyard:
 		Produces: Upgrades
 	ProductionBar@Upgrades:
 		ProductionType: Upgrades
+	InfiltrateForSupportPower:
+		Proxy: tkm_conyard_infiltrated
+		Types: TechStealerInfiltrate
 	Targetable@TechStealerInfiltrate:
 		TargetTypes: TechStealerInfiltrate
 	ActorStatValues:
@@ -230,6 +233,7 @@ tkm_airpad:
 	WithMakeAnimation:
 	RallyPoint:
 		Path: 0,2
+	Reservable:
 	Exit@1:
 		SpawnOffset: 0,0,0
 		ExitCell: 2,1
@@ -309,7 +313,7 @@ tkm_trenchtruckdeployed:
 	Inherits@exp: ^GainsExperienceRA2
 	Inherits@shape: ^1x1Shape
 	Valued:
-		Cost: 2500
+		Cost: 1500
 	Tooltip:
 		Name: TKM Trench Truck (Deployed)
 	Buildable:
@@ -336,3 +340,13 @@ tkm_trenchtruckdeployed:
 	WithDeathAnimation:
 		DeathSequencePalette: player_rgba
 		DeathPaletteIsPlayerPalette: true
+	BaseProvider:
+		Range: 8c0
+	DamageMultiplier@RANK-1:
+		RequiresCondition: rank-veteran == 1
+	DamageMultiplier@RANK-2:
+		RequiresCondition: rank-veteran == 2
+	DamageMultiplier@RANK-3:
+		RequiresCondition: rank-veteran == 3
+	RevealsShroudMultiplier@RANK-ELITE:
+		RequiresCondition: rank-elite

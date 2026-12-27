@@ -60,7 +60,7 @@ tkm_iroquois:
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 2
 	Armament@PRIMARYTITAN:
-		Weapon: HueyTwinMissiles
+		Weapon: HueyIncendiaryMissiles
 		LocalOffset: -160,-276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
@@ -160,16 +160,18 @@ tkm_viper:
 		Step: 40
 	Armament@BOMBS:
 		Weapon: ViperMissiles
+		AmmoUsage: 2
 		LocalOffset: 0,-256,-32, 0,256,-32
-		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !uptitanarsenalupgrade
-		PauseOnCondition: !ammo
+		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade
+		PauseOnCondition: ammo < 2
 	Armament@PRIMARYNATO:
 		Weapon: ViperMissilesCryo
+		AmmoUsage: 2
 		LocalOffset: -160,-276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
 		RequiresCondition: tkm_upgrade_cryorocketsupgrade
-		PauseOnCondition: !ammo
+		PauseOnCondition: ammo < 2
 	Armament@PRIMARYBEREZKA:
 		Weapon: ViperMissilesTwin
 		LocalOffset: -160,-276,232
@@ -179,11 +181,12 @@ tkm_viper:
 		PauseOnCondition: !ammo
 	Armament@PRIMARYTITAN:
 		Weapon: ViperMissilesFire
+		AmmoUsage: 2
 		LocalOffset: -160,-276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
 		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
-		PauseOnCondition: !ammo
+		PauseOnCondition: ammo < 2
 	# Armament@PRIMARY:
 	# 	Weapon: YakChainGun
 	# 	LocalOffset: 256,-213,0
@@ -233,7 +236,8 @@ tkm_viper:
 	ActorStatValues:
 		Upgrades: tkm_upgrade_twinrocketsupgrade, tkm_upgrade_cryorocketsupgrade, tkm_upgrade_incendiaryrocketsupgrade
 	AmmoPool:
-		Ammo: 4
+		Ammo: 8
+		ReloadCount: 2
 		ReloadDelay: 16
 		AmmoCondition: ammo
 	WithAmmoPipsDecoration:
