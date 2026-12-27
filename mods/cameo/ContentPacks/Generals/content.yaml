@@ -34,6 +34,7 @@ Rules:
 	ContentPacks|Generals/yaml/vehicles.yaml
 	ContentPacks|Generals/yaml/promotions.yaml
 	ContentPacks|Generals/yaml/ai.yaml
+	ContentPacks|Generals/yaml/ai_values.yaml
 	ContentPacks|Generals/yaml/misc.yaml
 Weapons:
 	ContentPacks|Generals/yaml/weapons.yaml

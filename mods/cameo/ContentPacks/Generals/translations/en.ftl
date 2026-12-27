@@ -183,15 +183,18 @@ actor_china_gen_zhao_comingsoon =
 actor_china_hacker =
    .name = Hacker
    .description = Can disable enemy buildings with a computer virus or can hack into the internet to steal money
+      The Infantry General's Hackers are stealthed and can disable vehicles too
 
       Strong vs. buildings
       Weak vs. infantry, vehicles
 
 actor_china_helix =
    .name = Helix
-   .description = Helicopter gunship upgradeable with addons.
-      { "  " }Strong vs Infantry
-      { "  " }Weak vs Aircraft
+   .description = Heavy lift transport
+      upgrades with base defense structures and Napalm Bomb (Nuke Bomb for the Nuke General)
+
+      Strong vs. tanks, light vehicles
+      Weak vs. missile armed infantry, anti-air defenses
    .name_2 = Gattling Helix
    .name_3 = Bunker Helix
    .name_4 = Bomber Helix
@@ -280,12 +283,14 @@ actor_china_leanggattlingcannon =
 
 actor_china_leanghacker =
    .description = Can disable enemy buildings with a computer virus or can hack into the internet to steal money
+      The Infantry General's Hackers are stealthed and can disable vehicles too
 
       Strong vs. buildings
       Weak vs. infantry, vehicles
 
 actor_china_leangspeakertower =
    .description = Heals your forces and increases firing speed
+      Lays mines once China Mines is researched
 
       Power Required: 1
 
@@ -367,7 +372,9 @@ actor_china_nuclearsilo =
 
 actor_china_nukecannon =
    .name = Nuke Cannon
-   .description = Strong vs. buildings, infantry
+   .description = Unpacks before it fires and packs before it moves
+
+      Strong vs. buildings, infantry
       Weak vs. tanks, aircraft
 
 actor_china_nukecannon_husk =
@@ -428,7 +435,7 @@ actor_china_promotion_artillerybarrage2 =
       Deploy from: Command Center
 
 actor_china_promotion_artillerybarrage3 =
-   .name = Artillery Barrage
+   .name = Artillery Barrage 3
    .description = Call off-map artillery to strike your target
 
       Rank 1: 12 Shells
@@ -443,7 +450,7 @@ actor_china_promotion_artillerytraining =
 
 actor_china_promotion_battlemastertraining =
    .name = Battlemaster Training
-   .description = All Battlemasters will be built already promoted
+   .description = All Battlemasters will be built as elite
 
 actor_china_promotion_carpetbombing =
    .name = Carpet Bombing
@@ -570,7 +577,7 @@ actor_china_promotion_overlordtraining =
 
 actor_china_promotion_redguardtraining =
    .name = Red Guard Training
-   .description = All Red Guard will be built as veterans
+   .description = All Red Guard will be built as veterans, the Infantry General's Mini-Gunners as elite
 
 actor_china_promotion_tankdrop =
    .name = Tank Drop
@@ -626,6 +633,7 @@ actor_china_redguard =
 actor_china_speakertower =
    .name = Speaker Tower
    .description = Heals your forces and increases firing speed
+      Lays mines once China Mines is researched
 
       Power Required: 1
 
@@ -690,7 +698,7 @@ actor_china_upgrade_chainguns =
    .description = +25% damage to all gattling weapons
 
 actor_china_upgrade_fanaticism =
-   .name = Fanaticism
+   .name = Patriotism
    .description = +25% to Horde bonus for Infantry General units, on top of Nationalism
 
 actor_china_upgrade_fusionreactors =
@@ -861,8 +869,7 @@ actor_gla_combatcycle_terror =
 actor_gla_combatcycle_toxin =
    .name = Combat Cycle (Toxin Rebel)
    .description = Fast and versatile
-      Fast scout and multi-purpose vehicle.
-      Weak vs Tanks
+      Weak vs. tanks, aircraft
 
 actor_gla_combatcycle_toxin_husk =
    .name = Combat Cycle (Toxin Rebel) (Destroyed)
@@ -883,9 +890,10 @@ actor_gla_demolitiongeneral =
 
 actor_gla_demolitionmaraudertank =
    .name = Demolition Marauder Tank
-   .description = Medium tank.
-      { "  " }Strong vs Vehicles
-      { "  " }Weak vs Infantry
+   .description = Can upgrade weapon with scavenged parts from enemy kills
+
+      Strong vs. buildings, light vehicles
+      Weak vs. rocket soldiers, aircraft
 
 actor_gla_demotrap =
    .name = Demo Trap
@@ -918,6 +926,7 @@ actor_gla_gen_rios_comingsoon =
 actor_gla_hijacker =
    .name = Hijacker
    .description = Can capture any enemy vehicle. Camouflaged
+      Rides inside and climbs out when the vehicle is destroyed
 
       Strong vs. tanks, vehicles
       Weak vs. infantry, scouts
@@ -975,7 +984,7 @@ actor_gla_promotion_anthraxbomb =
       Deploy from: Command Center
 
 actor_gla_promotion_cashbounty =
-   .name = Cash Bounty
+   .name = Cash Bounty 3
    .description = Earn a cash bounty for every enemy unit or building you kill
 
       Rank 1: 5% enemy value
@@ -1017,7 +1026,7 @@ actor_gla_promotion_maraudertank =
       Build at: Arms Dealer
 
 actor_gla_promotion_rebelambush =
-   .name = Rebel Ambush
+   .name = Rebel Ambush 3
    .description = Allows you to create a surprise ambush of Rebels anywhere
 
       Rank 1: 4 Rebels
@@ -1730,7 +1739,7 @@ actor_usa_promotion_paladintank =
       Build at: War Factory
 
 actor_usa_promotion_paradrop =
-   .name = Paradrop
+   .name = Paradrop 3
    .description = Drop Rangers from the air
 
       Rank 1: 5 Rangers

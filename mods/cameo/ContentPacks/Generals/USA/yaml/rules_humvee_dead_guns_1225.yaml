@@ -1,0 +1,6 @@
+# Four passenger guns of Cameo's template that nothing can switch on and whose projectile pictures do not exist.
+usa_humvee:
+	-Armament@plasma:
+	-Armament@litlaser:
+	-Armament@greenlaser:
+	-Armament@misslaser:

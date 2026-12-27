@@ -77,7 +77,7 @@ gla_crate:
 	Passenger:
 		CargoType: Scrapcrate
 	WithCrateBody:
-		XmasImages: gla_crate
+		XmasImages: gla_demotrap
 
 # Stock crate ground ring: CreateCrateDie.cpp 244 TERRAIN_DECAL_CRATE, texture EXJunkCrate (W3DModelDraw.cpp 286), size 2.5 x radius 12 (CreateCrateDie.cpp 245-246, Crate.ini 214).
 gla_scrapcrate:

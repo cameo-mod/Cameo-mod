@@ -1,0 +1,175 @@
+# Wrecked buildings have their own roofs, so the damaged roof no longer lies on the rubble.
+china_weaponsfactory:
+	critical-idle-top:
+		Filename: generals_wreckroof_china_weaponsfactory_1224.png
+		Start: 0
+		Length: 1
+		Offset: 7.7578,-11.1057
+		Scale: 1.1166
+		ZOffset: 1024
+usa_warfactory:
+	critical-idle-top:
+		Filename: generals_wreckroof_usa_warfactory_1224.png
+		Start: 0
+		Length: 1
+		Offset: 5.8213,-14.8327
+		Scale: 1.2254
+		ZOffset: 1024
+china_airfield:
+	damaged-idle:
+		ZOffset: -1023
+	critical-idle:
+		ZOffset: -1023
+	critical-idle-top:
+		Filename: generals_wreckroof_china_airfield_1224.png
+		Start: 0
+		Length: 1
+		Offset: -0.6806,-37.1740
+		Scale: 0.9869
+		ZOffset: 1024
+usa_barracks:
+	critical-idle-top:
+		Filename: generals_wreckroof_usa_barracks_1224.png
+		Start: 0
+		Length: 1
+		Offset: -11.9658,-10.0886
+		Scale: 0.7973
+		ZOffset: 1024
+china_barracks:
+	critical-idle-top:
+		Filename: generals_wreckroof_china_barracks_1224.png
+		Start: 0
+		Length: 1
+		Offset: -0.0748,-6.6090
+		Scale: 1.0975
+		ZOffset: 1024
+usa_airfield:
+	critical-idle:
+		ZOffset: -2048
+	critical-idle-top:
+		Filename: generals_wreckroof_usa_airfield_top_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: 1024
+	critical-idle-hangarlayer-r1p1-left:
+		Filename: generals_wreckroof_usa_airfield_r1p1_left_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -1448
+	critical-idle-hangarlayer-r1p1-right:
+		Filename: generals_wreckroof_usa_airfield_r1p1_right_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -1023
+	critical-idle-hangarlayer-r2p1-left:
+		Filename: generals_wreckroof_usa_airfield_r2p1_left_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -853
+	critical-idle-hangarlayer-r2p1-right:
+		Filename: generals_wreckroof_usa_airfield_r2p1_right_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -471
+	critical-idle-hangarlayer-r1p2-left:
+		Filename: generals_wreckroof_usa_airfield_r1p2_left_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -322
+	critical-idle-hangarlayer-r1p2-right:
+		Filename: generals_wreckroof_usa_airfield_r1p2_right_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -789
+	critical-idle-hangarlayer-r2p2-left:
+		Filename: generals_wreckroof_usa_airfield_r2p2_left_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -1002
+	critical-idle-hangarlayer-r2p2-right:
+		Filename: generals_wreckroof_usa_airfield_r2p2_right_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -1469
+	critical-idle-hangarlayer-backhigh:
+		Filename: generals_wreckroof_usa_airfield_backhigh_1224.png
+		Start: 0
+		Length: 1
+		Offset: -14.8120,-31.7780
+		Scale: 0.7019
+		ZOffset: -1024
+	critical-door1:
+		Filename: generals_wreckdoor1_usa_airfield_1224.png
+		Length: 10
+		Facings: 1
+		Offset: -10,-68
+		Scale: 1
+	critical-door2:
+		Filename: generals_wreckdoor2_usa_airfield_1224.png
+		Length: 10
+		Facings: 1
+		Offset: -10,-68
+		Scale: 1
+	critical-door3:
+		Filename: generals_wreckdoor3_usa_airfield_1224.png
+		Length: 10
+		Facings: 1
+		Offset: -10,-68
+		Scale: 1
+	critical-door4:
+		Filename: generals_wreckdoor4_usa_airfield_1224.png
+		Length: 10
+		Facings: 1
+		Offset: -10,-68
+		Scale: 1
+gla_weaponsdealer:
+	critical-idle-top:
+		Filename: generals_wreckroof_gla_weaponsdealer_1224.png
+		Start: 0
+		Length: 1
+		Offset: 0.3546,-3.8119
+		Scale: 0.9903
+		ZOffset: 1024
+	critical-fortified-idle-top:
+		Filename: generals_wreckroof_gla_weaponsdealer_1224.png
+		Start: 0
+		Length: 1
+		Offset: 0.3546,-3.8119
+		Scale: 0.9903
+		ZOffset: 1024
+gla_barracks:
+	critical-idle-top:
+		Filename: generals_wreckroof_gla_barracks_1224.png
+		Start: 0
+		Length: 1
+		Offset: 1.1171,-3.5458
+		Scale: 1.1006
+		ZOffset: 1024
+	critical-fortified-idle-top:
+		Filename: generals_wreckroof_gla_barracks_1224.png
+		Start: 0
+		Length: 1
+		Offset: 1.1171,-3.5458
+		Scale: 1.1006
+		ZOffset: 1024
+gla_stingersite:
+	critical-idle:
+		ZOffset: -1024

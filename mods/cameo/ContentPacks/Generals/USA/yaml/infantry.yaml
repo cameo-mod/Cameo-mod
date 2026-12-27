@@ -914,35 +914,35 @@ usa_biohazardtech:
 # condition nothing grants (generals-never-prone).
 usa_colonelburton:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_colonelburton_bot:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_missiledefender:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_pilot:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_pilot_lvl2:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_pilot_lvl3:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_pilot_lvl4:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_ranger:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 usa_colonelburton:
 	WithInfantryBody:

@@ -4234,7 +4234,7 @@ usa_ambulance:
 	ChangesHealth@drone1:
 		Step: 200
 		Delay: 100
-		HealIfBelow: 100
+		StartIfBelow: 100
 		DamageCooldown: 125
 		RequiresCondition: (drone1) && !disabled
 	ChangesHealth@schvehrepair:

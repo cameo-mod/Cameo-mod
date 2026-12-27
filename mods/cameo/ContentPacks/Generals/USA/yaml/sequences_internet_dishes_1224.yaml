@@ -1,0 +1,86 @@
+# The Internet Center's satellite dishes.
+china_internetcenter:
+	satdish1-rise:
+		Filename: generals_satdish1_1224.png
+		Start: 0
+		Length: 6
+		Tick: 450
+		Offset: 0.2,-15.9
+		Scale: 1
+	satdish1:
+		Filename: generals_satdish1_1224.png
+		Start: 6
+		Length: 24
+		Tick: 500
+		Offset: 0.2,-15.9
+		Scale: 1
+	damaged-satdish1-rise:
+		Filename: generals_satdish1_damaged_1224.png
+		Start: 0
+		Length: 6
+		Tick: 450
+		Offset: 0.2,-15.9
+		Scale: 1
+	damaged-satdish1:
+		Filename: generals_satdish1_damaged_1224.png
+		Start: 6
+		Length: 24
+		Tick: 500
+		Offset: 0.2,-15.9
+		Scale: 1
+	critical-satdish1-rise:
+		Filename: generals_satdish1_critical_1224.png
+		Start: 0
+		Length: 6
+		Tick: 450
+		Offset: 0.2,-15.9
+		Scale: 1
+	critical-satdish1:
+		Filename: generals_satdish1_critical_1224.png
+		Start: 6
+		Length: 24
+		Tick: 500
+		Offset: 0.2,-15.9
+		Scale: 1
+	satdish2-rise:
+		Filename: generals_satdish2_1224.png
+		Start: 0
+		Length: 8
+		Tick: 770
+		Offset: 1.2,-23.9
+		Scale: 1
+	satdish2:
+		Filename: generals_satdish2_1224.png
+		Start: 8
+		Length: 24
+		Tick: 500
+		Offset: 1.2,-23.9
+		Scale: 1
+	damaged-satdish2-rise:
+		Filename: generals_satdish2_damaged_1224.png
+		Start: 0
+		Length: 8
+		Tick: 770
+		Offset: 1.2,-23.9
+		Scale: 1
+	damaged-satdish2:
+		Filename: generals_satdish2_damaged_1224.png
+		Start: 8
+		Length: 24
+		Tick: 500
+		Offset: 1.2,-23.9
+		Scale: 1
+	critical-satdish2-rise:
+		Filename: generals_satdish2_critical_1224.png
+		Start: 0
+		Length: 8
+		Tick: 770
+		Offset: 1.2,-23.9
+		Scale: 1
+	critical-satdish2:
+		Filename: generals_satdish2_critical_1224.png
+		Start: 8
+		Length: 24
+		Tick: 500
+		Offset: 1.2,-23.9
+		Scale: 1

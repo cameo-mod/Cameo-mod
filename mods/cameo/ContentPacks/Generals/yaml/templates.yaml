@@ -1147,8 +1147,8 @@
 		SelectTargetSpeechNotification: SelectTarget
 		InsufficientPowerSpeechNotification: InsufficientPower
 		DisplayRadarPing: True
-		CameraActor: camera
-		CameraRemoveDelay: 300
+		CameraRange: 8533
+		CameraRemoveDelay: 900
 		StartFullyCharged: true
 	AirstrikePower@carpet:
 		OrderName: CHCarpetBombing

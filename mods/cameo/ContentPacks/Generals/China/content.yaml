@@ -9,12 +9,16 @@ Rules:
 	ContentPacks|Generals/China/yaml/upgrades.yaml
 	ContentPacks|Generals/China/yaml/promotions.yaml
 	ContentPacks|Generals/China/yaml/husks.yaml
+	ContentPacks|Generals/China/yaml/rules_overlord_guns_1224.yaml
+	ContentPacks|Generals/China/yaml/rules_helix_addons_1224.yaml
 
 Weapons:
 	ContentPacks|Generals/China/yaml/weapons.yaml
 
 Sequences:
 	ContentPacks|Generals/China/yaml/sequences.yaml
+	ContentPacks|Generals/China/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/China/yaml/sequences_helix_addons_1224.yaml
 
 
 Voices:

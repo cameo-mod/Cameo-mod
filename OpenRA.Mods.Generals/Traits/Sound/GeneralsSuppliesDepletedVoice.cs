@@ -64,11 +64,23 @@ namespace OpenRA.Mods.Generals.Traits
 			if (Edge(harvested, wasFailed, failed))
 			{
 				harvested = false;
-				if (self.HasVoice(Info.Voice))
+				// retail plays this line for the owner only, and a tick runs on every machine
+				if (GeneralsOwnerVoice.Hears(self.Owner, self.World.LocalPlayer) && self.HasVoice(Info.Voice))
 					self.PlayVoice(Info.Voice);
 			}
 
 			wasFailed = failed;
+		}
+	}
+
+	/// <summary>Who hears a unit line that only the unit's owner is meant to hear. It decides what plays on this machine and nothing else.</summary>
+	public static class GeneralsOwnerVoice
+	{
+		/// <summary>True on the owner's own machine; false for every other player, a spectator and a replay viewer.</summary>
+		public static bool Hears<T>(T owner, T local)
+			where T : class
+		{
+			return local != null && ReferenceEquals(owner, local);
 		}
 	}
 }
