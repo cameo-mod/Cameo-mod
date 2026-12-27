@@ -90,24 +90,56 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var hasField = ParsePredicates(DeriveHasField);
 			var notField = ParsePredicates(DeriveNotField);
 			var fieldKeys = hasField.Values.Concat(notField.Values).SelectMany(p => p)
-				.Select(p => (p.Trait, p.Field)).Distinct().ToList();
+				.Select(p => (p.Trait, p.Field, p.Key)).Distinct().ToList();
 			var fieldSeen = new HashSet<(string, string)>();
+
+			// Only the configured names can affect derivation. Cache their matches per
+			// concrete type for this pass, but always read the current actor's field values.
+			var needed = DeriveHas.Values.Concat(DeriveNot.Values).SelectMany(types => types ?? [])
+				.Concat(fieldKeys.Select(k => k.Trait)).ToHashSet();
+			var typeNames = new Dictionary<Type, string[]>();
+
+			RoleCandidate Candidate(ActorInfo a)
+			{
+				var names = new HashSet<string>();
+				var traits = new List<TraitInfo>();
+				foreach (var ti in a.TraitInfos<TraitInfo>())
+				{
+					var type = ti.GetType();
+					if (!typeNames.TryGetValue(type, out var matches))
+					{
+						matches = MatchingNames(type, needed);
+						typeNames.Add(type, matches);
+					}
+
+					if (matches.Length == 0)
+						continue;
+
+					if (fieldKeys.Count != 0)
+						traits.Add(ti);
+
+					foreach (var name in matches)
+						names.Add(name);
+				}
+
+				return new RoleCandidate(
+					a.Name,
+					names,
+					a.TraitInfoOrDefault<BotRolesInfo>()?.Roles ?? FrozenSet<string>.Empty,
+					a.TraitInfoOrDefault<BuildableInfo>()?.Queue.Count > 0,
+					fieldKeys.Count == 0 ? null : fieldKeys.ToDictionary(k => k.Key,
+						k => k.Trait == WeaponsTrait
+							? WeaponField(rules, a, k.Field, fieldSeen)
+							: ReadField(traits, k.Trait, k.Field, fieldSeen)));
+			}
 
 			var actors = rules.Actors.Values
 				.Where(a => !a.Name.StartsWith('^'))
-				.Select(a => new RoleCandidate(
-					a.Name,
-					TraitTypeNames(a),
-					a.TraitInfoOrDefault<BotRolesInfo>()?.Roles ?? FrozenSet<string>.Empty,
-					a.TraitInfoOrDefault<BuildableInfo>()?.Queue.Count > 0,
-					fieldKeys.Count == 0 ? null : fieldKeys.ToDictionary(k => k.Trait + "." + k.Field,
-						k => k.Trait == WeaponsTrait
-							? WeaponField(rules, a, k.Field, fieldSeen)
-							: ReadField(a, k.Trait, k.Field, fieldSeen))))
+				.Select(Candidate)
 				.ToList();
 
 			// A predicate no trait can ever satisfy is a typo, not a filter: fail at rules load.
-			foreach (var (trait, field) in fieldKeys)
+			foreach (var (trait, field, _) in fieldKeys)
 				if (!fieldSeen.Contains((trait, field)))
 					throw new YamlException($"BotRoleSets on {owner.Name}: no actor has a `{trait}` trait with a public field `{field}`");
 
@@ -239,24 +271,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return values;
 		}
 
-		// Trait type names of every trait on the actor, including base classes, without the Info suffix.
-		static HashSet<string> TraitTypeNames(ActorInfo a)
+		static string[] MatchingNames(Type type, HashSet<string> needed)
 		{
-			var names = new HashSet<string>();
-			foreach (var ti in a.TraitInfos<TraitInfo>())
-				for (var t = ti.GetType(); t != null && t != typeof(TraitInfo) && t != typeof(object); t = t.BaseType)
-					names.Add(t.Name.EndsWith("Info", StringComparison.Ordinal) ? t.Name[..^4] : t.Name);
+			var names = new List<string>();
+			for (var t = type; t != null && t != typeof(TraitInfo) && t != typeof(object); t = t.BaseType)
+			{
+				var name = t.Name.EndsWith("Info", StringComparison.Ordinal) ? t.Name[..^4] : t.Name;
+				if (needed.Contains(name))
+					names.Add(name);
+			}
 
-			return names;
+			return [.. names];
 		}
 
 		// Every value of Trait.Field over the actor's traits of that type (or a subclass), as strings.
-		static IReadOnlySet<string> ReadField(ActorInfo a, string trait, string field, HashSet<(string, string)> seen)
+		static IReadOnlySet<string> ReadField(List<TraitInfo> traits, string trait, string field, HashSet<(string, string)> seen)
 		{
+			var infoName = trait + "Info";
 			var values = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			foreach (var ti in a.TraitInfos<TraitInfo>())
+			foreach (var ti in traits)
 			{
-				if (!IsOrDerives(ti.GetType(), trait))
+				if (!IsOrDerives(ti.GetType(), infoName))
 					continue;
 
 				var f = ti.GetType().GetField(field, BindingFlags.Public | BindingFlags.Instance);
@@ -271,10 +306,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return values;
 		}
 
-		static bool IsOrDerives(Type t, string trait)
+		static bool IsOrDerives(Type t, string infoName)
 		{
 			for (; t != null && t != typeof(TraitInfo) && t != typeof(object); t = t.BaseType)
-				if (t.Name == trait + "Info")
+				if (t.Name == infoName)
 					return true;
 
 			return false;

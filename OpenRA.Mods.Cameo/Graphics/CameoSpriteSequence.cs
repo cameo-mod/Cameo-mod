@@ -316,6 +316,12 @@ namespace OpenRA.Mods.Cameo.Graphics
 					if (s == null)
 						return null;
 
+					// SheetBuilder packs immutable, unscaled sprites. Reuse the cached object when
+					// this sequence needs neither a transform nor a secondary depth channel.
+					if (depthSprite == null && !r.FlipX && !r.FlipY && r.Offset == Vector3.Zero &&
+						r.ZRamp == 0 && s.ZRamp == 0 && r.BlendMode == s.BlendMode)
+						return s;
+
 					var dx = r.Offset.X + (r.FlipX ? -s.Offset.X : s.Offset.X);
 					var dy = r.Offset.Y + (r.FlipY ? -s.Offset.Y : s.Offset.Y);
 					var dz = r.Offset.Z + s.Offset.Z + r.ZRamp * dy;
@@ -368,6 +374,10 @@ namespace OpenRA.Mods.Cameo.Graphics
 				shadowSprites = index.Select(f => allSprites[f - start + shadowStart]).ToArray();
 
 			bounds = sprites.Concat(shadowSprites ?? Enumerable.Empty<Sprite>()).Select(OffsetSpriteBounds).Union();
+
+			// Tokens have been consumed and subsequent resolves return immediately.
+			spritesToLoad.Clear();
+			spritesToLoad.TrimExcess();
 		}
 
 		protected override IEnumerable<ReservationInfo> ParseFilenames(ModData modData, string tileset, ImmutableArray<int> frames, MiniYaml data, MiniYaml defaults)
