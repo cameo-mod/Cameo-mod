@@ -29,6 +29,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -39,6 +40,7 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/weapons_spectre_gun_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_cluster_mines_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_nuke_carpet_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_emp_sparks_1226.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
@@ -52,6 +54,7 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_strategy_gun_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_emp_sparks_1226.yaml
 
 
 Notifications:
