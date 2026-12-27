@@ -520,6 +520,7 @@ asianalliance_bomber_minebomb:
 		Cost: 5000
 	Tooltip:
 		Name: Asian Stealth Bomber
+	RejectsOrders:
 	AttackBomber:
 		PauseOnCondition: !ammo
 		FacingTolerance: 64

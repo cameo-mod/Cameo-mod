@@ -1848,8 +1848,8 @@ ra2caairp:
 			3: power_paratroopers.description
 		DropItems:
 			1: ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind
-			2: ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2tany_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black
-			3: ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2tany_black,ra2tany_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black
+			2: ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black
+			3: ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2sidewind,ra2sidewind,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black,ra2e2_black
 		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
 		SelectTargetSpeechNotification: SelectTarget
 		IncomingSpeechNotification: EnemyUnitsApproaching
