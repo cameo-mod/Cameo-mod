@@ -1,6 +1,5 @@
 atreides_ornithopter:
 	Inherits: ^RANeutralPlane
-	Inherits@reload: ^RearmableAircraft
 	Inherits@exp: ^D2KGainsExperienceRA
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -38,16 +37,21 @@ atreides_ornithopter:
 	SpawnActorOnDeath:
 		Actor: atreides_ornithopter_husk
 	Armament@PRIMARY:
+		PauseOnCondition: !ammo
 		Weapon: OrniBomb
 		LocalOffset: 0,-256,-128
 	Armament@SECONDARY:
+		PauseOnCondition: !ammo
 		Weapon: OrniMissile
 		LocalOffset: 0,256,-128
 	Armament@GUN:
+		PauseOnCondition: !ammo
 		Weapon: OrniGun
 		LocalOffset: 256,0,0
+	AutoTarget:
+		InitialStance: HoldFire
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 32
 	WithFacingSpriteBody:
 	-WithDeathAnimation:
 	-RevealsShroud@lockon:
@@ -61,10 +65,17 @@ atreides_ornithopter:
 		Radius: 2c512
 	-MustBeDestroyed:
 	AmmoPool@PRIMARY:
-		Ammo: 5
-		ReloadCount: 5
+		Ammo: 12
+		AmmoCondition: ammo
 
-		RearmSound: REARM1.WAV
+	ReloadAmmoPool:
+		Count: 12
+		Delay: 32
+		ResetOnFire: true
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 6
 	Targetable:
 		TargetTypes: Air
 
@@ -72,14 +83,21 @@ atreides_ornithopter:
 # Same weapons, hit points and speed. No rearm, no own target choice, no orders, and chaos gas may not stop its flight.
 atreides_ornithopter_strike:
 	Inherits: atreides_ornithopter
+	-AmmoPool@PRIMARY:
+	-ReloadAmmoPool:
+	-WithAmmoPipsDecoration:
+	Armament@PRIMARY:
+		-PauseOnCondition:
+	Armament@SECONDARY:
+		-PauseOnCondition:
+	Armament@GUN:
+		-PauseOnCondition:
 	-Buildable:
 	-AttackAircraft:
 	AttackBomber:
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 32
 	RejectsOrders:
-	-Rearmable:
-	-TooltipExtras@Rearmable:
 	-AutoTarget:
 	-AutoTargetPriority@DEFAULT:
 	-AutoTargetPriority@ATTACKANYTHING:
@@ -103,7 +121,6 @@ atreides_ornithopter_husk:
 		Explosion: D2KUnitExplodeMed
 atreides_airdrone:
 	Inherits: ^RANeutralPlane
-	Inherits@reload: ^RearmableAircraft
 	Inherits@exp: ^D2KGainsExperienceRA
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -135,15 +152,25 @@ atreides_airdrone:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
+		PauseOnCondition: !ammo
 		Weapon: OrniMissile
 		LocalOffset: 0,0,-128
+	AutoTarget:
+		InitialStance: HoldFire
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 32
 	AmmoPool:
 		Ammo: 4
-		ReloadCount: 4
+		AmmoCondition: ammo
 		PipCount: 4
-		RearmSound: REARM1.WAV
+	ReloadAmmoPool:
+		Count: 4
+		Delay: 75
+		ResetOnFire: true
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 4
 	Targetable:
 		TargetTypes: Air
 	-WithDeathAnimation:
@@ -171,12 +198,12 @@ atreides_advancedcarryall:
 		Description: actor_atreides_advancedcarryall.description
 		IconPalette: d2kunit
 	Health:
-		HP: 50000
+		HP: 65000
 	Armor:
 		Type: Light
 	Aircraft:
 		CruiseAltitude: 1920
-		Speed: 180
+		Speed: 198
 		TurnSpeed: 20
 		Repulsable: False
 		CanSlide: True

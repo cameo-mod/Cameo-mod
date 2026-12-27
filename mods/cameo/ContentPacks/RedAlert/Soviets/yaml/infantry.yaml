@@ -129,7 +129,7 @@ ra1_soviets_rifleinfantry:
 		Prerequisites: ~ra1_soviets_barracks, ~!ra1_soviets_doctrine_conscription
 		Description: Basic infantry unit.\n  Strong vs Infantry\n  Weak vs Vehicles
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_rifleinfantry_carbine
+		Weapon: ra1_soviets_rifleinfantry_carbine_field
 		LocalOffset: 128,0,256
 		RequiresCondition: !ra1_soviets_upgrade_incendiarybullets
 	Armament@GARRISONED:
@@ -138,7 +138,7 @@ ra1_soviets_rifleinfantry:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !ra1_soviets_upgrade_incendiarybullets
 	Armament@Upgrade:
-		Weapon: ra1_soviets_rifleinfantry_carbine_incendiary
+		Weapon: SovietFieldIncendiary
 		LocalOffset: 128,0,256
 		RequiresCondition: ra1_soviets_upgrade_incendiarybullets
 	Armament@UpgradeGARRISONED:
@@ -253,7 +253,7 @@ ra1_soviets_grenadier:
 	ChangesHealth@SelfHealing:
 		Step: 14
 	Armament:
-		Weapon: ra1_soviets_grenadier_grenade
+		Weapon: ra1_soviets_grenadier_grenade_field
 		LocalOffset: 0,0,427
 		FireDelay: 15
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
@@ -262,7 +262,7 @@ ra1_soviets_grenadier:
 		Weapon: ra1_soviets_grenadier_grenade
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_grenadier_grenadethermobaric
+		Weapon: ra1_soviets_grenadier_grenadethermobaric_field
 		LocalOffset: 0,0,427
 		FireDelay: 15
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
@@ -387,7 +387,7 @@ ra1_soviets_rocketsoldier:
 		Speed: 46
 
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_rocketsoldier_rocketsra
+		Weapon: RA1SovietFieldRocket
 	Armament@GARRISONED:
 		Weapon: ra1_soviets_rocketsoldier_rocketsra
 ra1_soviets_dragunovantimaterialsniper:
@@ -403,7 +403,7 @@ ra1_soviets_dragunovantimaterialsniper:
 	Tooltip:
 		Name: Dragunov Anti Material Sniper
 	Valued:
-		Cost: 420
+		Cost: 500
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
@@ -467,7 +467,7 @@ ra1_soviets_firerocketsoldier:
 	Mobile:
 		Speed: 48
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_firerocketsoldier_firerockets
+		Weapon: SovietInfernoField
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
@@ -476,7 +476,7 @@ ra1_soviets_firerocketsoldier:
 		Weapon: ra1_soviets_firerocketsoldier_firerockets
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_firerocketsoldier_firerocketsthermobaric
+		Weapon: SovietInfernoFieldScorched
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
@@ -726,7 +726,7 @@ ra1_soviets_commissar:
 		Queue: Infantry, RAInfantry
 		Description: actor_gdiofficer.description
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_commissar_pistol
+		Weapon: SovietCommissarFieldPistol
 		LocalOffset: 128,0,256
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -750,6 +750,12 @@ ra1_soviets_commissar:
 		Range: 5000
 		ValidRelationships: Ally
 		Condition: upsubliminal2
+		RequiresCondition: ra1_soviets_upgrade_vengeance
+	ProximityExternalCondition@VengeanceMorale:
+		Range: 5000
+		ValidRelationships: Ally
+		AffectsParent: false
+		Condition: upsubliminal
 		RequiresCondition: ra1_soviets_upgrade_vengeance
 	WithRangeCircle@propaganda:
 		Range: 5000

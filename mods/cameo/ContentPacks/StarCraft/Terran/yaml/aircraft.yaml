@@ -250,9 +250,9 @@ terran_wyvern:
 	Tooltip:
 		Name: Wyvern
 	Valued:
-		Cost: 3600
+		Cost: 3200
 	Power:
-		Amount: -180
+		Amount: -160
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
@@ -275,6 +275,12 @@ terran_wyvern:
 	Armament@SECONDARY2:
 		Weapon: WyvernRockets
 		LocalOffset: 400,-400,0
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	AttackAircraft:
 		FacingTolerance: 40
 		AttackType: Hover
@@ -390,7 +396,7 @@ terran_dropship:
 	Tooltip:
 		Name: Dropship
 	Valued:
-		Cost: 3600
+		Cost: 6032
 	Power:
 		Amount: -180
 	UpdatesPlayerStatistics:
@@ -550,7 +556,7 @@ terran_medivac:
 	Tooltip:
 		Name: Medivac
 	Valued:
-		Cost: 5000
+		Cost: 7412
 	Power:
 		Amount: -250
 	UpdatesPlayerStatistics:

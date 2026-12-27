@@ -453,6 +453,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, string> actorCi;
 		readonly Dictionary<string, string> weaponCi;
 		readonly Dictionary<string, string> sequenceCi;
+		readonly HashSet<string> weaponsWithNestedInherits = new(StringComparer.Ordinal);
 		int cycleEvents;
 
 		/// <summary>Build from already-parsed documents (each = one file's top-level nodes).</summary>
@@ -467,6 +468,9 @@ namespace OpenRA.Mods.CA.Traits
 			actorCi = CaseInsensitiveKeys(Actors);
 			weaponCi = CaseInsensitiveKeys(Weapons);
 			sequenceCi = CaseInsensitiveKeys(Sequences);
+			foreach (var weapon in Weapons.Values)
+				if (HasNestedInherits(weapon.Children, false))
+					weaponsWithNestedInherits.Add(weapon.Key);
 		}
 
 		public MiniYamlMirrorNodeMap Actors { get; }
@@ -583,22 +587,28 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var before = cycleEvents;
-			var acc = new List<MiniYamlMirrorNode>();
-			var index = new Dictionary<string, MiniYamlMirrorNode>(StringComparer.Ordinal);
 			stack.Add(name);
+			List<MiniYamlMirrorNode> acc;
 			try
 			{
-				foreach (var child in node.Children)
+				if (cachePrefix == "w:" && weaponsWithNestedInherits.Contains(node.Key))
+					acc = ResolveChildren(node.Children, lookup, stack, cachePrefix);
+				else
 				{
-					if (child.Key == "Inherits" || child.Key.StartsWith("Inherits@", StringComparison.Ordinal))
+					acc = new List<MiniYamlMirrorNode>();
+					var index = new Dictionary<string, MiniYamlMirrorNode>(StringComparer.Ordinal);
+					foreach (var child in node.Children)
 					{
-						var parent = ResolveGeneric(child.Value, lookup, stack, cachePrefix);
-						if (parent != null)
-							MiniYamlMirror.MergeInto(acc, index, parent.Children);
-						continue;
-					}
+						if (IsInherits(child.Key))
+						{
+							var parent = ResolveGeneric(child.Value, lookup, stack, cachePrefix);
+							if (parent != null)
+								MiniYamlMirror.MergeInto(acc, index, parent.Children);
+							continue;
+						}
 
-					MiniYamlMirror.MergeInto(acc, index, new[] { child });
+						MiniYamlMirror.MergeInto(acc, index, new[] { child });
+					}
 				}
 			}
 			finally
@@ -610,6 +620,134 @@ namespace OpenRA.Mods.CA.Traits
 			if (cycleEvents == before)
 				resolveCache[cacheKey] = resolved;
 			return resolved;
+		}
+
+		static bool IsInherits(string key) => key == "Inherits" || key.StartsWith("Inherits@", StringComparison.Ordinal);
+
+		static bool HasNestedInherits(IReadOnlyList<MiniYamlMirrorNode> nodes, bool nested)
+		{
+			foreach (var child in nodes)
+			{
+				if (nested && IsInherits(child.Key))
+					return true;
+
+				if (HasNestedInherits(child.Children, true))
+					return true;
+			}
+
+			return false;
+		}
+
+		static bool NeedsResolve(IReadOnlyList<MiniYamlMirrorNode> nodes)
+		{
+			foreach (var child in nodes)
+				if (IsInherits(child.Key) || child.Key.StartsWith("-", StringComparison.Ordinal) || NeedsResolve(child.Children))
+					return true;
+
+			return false;
+		}
+
+		List<MiniYamlMirrorNode> ResolveChildren(IReadOnlyList<MiniYamlMirrorNode> nodes,
+			Func<string, MiniYamlMirrorNode> lookup, List<string> stack, string cachePrefix)
+		{
+			var output = new List<MiniYamlMirrorNode>();
+			var index = new Dictionary<string, MiniYamlMirrorNode>(StringComparer.Ordinal);
+			var active = new HashSet<MiniYamlMirrorNode>();
+
+			foreach (var child in nodes)
+			{
+				if (IsInherits(child.Key))
+				{
+					var parent = ResolveGeneric(child.Value, lookup, stack, cachePrefix);
+					if (parent != null)
+						foreach (var inherited in parent.Children)
+							MergeResolved(output, index, active, inherited, lookup, stack, cachePrefix);
+				}
+				else if (child.Key.StartsWith("-", StringComparison.Ordinal))
+				{
+					var key = child.Key.Substring(1);
+					if (index.TryGetValue(key, out var removed))
+					{
+						index.Remove(key);
+						active.Remove(removed);
+					}
+				}
+				else
+					MergeResolved(output, index, active, child, lookup, stack, cachePrefix);
+			}
+
+			return output.Where(active.Contains).ToList();
+		}
+
+		void MergeResolved(List<MiniYamlMirrorNode> output, Dictionary<string, MiniYamlMirrorNode> index,
+			HashSet<MiniYamlMirrorNode> active, MiniYamlMirrorNode node, Func<string, MiniYamlMirrorNode> lookup,
+			List<string> stack, string cachePrefix)
+		{
+			index.TryGetValue(node.Key, out var existing);
+			var children = MergePartial(existing == null ? Array.Empty<MiniYamlMirrorNode>() : existing.Children, node.Children);
+			if (NeedsResolve(children))
+				children = ResolveChildren(children, lookup, stack, cachePrefix);
+
+			if (existing != null)
+			{
+				existing.Value = string.IsNullOrEmpty(node.Value) ? existing.Value : node.Value;
+				existing.Children = children;
+				existing.File = node.File;
+				existing.Line = node.Line;
+			}
+			else
+			{
+				var resolved = new MiniYamlMirrorNode(node.Key, node.Value, children, node.File, node.Line);
+				output.Add(resolved);
+				index[node.Key] = resolved;
+				active.Add(resolved);
+			}
+		}
+
+		static List<MiniYamlMirrorNode> MergePartial(IReadOnlyList<MiniYamlMirrorNode> existing,
+			IReadOnlyList<MiniYamlMirrorNode> overrides)
+		{
+			var result = new List<MiniYamlMirrorNode>(existing.Count + overrides.Count);
+			var plainKeys = new HashSet<string>(StringComparer.Ordinal);
+			var lastNode = new Dictionary<string, int>(StringComparer.Ordinal);
+			var lastRemoval = new Dictionary<string, int>(StringComparer.Ordinal);
+
+			void MergeNode(MiniYamlMirrorNode node)
+			{
+				if (node.Key.StartsWith("-", StringComparison.Ordinal))
+				{
+					lastRemoval[node.Key.Substring(1)] = result.Count;
+					result.Add(node.DeepCopy());
+					return;
+				}
+
+				if (plainKeys.Add(node.Key))
+				{
+					lastNode[node.Key] = result.Count;
+					result.Add(node.DeepCopy());
+					return;
+				}
+
+				var previousIndex = lastNode[node.Key];
+				if (lastRemoval.TryGetValue(node.Key, out var removalIndex) && removalIndex > previousIndex)
+				{
+					lastNode[node.Key] = result.Count;
+					result.Add(node.DeepCopy());
+					return;
+				}
+
+				var previous = result[previousIndex];
+				result[previousIndex] = new MiniYamlMirrorNode(node.Key,
+					string.IsNullOrEmpty(node.Value) ? previous.Value : node.Value,
+					MergePartial(previous.Children, node.Children), node.File, node.Line);
+			}
+
+			foreach (var node in existing)
+				MergeNode(node);
+			foreach (var node in overrides)
+				MergeNode(node);
+
+			return result;
 		}
 
 		/// <summary>Depth of the actor's Inherits chain (0 when absent or cyclic).</summary>

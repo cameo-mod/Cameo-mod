@@ -12,7 +12,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/aircraft.yaml#Valued.Cost",
-     "v": "800"
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -23,7 +23,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/aircraft.yaml#Health.HP",
-     "v": "50000"
+     "v": "65000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -134,17 +134,17 @@
         "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "6666",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^d2k_shared_ornigun"
+       "OrniGun"
       ],
       "warheads": [],
-      "weapon": "OrniGun",
+      "weapon": "CorrinoGunshipCannon",
       "weapon_class_source": "none"
      }
     ],
@@ -497,10 +497,18 @@
    },
    "corrino_ixresearchcenter": {
     "armor": {
-     "src": "inherited",
-     "v": "Wood"
+     "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/buildings.yaml#Armor.Type",
+     "v": "Concrete"
+    },
+    "build_duration": {
+     "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/buildings.yaml#Buildable.BuildDuration",
+     "v": "1500"
     },
     "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/buildings.yaml#Valued.Cost",
+     "v": "5000"
+    },
     "design": {
      "class_anchor": null,
      "special": null,
@@ -509,8 +517,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
-     "v": "40000"
+     "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/buildings.yaml#Health.HP",
+     "v": "500000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -601,7 +609,15 @@
      "src": "inherited",
      "v": "Wood"
     },
-    "buildable": false,
+    "build_duration": {
+     "src": "inherited",
+     "v": "750"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2500"
+    },
     "design": {
      "class_anchor": null,
      "special": null,
@@ -611,7 +627,7 @@
     },
     "hp": {
      "src": "inherited",
-     "v": "40000"
+     "v": "250000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -622,6 +638,10 @@
      "~corrino_constructionyard",
      "corrino_refinery",
      "corrino_barracks"
+    ],
+    "queue": [
+     "Building",
+     "RABuilding"
     ],
     "shield_flat": {
      "src": "inherited",
@@ -636,8 +656,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/buildings.yaml#RevealsShroud.Range",
-     "v": "8c0"
+     "src": "inherited",
+     "v": "10000"
     }
    },
    "corrino_palace": {
@@ -1055,7 +1075,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -1066,7 +1086,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "v": "10000"
     },
     "name": "actor_corrino_engineer.name",
     "prerequisites": [
@@ -1112,6 +1132,27 @@
         "spread": "67",
         "tag": "Bullet_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
@@ -1120,13 +1161,9 @@
       "range": "5475",
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light_Flat",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "light_inf_lmg",
+      "weapon": "DuneFieldInfantryLMG",
       "weapon_class_source": "none"
      },
      {
@@ -1456,7 +1493,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "32000",
         "falloff": "100, 0",
         "spread": "1",
         "tag": "Melee_Heavy",
@@ -1466,35 +1503,9 @@
       "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "1c512",
+      "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Melee_Heavy"
-      ],
-      "warheads": [
-       "^Warhead_Melee_Heavy"
-      ],
-      "weapon": "corrino_sardaukar_berserker_axe",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Melee_Heavy",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
-      "pricing": false,
-      "range": "5120",
-      "reloaddelay": "25",
-      "slot": "Armament@GARRISONED",
       "versus_templates": [
        "^Warhead_Melee_Heavy"
       ],
@@ -1576,6 +1587,34 @@
         "spread": "200",
         "tag": "MissileHE_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "200",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "200",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 45, 15, 0",
+        "spread": "200",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4800",
+        "falloff": "100, 45, 15, 0",
+        "spread": "200",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
@@ -1585,14 +1624,12 @@
       "reloaddelay": "25",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileHE_Heavy",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileAP_Heavy_D2K_Rocket_Trooper"
+       "corrino_sardaukar_javelin_spear"
       ],
       "warheads": [
        "^Warhead_MissileHE_Heavy"
       ],
-      "weapon": "corrino_sardaukar_javelin_spear",
+      "weapon": "CorrinoFieldJavelin",
       "weapon_class_source": "template"
      },
      {
@@ -1831,7 +1868,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "24000",
         "falloff": "100, 0",
         "spread": "1",
         "tag": "Melee_Heavy",
@@ -1841,35 +1878,9 @@
       "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "1c512",
+      "reloaddelay": "15",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Melee_Heavy"
-      ],
-      "warheads": [
-       "^Warhead_Melee_Heavy"
-      ],
-      "weapon": "corrino_sardaukar_sword",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Melee_Heavy",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
-      "pricing": false,
-      "range": "5120",
-      "reloaddelay": "25",
-      "slot": "Armament@GARRISONED",
       "versus_templates": [
        "^Warhead_Melee_Heavy"
       ],
@@ -2050,7 +2061,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "v": "300"
     },
     "design": {
      "class_anchor": null,
@@ -2061,7 +2072,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "20000"
     },
     "name": "actor_corrino_trooper.name",
     "prerequisites": [
@@ -2121,7 +2132,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2135,7 +2146,7 @@
     },
     "name": "Barracks Upgrade",
     "prerequisites": [
-     "~corrino_barracks"
+     "~disabled"
     ],
     "queue": [
      "Upgrades"
@@ -2146,7 +2157,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Corrino/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2160,8 +2171,7 @@
     },
     "name": "Construction Yard Upgrade",
     "prerequisites": [
-     "~corrino_constructionyard",
-     "~outpost"
+     "~disabled"
     ],
     "queue": [
      "Upgrades"
@@ -2186,7 +2196,8 @@
     },
     "name": "Heavy Factory Upgrade",
     "prerequisites": [
-     "~corrino_heavyfactory"
+     "~corrino_heavyfactory",
+     "!corrino_upgrade_heavy"
     ],
     "queue": [
      "Upgrades"
@@ -2211,7 +2222,8 @@
     },
     "name": "Light Factory Upgrade",
     "prerequisites": [
-     "~corrino_lightfactory"
+     "~corrino_lightfactory",
+     "!corrino_upgrade_light"
     ],
     "queue": [
      "Upgrades"
@@ -2236,7 +2248,8 @@
     },
     "name": "Radar Upgrade",
     "prerequisites": [
-     "~outpost"
+     "~corrino_outpost",
+     "!corrino_upgrade_radar"
     ],
     "queue": [
      "Upgrades"
@@ -2420,6 +2433,34 @@
         "spread": "120",
         "tag": "CannonAP",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "5600",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
@@ -2429,14 +2470,12 @@
       "reloaddelay": "30",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonAP",
-       "^Projectile_Shell_Light",
-       "^Effect_CannonAP_Light"
+       "corrino_buggy_gun"
       ],
       "warheads": [
        "^Warhead_CannonAP"
       ],
-      "weapon": "corrino_buggy_gun",
+      "weapon": "CorrinoPatrolGun",
       "weapon_class_source": "template"
      }
     ],
@@ -2525,7 +2564,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5120",
-      "reloaddelay": "55",
+      "reloaddelay": "36",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_CannonHE_Medium",
@@ -2828,17 +2867,44 @@
         "spread": null,
         "tag": "CollapsedD2K_155mmDemolition_LightPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "10000",
       "reloaddelay": "74",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^D2K155mmLegacy"
+       "D2K_155mm"
       ],
       "warheads": [
        "^Warhead_Demolition_Light",
@@ -2846,7 +2912,7 @@
        "^Warhead_Concussion_Medium",
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "D2K_155mm",
+      "weapon": "CorrinoSiegeHowitzer",
       "weapon_class_source": "illegal_mix"
      }
     ],

@@ -32,14 +32,12 @@
       "reloaddelay": "18",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set11"
+       "CabalWaspLaserStriker"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalWaspLaserStriker",
+      "weapon": "CabalAssassinPatrolLaser",
       "weapon_class_source": "template"
      }
     ],
@@ -694,7 +692,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3000"
+     "v": "2400"
     },
     "design": {
      "category": "Aircraft",
@@ -972,14 +970,12 @@
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set11"
+       "CabalWaspLaser"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalWaspLaser",
+      "weapon": "CabalOrbPatrolLaser",
       "weapon_class_source": "template"
      }
     ],
@@ -2707,7 +2703,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2719,11 +2715,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3042,7 +3038,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3054,11 +3050,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3335,7 +3331,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "10000"
+     "v": "8000"
     },
     "design": {
      "category": "Infantry",
@@ -3377,7 +3373,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3389,11 +3385,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3418,6 +3414,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20000",
+        "falloff": "100, 55, 0",
+        "spread": "620",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -3427,12 +3451,10 @@
       "reloaddelay": "60",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium_Flat",
-       "^Projectile_Bullet_Medium",
-       "^ts_cabal_set2"
+       "CabalCyborgFieldGun"
       ],
       "warheads": [],
-      "weapon": "CabalCyborgChaingun",
+      "weapon": "CabalCyborgSweepingGun",
       "weapon_class_source": "none"
      },
      {
@@ -3510,7 +3532,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3522,11 +3544,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3553,6 +3575,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3200",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3200",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3200",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "20500",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -3562,12 +3612,10 @@
       "reloaddelay": "45",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium_Flat",
-       "^Projectile_Bullet_Medium",
-       "^ts_cabal_set2"
+       "TSDevoutChainguns"
       ],
       "warheads": [],
-      "weapon": "TSDevoutChainguns",
+      "weapon": "DevoutAssaultChainguns",
       "weapon_class_source": "none"
      },
      {
@@ -3606,7 +3654,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "1400"
+     "v": "900"
     },
     "design": {
      "category": "Infantry",
@@ -3647,7 +3695,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3659,11 +3707,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -3810,6 +3858,13 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7500",
+        "falloff": "100, 65, 0",
+        "spread": "700",
+        "tag": "InfantryBurst",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -3819,14 +3874,12 @@
       "reloaddelay": "5",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^ts_cabal_set2"
+       "CabalEliminatorGatling"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "CabalEliminatorGatling",
+      "weapon": "CabalEliminatorField",
       "weapon_class_source": "template"
      },
      {
@@ -3916,7 +3969,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3928,11 +3981,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4118,8 +4171,8 @@
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6656",
+      "reloaddelay": "65",
       "requires": "!cydamaged",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
@@ -4190,8 +4243,8 @@
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": false,
-      "range": "5120",
-      "reloaddelay": "25",
+      "range": "6656",
+      "reloaddelay": "65",
       "slot": "Armament@GARRISONED",
       "versus_templates": [
        "^Warhead_Laser_Heavy",
@@ -4231,7 +4284,7 @@
      "src": "inherited",
      "v": "100"
     },
-    "name": "Enlighted",
+    "name": "Enlightened",
     "prerequisites": [
      "~cabal_cyborgfactory",
      "~cabal_promotion_devout"
@@ -4254,7 +4307,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4266,11 +4319,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4304,9 +4357,11 @@
       "reloaddelay": "6",
       "requires": "end_disable == 0",
       "slot": "Armament@Anim",
-      "versus_templates": [],
+      "versus_templates": [
+       "TSCABALCharge_EMP"
+      ],
       "warheads": [],
-      "weapon": "TSCABALCharge_EMP",
+      "weapon": "CabalHackerCharge",
       "weapon_class_source": "none"
      },
      {
@@ -4327,14 +4382,64 @@
       "requires": "end_disable >= 1",
       "slot": "Armament@End",
       "versus_templates": [
-       "^Warhead_Tesla_Super",
-       "^Projectile_Lightning_Super",
-       "^ts_cabal_tscabaldisable_emp"
+       "TSCABALDisable_EMP"
       ],
       "warheads": [
        "^Warhead_Tesla_Super"
       ],
-      "weapon": "TSCABALDisable_EMP",
+      "weapon": "CabalHackerDisable",
+      "weapon_class_source": "illegal_mix"
+     },
+     {
+      "armament_name": "secondary",
+      "damage_warheads": [
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": null,
+        "tag": "Damage",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "8000",
+      "reloaddelay": "6",
+      "requires": "end_disable == 0",
+      "slot": "Armament@EMPOnlyStart",
+      "versus_templates": [
+       "TSCABALCharge_EMP"
+      ],
+      "warheads": [],
+      "weapon": "CabalEMPOnlyCharge",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "secondary",
+      "damage_warheads": [
+       {
+        "damage": "3000",
+        "falloff": "100, 55, 0",
+        "spread": "116",
+        "tag": "Tesla_Super",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "8000",
+      "reloaddelay": "8",
+      "requires": "end_disable >= 1",
+      "slot": "Armament@EMPOnlyEnd",
+      "versus_templates": [
+       "TSCABALDisable_EMP"
+      ],
+      "warheads": [
+       "^Warhead_Tesla_Super"
+      ],
+      "weapon": "CabalEMPOnlyDisable",
       "weapon_class_source": "illegal_mix"
      },
      {
@@ -4407,7 +4512,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4419,11 +4524,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4579,7 +4684,7 @@
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
-     "v": "armored"
+     "v": "cabal_plating_installed"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4591,11 +4696,11 @@
     },
     "shield_init_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "shield_pct": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
-     "v": "100"
+     "v": "25"
     },
     "sight": {
      "src": "inherited",
@@ -4718,7 +4823,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Valued.Cost",
-     "v": "1500"
+     "v": "1250"
     },
     "design": {
      "class_anchor": null,
@@ -4796,7 +4901,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "700"
     },
     "design": {
      "class_anchor": null,
@@ -4843,7 +4948,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Mobile.TurnSpeed",
@@ -5003,9 +5108,11 @@
       "reloaddelay": "6",
       "requires": "end_disable == 0",
       "slot": "Armament@Anim",
-      "versus_templates": [],
+      "versus_templates": [
+       "TSCABALCharge_EMP"
+      ],
       "warheads": [],
-      "weapon": "TSCABALCharge_EMP",
+      "weapon": "CabalHackerCharge",
       "weapon_class_source": "none"
      },
      {
@@ -5026,14 +5133,64 @@
       "requires": "end_disable >= 1",
       "slot": "Armament@End",
       "versus_templates": [
-       "^Warhead_Tesla_Super",
-       "^Projectile_Lightning_Super",
-       "^ts_cabal_tscabaldisable_emp"
+       "TSCABALDisable_EMP"
       ],
       "warheads": [
        "^Warhead_Tesla_Super"
       ],
-      "weapon": "TSCABALDisable_EMP",
+      "weapon": "CabalHackerDisable",
+      "weapon_class_source": "illegal_mix"
+     },
+     {
+      "armament_name": "secondary",
+      "damage_warheads": [
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": null,
+        "tag": "Damage",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "8000",
+      "reloaddelay": "6",
+      "requires": "end_disable == 0",
+      "slot": "Armament@EMPOnlyStart",
+      "versus_templates": [
+       "TSCABALCharge_EMP"
+      ],
+      "warheads": [],
+      "weapon": "CabalEMPOnlyCharge",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "secondary",
+      "damage_warheads": [
+       {
+        "damage": "3000",
+        "falloff": "100, 55, 0",
+        "spread": "116",
+        "tag": "Tesla_Super",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "8000",
+      "reloaddelay": "8",
+      "requires": "end_disable >= 1",
+      "slot": "Armament@EMPOnlyEnd",
+      "versus_templates": [
+       "TSCABALDisable_EMP"
+      ],
+      "warheads": [
+       "^Warhead_Tesla_Super"
+      ],
+      "weapon": "CabalEMPOnlyDisable",
       "weapon_class_source": "illegal_mix"
      }
     ],
@@ -5043,8 +5200,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "0"
+     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "class_anchor": null,
@@ -5383,7 +5540,7 @@
      "tech_tier": null,
      "unit_class": null
     },
-    "name": "Unlock Widow",
+    "name": "actor_cabal_promotion_widow.name",
     "prerequisites": [
      "~cabal_constructionyard",
      "!cabal_promotion_widow",
@@ -5560,7 +5717,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/upgrades.yaml#Valued.Cost",
-     "v": "12500"
+     "v": "10000"
     },
     "design": {
      "class_anchor": null,
@@ -5833,7 +5990,7 @@
       "minrange": "2315",
       "pricing": true,
       "range": "11580",
-      "reloaddelay": "64",
+      "reloaddelay": "90",
       "requires": "!cabal_upgrade_neutronnuclearcatalyst",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
@@ -5917,7 +6074,7 @@
       "minrange": "2315",
       "pricing": true,
       "range": "11580",
-      "reloaddelay": "64",
+      "reloaddelay": "90",
       "requires": "cabal_upgrade_neutronnuclearcatalyst",
       "slot": "Armament@Upgraded",
       "versus_templates": [
@@ -6443,7 +6600,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Mobile.TurnSpeed",
@@ -7016,10 +7173,26 @@
       "reloaddelay": "250",
       "slot": "Armament@TRAP",
       "versus_templates": [
-       "^ts_cabal_set6"
+       "CabalReaperTrapGround"
       ],
       "warheads": [],
-      "weapon": "CabalHeavyReaperTrap",
+      "weapon": "CabalHeavyReaperTrapGround",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "9130",
+      "reloaddelay": "250",
+      "slot": "Armament@TRAPAIR",
+      "versus_templates": [
+       "CabalReaperTrapAir"
+      ],
+      "warheads": [],
+      "weapon": "CabalHeavyReaperTrapAir",
       "weapon_class_source": "none"
      }
     ],
@@ -7030,7 +7203,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1650"
+     "v": "1450"
     },
     "design": {
      "category": "Vehicles",
@@ -7115,6 +7288,41 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "MonsterOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 72, 35, 0",
+        "spread": "352",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -7124,14 +7332,12 @@
       "reloaddelay": "90",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set0"
+       "CabalSpiderLaser"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalSpiderLaser",
+      "weapon": "CabalSpiderLaserPatrol",
       "weapon_class_source": "template"
      }
     ],
@@ -7142,7 +7348,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "950"
     },
     "design": {
      "category": "Vehicles",
@@ -7400,6 +7606,27 @@
         "type": "AreaDamage"
        },
        {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "EnemyTrial",
+        "type": "AreaDamage"
+       },
+       {
         "damage": "1000",
         "falloff": "100, 75, 50, 25",
         "spread": "200",
@@ -7408,22 +7635,15 @@
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
-      "design_weapon_class": 1.25,
+      "design_weapon_class": null,
       "pricing": true,
       "range": "7082",
       "reloaddelay": "40",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Laser_Heavy_Flat",
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Bullet_Light",
-       "^ts_cabal_set8"
-      ],
-      "warheads": [
-       "^Warhead_Laser_Heavy"
-      ],
-      "weapon": "CabalMantisGun",
-      "weapon_class_source": "template"
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "CabalMantisPulse",
+      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -7725,7 +7945,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "4775"
+     "v": "5625"
     },
     "design": {
      "category": "Vehicles",
@@ -7802,6 +8022,41 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "MonsterOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "44000",
+        "falloff": "100, 72, 35, 0",
+        "spread": "352",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/weapons.yaml",
@@ -7811,14 +8066,12 @@
       "reloaddelay": "80",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Laser_Heavy",
-       "^Projectile_Laser_Heavy",
-       "^ts_cabal_set0"
+       "CabalSpiderCnc4Laser"
       ],
       "warheads": [
        "^Warhead_Laser_Heavy"
       ],
-      "weapon": "CabalSpiderCnc4Laser",
+      "weapon": "CabalSpiderCnc4LaserPatrol",
       "weapon_class_source": "template"
      }
     ],
@@ -7829,7 +8082,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "v": "1150"
     },
     "design": {
      "category": "Vehicles",

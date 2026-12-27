@@ -2437,6 +2437,13 @@
         "spread": "50",
         "tag": "SmallArmsPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "96",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -2496,6 +2503,13 @@
         "spread": "50",
         "tag": "SmallArmsPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "96",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -2994,14 +3008,12 @@
       "requires": "!japan_upgrade_advancedplasmaweapons",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Melee_Medium",
-       "^Projectile_InstantHit",
-       "^Effect_Melee_Medium"
+       "SamuraiBlade"
       ],
       "warheads": [
        "^Warhead_Melee_Medium"
       ],
-      "weapon": "SamuraiBlade",
+      "weapon": "SamuraiBladeContact",
       "weapon_class_source": "template"
      },
      {
@@ -4242,6 +4254,13 @@
         "spread": "250",
         "tag": "HeavyAAWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1100",
+        "falloff": "100, 0",
+        "spread": "60",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -4389,7 +4408,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "700"
+     "v": "800"
     },
     "design": {
      "category": "Vehicles",
@@ -4674,8 +4693,8 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
-      "range": "5692",
-      "reloaddelay": "56",
+      "range": "6050",
+      "reloaddelay": "44",
       "requires": "!japan_upgrade_advancedplasmaweapons",
       "slot": "Armament",
       "versus_templates": [
@@ -4716,8 +4735,8 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
       "design_weapon_class": 1.25,
       "pricing": true,
-      "range": "5692",
-      "reloaddelay": "56",
+      "range": "6050",
+      "reloaddelay": "44",
       "requires": "japan_upgrade_advancedplasmaweapons",
       "slot": "Armament@Upgrade",
       "versus_templates": [
@@ -4739,7 +4758,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "1100"
     },
     "design": {
      "category": "Vehicles",
@@ -6519,7 +6538,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "v": "1600"
     },
     "design": {
      "category": "Vehicles",
@@ -6609,6 +6628,34 @@
         "spread": "300",
         "tag": "CannonHE_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -6619,14 +6666,12 @@
       "requires": "!japan_upgrade_advancedplasmaweapons",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium"
+       "Type89Cannon"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "Type89Cannon",
+      "weapon": "Type89FieldCannon",
       "weapon_class_source": "template"
      },
      {
@@ -6665,6 +6710,34 @@
         "spread": "225",
         "tag": "HeavyCannonPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 89, 75, 55, 0",
+        "spread": "287",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -6675,11 +6748,10 @@
       "requires": "japan_upgrade_advancedplasmaweapons",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Plasma_Medium_Flat",
-       "^TeslaWeapon"
+       "Type89PlasmaCannon"
       ],
       "warheads": [],
-      "weapon": "Type89PlasmaCannon",
+      "weapon": "Type89FieldPlasma",
       "weapon_class_source": "none"
      }
     ],
@@ -7606,6 +7678,13 @@
         "spread": "76",
         "tag": "Waveforce_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3550",
+        "falloff": "100, 0",
+        "spread": "76",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -7852,7 +7931,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1300"
     },
     "design": {
      "class_anchor": "light_tank",
@@ -7863,7 +7942,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "60000"
+     "v": "85000"
     },
     "integrity_pct": {
      "src": "inherited",

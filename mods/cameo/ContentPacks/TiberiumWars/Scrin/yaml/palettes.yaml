@@ -60,6 +60,15 @@
 		BaseName: scrin_hexapod_player
 		RemapIndex: 249, 250, 251, 252, 253, 254, 255
 
+	PaletteFromEmbeddedSpritePalette@scrin_buzzers:
+		Name: scrin_buzzers
+		Filename: scrin_sprites|scrin_buzzers.png
+		AllowModifiers: true
+	PlayerColorPalette@scrin_buzzers:
+		BasePalette: scrin_buzzers
+		BaseName: scrin_buzzers_player
+		RemapIndex: 249, 250, 251, 252, 253, 254, 255
+
 	PaletteFromEmbeddedSpritePalette@scrin_disintegrator:
 		Name: scrin_disintegrator
 		Filename: scrin_sprites|scrin_disintegrator_idle.png

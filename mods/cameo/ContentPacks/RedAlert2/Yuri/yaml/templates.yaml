@@ -127,16 +127,26 @@
 		Interval: 1
 		ValidRelationships: Ally
 		RequiresCondition: psionicshielded
+	GrantTimedCondition@psiChargeWindow:
+		Condition: psiChargeWindow
+		Duration: 3
+		RevokeAfterDurationOnly: true
+		RequiresCondition: psionicshields && !psionicshieldscooldown && EnemyInMaxProximity && !shieldedcooldown
+	GrantConditionAfterDelay@psiChargeWindow:
+		Condition: psiChargeWindowSpent
+		Delay: 1
+		ShowSelectionBar: false
+		RequiresCondition: psiChargeWindow
 	GrantTimedCondition@shieldedcooldown:
 		Condition: shieldedcooldown
 		Duration: 40
 		RevokeAfterDurationOnly: true
-		RequiresCondition: psionicshields && !psionicshieldscooldown && EnemyInMaxProximity
+		RequiresCondition: psiChargeWindowSpent
 	GrantTimedCondition@psionicshielded:
 		Condition: psionicshielded
 		Duration: 40
 		RevokeAfterDurationOnly: true
-		RequiresCondition: psionicshields && !psionicshieldscooldown && !shieldedcooldown && EnemyInMaxProximity
+		RequiresCondition: psiChargeWindow
 	GrantTimedCondition@psionicshieldscooldown:
 		RequiresCondition: psionicshields
 		PauseOnCondition: !psionicshields

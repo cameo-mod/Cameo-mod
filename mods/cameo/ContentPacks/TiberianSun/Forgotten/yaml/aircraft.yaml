@@ -30,7 +30,7 @@ forgotten_carryall:
 		BeforeUnloadDelay: 10
 	-WithShadow:
 	Health:
-		HP: 17500
+		HP: 37500
 	Armor:
 		Type: Light
 	RenderSprites:
@@ -338,7 +338,7 @@ forgotten_cropplane:
 		PauseOnCondition: !ammo
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: TSCropBombChem
+		Weapon: TSCropBombChemSiege
 		LocalOffset: 0,0,0
 		PauseOnCondition: !ammo
 		RequiresCondition: forgotten_upgrade_chemicalweapons
@@ -380,7 +380,7 @@ forgotten_locustbomber:
 	Inherits@JunkArmor: ^JunkArmor
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 3000
+		Cost: 2500
 	Tooltip:
 		Name: actor_forgotten_locustbomber.name
 	UpdatesPlayerStatistics:
@@ -411,7 +411,7 @@ forgotten_locustbomber:
 		PauseOnCondition: !ammo
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 	Armament@UPGRADE:
-		Weapon: TSLocustBombChem
+		Weapon: TSLocustBombChemSiege
 		LocalOffset: 0,0,0
 		PauseOnCondition: !ammo
 		RequiresCondition: forgotten_upgrade_chemicalweapons

@@ -670,7 +670,7 @@ SteelTwisterMissiles:
 	ValidTargets: Ground, Water, Air
 	Projectile: Missile
 		VerticalRateOfTurn: 16
-		Inaccuracy: 500
+		Inaccuracy: 350
 		-TrailImage:
 		LaunchAngle: 66
 		Image: patriot
@@ -877,7 +877,7 @@ SteelTwisterMissiles_elite:
 	Burst: 10
 	Projectile: Missile
 		VerticalRateOfTurn: 16
-		Inaccuracy: 600
+		Inaccuracy: 400
 		Image: red_dragon
 		TrailImage: red_smokey
 		ContrailColor: e60000

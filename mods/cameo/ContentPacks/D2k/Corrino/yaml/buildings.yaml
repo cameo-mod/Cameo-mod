@@ -11,6 +11,8 @@ corrino_constructionyard:
 
 corrino_windtrap:
 	Inherits: ^WindTrap
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@d2k_wind_trap_upgrade:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard
 		Description: Provides power to the base.
@@ -57,6 +59,11 @@ corrino_barracks:
 		Weapons: Debris2, Debris3
 		Pieces: 1, 2
 		Range: 1c512, 2c768
+	GrantConditionOnPrerequisite@UPGRADEABLE:
+		Prerequisites: upgrade_barracks
+	DamageMultiplier@upgrade_barracks:
+		RequiresCondition: stardecoration
+		Modifier: 75
 
 corrino_refinery:
 	Inherits: ^D2KRefinery
@@ -160,27 +167,40 @@ corrino_repairpad:
 
 corrino_outpost:
 	Inherits: ^D2KBuilding
+	Inherits@radar: ^RadarBuilding
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:
-	Inherits@shape: ^2x2Shape
+	Inherits@shape: ^3x3Shape
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_refinery, corrino_barracks
-		Description: Provides radar and reveals terrain.
+		Description: Provides radar, detects cloaked units and enables upgrades.
 		IconPalette: d2kunit
 	Tooltip:
 		Name: Corrino Outpost
 	Building:
-		Footprint: xx xx ==
-		Dimensions: 2,3
+		Footprint: xxx xxx ===
+		Dimensions: 3,3
 		LocalCenterOffset: 0,-512,0
 	RenderSprites:
 		Image: harkonnen_outpost
-	ProvidesPrerequisite@outpost:
-		Prerequisite: outpost
-	DetectCloaked:
-		Range: 5c0
+	WithIdleOverlay@DISH:
+		RequiresCondition: !build-incomplete && !severe-damaged
+		Sequence: idle-dish
+		PauseOnCondition: disabled
+	GrantConditionOnDamageState@STOPDISH:
+		Condition: severe-damaged
+	GrantConditionOnPrerequisite@OutpostRadar:
+		Condition: outpost-radar-upgrade
+		Prerequisites: corrino_upgrade_radar
 	RevealsShroud:
-		Range: 8c0
+		RequiresCondition: !disabled && !outpost-radar-upgrade
+	RevealsShroud@OutpostRadar:
+		Range: 11000
+		RevealGeneratedShroud: False
+		RequiresCondition: !disabled && outpost-radar-upgrade
+	DetectCloakedMultiplier@OutpostRadar:
+		RequiresCondition: !disabled && outpost-radar-upgrade
+		Modifier: 110
 
 corrino_hightechfactory:
 	BotFragile:
@@ -225,7 +245,17 @@ corrino_ixresearchcenter:
 		Roles: tech
 	-WithDeathAnimation:
 	Inherits@shape: ^2x2Shape
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 500000
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -100
 	Buildable:
+		BuildDuration: 1500
+		BuildDurationModifier: 100
 		Queue: Building, RABuilding
 		Prerequisites: ~corrino_heavyfactory
 		Description: Unlocks advanced technology.
@@ -240,6 +270,10 @@ corrino_ixresearchcenter:
 		Image: harkonnen_research
 	ProvidesPrerequisite@research:
 		Prerequisite: research_centre
+	Production@Research:
+		Produces: Research
+	ProductionBar@Research:
+		ProductionType: Research
 
 corrino_starport:
 	Inherits: ^D2KBuilding

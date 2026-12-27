@@ -77,7 +77,7 @@ ts_gdi_rpgtower:
 		Prerequisites: ~ts_gdi_constructionyard, ts_gdi_techcenter
 		Queue: Defence, RADefence
 		BuildDurationModifier: 40
-		Description: GDI anti-vehicle base defense.\nDoes not require power to operate.\n  Strong vs Armored ground units\n  Weak vs Aircraft
+		Description: GDI anti-vehicle base defense.\nRequires power to operate.\n  Strong vs Armored ground units\n  Weak vs Aircraft
 	RequiresBuildableArea:
 		AreaTypes: building
 	Selectable:
@@ -134,7 +134,7 @@ ts_gdi_samtower:
 		Prerequisites: ~ts_gdi_constructionyard, ts_gdi_radar
 		Queue: Defence, RADefence
 		BuildDurationModifier: 40
-		Description: GDI anti-air base defense.\nDoes not require power to operate.\n  Strong vs Aircraft
+		Description: GDI anti-air base defense.\nRequires power to operate.\n  Strong vs Aircraft
 	RequiresBuildableArea:
 		AreaTypes: building
 	Selectable:

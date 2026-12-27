@@ -1,44 +1,14 @@
 #!/usr/bin/env python3
 """audit_armor_upgrade_harm.py — the ARMOR PLATING layer's invariants.
 
-Incident 2026-08-16. The maintainer asked, while reviewing the plating rework:
-*"now that I think about it would that mean that averaging can also make the unit
-take MORE damage? this is a serious concern"*. It did — 98 of 1152 cells, worst
-1.84x, because a plating was AVERAGED with the class armor and
-`(class + plating) / 2` exceeds `class` whenever the plating row does.
+AreaDamageWarhead.VersusFrom combines the class modifiers first, then multiplies
+by the active plating percentage. A missing plating row leaves class damage
+unchanged. A value above 100 is an intended vulnerability to that damage type.
 
-**That specific arithmetic is now gone.** Platings are LAYER-SELECTED: while one is
-active it REPLACES the class armor (`AreaDamageWarhead.DamageVersus`), so only one
-row is ever read and there is nothing to average. Being weak against one damage
-axis is then the DESIGN — a plating is a trade, not a free upgrade — which is why
-this file no longer checks "is any row above the class armor". It would now flag
-the counter-play itself.
-
-What replaced it are three invariants the layer model actually depends on:
-
-  **I1 — NO GAPS.** Every template must carry a row for every plating. This is the
-  one that bites hardest: both the engine and Cameo's override select armors with
-  `Versus.ContainsKey(type)`, and an EMPTY match list returns 100. So a missing row
-  does not mean "no opinion", it means the plated unit loses its armor entirely
-  against that weapon — a superheavy tank taking 100% from bullets instead of ~20%.
-  A plating is sparse by nature, which is exactly why the columns must be full.
-
-  **I2 — THE COLUMN LAW.** Every plating's mean across all templates is the SAME, so
-  no plating is stronger overall; they differ only in WHAT they resist. This is the
-  transpose of W25 S1's row law, and the two are independent because platings live
-  outside the class-armor set that S1 normalises. The common mean is 70 rather than
-  100 because a plating REPLACES the class armor, and six class armors already average
-  better than 100 — at 100 a hero or an aircraft got 25-35% WORSE for taking one.
-
-  **I3 — CLOSURE.** Every weapon family has at least one plating that counters it
-  (a row below the common mean) and at least one it beats (a row above it). Maintainer:
-  *"every weapon family has an armor counter and every armor type has a weapon
-  counter"*. Without this a family is either unanswerable or pointless.
-
-Why this needs its own guard at all: none of it is visible to anything else we run.
-The yaml is well-formed, every value sits inside the window, the resolver is happy,
-and the game boots — a boot gate cannot see a number that is merely WRONG, and a
-MISSING row is not even a number.
+Check the main AreaDamage class tables, including hand-tuned and unsuffixed
+families. Separate percentage damage, auxiliary SpreadDamage chips and flat
+slices without class tables are outside this audit. The three checks cover
+plating completeness, column means and the counter/exposure cycle.
 """
 from __future__ import annotations
 
@@ -53,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools" / "balance"))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-HEADER = re.compile(r"^\^Warhead_(\w+?)_(\w+):$")
+HEADER = re.compile(r"^\^Warhead_\w+:$")
 
 # The plating taxonomy and its target column mean, read from the generator so this file
 # cannot drift from what actually ships. `Shield` is NOT a plating: it is a layer of its
@@ -63,60 +33,57 @@ import gen_weapon_template as _gen  # noqa: E402
 PLATINGS = tuple(_gen.PLATING_CYCLE)
 TARGET_MEAN = _gen.PLATING_TARGET_MEAN
 
-# Templates the generator does not emit, so they carry no plating columns yet.
-# Listed rather than silently skipped: each is a real gap in the layer.
-UNGENERATED = ("^Warhead_Nuclear_Super", "^Warhead_Sniper_Light")
+# Only these deliberately flat slices can omit the entire class table.
+FLAT_SLICES = {
+    ("^Warhead_TankBusterBeam_Unscoped_Flat", "Warhead@TankBusterBeamUnscoped"),
+    ("^Warhead_CabalLaser_GroundSlice", "Warhead@CabalLaserGround"),
+    ("^Warhead_ProtonLaser_GroundSlice", "Warhead@ProtonLaserGround"),
+}
 
 
 def templates(text: str):
-    """`^Warhead_<Family>_<Level>` -> {armor: value} for each MAIN warhead."""
-    cur = None
-    inmain = invs = False
-    rows: dict[str, int] = {}
+    """Read each primary AreaDamage table without leaking into the next weapon."""
+    name = None
+    primary = versus = False
     out = []
-    for line in text.split("\n"):
-        m = HEADER.match(line.rstrip())
-        if m:
-            if cur and rows:
-                out.append((cur, rows))
-            cur, rows, inmain, invs = m.group(0)[:-1], {}, False, False
+    for raw in text.splitlines():
+        line = raw.partition("#")[0].rstrip()
+        if not line:
             continue
-        if cur is None:
-            continue
-        s = line.strip()
-        if s.startswith("Warhead@"):
-            inmain = not s.split(":")[0].endswith(
-                ("_Percentage", "_ExtraDamage", "_FriendlyFire"))
-            invs = False
-            continue
-        if inmain and s == "Versus:":
-            invs = True
-            continue
-        if invs:
-            if line.startswith("\t\t\t") and ":" in s:
-                key, value = s.split(":", 1)
-                try:
-                    rows[key] = int(value)
-                    continue
-                except ValueError:
-                    pass
-            invs = False
-    if cur and rows:
-        out.append((cur, rows))
+        depth = len(line) - len(line.lstrip("\t"))
+        key, _, value = line.strip().partition(":")
+        if depth == 0:
+            name = key if HEADER.fullmatch(line) else None
+            primary = versus = False
+        elif name and depth == 1:
+            primary = key.startswith("Warhead@") and value.strip() == "AreaDamage" and not key.endswith(
+                ("_ExtraDamage", "_FriendlyFire", "_Percentage"))
+            versus = False
+            if primary:
+                rows = {}
+                flat = (name, key) in FLAT_SLICES
+                if not flat:
+                    out.append((name, rows))
+        elif name and primary and depth == 2:
+            versus = key == "Versus"
+            if versus and flat:
+                out.append((name, rows))
+        elif versus and depth == 3 and key in PLATINGS:
+            if key in rows:
+                raise ValueError(f"{name} repeats {key}")
+            rows[key] = int(value)
     return out
 
 
 def main() -> int:
     path = ROOT / "mods" / "cameo" / "weapons" / "weapons.yaml"
-    found = [(n, r) for n, r in templates(path.read_text(encoding="utf-8"))
-             if n not in UNGENERATED]
+    found = templates(path.read_text(encoding="utf-8"))
+    if not found:
+        raise ValueError("No primary AreaDamage tables found")
 
-    print("# audit_armor_upgrade_harm — the armor-plating layer's invariants")
+    print("# Armor plating coverage")
     print()
-    print(f"Checked **{len(found)}** generated `^Warhead_*` templates against "
-          f"**{len(PLATINGS)}** platings "
-          f"(skipping {', '.join('`' + u + '`' for u in UNGENERATED)}, which the "
-          f"generator does not emit).")
+    print(f"Checked **{len(found)}** primary AreaDamage tables against **{len(PLATINGS)}** platings.")
     print()
 
     gaps = [(n, p) for n, r in found for p in PLATINGS if p not in r]
@@ -133,12 +100,12 @@ def main() -> int:
 
     failed = 0
 
-    print("## I1 — no gaps (a missing row makes `DamageVersus` return 100)")
+    print("## I1 — no gaps (a missing row leaves class damage unchanged)")
     print()
     if gaps:
         failed = 1
         print(f"**FAIL — {len(gaps)} missing plating row(s).** A plated unit hit by one of")
-        print("these weapons loses its armor entirely rather than resisting normally.")
+        print("these weapons receives no modifier from the missing plating.")
         print()
         print("| template | missing plating |")
         print("|---|---|")
@@ -181,8 +148,8 @@ def main() -> int:
 
     if failed:
         print("Fix: `docs/design/ARMOR_LAYERS.md` §F/§G. The plating columns "
-              "are generated by `gen_weapon_template.plating_rows` — correct the "
-              "COMPOSITION table there, never the yaml.")
+              "are generated by `gen_weapon_template.plating_rows` — check the "
+              "composition table and hand-tuned rows.")
     return failed
 
 

@@ -40,7 +40,7 @@ ordos_swarmerdrone:
 		PauseOnCondition: !ammo
 		RequiresCondition: !ordos_upgrade_lasercartridges
 	Armament@PRIMARYLaser:
-		Weapon: d2kChainGun_upgrade
+		Weapon: OrdosSwarmerCartridge
 		LocalOffset: 256,-213,0, 256,213,0
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
@@ -839,7 +839,7 @@ ordos_carryall_reinforce:
 		LocalOffset: 128,-213,-85, 128,213,-85
 		RequiresCondition: !ordos_upgrade_lasercartridges
 	Armament@PRIMARYLaser:
-		Weapon: d2kCarryallChainGun_upgrade
+		Weapon: OrdosCarryallCartridge
 		LocalOffset: 128,-213,-85, 128,213,-85
 		RequiresCondition: ordos_upgrade_lasercartridges
 	ActorStatValues:
@@ -850,6 +850,7 @@ ordos_advancedcarryall:
 	Inherits@D2KSprite: ^D2KPaletteRender
 	Inherits@selection: ^SelectableEconomicUnit
 	Inherits@LaserGuns: ^Ordos_LaserGuns
+	Inherits@VehicleShieldsUpgradeOrdos: ^VehicleShieldsUpgradeOrdos
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Buildable:
 		Factions: ordos
@@ -924,11 +925,15 @@ ordos_advancedcarryall:
 		LocalOffset: 128,-213,-85, 128,213,-85
 		RequiresCondition: !ordos_upgrade_lasercartridges
 	Armament@PRIMARYLaser:
-		Weapon: d2kCarryallChainGun_upgrade
+		Weapon: OrdosCarryallCartridge
 		LocalOffset: 128,-213,-85, 128,213,-85
 		RequiresCondition: ordos_upgrade_lasercartridges
+	Shielded:
+		RegenAmount: 160
+	ChangesShield@shielddischarge:
+		Delay: 25
 	ActorStatValues:
-		Upgrades: ordos_upgrade_lasercartridges
+		Upgrades: ordos_upgrade_lasercartridges, ordos_upgrade_shields, ordos_upgrade_stealthtechnology
 ordos_carryall_husk:
 	Inherits: ^PlaneHusk
 	Tooltip:

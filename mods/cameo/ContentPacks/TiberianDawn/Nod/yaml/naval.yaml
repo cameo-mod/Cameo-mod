@@ -74,7 +74,7 @@ td_nod_ballisticmissilesubmarine:
 		BuildPaletteOrder: 50
 		Prerequisites: ~cncspen, td_nod_communicationscenter
 		Queue: Naval, RANaval
-		Description: actor_ra1_soviets_missilesubmarine.description
+		Description: actor_td_nod_ballistic_salvo.description
 	Mobile:
 		Speed: 60
 		TurnSpeed: 24
@@ -197,6 +197,11 @@ td_nod_lasercorvette:
 		PauseOnCondition: disabled || blinded
 		Turrets: secondary
 		Armaments: secondary
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary
+		Modifier: 77
+	FirepowerMultiplier@td_nod_upgrade_elitecapacitors:
+		Types: primary
 
 td_nod_transportsubmarine:
 	Inherits: ^BoatUnit

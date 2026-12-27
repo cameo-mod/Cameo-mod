@@ -62,6 +62,17 @@ td_gdi_guardtower_highv:
 	Range: 6720
 	StartBurstReport: gun8.aud
 	Burst: 4
+	Warhead@Bullet_Medium:
+		Versus:
+			Flak: 360
+			None: 320
+			Medium: 36
+			Heavy: 30
+			Superheavy: 25
+		PercentageVersus:
+			Medium: 4
+			Heavy: 3
+			Superheavy: 2
 td_gdi_guardtower_highvap:
 	Inherits@w71: ^Warhead_Bullet_Medium
 	Inherits@w72: ^Projectile_Bullet_Medium
@@ -463,7 +474,9 @@ td_gdi_boxer_boxercannonag:
 td_gdi_boxer_boxercannon_AA:
 	Inherits@roleflat: ^Warhead_Flak_Medium_Flat
 	Inherits: td_gdi_boxer_boxercannonag
-	Range: 7290
+	Range: 8000
+	Projectile: Bullet
+		Inaccuracy: 175
 	ValidTargets: Air
 	Warhead@Bullet_Light: AreaDamage
 		ValidTargets: Air
@@ -945,7 +958,7 @@ td_gdi_mlrs_227mmamt:
 	Inherits@2: ^AMTProjectile
 	Projectile: Missile
 		VerticalRateOfTurn: 12
-		Inaccuracy: 800
+		Inaccuracy: 400
 
 td_gdi_orca_orcamissiles:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
@@ -2459,6 +2472,7 @@ td_gdi_empgrenadier_grenade_emp:
 	Inherits@6: ^MediumCannon
 	Inherits@8: ^HeavyMissile
 	Inherits@fx: ^td_gdi_set5
+	ValidTargets: Ground, Water
 	ReloadDelay: 111
 	Range: 5694
 	Report: toss1.aud
@@ -3632,7 +3646,7 @@ td_gdi_predatortank_gdipredatortankcannon:
 	Projectile: Bullet
 		Speed: 588
 	Warhead@CannonHE_Medium:
-		Damage: 8000
+		Damage: 9000
 
 td_gdi_predatortank_gdipredatortankcannonhv:
 	Inherits@wh: ^Warhead_CannonHE_Medium
@@ -3645,7 +3659,7 @@ td_gdi_predatortank_gdipredatortankcannonhv:
 	Projectile: Bullet
 		Speed: 1176
 	Warhead@CannonHE_Medium:
-		Damage: 16000
+		Damage: 18000
 
 td_gdi_predatortank_gdipredatortankmissiles:
 	Inherits@wh: ^Warhead_MissileAP_Medium
@@ -3655,7 +3669,7 @@ td_gdi_predatortank_gdipredatortankmissiles:
 	Range: 5880
 	Report: rocket1.aud
 	Warhead@MissileAP_Medium:
-		Damage: 8000
+		Damage: 10000
 
 	Projectile: Missile
 		VerticalRateOfTurn: 16
@@ -3669,7 +3683,7 @@ td_gdi_predatortank_gdipredatortankmissilesamt:
 	Report: rocket1.aud
 	ReloadDelay: 70
 	Warhead@MissileAP_Medium: AreaDamage
-		Damage: 8000
+		Damage: 10000
 	Range: 5880
 td_gdi_predatortank_gdipredatormachinegun:
 	Inherits@wh: ^Warhead_Bullet_Medium
@@ -5209,7 +5223,7 @@ td_gdi_mlrs_227mm:
 	Inherits@w72: ^Projectile_Missile_Medium
 	Projectile: Missile
 		ContrailStartColor: FF884400
-		Inaccuracy: 800
+		Inaccuracy: 480
 		MinimumLaunchAngle: 125
 		MaximumLaunchAngle: 125
 		ContrailEndColor: 000000FF
@@ -5368,3 +5382,403 @@ td_gdi_japancarriertarget:
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
 
+
+td_gdi_minigunner_minigun_field:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		Damage: 3539
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		Damage: 3539
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Damage: 3539
+		Versus:
+			Scout: 16
+			Light: 20
+			Medium: 32
+			Heavy: 22
+			Superheavy: 16
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: td_gdi_minigunner_minigun
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure
+	Warhead@FriendlyFoot: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, Structure
+		Damage: 3539
+		PercentageDenominator: 10000
+	Warhead@EnemyFoot: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, Structure
+		Damage: 3539
+		PercentageDenominator: 10000
+		Versus:
+			Plate: 76
+			Medium: 32
+			Heavy: 22
+			Superheavy: 16
+
+
+^GDIMinigunnerFieldAPEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 7078
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	PercentageDenominator: 10000
+	ValidRelationships: Enemy
+
+GDIMinigunnerFieldAP:
+	Inherits: td_gdi_minigunner_minigun_ap
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^GDIMinigunnerFieldAPEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^GDIMinigunnerFieldAPEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^GDIMinigunnerFieldAPEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Plate: 95
+			Medium: 45
+			Heavy: 32
+			Superheavy: 25
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^GDIMinigunnerFieldAPEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 12
+			Light: 14
+			Medium: 28
+			Heavy: 22
+			Superheavy: 17
+
+
+GDIAntiTankRocket:
+	Inherits: td_gdi_rocketsoldier_rockets
+	Warhead@MissileAP_Light:
+		Versus:
+			Medium: 275
+			Heavy: 248
+
+
+GDIAntiTankRocketAMT:
+	Inherits: td_gdi_rocketsoldier_rocketsamt
+	Warhead@MissileAP_Light:
+		Versus:
+			Medium: 275
+			Heavy: 248
+
+
+^td_gdi_humvee_machinegun_escortEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 4698
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+td_gdi_humvee_machinegun_escort:
+	Inherits: td_gdi_humvee_machinegun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_escortEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_escortEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_escortEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_escortEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 222
+			None: 235
+
+
+^td_gdi_humvee_machinegun_ap_escortEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 4698
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	ValidRelationships: Enemy
+
+td_gdi_humvee_machinegun_ap_escort:
+	Inherits: td_gdi_humvee_machinegun_ap
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_ap_escortEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_ap_escortEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_ap_escortEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^td_gdi_humvee_machinegun_ap_escortEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 222
+			None: 235
+
+
+GDIHavocFieldSniper:
+	Inherits: td_gdi_havoc_sniper
+	ValidTargets: Infantry, Monster, Garrisoned

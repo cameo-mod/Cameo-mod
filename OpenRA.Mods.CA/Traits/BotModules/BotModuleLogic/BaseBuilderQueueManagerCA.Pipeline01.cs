@@ -412,7 +412,8 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var airRole = pipelineAirRole ??= BaseFix01CA.AirRole(b.ProductionTypes, b.BarracksTypes, b.VehiclesFactoryTypes, b.NavalProductionTypes, b.ConstructionYardTypes);
 				s.OpeningActive = true;
-				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName));
+				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName),
+					b.OpeningTechBeforeDuplicatesFactions.Contains(player.Faction.InternalName));
 				s.OpeningStatus = role =>
 				{
 					if (!baseBuilder.OpeningPowerMargin01Armed)

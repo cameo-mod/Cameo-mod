@@ -14,7 +14,7 @@ ordos_apc:
 		Factions: ordos
 		Queue: Vehicle, RAVehicle, Starport
 		BuildPaletteOrder: 130
-		Prerequisites: ~ordos_heavy_vehicle_production, ordos_outpost, ~!ordos_promotion_laboratorycrawler
+		Prerequisites: ~ordos_heavy_vehicle_production, ordos_outpost, ~!ordos_promotion_laboratorycrawler_available
 		Description: actor_ordos_apc.description
 		IconPalette: windows256
 	Valued:
@@ -1025,7 +1025,7 @@ ordos_lasertank:
 		Description: actor_ordos_lasertank.description
 		IconPalette: windows256
 	Valued:
-		Cost: 2400
+		Cost: 2100
 	Tooltip:
 		Name: actor_ordos_lasertank.name
 	UpdatesPlayerStatistics:
@@ -1493,7 +1493,7 @@ ordos_stealthraider:
 		Weapon: HMGstealth
 		RequiresCondition: !ordos_upgrade_lasercartridges
 	Armament@damageLaser:
-		Weapon: HMGstealth_upgrade
+		Weapon: OrdosStealthCartridge
 		RequiresCondition: ordos_upgrade_lasercartridges
 	-MustBeDestroyed:
 	Cargo:
@@ -1522,7 +1522,7 @@ ordos_dustdrone:
 	Tooltip:
 		Name: actor_ordos_dustdrone.name
 	Valued:
-		Cost: 1400
+		Cost: 950
 	Buildable:
 		Factions: ordos
 		Queue: Vehicle, RAVehicle, Starport
@@ -1777,7 +1777,7 @@ ordos_combatautoguntank:
 		Description: actor_ordos_combatautoguntank.description
 		IconPalette: ra2
 	Armament:
-		Weapon: autogun_tank_small
+		Weapon: OrdosAutogunSupport
 		LocalOffset: 600,-150,425, 600,150,425
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
@@ -1850,7 +1850,7 @@ ordos_heavyautoguntank:
 	AttackFrontal:
 		FacingTolerance: 0
 	Armament:
-		Weapon: autogun_tank
+		Weapon: OrdosHeavyAutogunSupport
 		LocalOffset: 500,-150,200, 500,150,200
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect

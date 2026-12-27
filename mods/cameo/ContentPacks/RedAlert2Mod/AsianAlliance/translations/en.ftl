@@ -140,3 +140,6 @@ faction_ra2_asianalliance =
 template_anti_aircraft_power_defense =
    .description = Anti-aircraft defense.
       Requires power to operate.
+
+actor_asianalliance_tsun_role =
+   .description = Carrier with four chemical strike aircraft.

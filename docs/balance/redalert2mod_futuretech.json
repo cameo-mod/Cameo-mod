@@ -1131,7 +1131,7 @@
     "prerequisites": [
      "~futuretech_constructionyard",
      "futuretech_battlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -1829,7 +1829,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
-      "range": "6000",
+      "range": "9000",
       "reloaddelay": "16",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
@@ -1905,7 +1905,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": false,
-      "range": "6000",
+      "range": "9000",
       "reloaddelay": "16",
       "requires": "rank-elite",
       "slot": "Armament@GARRISONEDELITE",
@@ -2463,14 +2463,12 @@
       "requires": "!deployed && !rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium"
+       "FutureEnforcerShotgun"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgun",
+      "weapon": "EnforcerFieldShotgun",
       "weapon_class_source": "template"
      },
      {
@@ -2541,12 +2539,12 @@
       "requires": "deployed && !rank-elite",
       "slot": "Armament@PRIMARY2",
       "versus_templates": [
-       "FutureEnforcerShotgun"
+       "FutureEnforcerShotgunDeployed"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgunDeployed",
+      "weapon": "EnforcerFieldShotgunDeployed",
       "weapon_class_source": "template"
      },
      {
@@ -2694,12 +2692,12 @@
       "requires": "!deployed && rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "FutureEnforcerShotgun"
+       "FutureEnforcerShotgun_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgun_elite",
+      "weapon": "EnforcerFieldShotgun_elite",
       "weapon_class_source": "template"
      },
      {
@@ -2772,12 +2770,12 @@
       "requires": "deployed && rank-elite",
       "slot": "Armament@ELITE2",
       "versus_templates": [
-       "FutureEnforcerShotgunDeployed"
+       "FutureEnforcerShotgunDeployed_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "FutureEnforcerShotgunDeployed_elite",
+      "weapon": "EnforcerFieldShotgunDeployed_elite",
       "weapon_class_source": "template"
      },
      {
@@ -3570,6 +3568,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
@@ -3580,14 +3606,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
+       "Future_Wheel_MG"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "Future_Wheel_MG",
+      "weapon": "FutureScoutPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -3600,6 +3624,34 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/weapons.yaml",
@@ -3610,15 +3662,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "Future_Wheel_MG",
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
+       "Future_Wheel_MG_elite"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "Future_Wheel_MG_elite",
+      "weapon": "FutureScoutPatrol_elite",
       "weapon_class_source": "template"
      }
     ],
@@ -6349,7 +6398,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1450"
     },
     "design": {
      "category": "Vehicles",
@@ -6564,41 +6613,6 @@
       "weapon_class_source": "none"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "30000",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light",
-        "type": "AreaDamage"
-       },
-       {
-        "damage": "15",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/weapons.yaml",
-      "design_weapon_class": 0.75,
-      "pricing": true,
-      "range": "9153",
-      "reloaddelay": "100",
-      "requires": "ifv-lightsniper",
-      "slot": "Armament@lightsniper",
-      "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
-      ],
-      "warheads": [
-       "^Warhead_Sniper_Light"
-      ],
-      "weapon": "LightSniper",
-      "weapon_class_source": "template"
-     },
-     {
       "burst": "2",
       "burstdelays": "3",
       "damage_warheads": [
@@ -6769,7 +6783,7 @@
       "pricing": true,
       "range": "6031",
       "reloaddelay": "39",
-      "requires": "ifv-cannon",
+      "requires": "ifv-cannon && !ifv-grenade",
       "slot": "Armament@cannon",
       "versus_templates": [
        "^RailgunWeapon",

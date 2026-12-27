@@ -147,6 +147,10 @@ futuretech_plasmastrider:
 
 futuretech_salamanderifv:
 	Inherits: ^IFVBase
+	-Armament@lightsniper:
+	GrantCondition@SniperPassenger:
+		Condition: ifv-ra1_allies_sniper
+		RequiresCondition: ifv-lightsniper
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@announce: ^AnnounceOnBuild
 	Inherits@FutureTechEqualizerUpgrades: ^FutureTechEqualizerUpgrades
@@ -180,6 +184,18 @@ futuretech_salamanderifv:
 		VoiceSet: FutureIFVVoice
 	RenderSprites:
 		PlayerPalette: playerra2
+	ExternalCondition@grenade:
+		Condition: ifv-grenade
+	GrantCondition@GrenadeTurret:
+		Condition: ifv-cannon
+		RequiresCondition: ifv-grenade
+	Armament@cannon:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@CANNON:
+		RequiresCondition: ifv-cannon && !ifv-grenade
+	Tooltip@GRENADE:
+		Name: Grenade IFV
+		RequiresCondition: ifv-grenade
 
 futuretech_robottank:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
@@ -195,7 +211,7 @@ futuretech_robottank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 1600
+		Cost: 1450
 	Tooltip:
 		Name: Robot Tank
 	Buildable:
@@ -261,6 +277,16 @@ futuretech_robottank:
 		PlayerPalette: playerra2
 	Targetable@ENERGIZER:
 		TargetTypes: RobotEnergizable
+		RequiresCondition: robotcontrol && !disabled && !untargetable && !RobotEnergizable
+	ExternalCondition@RobotEnergizable:
+		Condition: RobotEnergizable
+		TotalCap: 1
+	SpeedMultiplier@RobotEnergizable:
+		Modifier: 120
+		RequiresCondition: RobotEnergizable
+	ReloadDelayMultiplier@RobotEnergizable:
+		Modifier: 90
+		RequiresCondition: RobotEnergizable
 futuretech_guardiantank:
 	Inherits: ^Tank
 	Inherits@anim: ^RA2Vehicle
@@ -970,6 +996,16 @@ futuretech_futuretank:
 		PlayerPalette: player_rgba
 	Targetable@ENERGIZER:
 		TargetTypes: RobotEnergizable
+		RequiresCondition: robotcontrol && !disabled && !untargetable && !RobotEnergizable
+	ExternalCondition@RobotEnergizable:
+		Condition: RobotEnergizable
+		TotalCap: 1
+	SpeedMultiplier@RobotEnergizable:
+		Modifier: 120
+		RequiresCondition: RobotEnergizable
+	ReloadDelayMultiplier@RobotEnergizable:
+		Modifier: 90
+		RequiresCondition: RobotEnergizable
 ####################################################################################################
 #		Red Alert 2 Future Aircraft
 ####################################################################################################

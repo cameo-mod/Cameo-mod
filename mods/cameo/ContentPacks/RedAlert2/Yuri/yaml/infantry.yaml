@@ -114,7 +114,7 @@ yuri_initiate:
 		DynamicWeaponPriority: true
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: RA2PsychicJab
+		Weapon: YuriInitiateField
 		LocalOffset: 128,0,256
 		RequiresCondition: !rank-elite
 	Armament@GARRISONED:
@@ -123,7 +123,7 @@ yuri_initiate:
 		RequiresCondition: !rank-elite
 	Armament@PRIMARYELITE:
 		Name: primary
-		Weapon: RA2PsychicJab_elite
+		Weapon: YuriInitiateFieldElite
 		LocalOffset: 128,0,256
 		RequiresCondition: rank-elite
 	Armament@GARRISONEDELITE:
@@ -244,7 +244,7 @@ yuri_virus:
 	Armament@PRIMARY:
 		Weapon: RA2Virusgun
 		LocalOffset: 0,0,427
-		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus
+		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo
 	Armament@PRIMARY2:
 		Weapon: RA2Virusgun2
 		LocalOffset: 0,0,427
@@ -260,7 +260,7 @@ yuri_virus:
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: RA2Virusgun
-		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus
+		RequiresCondition: !rank-elite && !yuri_upgrade_meltingvirus && !yuri_upgrade_corrosiveammo
 	Armament@GARRISONED2:
 		Name: garrisoned
 		Weapon: RA2Virusgun2
@@ -504,7 +504,7 @@ yuri_yurix:
 		RequiresCondition: controlling == 9
 	ReloadDelayMultiplier@MC10:
 		Modifier: 300
-		RequiresCondition: controlling == 10
+		RequiresCondition: controlling >= 10
 	ReloadArmamentsBar:
 	AutoTarget:
 		DynamicWeaponPriority: true
@@ -674,16 +674,16 @@ yuri_biotrooper:
 	Mobile:
 		Speed: 64
 	Armament@PRIMARY:
-		Weapon: RA2Chemspray
+		Weapon: RA2ChemsprayAssault
 		LocalOffset: 600,0,512
 		FireDelay: 5
 		RequiresCondition: !rank-elite && !yuri_upgrade_corrosiveammo
 	Armament@Upgrade:
-		Weapon: RA2Chemspray2
+		Weapon: RA2Chemspray2Assault
 		LocalOffset: 0,0,427
 		RequiresCondition: !rank-elite && yuri_upgrade_corrosiveammo
 	Armament@ELITE:
-		Weapon: RA2Chemspray_elite
+		Weapon: RA2Chemspray_eliteAssault
 		LocalOffset: 0,0,427
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
@@ -752,7 +752,7 @@ yuri_cosmonaut:
 	ChangesHealth@SelfHealing:
 		Step: 28
 	Armament@PRIMARY:
-		Weapon: RA2CosmonautLaser
+		Weapon: YuriOrbitalLaser
 		LocalOffset: 128,196,128, 128,-196,128
 	AttackAircraft:
 		Voice: Attack
@@ -789,3 +789,9 @@ yuri_cosmonaut:
 		PlayerPalette: playerra2
 	ActorStatValues:
 		Upgrades: yuri_doctrine_psioniclegion, yuri_doctrine_psionicfanatics, yuri_doctrine_psionicelite, yuri_upgrade_bioengineering, yuri_upgrade_geneticmodificationboost, yuri_upgrade_psychicvision, yuri_upgrade_gravitondrive, yuri_upgrade_psionicplasmabeams
+	ProductionCostMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering
+	ProductionTimeMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering

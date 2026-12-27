@@ -539,7 +539,7 @@
       "pricing": true,
       "range": "12500",
       "reloaddelay": "50",
-      "requires": "td_gdi_upgrade_cuttingedgeequipment",
+      "requires": "td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@td_gdi_upgrade_advancedmissiletargeting",
       "versus_templates": [
        "^Warhead_MissileAA_Heavy",
@@ -2935,14 +2935,12 @@
       "reloaddelay": "100",
       "slot": "Armament@ra1_allies_sniper",
       "versus_templates": [
-       "^Warhead_Bullet_Heavy",
-       "^SniperWeapon",
-       "^td_gdi_td_gdi_havoc_sniper"
+       "td_gdi_havoc_sniper"
       ],
       "warheads": [
        "^Warhead_Bullet_Heavy"
       ],
-      "weapon": "td_gdi_havoc_sniper",
+      "weapon": "GDIHavocFieldSniper",
       "weapon_class_source": "template"
      },
      {
@@ -3502,6 +3500,46 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyFoot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -3512,14 +3550,13 @@
       "requires": "!td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "td_gdi_minigunner_minigun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "td_gdi_minigunner_minigun",
+      "weapon": "td_gdi_minigunner_minigun_field",
       "weapon_class_source": "template"
      },
      {
@@ -3565,6 +3602,38 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7078",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -3575,14 +3644,12 @@
       "requires": "td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "td_gdi_minigunner_minigun_ap"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "td_gdi_minigunner_minigun_ap",
+      "weapon": "GDIMinigunnerFieldAP",
       "weapon_class_source": "template"
      },
      {
@@ -3893,14 +3960,12 @@
       "requires": "!td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_MissileAP_Light",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileAP_Light"
+       "td_gdi_rocketsoldier_rockets"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "td_gdi_rocketsoldier_rockets",
+      "weapon": "GDIAntiTankRocket",
       "weapon_class_source": "template"
      },
      {
@@ -3950,12 +4015,12 @@
       "requires": "td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@AdvancedMissileTargeting",
       "versus_templates": [
-       "RocketsAMT"
+       "td_gdi_rocketsoldier_rocketsamt"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "td_gdi_rocketsoldier_rocketsamt",
+      "weapon": "GDIAntiTankRocketAMT",
       "weapon_class_source": "template"
      },
      {
@@ -5459,7 +5524,7 @@
     "prerequisites": [
      "~td_gdi_weaponsfactory",
      "td_gdi_barracks",
-     "~!td_gdi_promotion_assaultapc"
+     "~!td_gdi_promotion_assaultapc_available"
     ],
     "queue": [
      "Vehicle",
@@ -6217,7 +6282,7 @@
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "7290",
+      "range": "8000",
       "reloaddelay": "11",
       "slot": "Armament@AA",
       "versus_templates": [
@@ -6345,6 +6410,7 @@
       "weapon_class_source": "template"
      },
      {
+      "armament_name": "pointdefensedeployed",
       "damage_warheads": [
        {
         "damage": "2000",
@@ -6899,6 +6965,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -6909,14 +7003,12 @@
       "requires": "!td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "td_gdi_humvee_machinegun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "td_gdi_humvee_machinegun",
+      "weapon": "td_gdi_humvee_machinegun_escort",
       "weapon_class_source": "template"
      },
      {
@@ -6929,6 +7021,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4698",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",
@@ -6939,14 +7059,12 @@
       "requires": "td_gdi_upgrade_armorpiercingbullets",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "td_gdi_humvee_machinegun_ap"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "td_gdi_humvee_machinegun_ap",
+      "weapon": "td_gdi_humvee_machinegun_ap_escort",
       "weapon_class_source": "template"
      }
     ],
@@ -7501,7 +7619,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#Health.HP",
-     "v": "280000"
+     "v": "350000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7519,7 +7637,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "14000"
+     "v": "17500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7531,7 +7649,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "112"
+     "v": "140"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7979,7 +8097,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "9000",
         "falloff": "100, 50, 20, 0",
         "spread": "300",
         "tag": "CannonHE_Medium",
@@ -8007,7 +8125,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "16000",
+        "damage": "18000",
         "falloff": "100, 50, 20, 0",
         "spread": "300",
         "tag": "CannonHE_Medium",
@@ -8037,7 +8155,7 @@
       "armament_name": "secondary",
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "10000",
         "falloff": "100, 0",
         "spread": "64",
         "tag": "MissileAP_Medium",
@@ -8066,7 +8184,7 @@
       "armament_name": "secondary",
       "damage_warheads": [
        {
-        "damage": "8000",
+        "damage": "10000",
         "falloff": "100, 0",
         "spread": "64",
         "tag": "MissileAP_Medium",

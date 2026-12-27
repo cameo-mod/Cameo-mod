@@ -295,6 +295,12 @@ td_gdi_advancedcommunicationscenter:
 			td_gdi_advancedcommunicationscenter: ionc
 		Requirements:
 			td_gdi_advancedcommunicationscenter: !build-incomplete && !ionc
+	GrantConditionOnPrerequisite@PromotedTransport:
+		Prerequisites: td_gdi_promotion_assaultapc
+		Condition: transport-promoted
+	ProvidesPrerequisite@PromotedTransport:
+		Prerequisite: td_gdi_promotion_assaultapc_available
+		RequiresCondition: transport-promoted && !(powerdown || infiltrated)
 
 td_gdi_ioncannonuplink:
 	Inherits: ^BuildingPlug
@@ -367,7 +373,7 @@ td_gdi_guardtower:
 	Turreted:
 		TurnSpeed: 1023
 	Power:
-		Amount: -25
+		Amount: -20
 	RevealsShroud:
 		Range: 6720
 	ActorStatValues:

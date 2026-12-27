@@ -18,7 +18,7 @@ ra1_soviets_katyusha:
 		AddToArmyValue: true
 	Buildable:
 		BuildPaletteOrder: 70
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_doctrine_heavyarmor
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_doctrine_heavyarmor_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_v1truck.description
 	Mobile:
@@ -119,7 +119,12 @@ ra1_soviets_grad:
 		Weapon: ra1_soviets_grad_rocket_heavy
 		LocalOffset: 400,300,50, 400,-75,0, 400,150,50, 400,-225,0, 400,225,50, 400,-150,0, 400,75,50, 400,-300,0
 		MuzzleSequence: muzzle
-		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets || ra1_soviets_upgrade_scorchedearth
+		RequiresCondition: !ra1_soviets_upgrade_thermobaricrockets && ra1_soviets_upgrade_scorchedearth
+	Armament@Thermobaric:
+		Weapon: SovietGradThermobaricRocket
+		LocalOffset: 400,300,50, 400,-75,0, 400,150,50, 400,-225,0, 400,225,50, 400,-150,0, 400,75,50, 400,-300,0
+		MuzzleSequence: muzzle
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 	AttackTurreted:
 	WithSpriteTurret:
 	WithMuzzleOverlay:
@@ -454,8 +459,6 @@ ra1_soviets_gorynychtank:
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
-	BotRoles:
-		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
@@ -493,6 +496,7 @@ ra1_soviets_gorynychtank:
 		Weapon: ra1_soviets_gorynychtank_bigflamer
 		LocalOffset: 512,128,42, 512,-128,42
 	AttackTurreted:
+		PauseOnCondition: disabled
 	FireWarheadsOnDeath:
 		Weapon: FlametankExplode
 
@@ -606,6 +610,8 @@ ra1_soviets_kotinnucleartank:
 	Inherits@AntiTank: ^PrioritizeTank
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
+	BotRoles:
+		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		Prerequisites: ~ra1_soviets_warfactory, ~ra1_soviets_upgrade_kotinnucleartank
@@ -1055,7 +1061,7 @@ ra1_soviets_teslatank:
 	Tooltip:
 		Name: Tesla Tank
 	Valued:
-		Cost: 1440
+		Cost: 1250
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 170
@@ -1064,7 +1070,7 @@ ra1_soviets_teslatank:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 58000
+		HP: 80000
 	Repairable:
 		HpPerStep: 2900
 	ChangesHealth@SelfHealing:
@@ -1560,6 +1566,7 @@ ra1_soviets_stalinfist:
 # ^EpicVehicleTemplate like the M.A.D. tank; repair step = 5% of HP.
 ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
+	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1582,7 +1589,7 @@ ra1_soviets_mobileironcurtain:
 		Color: FF000080
 		Visible: WhenSelected
 		ValidRelationships: Ally
-		RequiresCondition: mic-ready
+		RequiresCondition: mic-ready && !disabled && !blinded
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
@@ -1609,6 +1616,7 @@ ra1_soviets_mobileironcurtain:
 	GrantTimedConditionOnDeploy:
 		StartsFullyCharged: true
 		DeployedCondition: mic-deployed
+		ReadyCondition: mic-ready
 		DeployedTicks: 250
 		CooldownTicks: 750
 		ShowSelectionBar: true
@@ -1686,7 +1694,7 @@ ra1_soviets_gatlingtank:
 		TurnSpeed: 15
 		Offset: -128,0,0
 	Armament@AG:
-		Weapon: ra1_soviets_gatlingtank_ragatlingtankcannon
+		Weapon: SovietGatlingField
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle
@@ -1698,7 +1706,7 @@ ra1_soviets_gatlingtank:
 		MuzzleSequence: muzzle
 		RequiresCondition: !ra1_soviets_upgrade_incendiarybullets
 	Armament@UpgradeAG:
-		Weapon: ra1_soviets_gatlingtank_incendiaryragatlingtankcannon
+		Weapon: SovietIncendiaryGatlingField
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle

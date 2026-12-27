@@ -55,14 +55,14 @@ def main() -> int:
         print(f"FAIL: generated file missing: {OUT.relative_to(REPO)}")
         print("Fix: run `python tools/ai/gen_fransbot_lists.py`")
         return 1
-    r = subprocess.run([sys.executable, str(GEN), "--check"],
-                       capture_output=True, text=True, cwd=REPO)
+    r = subprocess.run([sys.executable, "-X", "utf8", str(GEN), "--check"],
+                       capture_output=True, encoding="utf-8", cwd=REPO)
     print(r.stdout.strip() or "(no output)")
     if r.returncode == 0:
         print("\nPASS — generated file matches the resolved ruleset")
         return 0
 
-    fresh = subprocess.run([sys.executable, str(GEN), "--stdout"],
+    fresh = subprocess.run([sys.executable, "-X", "utf8", str(GEN), "--stdout"],
                            capture_output=True, cwd=REPO)
     if fresh.returncode != 0:
         print(fresh.stderr.decode("utf8", "replace").strip())

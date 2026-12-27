@@ -14,7 +14,9 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using NUnit.Framework;
+using OpenRA.GameRules;
 using OpenRA.Mods.Cameo.Traits.BotModules;
+using OpenRA.Traits;
 using Candidate = OpenRA.Mods.Cameo.Traits.BotModules.BotRoleSetsInfo.RoleCandidate;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -31,6 +33,64 @@ namespace OpenRA.Mods.Cameo.Test
 			Dictionary<string, string[]> has, Dictionary<string, string[]> not = null,
 			Dictionary<string, string[]> exclude = null, bool onlyBuildable = true) =>
 			BotRoleSetsInfo.ResolveMembers(actors, has, not ?? None, exclude ?? None, onlyBuildable);
+
+		class CarrierInfo : TraitInfo<object> { }
+		sealed class CargoCarrierInfo(string cargo) : CarrierInfo
+		{
+			public string Cargo = cargo;
+		}
+
+		sealed class Escort : TraitInfo<object> { }
+
+		static Ruleset Rules(params ActorInfo[] actors) =>
+			new(actors.ToDictionary(a => a.Name), new Dictionary<string, WeaponInfo>(), null, null, null, null, null, null);
+
+		static BotRoleSetsInfo AllActors()
+		{
+			var roles = new BotRoleSetsInfo();
+			typeof(BotRoleSetsInfo).GetField(nameof(BotRoleSetsInfo.DeriveOnlyBuildable)).SetValue(roles, false);
+			return roles;
+		}
+
+		[Test]
+		public void ComputeMembersKeepsBaseNamesAndReadsEachInstanceOfAFieldOnlyTrait()
+		{
+			var player = new ActorInfo("player");
+			var cargo = new CargoCarrierInfo("ore");
+			var rules = Rules(player, new ActorInfo("empty", new CarrierInfo()),
+				new ActorInfo("ore", cargo), new ActorInfo("troop", new CargoCarrierInfo("tank")),
+				new ActorInfo("mixed", new CargoCarrierInfo("tank"), new CargoCarrierInfo("ORE"), new Escort()));
+			var roles = AllActors();
+			roles.DeriveHasField["miner"] = ["Carrier.Cargo any ore"];
+			roles.DeriveHasField["oreonly"] = ["Carrier.Cargo only ore"];
+
+			var members = roles.ComputeMembers(rules, player);
+			Assert.That(members["miner"], Is.EquivalentTo(new[] { "ore", "mixed" }));
+			Assert.That(members["oreonly"], Is.EquivalentTo(new[] { "ore" }));
+
+			// Another consumer can recompute with different predicates and current field values.
+			cargo.Cargo = "tank";
+			roles.DeriveHas["carrier"] = ["Carrier"];
+			roles.DeriveNot["carrier"] = ["Escort"];
+			members = roles.ComputeMembers(rules, player);
+			Assert.That(members["miner"], Is.EquivalentTo(new[] { "mixed" }));
+			Assert.That(members.ContainsKey("oreonly"), Is.False);
+			Assert.That(members["carrier"], Is.EquivalentTo(new[] { "empty", "ore", "troop" }));
+		}
+
+		[Test]
+		public void ComputeMembersStillValidatesFieldsOnUnbuildableActors()
+		{
+			var player = new ActorInfo("player");
+			var rules = Rules(player, new ActorInfo("unit", new CargoCarrierInfo("ore")));
+			var roles = new BotRoleSetsInfo();
+			roles.DeriveNotField["carrier"] = ["Carrier.Cargo any tank"];
+			Assert.That(roles.ComputeMembers(rules, player), Is.Empty);
+
+			roles.DeriveNotField["carrier"] = ["Carrier.Missing any tank"];
+			var error = Assert.Throws<YamlException>(() => roles.ComputeMembers(rules, player));
+			Assert.That(error.Message, Does.Contain("no actor has a `Carrier` trait with a public field `Missing`"));
+		}
 
 		[Test]
 		public void DerivationNeedsEveryHasTraitAndNoNotTrait()

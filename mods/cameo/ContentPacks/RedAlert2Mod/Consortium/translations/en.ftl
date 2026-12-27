@@ -95,3 +95,6 @@ faction_ra2_consortium =
       - Clone Trooper: basic infantry with resonance ammo upgrade capability
       - Orbital Cannon: enhanced Ion Cannon superweapon with larger target circle
       - EMP Cannon: support power that disables vehicles in target area
+
+actor_steelconsortium_cloudbreaker_role =
+   .description = Flying carrier with eight fighters and artillery.

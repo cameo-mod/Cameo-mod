@@ -5435,3 +5435,142 @@ ra1_allies_rifleinfantry_carbine_cryo:
 		PercentageScale: 10000
 		InvalidTargets: Air
 		Damage: 3513
+
+ra1_allies_rifleinfantry_carbine_field:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		Damage: 3513
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		Damage: 3513
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Damage: 3513
+		Versus:
+			Scout: 24
+			Light: 20
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: ra1_allies_rifleinfantry_carbine
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+^AlliedFieldCryoCarbineEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 30
+	Damage: 3513
+	Falloff: 100, 48, 0
+	Versus:
+		HAZMAT: 79
+		COMPOSITE: 56
+		BLAST: 85
+		REFLECTOR: 60
+		ARMOR: 70
+		Shield: 161
+		None: 200
+		AntiAirInfantry: 177
+		Scout: 164
+		Flak: 157
+		CyborgLight: 157
+		Wood: 141
+		ShipLight: 132
+		Light: 123
+		Fighter: 121
+		FlyingInfantry: 120
+		Plate: 118
+		CyborgMedium: 116
+		AntiAirVehicle: 103
+		AntiAirShip: 100
+		Heroic: 97
+		CyborgHeavy: 95
+		Steel: 89
+		Medium: 86
+		ShipHeavy: 82
+		Bomber: 81
+		CyborgHeroic: 79
+		AntiAirBuilding: 78
+		Heavy: 76
+		ShipMedium: 76
+		SubmarineLight: 76
+		ShipSuperheavy: 75
+		SubmarineHeavy: 72
+		Concrete: 68
+		Helicopter: 67
+		Superheavy: 64
+		Spaceship: 58
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStates:
+		Temperature: -100
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 12
+		Flak: 12
+		Plate: 12
+		AntiAirInfantry: 12
+		Heroic: 11
+		Scout: 10
+		CyborgLight: 10
+		Wood: 9
+		CyborgMedium: 9
+		Light: 8
+		Steel: 8
+		FlyingInfantry: 8
+		CyborgHeavy: 8
+		ShipLight: 8
+		Medium: 7
+		Concrete: 7
+		Fighter: 7
+		CyborgHeroic: 7
+		AntiAirVehicle: 7
+		AntiAirBuilding: 7
+		ShipMedium: 7
+		ShipHeavy: 7
+		AntiAirShip: 7
+		Heavy: 6
+		Bomber: 6
+		ShipSuperheavy: 6
+		SubmarineLight: 6
+		SubmarineHeavy: 6
+		Superheavy: 5
+		Helicopter: 5
+		Spaceship: 4
+	PercentageDenominator: 10000
+	ValidRelationships: Enemy
+
+AlliedFieldCryoCarbine:
+	Inherits: ra1_allies_rifleinfantry_carbine_cryo
+	Warhead@BulletCryo_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AlliedFieldCryoCarbineEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AlliedFieldCryoCarbineEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^AlliedFieldCryoCarbineEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AlliedFieldCryoCarbineEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 32
+			Light: 27

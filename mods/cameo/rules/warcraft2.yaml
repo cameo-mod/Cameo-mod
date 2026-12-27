@@ -534,7 +534,7 @@ Player:
 		Prerequisites: wc2_h_str_navyshield2
 	DamageMultiplier@HNavySUpg:
 		Modifier: 90
-		RequiresCondition: hcannohnavyshield_upgn_upg && !hnavyshield_upg2
+		RequiresCondition: hnavyshield_upg && !hnavyshield_upg2
 	DamageMultiplier@HNavySUpg2:
 		Modifier: 80
 		RequiresCondition: hnavyshield_upg2
@@ -950,7 +950,7 @@ Player:
 	Valued:
 		Cost: 1400
 	Health:
-		HP: 32000
+		HP: 90000
 	Armor:
 		Type: Heavy
 	Mobile:
@@ -1011,7 +1011,7 @@ Player:
 	Valued:
 		Cost: 2000
 	Health:
-		HP: 48000
+		HP: 160000
 	Armor:
 		Type: Heavy
 	Mobile:
@@ -1040,9 +1040,9 @@ Player:
 	Valued:
 		Cost: 1450
 	Health:
-		HP: 12000
+		HP: 100000
 	Armor:
-		Type: None
+		Type: Heavy
 	Mobile:
 		Speed: 90
 	RevealsShroud:
@@ -1169,11 +1169,21 @@ wc2_human_elven_destroyer:
 		VoiceSet: wc2voicehumanship
 	ActorStatValues:
 		Upgrades: wc2_humans_upgrade_cannondamage, wc2_humans_upgrade_cannondamageii, wc2_h_str_navyshield, wc2_h_str_navyshield2
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Defense, Air
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Structure, Defense, Ground, Air
 
 wc2_human_transport:
 	Inherits@WC2Ship: ^WC2Ship
 	Inherits@WC2Template: ^WC2Transport
 	Inherits@HNavySUpg: ^WC2HumansStrNavyshield
+	Valued:
+		Cost: 750
+	Health:
+		HP: 70000
+	Armor:
+		Type: Medium
 	Buildable:
 		Prerequisites: ~wc2_human_foundry
 		Queue: Naval, RANaval
@@ -1404,11 +1414,21 @@ wc2_orc_trolldestroyer:
 		VoiceSet: wc2voiceorcship
 	ActorStatValues:
 		Upgrades: wc2_orcs_upgrade_cannondamage, wc2_orcs_upgrade_cannondamageii, wc2_o_str_navyshield, wc2_o_str_navyshield2
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Defense, Air
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Structure, Defense, Ground, Air
 
 wc2_orc_transport:
 	Inherits@WC2Ship: ^WC2Ship
 	Inherits@WC2Template: ^WC2Transport
 	Inherits@ONavySUpg: ^WC2OrcsStrNavyshield
+	Valued:
+		Cost: 750
+	Health:
+		HP: 70000
+	Armor:
+		Type: Medium
 	Buildable:
 		Prerequisites: ~wc2_orc_foundry
 		Queue: Naval, RANaval

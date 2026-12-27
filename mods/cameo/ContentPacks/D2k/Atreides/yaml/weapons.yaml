@@ -228,3 +228,492 @@ PhoenixRocket:
 		Amount: 3
 		ValidTargets: Ground, Water, Air
 
+
+
+AtreidesBikeHMG:
+	Inherits: HMG
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@PriorityEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Water, Air, Vehicle, Structure
+		Spread: 100
+		Damage: 2000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 150
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Plate: 155
+			CyborgLight: 151
+			Scout: 123
+			CyborgMedium: 121
+			FlyingInfantry: 118
+			Light: 114
+			ShipLight: 109
+			CyborgHeavy: 107
+			Fighter: 106
+			Wood: 104
+			AntiAirVehicle: 101
+			Bomber: 98
+			Heroic: 95
+			AntiAirShip: 93
+			Steel: 92
+			Medium: 90
+			ShipHeavy: 83
+			Helicopter: 82
+			AntiAirBuilding: 80
+			ShipMedium: 79
+			CyborgHeroic: 77
+			ShipSuperheavy: 76
+			SubmarineLight: 76
+			Heavy: 74
+			SubmarineHeavy: 72
+			Concrete: 69
+			Spaceship: 64
+			Superheavy: 62
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			AntiAirInfantry: 19
+			Plate: 18
+			Heroic: 17
+			Scout: 16
+			CyborgLight: 16
+			Fighter: 15
+			Wood: 14
+			FlyingInfantry: 14
+			CyborgMedium: 14
+			Light: 13
+			ShipLight: 13
+			Bomber: 12
+			Steel: 11
+			CyborgHeavy: 11
+			AntiAirVehicle: 11
+			AntiAirShip: 11
+			Medium: 10
+			Helicopter: 9
+			CyborgHeroic: 9
+			AntiAirBuilding: 9
+			ShipMedium: 9
+			ShipHeavy: 9
+			Concrete: 8
+			SubmarineLight: 8
+			Heavy: 7
+			ShipSuperheavy: 7
+			SubmarineHeavy: 7
+			Spaceship: 6
+			Superheavy: 5
+	Warhead@OrdinaryEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Vehicle, Structure, Infantry
+		Spread: 100
+		Damage: 2000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 150
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Plate: 155
+			CyborgLight: 151
+			Scout: 123
+			CyborgMedium: 121
+			FlyingInfantry: 118
+			Light: 114
+			ShipLight: 109
+			CyborgHeavy: 107
+			Fighter: 106
+			Wood: 104
+			AntiAirVehicle: 101
+			Bomber: 98
+			Heroic: 95
+			AntiAirShip: 93
+			Steel: 92
+			Medium: 90
+			ShipHeavy: 83
+			Helicopter: 82
+			AntiAirBuilding: 80
+			ShipMedium: 79
+			CyborgHeroic: 77
+			ShipSuperheavy: 76
+			SubmarineLight: 76
+			Heavy: 74
+			SubmarineHeavy: 72
+			Concrete: 69
+			Spaceship: 64
+			Superheavy: 62
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			AntiAirInfantry: 19
+			Plate: 18
+			Heroic: 17
+			Scout: 16
+			CyborgLight: 16
+			Fighter: 15
+			Wood: 14
+			FlyingInfantry: 14
+			CyborgMedium: 14
+			Light: 13
+			ShipLight: 13
+			Bomber: 12
+			Steel: 11
+			CyborgHeavy: 11
+			AntiAirVehicle: 11
+			AntiAirShip: 11
+			Medium: 10
+			Helicopter: 9
+			CyborgHeroic: 9
+			AntiAirBuilding: 9
+			ShipMedium: 9
+			ShipHeavy: 9
+			Concrete: 8
+			SubmarineLight: 8
+			Heavy: 7
+			ShipSuperheavy: 7
+			SubmarineHeavy: 7
+			Spaceship: 6
+			Superheavy: 5
+	Warhead@SpecialEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Vehicle, Structure
+		Spread: 100
+		Damage: 7800
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 150
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Plate: 155
+			CyborgLight: 151
+			Scout: 123
+			CyborgMedium: 121
+			FlyingInfantry: 118
+			Light: 114
+			ShipLight: 109
+			CyborgHeavy: 107
+			Fighter: 106
+			Wood: 104
+			AntiAirVehicle: 101
+			Bomber: 98
+			Heroic: 95
+			AntiAirShip: 93
+			Steel: 92
+			Medium: 90
+			ShipHeavy: 83
+			Helicopter: 82
+			AntiAirBuilding: 80
+			ShipMedium: 79
+			CyborgHeroic: 77
+			ShipSuperheavy: 76
+			SubmarineLight: 76
+			Heavy: 74
+			SubmarineHeavy: 72
+			Concrete: 69
+			Spaceship: 64
+			Superheavy: 62
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 25
+			None: 20
+			Flak: 19
+			AntiAirInfantry: 19
+			Plate: 18
+			Heroic: 17
+			Scout: 16
+			CyborgLight: 16
+			Fighter: 15
+			Wood: 14
+			FlyingInfantry: 14
+			CyborgMedium: 14
+			Light: 13
+			ShipLight: 13
+			Bomber: 12
+			Steel: 11
+			CyborgHeavy: 11
+			AntiAirVehicle: 11
+			AntiAirShip: 11
+			Medium: 10
+			Helicopter: 9
+			CyborgHeroic: 9
+			AntiAirBuilding: 9
+			ShipMedium: 9
+			ShipHeavy: 9
+			Concrete: 8
+			SubmarineLight: 8
+			Heavy: 7
+			ShipSuperheavy: 7
+			SubmarineHeavy: 7
+			Spaceship: 6
+			Superheavy: 5
+
+
+AtreidesFremenRaid:
+	Inherits: Fremen_L
+	Warhead@Raid: SpreadDamage
+		ValidTargets: Structure
+		InvalidTargets: Infantry, Vehicle, Air, Water
+		ValidRelationships: Enemy
+		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
+		DamageCalculationType: ClosestTargetablePosition
+		Spread: 0c204
+		Falloff: 100, 0
+		Damage: 4500
+		Versus:
+			Wood: 100
+			Concrete: 100
+			Shield: 0
+
+
+^AtreidesSiegeHowitzerEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 48000
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 99
+		BLAST: 40
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 147
+		Wood: 150
+		Scout: 144
+		Light: 129
+		Medium: 128
+		None: 127
+		Heavy: 111
+		Steel: 107
+		Fighter: 98
+		Concrete: 92
+		Superheavy: 90
+		Flak: 87
+		Plate: 79
+		Heroic: 76
+		Bomber: 75
+		Helicopter: 64
+		Spaceship: 41
+		CyborgLight: 128
+		CyborgMedium: 106
+		CyborgHeavy: 94
+		CyborgHeroic: 83
+		AntiAirInfantry: 105
+		AntiAirVehicle: 128
+		AntiAirBuilding: 99
+		ShipLight: 139
+		ShipMedium: 109
+		ShipHeavy: 109
+		ShipSuperheavy: 98
+		AntiAirShip: 123
+		FlyingInfantry: 93
+		SubmarineLight: 110
+		SubmarineHeavy: 99
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 20
+		Wood: 19
+		Light: 18
+		Steel: 17
+		Medium: 16
+		Concrete: 15
+		Heavy: 14
+		Superheavy: 13
+		None: 12
+		Flak: 11
+		Plate: 10
+		Heroic: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+		CyborgLight: 15
+		CyborgMedium: 13
+		CyborgHeavy: 12
+		CyborgHeroic: 11
+		AntiAirInfantry: 11
+		AntiAirVehicle: 17
+		AntiAirBuilding: 16
+		ShipLight: 18
+		ShipMedium: 15
+		ShipHeavy: 15
+		ShipSuperheavy: 15
+		AntiAirShip: 16
+		FlyingInfantry: 11
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+	ValidRelationships: Enemy
+
+AtreidesSiegeHowitzer:
+	Inherits: D2K_155mm
+	Warhead@CannonHE_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AtreidesSiegeHowitzerEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AtreidesSiegeHowitzerEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^AtreidesSiegeHowitzerEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AtreidesSiegeHowitzerEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Medium: 70
+			Heavy: 50
+			Superheavy: 40
+
+
+^AtreidesMinotaurusShellEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 48000
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 99
+		BLAST: 40
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 147
+		Wood: 150
+		Scout: 144
+		Light: 129
+		Medium: 128
+		None: 127
+		Heavy: 111
+		Steel: 107
+		Fighter: 98
+		Concrete: 92
+		Superheavy: 90
+		Flak: 87
+		Plate: 79
+		Heroic: 76
+		Bomber: 75
+		Helicopter: 64
+		Spaceship: 41
+		CyborgLight: 128
+		CyborgMedium: 106
+		CyborgHeavy: 94
+		CyborgHeroic: 83
+		AntiAirInfantry: 105
+		AntiAirVehicle: 128
+		AntiAirBuilding: 99
+		ShipLight: 139
+		ShipMedium: 109
+		ShipHeavy: 109
+		ShipSuperheavy: 98
+		AntiAirShip: 123
+		FlyingInfantry: 93
+		SubmarineLight: 110
+		SubmarineHeavy: 99
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 20
+		Wood: 19
+		Light: 18
+		Steel: 17
+		Medium: 16
+		Concrete: 15
+		Heavy: 14
+		Superheavy: 13
+		None: 12
+		Flak: 11
+		Plate: 10
+		Heroic: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+		CyborgLight: 15
+		CyborgMedium: 13
+		CyborgHeavy: 12
+		CyborgHeroic: 11
+		AntiAirInfantry: 11
+		AntiAirVehicle: 17
+		AntiAirBuilding: 16
+		ShipLight: 18
+		ShipMedium: 15
+		ShipHeavy: 15
+		ShipSuperheavy: 15
+		AntiAirShip: 16
+		FlyingInfantry: 11
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+	ValidRelationships: Enemy
+
+AtreidesMinotaurusShell:
+	Inherits: D2K_155mm
+	Warhead@CannonHE_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^AtreidesMinotaurusShellEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^AtreidesMinotaurusShellEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^AtreidesMinotaurusShellEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Heavy: 126
+	Warhead@Foot: AreaDamage
+		Inherits: ^AtreidesMinotaurusShellEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			None: 46
+			Flak: 40
+			Plate: 45

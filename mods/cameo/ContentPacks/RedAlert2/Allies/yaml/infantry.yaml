@@ -162,6 +162,7 @@ ra2_allies_gi:
 		LocalOffset: 128,0,256
 	Armament@DEPLOYED:
 		Name: deployed
+		Turret: deploy
 		Weapon: ra2_allies_gi_para
 		LocalOffset: 128,0,128
 	Armament@GARRISONED:
@@ -860,9 +861,9 @@ ra2_allies_rocketeer:
 		Speed: 180
 		Voice: Move
 	Health:
-		HP: 18000
+		HP: 22000
 	ChangesHealth@SelfHealing:
-		Step: 18
+		Step: 22
 	Armament@PRIMARY:
 		Weapon: ra2roktgun
 	AttackAircraft:

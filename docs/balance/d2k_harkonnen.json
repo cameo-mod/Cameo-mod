@@ -12,7 +12,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/aircraft.yaml#Valued.Cost",
-     "v": "800"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -23,7 +23,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/aircraft.yaml#Health.HP",
-     "v": "50000"
+     "v": "65000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -135,17 +135,17 @@
         "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "6666",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^d2k_shared_ornigun"
+       "OrniGun"
       ],
       "warheads": [],
-      "weapon": "OrniGun",
+      "weapon": "HarkonnenGunshipCannon",
       "weapon_class_source": "none"
      }
     ],
@@ -1342,7 +1342,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -1353,7 +1353,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "v": "10000"
     },
     "name": "actor_harkonnen_engineer.name",
     "prerequisites": [
@@ -1399,6 +1399,27 @@
         "spread": "67",
         "tag": "Bullet_Light_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
@@ -1407,13 +1428,9 @@
       "range": "5475",
       "reloaddelay": "20",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [
-       "^Warhead_Bullet_Light_Flat",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "light_inf_lmg",
+      "weapon": "DuneFieldInfantryLMG",
       "weapon_class_source": "none"
      },
      {
@@ -1617,7 +1634,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "v": "300"
     },
     "design": {
      "class_anchor": null,
@@ -1628,7 +1645,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "20000"
     },
     "name": "actor_harkonnen_rockettrooper.name",
     "prerequisites": [
@@ -1813,6 +1830,37 @@
       "warheads": [],
       "weapon": "D2K_Rocket_Trooper",
       "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "burst": "2",
+      "burstdelays": "5",
+      "damage_warheads": [
+       {
+        "damage": "16000",
+        "falloff": "100, 0",
+        "spread": "85",
+        "tag": "MissileAP_Heavy",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Shared/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "minrange": "2135",
+      "pricing": false,
+      "range": "10684",
+      "reloaddelay": "42",
+      "requires": "rank-elite",
+      "slot": "Armament@GARRISONEDELITE",
+      "versus_templates": [
+       "^D2KMissile",
+       "^d2k_shared_d2k_towermissile"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Heavy"
+      ],
+      "weapon": "D2K_TowerMissile",
+      "weapon_class_source": "template"
      }
     ],
     "armor": {
@@ -2103,7 +2151,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2117,6 +2165,7 @@
     },
     "name": "Barracks Upgrade",
     "prerequisites": [
+     "~disabled",
      "~harkonnen_barracks"
     ],
     "queue": [
@@ -2128,7 +2177,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2142,6 +2191,7 @@
     },
     "name": "Construction Yard Upgrade",
     "prerequisites": [
+     "~disabled",
      "~harkonnen_constructionyard",
      "harkonnen_outpost"
     ],
@@ -2154,7 +2204,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/upgrades.yaml#Valued.Cost",
      "v": "400"
@@ -2168,6 +2218,7 @@
     },
     "name": "Heavy Factory Upgrade",
     "prerequisites": [
+     "~disabled",
      "~harkonnen_heavyfactory"
     ],
     "queue": [
@@ -2179,7 +2230,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/upgrades.yaml#Valued.Cost",
      "v": "200"
@@ -2193,6 +2244,7 @@
     },
     "name": "Light Factory Upgrade",
     "prerequisites": [
+     "~disabled",
      "~harkonnen_lightfactory"
     ],
     "queue": [
@@ -2218,7 +2270,8 @@
     },
     "name": "Radar Upgrade",
     "prerequisites": [
-     "~harkonnen_outpost"
+     "~harkonnen_outpost",
+     "!harkonnen_upgrade_radar"
     ],
     "queue": [
      "Upgrades"
@@ -2455,7 +2508,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5120",
-      "reloaddelay": "55",
+      "reloaddelay": "38",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_CannonHE_Medium",
@@ -2487,7 +2540,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "v": "90000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2535,7 +2588,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "65"
+     "v": "57"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Mobile.TurnSpeed",
@@ -2554,24 +2607,39 @@
         "spread": "300",
         "tag": "CannonHE_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "10250",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OutsideGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10250",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OrdinaryGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10250",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
+      "design_weapon_class": null,
       "pricing": true,
       "range": "4352",
       "reloaddelay": "90",
       "slot": "Armament",
-      "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium_D2K",
-       "^Effect_CannonHE_Medium_D2K"
-      ],
-      "warheads": [
-       "^Warhead_CannonHE_Medium"
-      ],
-      "weapon": "D2K70mmH",
-      "weapon_class_source": "template"
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "HarkonnenSawCannon",
+      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -2663,7 +2731,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5120",
-      "reloaddelay": "55",
+      "reloaddelay": "38",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_CannonHE_Medium",
@@ -2872,6 +2940,34 @@
         "spread": "300",
         "tag": "Flame_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "25135",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/weapons.yaml",
@@ -2881,14 +2977,12 @@
       "reloaddelay": "50",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "HarkonnenFlameTurret"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "HarkonnenFlameTurret",
+      "weapon": "HarkonnenFlameTankSpray",
       "weapon_class_source": "template"
      }
     ],

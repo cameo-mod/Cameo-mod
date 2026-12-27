@@ -239,6 +239,7 @@ td_nod_ssmlauncher_honestjohn:
 
 td_nod_ballisticmissilesubmarine_honestjohn:
 	Inherits: HonestJohn
+	Range: 10600
 	Warhead@MissileFire_Heavy:
 		PercentageDenominator: 10000
 		PercentageScale: 10000
@@ -338,6 +339,8 @@ td_nod_laserturret_nodturretlaserinferno:
 		SecondaryBeamColor: FFFFFF
 	Warhead@Inferno_Medium:
 		Damage: 12000
+		Versus:
+			Heavy: 108
 td_nod_laserturret_laser_burning:
 	Inherits@w71: ^Warhead_Inferno_Medium
 	Inherits@w72: ^Projectile_Laser_Heavy
@@ -3146,6 +3149,8 @@ td_nod_buggymkii_laserbuggy2inferno_AA:
 	Range: 7911
 	ValidTargets: Air
 	Warhead@Inferno_Light:
+		Versus:
+			Helicopter: 138
 		PercentageDenominator: 10000
 		PercentageScale: 10000
 		Damage: 3000
@@ -4013,6 +4018,8 @@ td_nod_venom_venomlaserinferno:
 		SecondaryBeamZOffset: 2047
 		SecondaryBeamColor: FFFFFF
 	Warhead@Inferno_Medium:
+		Versus:
+			Helicopter: 115
 		ValidTargets: Ground, Water, Air
 		Damage: 8000
 td_nod_venom_laser_burning:
@@ -4121,8 +4128,9 @@ td_nod_attacksubmarine_nodtorptubeblackmarket:
 		Palette: cloak
 		MaximumLaunchAngle: 0
 		CruiseAltitude: 0
-	Warhead@MissileHE_Heavy:
-		Damage: 16000
+	Warhead@MissileHE_Heavy: AreaDamage
+		Spread: 250
+		Damage: 20000
 		ValidTargets: Water, Underwater, Bridge, Structure
 
 td_nod_lasercorvette_corvettelaserobelisk:
@@ -4296,3 +4304,264 @@ td_nod_minigunner_minigun_laser:
 		InvalidTargets: Air
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_shell_hit1.wav, shielded_shell_hit2.wav, shielded_shell_hit3.wav, shielded_shell_hit4.wav
+
+td_nod_minigunner_minigun_field:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		Damage: 3403
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		Damage: 3403
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Damage: 3403
+		Versus:
+			Scout: 24
+			Light: 20
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: td_nod_minigunner_minigun
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+^NodMinigunnerFieldLaserEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 11230
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 70
+		BLAST: 96
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 200
+		Spaceship: 172
+		Concrete: 167
+		SubmarineHeavy: 159
+		Plate: 156
+		ShipSuperheavy: 150
+		CyborgHeavy: 149
+		Heavy: 142
+		SubmarineLight: 138
+		AntiAirBuilding: 137
+		ShipMedium: 134
+		Helicopter: 127
+		ShipHeavy: 126
+		Steel: 112
+		Medium: 108
+		CyborgMedium: 106
+		Flak: 104
+		AntiAirShip: 102
+		AntiAirVehicle: 94
+		Bomber: 92
+		CyborgHeroic: 88
+		FlyingInfantry: 87
+		AntiAirInfantry: 84
+		Light: 81
+		ShipLight: 77
+		Wood: 74
+		CyborgLight: 74
+		None: 68
+		Fighter: 66
+		Scout: 50
+		Heroic: 39
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 75
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Spaceship: 23
+		Concrete: 22
+		SubmarineHeavy: 22
+		Heavy: 21
+		ShipSuperheavy: 21
+		Plate: 20
+		CyborgHeavy: 20
+		AntiAirBuilding: 20
+		SubmarineLight: 20
+		Helicopter: 19
+		ShipMedium: 19
+		ShipHeavy: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		CyborgMedium: 16
+		AntiAirShip: 16
+		Bomber: 15
+		AntiAirVehicle: 15
+		Wood: 14
+		FlyingInfantry: 14
+		AntiAirInfantry: 14
+		Light: 13
+		ShipLight: 13
+		None: 12
+		CyborgLight: 12
+		Fighter: 11
+		Scout: 10
+	ValidRelationships: Enemy
+
+NodMinigunnerFieldLaser:
+	Inherits: td_nod_minigunner_minigun_laser
+	Warhead@Laser_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^NodMinigunnerFieldLaserEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^NodMinigunnerFieldLaserEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^NodMinigunnerFieldLaserEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^NodMinigunnerFieldLaserEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 10
+			Light: 9
+			Medium: 32
+			Heavy: 30
+			Superheavy: 26
+
+
+NodAntiTankRocket:
+	Inherits: td_nod_rocketsoldier_rockets
+	Warhead@MissileAP_Light:
+		Versus:
+			Medium: 220
+			Heavy: 235
+
+
+^td_nod_buggy_machinegun_escortEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 3896
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+td_nod_buggy_machinegun_escort:
+	Inherits: td_nod_buggy_machinegun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^td_nod_buggy_machinegun_escortEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^td_nod_buggy_machinegun_escortEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^td_nod_buggy_machinegun_escortEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^td_nod_buggy_machinegun_escortEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 211
+			None: 235
+
+
+BlackHandFieldJet:
+	Inherits: td_nod_blackhandflamer_blackhandflamer
+	Projectile: Bullet
+		Speed: 220

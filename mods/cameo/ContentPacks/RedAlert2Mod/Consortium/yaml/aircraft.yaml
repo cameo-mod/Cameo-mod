@@ -378,7 +378,7 @@ steelconsortium_skyhammer:
 		LocalOffset: 250,0,-250
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
-		RequiresCondition: !rank-elite
+		RequiresCondition: !rank-elite && !steelconsortium_upgrade_quantumweaponpower
 	Armament@Upgrade:
 		Weapon: SteelAirTurret_EMP
 		LocalOffset: 250,0,-250
@@ -449,7 +449,7 @@ steelconsortium_cloudbreaker:
 		BuildPaletteOrder: 20
 		Prerequisites: ~steelconsortium_consortiumairpad, steelconsortium_geothermalreactor, ~steelconsortium_promotion_cloudbreaker
 		Queue: Aircraft, RAAircraft
-		Description: actor_shad.description
+		Description: actor_steelconsortium_cloudbreaker_role.description
 	Aircraft:
 		TurnSpeed: 10
 		Speed: 50

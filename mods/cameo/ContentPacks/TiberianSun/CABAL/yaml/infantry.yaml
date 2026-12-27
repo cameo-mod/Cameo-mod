@@ -114,17 +114,20 @@ cabal_cyborginfantry:
 		HP: 45000
 	ChangesHealth@SelfHealing:
 		Step: 45
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 90
+		RegenAmount: 23
 	Armament@PRIMARY:
-		Weapon: CabalCyborgChaingun
+		Weapon: CabalCyborgSweepingGun
 		LocalOffset: 128,0,256
 	GrantConditionOnDamageState@damaged:
 		Condition: cydamaged
@@ -164,6 +167,9 @@ cabal_rocketcyborg:
 	Inherits@RECLAMATION: ^CabalUpgradeReclamationProtocols
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
 	Armor:
 		Type: Flak
 		-RequiresCondition:
@@ -189,15 +195,18 @@ cabal_rocketcyborg:
 		HP: 45000
 	ChangesHealth@SelfHealing:
 		Step: 45
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 90
+		RegenAmount: 23
 	Armament@PRIMARY:
 		Weapon: CabalRocketCyborgRockets
 		LocalOffset: 128,0,256
@@ -281,7 +290,7 @@ cabal_devout:
 	Armor@Secondary:
 		Type: Heavy
 	Valued:
-		Cost: 1400
+		Cost: 900
 	Tooltip:
 		Name: Devout
 	UpdatesPlayerStatistics:
@@ -300,17 +309,20 @@ cabal_devout:
 		HP: 80000
 	ChangesHealth@SelfHealing:
 		Step: 80
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 160
+		RegenAmount: 40
 	Armament@PRIMARY:
-		Weapon: TSDevoutChainguns
+		Weapon: DevoutAssaultChainguns
 		LocalOffset: 128,-256,256, 128,256,256
 	# 	RequiresCondition: !cabal_upgrade_darkarmament
 	# Armament@Upgraded:
@@ -412,15 +424,18 @@ cabal_ascended:
 		HP: 70000
 	ChangesHealth@SelfHealing:
 		Step: 70
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 140
+		RegenAmount: 35
 	Armament@PRIMARY:
 		Weapon: CabalAscendedRockets
 		LocalOffset: 128,-256,256, 128,256,256
@@ -507,14 +522,14 @@ cabal_enlighted:
 	Valued:
 		Cost: 1600
 	Tooltip:
-		Name: Enlighted
+		Name: Enlightened
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
 		BuildPaletteOrder: 30
 		Prerequisites: ~cabal_cyborgfactory, ~cabal_promotion_devout
 		Queue: Infantry, RAInfantry
-		Description: actor_cabal_devout.description
+		Description: actor_cabal_enlightened.description
 	Mobile:
 		TurnSpeed: 16
 		Speed: 40
@@ -524,15 +539,18 @@ cabal_enlighted:
 		HP: 80000
 	ChangesHealth@SelfHealing:
 		Step: 80
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 160
+		RegenAmount: 40
 	Armament@PRIMARY:
 		Weapon: TSCABALEnlightedLaser
 		LocalOffset: 128,-256,256, 128,256,256
@@ -645,24 +663,39 @@ cabal_hackercyborg:
 		HP: 30000
 	ChangesHealth@SelfHealing:
 		Step: 30
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 60
+		RegenAmount: 15
+	# Only primary attacks notify the mind controller. Keep EMP on other targets.
 	Armament@Anim:
-		Weapon: TSCABALCharge_EMP
+		Weapon: CabalHackerCharge
 		RequiresCondition: end_disable == 0
 		LocalOffset: -128,0,256
 	Armament@End:
-		Weapon: TSCABALDisable_EMP
+		Weapon: CabalHackerDisable
+		RequiresCondition: end_disable >= 1
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyStart:
+		Name: secondary
+		Weapon: CabalEMPOnlyCharge
+		RequiresCondition: end_disable == 0
+		LocalOffset: -128,0,256
+	Armament@EMPOnlyEnd:
+		Name: secondary
+		Weapon: CabalEMPOnlyDisable
 		RequiresCondition: end_disable >= 1
 		LocalOffset: -128,0,256
 	GrantConditionOnAttack@End:
+		ArmamentNames: primary, secondary
 		Condition: end_disable
 		RequiredShotsPerInstance: 25
 		MaximumInstances: 1
@@ -741,7 +774,7 @@ cabal_hackercyborg:
 		Color: 663399b0
 	SpeedMultiplier@cabal_upgrade_handof:
 		RequiresCondition: cabal_upgrade_handof
-		Modifier: 115
+		Modifier: 125
 
 cabal_cyborgcommando:
 	Inherits: ^Soldier
@@ -785,15 +818,18 @@ cabal_cyborgcommando:
 		HP: 250000
 	ChangesHealth@SelfHealing:
 		Step: 250
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 500
+		RegenAmount: 125
 	Armament@PRIMARY:
 		Weapon: CabalCommandoPlasma
 		LocalOffset: 128,0,256
@@ -853,7 +889,7 @@ cabal_cyborgcommandov2:
 	Armor@Secondary:
 		Type: Superheavy
 	Valued:
-		Cost: 10000
+		Cost: 8000
 	Tooltip:
 		Name: Cyborg Commando V2
 	UpdatesPlayerStatistics:
@@ -873,15 +909,18 @@ cabal_cyborgcommandov2:
 		HP: 400000
 	ChangesHealth@SelfHealing:
 		Step: 400
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 800
+		RegenAmount: 200
 	Armament@PRIMARY:
 		Weapon: CabalCommandoPlasmaMk2
 		LocalOffset: 128,0,256
@@ -955,15 +994,18 @@ cabal_eliminator800:
 		HP: 85000
 	ChangesHealth@SelfHealing:
 		Step: 85
+	GrantConditionOnPrerequisite@cabal_upgrade_cyberneticplating:
+		Condition: cabal_plating_installed
+		Prerequisites: cabal_upgrade_cyberneticplating
 	Shielded:
-		RequiresCondition: armored
+		RequiresCondition: cabal_plating_installed
 		ShieldsUpCondition: armored
 		SelectionBarColor: FFFF88FF
-		InitialPercentageStrength: 100
-		MaxPercentageStrength: 100
+		InitialPercentageStrength: 25
+		MaxPercentageStrength: 25
 		DamageRegenDelay: 125
 		RegenInterval: 1
-		RegenAmount: 170
+		RegenAmount: 43
 	Mobile:
 		TurnSpeed: 16
 		Speed: 39
@@ -976,7 +1018,7 @@ cabal_eliminator800:
 		Voice: Move
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: CabalEliminatorGatling
+		Weapon: CabalEliminatorField
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 		LocalOffset: 544,100,256
@@ -1027,9 +1069,12 @@ cabal_eliminator800:
 
 	FirepowerMultiplier:
 		Modifier: 105
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 cabal_dissolver:
 	Inherits: ^Soldier
 	Inherits@Template: ^HeavyInfantryTemplate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@Cyborg: ^TSCyborgs
 	Inherits@CyberneticPlating: ^CabalUpgradeCyberneticPlating
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServos
@@ -1082,6 +1127,26 @@ cabal_dissolver:
 		PlayerPalette: playerra2
 	QuantizeFacingsFromSequence:
 		Sequence: stand
+	GrantConditionOnPrerequisite@cabal_upgrade_fullassimilation:
+		Condition: cabal_upgrade_fullassimilation
+		Prerequisites: cabal_upgrade_fullassimilation
+	RevealsShroudMultiplier@FULLASSIMILATION:
+		RequiresCondition: cabal_upgrade_fullassimilation
+		Modifier: 120
+	DetectCloakedMultiplier@FULLASSIMILATION:
+		RequiresCondition: cabal_upgrade_fullassimilation
+		Modifier: 120
+	GrantConditionOnPrerequisite@cabal_upgrade_networkedcombatprotocols:
+		Condition: cabal_upgrade_networkedcombatprotocols
+		Prerequisites: cabal_upgrade_networkedcombatprotocols
+	FirepowerMultiplier@NETWORKPROTOCOLS:
+		RequiresCondition: cabal_upgrade_networkedcombatprotocols
+		Modifier: 108
+	ReloadDelayMultiplier@NETWORKPROTOCOLS:
+		RequiresCondition: cabal_upgrade_networkedcombatprotocols
+		Modifier: 95
+	ActorStatValues:
+		Upgrades: cabal_upgrade_overchargedservos, cabal_upgrade_networkedcombatprotocols, cabal_upgrade_fullassimilation
 	Voiced:
 		VoiceSet: TSCyborg
 

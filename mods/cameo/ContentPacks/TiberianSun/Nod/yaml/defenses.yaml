@@ -82,7 +82,7 @@ ts_nod_missilesilo:
 		ArmamentName: superweapon
 		Prerequisites:
 			1: ~techlevel.superweapons
-			2: ts_nod_tiberiumwastefacility
+			2: ts_nod_tiberiumwastefacility, ~techlevel.superweapons
 		Cursor: nuke
 		Icons:
 			1: multimiss
@@ -348,6 +348,9 @@ ts_nod_stealthgenerator:
 		PlayerPalette: playerra2
 	ActorStatValues:
 		Upgrades: ts_nod_upgrade_stealthfieldsimprovements
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 ts_nod_obeliskoflight:
 	Inherits: ^Defense

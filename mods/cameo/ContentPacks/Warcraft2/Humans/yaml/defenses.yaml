@@ -117,10 +117,10 @@ wc2_humans_humanscouttower:
 		Condition: wc2arrow_upg2
 		Prerequisites: wc2_humans_upgrade_arrowstrengthii
 	FirepowerMultiplier@WC2ArrowUpg:
-		Modifier: 125
-		RequiresCondition: wc2arrow_upg && guard
+		Modifier: 115
+		RequiresCondition: wc2arrow_upg && guard && !wc2arrow_upg2
 	FirepowerMultiplier@WC2ArrowUpg2:
-		Modifier: 125
+		Modifier: 135
 		RequiresCondition: wc2arrow_upg2 && guard
 	GrantConditionOnPrerequisite@HCannonUpg:
 		Condition: hcannon_upg
@@ -129,13 +129,15 @@ wc2_humans_humanscouttower:
 		Condition: hcannon_upg2
 		Prerequisites: wc2_humans_upgrade_cannondamageii
 	FirepowerMultiplier@HCannonUpg:
-		Modifier: 125
-		RequiresCondition: hcannon_upg && cannon
+		Modifier: 115
+		RequiresCondition: hcannon_upg && cannon && !hcannon_upg2
 	FirepowerMultiplier@HCannonUpg2:
-		Modifier: 125
+		Modifier: 135
 		RequiresCondition: hcannon_upg2 && cannon
 	ActorStatValues:
 		Upgrades: wc2_humans_upgrade_arrowstrength, wc2_humans_upgrade_arrowstrengthii, wc2_humans_upgrade_cannondamage, wc2_humans_upgrade_cannondamageii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, cannon
 
 wc2_humans_guardtower:
 	Inherits: wc2_humans_humanscouttower

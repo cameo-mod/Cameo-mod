@@ -11,21 +11,35 @@
       "burstdelays": "1, 1, 2, 1, 1, 2",
       "damage_warheads": [
        {
-        "damage": "2286",
+        "damage": "5000",
         "falloff": null,
-        "spread": "128",
+        "spread": "300",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "5000",
+        "falloff": null,
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "5000",
+        "falloff": null,
+        "spread": "544",
+        "tag": "Bombardment",
         "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "15000",
+      "range": "14000",
       "reloaddelay": "111",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinCapitalBeam"
+       "^ScrinSiegeDiscs"
       ],
       "warheads": [],
       "weapon": "ScrinDevastatorDiscs",
@@ -78,8 +92,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#RevealsShroud.Range",
+     "v": "9c0"
     },
     "speed_air": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#Aircraft.Speed",
@@ -216,8 +230,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#RevealsShroud.Range",
+     "v": "6c0"
     },
     "speed_air": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#Aircraft.Speed",
@@ -237,6 +251,13 @@
         "falloff": null,
         "spread": "384",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "210000",
+        "falloff": null,
+        "spread": "700",
+        "tag": "Structures",
         "type": "SpreadDamage"
        }
       ],
@@ -305,8 +326,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#RevealsShroud.Range",
+     "v": "10c0"
     },
     "speed_air": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#Aircraft.Speed",
@@ -383,8 +404,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#RevealsShroud.Range",
+     "v": "10c0"
     },
     "speed_air": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#Aircraft.Speed",
@@ -470,8 +491,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml#RevealsShroud.Range",
+     "v": "10c0"
     },
     "speed_air": {
      "src": "inherited",
@@ -489,9 +510,9 @@
      {
       "damage_warheads": [
        {
-        "damage": "5200",
+        "damage": "10000",
         "falloff": null,
-        "spread": "42",
+        "spread": "256",
         "tag": "1Dam",
         "type": "SpreadDamage"
        }
@@ -499,8 +520,8 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "7c0",
-      "reloaddelay": "22",
+      "range": "6c0",
+      "reloaddelay": "10",
       "slot": "Armament",
       "versus_templates": [
        "ScrinDefenseBeam"
@@ -557,8 +578,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
+     "v": "6c0"
     }
    },
    "scrin_control_node": {
@@ -978,7 +999,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "3500"
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1205,7 +1226,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "4000"
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1260,13 +1281,20 @@
         "spread": "42",
         "tag": "1Dam",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "5000",
+        "falloff": null,
+        "spread": "42",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7c0",
-      "reloaddelay": "85",
+      "reloaddelay": "55",
       "slot": "Armament",
       "versus_templates": [
        "ScrinSeekerDiscs"
@@ -1277,8 +1305,8 @@
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "Wood"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Armor.Type",
+     "v": "Concrete"
     },
     "buildable": true,
     "cost": {
@@ -1324,8 +1352,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
+     "v": "7c0"
     }
    },
    "scrin_plasma_missile_battery": {
@@ -1363,7 +1391,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1403,8 +1431,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
+     "v": "9c0"
     }
    },
    "scrin_portal": {
@@ -1415,7 +1443,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "800"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -1623,7 +1651,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -1674,7 +1702,7 @@
        {
         "damage": "36000",
         "falloff": null,
-        "spread": "128",
+        "spread": "512",
         "tag": "1Dam",
         "type": "SpreadDamage"
        }
@@ -1683,7 +1711,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "10c0",
-      "reloaddelay": "100",
+      "reloaddelay": "60",
       "slot": "Armament",
       "versus_templates": [
        "ScrinCapitalBeam"
@@ -1694,8 +1722,8 @@
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "Wood"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Armor.Type",
+     "v": "Steel"
     },
     "buildable": true,
     "cost": {
@@ -1711,7 +1739,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Health.HP",
-     "v": "150000"
+     "v": "240000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1740,8 +1768,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
+     "v": "10c0"
     }
    },
    "scrin_technology_assembler": {
@@ -1807,7 +1835,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
-     "v": "4500"
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1855,8 +1883,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "4200",
-        "falloff": null,
+        "damage": "5000",
+        "falloff": "100, 100, 0",
         "spread": "96",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -1865,14 +1893,14 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5c512",
-      "reloaddelay": "30",
+      "range": "5c0",
+      "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^ScrinBeamBase"
+       "ScrinAcidBeam"
       ],
       "warheads": [],
-      "weapon": "ScrinAcidBeam",
+      "weapon": "ScrinHiveAcid",
       "weapon_class_source": "none"
      }
     ],
@@ -2119,14 +2147,14 @@
      "v": "50"
     }
    },
-   "scrin_disintegrator": {
+   "scrin_buzzers": {
     "armaments": [
      {
       "damage_warheads": [
        {
-        "damage": "2500",
+        "damage": "11200",
         "falloff": null,
-        "spread": "42",
+        "spread": "224",
         "tag": "1Dam",
         "type": "SpreadDamage"
        }
@@ -2134,11 +2162,84 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5c0",
-      "reloaddelay": "25",
+      "range": "1c512",
+      "reloaddelay": "9",
+      "slot": "Armament",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "ScrinBuzzerBlades",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "inherited",
+     "v": "None"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Valued.Cost",
+     "v": "120"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Infantry",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Health.HP",
+     "v": "18000"
+    },
+    "name": "actor_scrin_buzzers.name",
+    "prerequisites": [
+     "~scrin_portal"
+    ],
+    "queue": [
+     "ScrinInfantry"
+    ],
+    "resolved_firepower_modifiers": [],
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "8c0"
+    },
+    "speed": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Mobile.Speed",
+     "v": "126"
+    }
+   },
+   "scrin_disintegrator": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "2450",
+        "falloff": null,
+        "spread": "64",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "3c512",
+      "reloaddelay": "20",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinLightBeam"
+       "ScrinHeavyBeam"
       ],
       "warheads": [],
       "weapon": "ScrinDisintegratorBeam",
@@ -2152,7 +2253,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "v": "150"
     },
     "design": {
      "class_anchor": null,
@@ -2163,7 +2264,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Health.HP",
-     "v": "15000"
+     "v": "18750"
     },
     "name": "actor_scrin_disintegrator.name",
     "prerequisites": [
@@ -2186,12 +2287,12 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "6c0"
     },
     "speed": {
-     "src": "inherited",
-     "v": "50"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Mobile.Speed",
+     "v": "68"
     }
    },
    "scrin_mastermind": {
@@ -2246,7 +2347,8 @@
     "name": "actor_scrin_mastermind.name",
     "prerequisites": [
      "~scrin_portal",
-     "scrin_stasis_chamber"
+     "scrin_stasis_chamber",
+     "scrin_technology_assembler"
     ],
     "queue": [
      "ScrinInfantry"
@@ -2265,8 +2367,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "inherited",
@@ -2345,8 +2447,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Mobile.Speed",
@@ -2360,10 +2462,24 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2200",
+        "damage": "4200",
         "falloff": null,
         "spread": "42",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "4200",
+        "falloff": null,
+        "spread": "42",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 100, 70, 0",
+        "spread": null,
+        "tag": "Shards",
         "type": "SpreadDamage"
        }
       ],
@@ -2374,10 +2490,10 @@
       "reloaddelay": "36",
       "slot": "Armament",
       "versus_templates": [
-       "^ScrinBeamBase"
+       "ScrinShardBeam"
       ],
       "warheads": [],
-      "weapon": "ScrinShardBeam",
+      "weapon": "ScrinRavagerShards",
       "weapon_class_source": "none"
      }
     ],
@@ -2388,7 +2504,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Valued.Cost",
-     "v": "750"
+     "v": "450"
     },
     "design": {
      "class_anchor": null,
@@ -2399,12 +2515,12 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Health.HP",
-     "v": "35000"
+     "v": "27000"
     },
     "name": "actor_scrin_ravager.name",
     "prerequisites": [
      "~scrin_portal",
-     "scrin_nerve_center"
+     "scrin_stasis_chamber"
     ],
     "queue": [
      "ScrinInfantry"
@@ -2423,12 +2539,12 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "100"
     }
    },
    "scrin_shock_trooper": {
@@ -2441,6 +2557,13 @@
         "spread": "64",
         "tag": "1Dam",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "11000",
+        "falloff": null,
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
@@ -2450,10 +2573,10 @@
       "reloaddelay": "65",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinHeavyBeam"
+       "ScrinShockDiscs"
       ],
       "warheads": [],
-      "weapon": "ScrinShockDiscs",
+      "weapon": "ScrinShockTrooperDiscs",
       "weapon_class_source": "none"
      }
     ],
@@ -2464,7 +2587,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Valued.Cost",
-     "v": "600"
+     "v": "400"
     },
     "design": {
      "class_anchor": null,
@@ -2475,12 +2598,12 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "44000"
     },
     "name": "actor_scrin_shock_trooper.name",
     "prerequisites": [
      "~scrin_portal",
-     "scrin_nerve_center"
+     "scrin_stasis_chamber"
     ],
     "queue": [
      "ScrinInfantry"
@@ -2499,8 +2622,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "7c0"
     },
     "speed": {
      "src": "inherited",
@@ -2512,10 +2635,17 @@
      {
       "damage_warheads": [
        {
-        "damage": "11000",
+        "damage": "14500",
         "falloff": null,
         "spread": "64",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "14500",
+        "falloff": null,
+        "spread": "64",
+        "tag": "Vehicles",
         "type": "SpreadDamage"
        }
       ],
@@ -2526,10 +2656,10 @@
       "reloaddelay": "65",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinHeavyBeam"
+       "ScrinShockDiscs"
       ],
       "warheads": [],
-      "weapon": "ScrinShockDiscs",
+      "weapon": "ScrinBlinkDiscs",
       "weapon_class_source": "none"
      }
     ],
@@ -2540,7 +2670,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Valued.Cost",
-     "v": "900"
+     "v": "650"
     },
     "design": {
      "class_anchor": null,
@@ -2575,8 +2705,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/infantry.yaml#Mobile.Speed",
@@ -2620,10 +2750,17 @@
       "burstdelays": "13, 12",
       "damage_warheads": [
        {
-        "damage": "579",
+        "damage": "790",
         "falloff": "100, 100, 0",
         "spread": "64",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "790",
+        "falloff": "100, 100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
         "type": "SpreadDamage"
        }
       ],
@@ -2631,7 +2768,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "7c0",
-      "reloaddelay": "75",
+      "reloaddelay": "55",
       "slot": "Armament",
       "versus_templates": [],
       "warheads": [],
@@ -2685,8 +2822,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -2708,6 +2845,27 @@
         "spread": "96",
         "tag": "1Dam",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": null,
+        "spread": "96",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 100, 80, 0",
+        "spread": null,
+        "tag": "AcidSpray",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "50000",
+        "falloff": null,
+        "spread": "96",
+        "tag": "Structures",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
@@ -2724,8 +2882,8 @@
       "weapon_class_source": "none"
      },
      {
-      "burst": "10",
-      "burstdelays": "1",
+      "burst": "5",
+      "burstdelays": "2",
       "damage_warheads": [
        {
         "damage": "-1400",
@@ -2753,13 +2911,13 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5c512",
-      "reloaddelay": "30",
+      "reloaddelay": "54",
       "slot": "Armament@REPAIR",
       "versus_templates": [
-       "^RepairWeapon"
+       "ScrinRepairBeam"
       ],
       "warheads": [],
-      "weapon": "ScrinRepairBeam",
+      "weapon": "ScrinCorrupterRepairSpray",
       "weapon_class_source": "none"
      }
     ],
@@ -2770,7 +2928,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1000"
+     "v": "1150"
     },
     "design": {
      "class_anchor": null,
@@ -2809,8 +2967,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "7c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -2831,13 +2989,20 @@
         "spread": "64",
         "tag": "1Dam",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "2300",
+        "falloff": null,
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7c0",
-      "reloaddelay": "65",
+      "reloaddelay": "50",
       "slot": "Armament",
       "versus_templates": [
        "ScrinHeavyBeam"
@@ -2854,7 +3019,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "1250"
     },
     "design": {
      "class_anchor": null,
@@ -2865,7 +3030,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Health.HP",
-     "v": "120000"
+     "v": "126000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2893,8 +3058,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -2912,10 +3077,17 @@
       "burstdelays": "1, 1, 2, 1, 1, 2",
       "damage_warheads": [
        {
-        "damage": "6000",
+        "damage": "18000",
         "falloff": null,
-        "spread": "384",
+        "spread": "1536",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": null,
+        "spread": "1536",
+        "tag": "Infantry",
         "type": "SpreadDamage"
        }
       ],
@@ -2926,7 +3098,7 @@
       "reloaddelay": "48",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinDevastatorDiscs"
+       "^ScrinSiegeDiscs"
       ],
       "warheads": [],
       "weapon": "ScrinHexapodDiscs",
@@ -2935,7 +3107,7 @@
     ],
     "armor": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Armor.Type",
-     "v": "Heavy"
+     "v": "Superheavy"
     },
     "build_limit": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Buildable.BuildLimit",
@@ -2955,7 +3127,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Health.HP",
-     "v": "750000"
+     "v": "1200000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2983,8 +3155,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "10c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -3042,8 +3214,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "inherited",
@@ -3061,17 +3233,31 @@
       "burstdelays": "10",
       "damage_warheads": [
        {
-        "damage": "2500",
+        "damage": "3900",
         "falloff": null,
         "spread": "42",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "3900",
+        "falloff": null,
+        "spread": "42",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "3900",
+        "falloff": null,
+        "spread": "416",
+        "tag": "Infantry",
         "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5c0",
+      "range": "6c0",
       "reloaddelay": "14",
       "slot": "Armament",
       "versus_templates": [
@@ -3083,13 +3269,13 @@
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "Heavy"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Armor.Type",
+     "v": "Medium"
     },
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "v": "500"
     },
     "design": {
      "class_anchor": null,
@@ -3129,8 +3315,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "7c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -3196,7 +3382,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "68"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.TurnSpeed",
@@ -3210,10 +3396,17 @@
       "burstdelays": "13, 12",
       "damage_warheads": [
        {
-        "damage": "842",
+        "damage": "990",
         "falloff": "100, 100, 0",
         "spread": "64",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "990",
+        "falloff": "100, 100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
         "type": "SpreadDamage"
        }
       ],
@@ -3221,7 +3414,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "8c0",
-      "reloaddelay": "75",
+      "reloaddelay": "55",
       "slot": "Armament",
       "versus_templates": [
        "ScrinTripodLaser"
@@ -3238,7 +3431,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2800"
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -3277,8 +3470,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "8c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
@@ -3396,10 +3589,17 @@
       "burstdelays": "2, 3, 2, 3",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "3100",
         "falloff": null,
         "spread": "42",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "3100",
+        "falloff": null,
+        "spread": "42",
+        "tag": "Vehicles",
         "type": "SpreadDamage"
        }
       ],
@@ -3410,21 +3610,21 @@
       "reloaddelay": "43",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinLightBeamAA"
+       "ScrinSeekerDiscs"
       ],
       "warheads": [],
-      "weapon": "ScrinSeekerDiscs",
+      "weapon": "ScrinSeekerHomingDiscs",
       "weapon_class_source": "none"
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "Heavy"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Armor.Type",
+     "v": "Light"
     },
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Valued.Cost",
-     "v": "700"
+     "v": "650"
     },
     "design": {
      "class_anchor": null,
@@ -3464,12 +3664,12 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "10c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "90"
+     "v": "112"
     },
     "turn_speed": {
      "src": "inherited",
@@ -3483,10 +3683,24 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "3300",
+        "damage": "5400",
         "falloff": null,
         "spread": "42",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "5400",
+        "falloff": null,
+        "spread": "42",
+        "tag": "Vehicles",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "5400",
+        "falloff": null,
+        "spread": "608",
+        "tag": "Infantry",
         "type": "SpreadDamage"
        }
       ],
@@ -3505,8 +3719,8 @@
      }
     ],
     "armor": {
-     "src": "inherited",
-     "v": "Heavy"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Armor.Type",
+     "v": "Medium"
     },
     "buildable": true,
     "cost": {
@@ -3522,7 +3736,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "v": "80000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3550,8 +3764,8 @@
      "v": "100"
     },
     "sight": {
-     "src": "inherited",
-     "v": "5c0"
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#RevealsShroud.Range",
+     "v": "7c0"
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/vehicles.yaml#Mobile.Speed",

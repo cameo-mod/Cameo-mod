@@ -128,6 +128,8 @@ zerg_creepcolony:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: zerg_upgrade_missileattackslevel1, zerg_upgrade_missileattackslevel2, zerg_upgrade_carapacelevel1, zerg_upgrade_carapacelevel2, zerg_upgrade_groovedspines
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, spore
 
 zerg_creepcolony_defense:
 	Inherits: zerg_creepcolony

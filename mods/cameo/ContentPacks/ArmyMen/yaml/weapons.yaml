@@ -566,3 +566,214 @@ armymen_glass_laser:
 		ValidTargets: Ground, Water, Air
 		Damage: 4000
 		PercentageScale: 9975
+
+^ArmyLineCarbineEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 2000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+ArmyLineCarbine:
+	Inherits: armymen_grunt_carbine
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^ArmyLineCarbineEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^ArmyLineCarbineEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^ArmyLineCarbineEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^ArmyLineCarbineEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 24
+			Light: 20
+
+
+^ArmyArmorShellEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 300
+	Damage: 29696
+	Falloff: 100, 50, 20, 0
+	Versus:
+		HAZMAT: 71
+		COMPOSITE: 98
+		BLAST: 40
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 147
+		Wood: 181
+		Scout: 172
+		ShipLight: 164
+		Light: 148
+		Medium: 147
+		AntiAirVehicle: 147
+		CyborgLight: 146
+		None: 145
+		AntiAirShip: 140
+		Heavy: 122
+		SubmarineLight: 120
+		ShipMedium: 119
+		ShipHeavy: 119
+		Steel: 116
+		CyborgMedium: 114
+		AntiAirInfantry: 113
+		AntiAirBuilding: 106
+		SubmarineHeavy: 105
+		Fighter: 104
+		ShipSuperheavy: 103
+		CyborgHeavy: 98
+		FlyingInfantry: 97
+		Concrete: 96
+		Superheavy: 92
+		Flak: 88
+		CyborgHeroic: 79
+		Plate: 78
+		Bomber: 75
+		Heroic: 67
+		Helicopter: 60
+		Spaceship: 34
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Scout: 20
+		Wood: 19
+		Light: 18
+		ShipLight: 18
+		Steel: 17
+		AntiAirVehicle: 17
+		Medium: 16
+		AntiAirBuilding: 16
+		AntiAirShip: 16
+		Concrete: 15
+		CyborgLight: 15
+		ShipMedium: 15
+		ShipHeavy: 15
+		ShipSuperheavy: 15
+		Heavy: 14
+		SubmarineLight: 14
+		SubmarineHeavy: 14
+		Superheavy: 13
+		CyborgMedium: 13
+		None: 12
+		CyborgHeavy: 12
+		Flak: 11
+		FlyingInfantry: 11
+		CyborgHeroic: 11
+		AntiAirInfantry: 11
+		Plate: 10
+		Heroic: 9
+		Fighter: 8
+		Bomber: 7
+		Helicopter: 6
+		Spaceship: 5
+	ValidRelationships: Enemy
+
+ArmyArmorShell:
+	Inherits: armymen_tank_120mmhv
+	Warhead@CannonHE_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^ArmyArmorShellEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^ArmyArmorShellEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^ArmyArmorShellEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^ArmyArmorShellEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			None: 80
