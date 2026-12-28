@@ -1834,11 +1834,11 @@
     },
     "buildable": true,
     "cargo_capacity": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Cargo.MaxWeight",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.MaxWeight",
      "v": "8"
     },
     "cargo_types": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Cargo.Types",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.Types",
      "v": "Hacker"
     },
     "cost": {

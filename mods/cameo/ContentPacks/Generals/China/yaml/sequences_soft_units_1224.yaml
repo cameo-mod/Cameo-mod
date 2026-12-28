@@ -1,0 +1,52 @@
+# Larger pictures for these vehicles, so that they look sharper.
+china_dragontank:
+	idle:
+		Scale: 1
+		Offset: 0,-8.24
+	damaged-idle:
+		Scale: 1
+		Offset: 0,-8.24
+	turret:
+		Scale: 1
+		Offset: 0,-19.11
+	damaged-turret:
+		Scale: 1
+		Offset: 0,-19.11
+china_gattlingtank:
+	idle:
+		Scale: 1
+		Offset: 0,-11.76
+	damaged-idle:
+		Scale: 1
+		Offset: 0,-11.58
+	turret:
+		Scale: 1
+		Offset: 0,-23.35
+	damaged-turret:
+		Scale: 1
+		Offset: -0.06,-23.73
+china_nuclearoverlord:
+	idle:
+		Scale: 1
+		Offset: 0,-10.92
+	damaged-idle:
+		Scale: 1
+		Offset: 0,-10.92
+	turretgat:
+		Scale: 0.99
+		Offset: 0,-17.47
+	damaged-turretgat:
+		Scale: 0.99
+		Offset: 0,-17.47
+	turretbun:
+		Scale: 0.99
+		Offset: 0,-17.47
+	damaged-turretbun:
+		Scale: 0.99
+		Offset: 0,-17.47
+	turretpro:
+		Scale: 0.99
+		Offset: 0,-25.18
+	damaged-turretpro:
+		Scale: 0.99
+		Offset: 0,-25.18

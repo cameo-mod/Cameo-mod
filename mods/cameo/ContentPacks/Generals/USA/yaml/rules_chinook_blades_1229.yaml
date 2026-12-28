@@ -1,0 +1,10 @@
+# The Chinook is a hovering ground mover and is never given an airborne switch, so it always drew the slow parked blades.
+usa_chinook:
+	WithIdleOverlay@ROTORAIR:
+		RequiresCondition: !airborne
+	WithIdleOverlay@ROTORAIR_REAR:
+		RequiresCondition: !airborne
+	WithIdleOverlay@ROTORGROUND:
+		RequiresCondition: airborne
+	WithIdleOverlay@ROTORGROUND_REAR:
+		RequiresCondition: airborne

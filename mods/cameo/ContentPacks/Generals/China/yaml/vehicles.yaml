@@ -861,12 +861,12 @@ china_listeningoutpost:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 2
 		InitialUnits: china_tankhunter, china_tankhunter
-		EjectOnDeath: false
+		EjectOnDeathDamage: 10
 	AttackGarrisoned:
 		Armaments: primary
 		PortOffsets: 487,0,162, 284,-432,162, -284,-432,162, -487,0,162, -284,432,162, 284,432,162
 		PortYaws: 0, 176, 341, 512, 682, 853
-		PortCones: 88, 88, 88, 88, 88, 88
+		PortCones: 512, 512, 512, 512, 512, 512
 		Voice: Attack
 		PauseOnCondition: chronobeamed
 	RenderRangeCircle:
@@ -919,7 +919,7 @@ china_attackoutpost:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 8
 		InitialUnits: china_tankhunter, china_tankhunter, china_tankhunter
-		EjectOnDeath: false
+		EjectOnDeathDamage: 50
 	ProximityExternalCondition@PropagandaEffect:
 		Range: 6000
 		ValidRelationships: Ally
@@ -973,7 +973,7 @@ china_ecmtank:
 	JamsMissiles:
 		Range: 5c0
 		RequiresCondition: !disabled && !attacking
-		DeflectionStances: Neutral, Enemy
+		DeflectionRelationships: Neutral, Enemy
 	RenderJammerCircle:
 	Armament:
 		Weapon: china_ecmdisable
@@ -4032,7 +4032,7 @@ china_troopcrawler:
 china_assaulttroopcrawler:
 	Cargo:
 		UnloadVoice: Unload
-		EjectOnDeath: true
+		EjectOnDeathDamage: 50
 
 china_leangsupplytruck:
 	DockClientManager:
@@ -4059,7 +4059,7 @@ china_supplytruck:
 china_troopcrawler:
 	Cargo:
 		UnloadVoice: Unload
-		EjectOnDeath: true
+		EjectOnDeathDamage: 10
 
 china_avenger:
 	FireWarheadsOnDeath:

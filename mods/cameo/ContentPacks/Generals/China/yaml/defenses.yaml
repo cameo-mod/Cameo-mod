@@ -113,7 +113,7 @@ china_bunker:
 		Armaments: garrisoned
 		PortOffsets: 768,0,128, 448,-682,128, -448,-682,128, -768,0,128, -448,682,128, 448,682,128
 		PortYaws: 0, 176, 341, 512, 682, 853
-		PortCones: 88, 88, 88, 88, 88, 88
+		PortCones: 512, 512, 512, 512, 512, 512
 	RenderRangeCircle:
 		FallbackRange: 6c0
 	Power:

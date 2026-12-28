@@ -1,0 +1,95 @@
+# The Cold Fusion Reactor's control rods, healthy, damaged and wrecked.
+usa_coldfusionreactor:
+	idle-rods:
+		Filename: generals_rods_idle_1223.png
+		Start: 3
+		Length: 1
+		Offset: 0,-27
+		Scale: 1
+	idle-rods2:
+		Filename: generals_rods_idle_1223.png
+		Start: 3
+		Length: 1
+		Offset: 0,-27
+		Scale: 1
+	idle-rods-laser:
+		Filename: generals_rods_idle_1223.png
+		Start: 3
+		Length: 1
+		Offset: 0,-27
+		Scale: 1
+	idle-rods-super:
+		Filename: generals_rods_idle_1223.png
+		Start: 3
+		Length: 1
+		Offset: 0,-27
+		Scale: 1
+	idle-rods-rise:
+		Filename: generals_rods_idle_1223.png
+		Start: 0
+		Length: 4
+		Offset: 0,-27
+		Scale: 1
+		Tick: 200
+	damaged-idle-rods:
+		Filename: generals_rods_damaged_1223.png
+		Start: 3
+		Length: 1
+		Offset: -1,-26
+		Scale: 1
+	damaged-idle-rods2:
+		Filename: generals_rods_damaged_1223.png
+		Start: 3
+		Length: 1
+		Offset: -1,-26
+		Scale: 1
+	damaged-idle-rods-laser:
+		Filename: generals_rods_damaged_1223.png
+		Start: 3
+		Length: 1
+		Offset: -1,-26
+		Scale: 1
+	damaged-idle-rods-super:
+		Filename: generals_rods_damaged_1223.png
+		Start: 3
+		Length: 1
+		Offset: -1,-26
+		Scale: 1
+	damaged-idle-rods-rise:
+		Filename: generals_rods_damaged_1223.png
+		Start: 0
+		Length: 4
+		Offset: -1,-26
+		Scale: 1
+		Tick: 200
+	critical-idle-rods:
+		Filename: generals_rods_wrecked_1223.png
+		Start: 3
+		Length: 1
+		Offset: -0.0288,-30.2533
+		Scale: 0.8688
+	critical-idle-rods2:
+		Filename: generals_rods_wrecked_1223.png
+		Start: 3
+		Length: 1
+		Offset: -0.0288,-30.2533
+		Scale: 0.8688
+	critical-idle-rods-laser:
+		Filename: generals_rods_wrecked_1223.png
+		Start: 3
+		Length: 1
+		Offset: -0.0288,-30.2533
+		Scale: 0.8688
+	critical-idle-rods-super:
+		Filename: generals_rods_wrecked_1223.png
+		Start: 3
+		Length: 1
+		Offset: -0.0288,-30.2533
+		Scale: 0.8688
+	critical-idle-rods-rise:
+		Filename: generals_rods_wrecked_1223.png
+		Start: 0
+		Length: 4
+		Offset: -0.0288,-30.2533
+		Scale: 0.8688
+		Tick: 200

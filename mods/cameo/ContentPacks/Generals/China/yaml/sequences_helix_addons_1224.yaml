@@ -1,0 +1,72 @@
+# Pictures of the Helix's fitted add-ons.
+china_helix:
+	addon-gattling:
+		Filename: generals_helix_gattling_1224.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,1.04
+		ZOffset: 1
+	damaged-addon-gattling:
+		Filename: generals_helix_gattling_1224_damaged.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,1.66
+		ZOffset: 1
+	addon-speaker:
+		Filename: generals_helix_speaker_1224.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,-4.73
+		ZOffset: 1
+	damaged-addon-speaker:
+		Filename: generals_helix_speaker_1224_damaged.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,-4.11
+		ZOffset: 1
+	addon-bunker:
+		Filename: generals_helix_bunker_1224.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,-10.88
+		ZOffset: 1
+	damaged-addon-bunker:
+		Filename: generals_helix_bunker_1224_damaged.png
+		Facings: 32
+		UseClassicFacings: True
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,-10.26
+		ZOffset: 1
+	rotor:
+		ZOffset: 2
+	damaged-rotor:
+		ZOffset: 2
+	rotor2:
+		ZOffset: 2
+	damaged-rotor2:
+		ZOffset: 2
+	slow-rotor:
+		ZOffset: 2
+	damaged-slow-rotor:
+		ZOffset: 2
+	slow-rotor2:
+		ZOffset: 2
+	damaged-slow-rotor2:
+		ZOffset: 2

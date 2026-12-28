@@ -1,0 +1,16 @@
+# The Strategy Center's Bombardment gun.
+usa_strategycenter:
+	turret:
+		Filename: generals_stratgun_turret_1224.png
+		Facings: 32
+		UseClassicFacings: False
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,-12
+	plan-chassis-overlay:
+		Filename: generals_stratgun_base_1224.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0.5,15.5

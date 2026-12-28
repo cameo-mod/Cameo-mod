@@ -1,0 +1,29 @@
+# The Helix shows its gattling, speaker tower and bunker hatch once fitted.
+china_helix:
+	WithIdleOverlay@addongattling:
+		Sequence: addon-gattling
+		RequiresCondition: gattlingaddon
+	WithIdleOverlay@addonspeaker:
+		Sequence: addon-speaker
+		RequiresCondition: speakeraddon
+	WithIdleOverlay@addonbunker:
+		Sequence: addon-bunker
+		RequiresCondition: bunkeraddon
+	Armament@GATTLING:
+		LocalOffset: 1333,-85,28, 1333,85,28
+	Armament@GATTLINGAA:
+		LocalOffset: 1333,-85,28, 1333,85,28
+china_leanghelix:
+	WithIdleOverlay@addongattling:
+		Sequence: addon-gattling
+		RequiresCondition: gattlingaddon
+	WithIdleOverlay@addonspeaker:
+		Sequence: addon-speaker
+		RequiresCondition: speakeraddon
+	WithIdleOverlay@addonbunker:
+		Sequence: addon-bunker
+		RequiresCondition: bunkeraddon
+	Armament@GATTLING:
+		LocalOffset: 1333,-85,28, 1333,85,28
+	Armament@GATTLINGAA:
+		LocalOffset: 1333,-85,28, 1333,85,28

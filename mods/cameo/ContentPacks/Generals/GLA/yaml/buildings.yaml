@@ -463,7 +463,7 @@ gla_palace:
 	Cargo:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 5
-		EjectOnDeath: false
+		EjectOnDeathDamage: 0
 	AttackOpenTopped:
 		Armaments: garrisoned
 		PortOffsets: 768,0,1024, 448,-682,1024, -448,-682,1024, -768,0,1024, -448,682,1024, 448,682,1024
@@ -495,7 +495,7 @@ gla_palace:
 		Sequence: idle-anim2
 		Palette: placelinesegment
 	ProvidesPrerequisite@hijacker:
-		Prerequisites: gla_palacehijackerproxy
+		Prerequisite: gla_palacehijackerproxy
 	WithCargoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: true

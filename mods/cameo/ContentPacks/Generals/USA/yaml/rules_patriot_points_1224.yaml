@@ -1,0 +1,28 @@
+# Patriot missiles start at the mouths of the launcher's tubes.
+usa_patriotdefensesystem:
+	Armament@NORMAL:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@AA:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assista:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assistg:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+usa_emppatriot:
+	Armament@NORMAL:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@AA:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assista:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assistg:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+china_leangpatriot:
+	Armament@NORMAL:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@AA:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assista:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
+	Armament@assistg:
+		LocalOffset: 297,-68,448, 297,64,448, 302,-68,358, 302,63,358
