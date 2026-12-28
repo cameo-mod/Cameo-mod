@@ -1,6 +1,6 @@
 # Cameo startup performance
 
-The local startup changes require the matching Cameo engine fork. See [startup settings and verification](design/STARTUP.md) for launch modes, cache cleanup and separate menu, shellmap and game checks. Review the engine and mod together before scheduling a pin change. The configured engine version remains unchanged.
+Cameo startup requires [cameo-mod/OpenRA#126](https://github.com/cameo-mod/OpenRA/pull/126). `mod.config` pins its merge commit `3835f7a8216347b304c64228ecd1167f7e461319`. See [startup settings and verification](design/STARTUP.md) for launch modes, cache cleanup and separate menu, shellmap and game checks.
 
 # LEARN-P0-FIX — 2026-10-06 Codex Sol checkpoint
 

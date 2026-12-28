@@ -22629,6 +22629,6 @@ BotFogMemory*); boot-gate PASS (menu reached, 0 new exception logs). Branch
 
 ## 2026-12-26 - Standalone startup menu and content caches
 
-- The local startup branches pair Cameo master with the Cameo engine fork. The configured engine version is unchanged.
+- Cameo startup requires [cameo-mod/OpenRA#126](https://github.com/cameo-mod/OpenRA/pull/126). `mod.config` pins its merge commit `3835f7a8216347b304c64228ecd1167f7e461319`.
 - The main menu handles navigation while the catalog loads. A black background is the default. A live shellmap can be enabled in Advanced settings.
 - Shellmaps can load art as needed. Startup data uses a bounded disk cache. Launch tools restore validated local choices and saved editor maps. See [startup settings and verification](docs/design/STARTUP.md).

@@ -1,6 +1,6 @@
 # Faster Cameo startup
 
-The goal is a responsive menu within 30 seconds of a repeat process launch on the same installation and profile. Test the menu, live background and a playable game separately. The feature pairs this mod with the corresponding change in the Cameo engine fork. An older engine cannot compile these mod sources. The engine pin is unchanged.
+The goal is a responsive menu within 30 seconds of a repeat process launch on the same installation and profile. Test the menu, live background and a playable game separately. Cameo startup requires [cameo-mod/OpenRA#126](https://github.com/cameo-mod/OpenRA/pull/126). `mod.config` pins its merge commit `3835f7a8216347b304c64228ecd1167f7e461319`. Earlier engine versions cannot compile these mod sources.
 
 ## Starting normally
 
