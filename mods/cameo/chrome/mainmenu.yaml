@@ -144,6 +144,89 @@ Container@MAINMENU:
 							Font: Bold
 							Background: cyberintel-button
 							TextColor: F0A46E
+						Button@LOCAL_LAUNCH_BUTTON:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 180
+							Width: 140
+							Height: 34
+							Text: button-local-launches
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
+						Button@BACK_BUTTON:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Key: escape
+							Y: 260
+							Width: 140
+							Height: 34
+							Text: Back
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
+				Background@LOCAL_LAUNCH_MENU:
+					Background: cyberintel-panel
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Children:
+						Label@LOCAL_LAUNCH_MENU_TITLE:
+							Y: 12
+							Width: PARENT_WIDTH
+							Height: 28
+							Text: button-local-launches
+							Align: Center
+							Font: Bold
+							TextColor: FFC088
+						Button@RESTORE_SETUP:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 45
+							Width: 168
+							Height: 31
+							Text: button-local-setup
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
+						Button@REPEAT_MATCH:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 81
+							Width: 168
+							Height: 31
+							Text: button-local-rematch
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
+						Button@LAST_EDITOR_MAP:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 117
+							Width: 168
+							Height: 31
+							Text: button-local-editor
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
+						Label@SCENARIO_LABEL:
+							Y: 151
+							Width: PARENT_WIDTH
+							Height: 19
+							Text: label-scenario-filename
+							Align: Center
+							Font: TinyBold
+							TextColor: FFC088
+						TextField@SCENARIO_ID:
+							X: 16
+							Y: 172
+							Width: PARENT_WIDTH - 32
+							Height: 25
+							Font: Regular
+							MaxLength: 255
+						Button@PLAY_SCENARIO:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 202
+							Width: 168
+							Height: 31
+							Text: button-local-scenario
+							Font: Bold
+							Background: cyberintel-button
+							TextColor: F0A46E
 						Button@BACK_BUTTON:
 							X: PARENT_WIDTH / 2 - WIDTH / 2
 							Key: escape
@@ -332,6 +415,31 @@ Container@MAINMENU:
 			Width: 140
 			Height: 34
 			Text: Statistics (WIP)
+			Font: Bold
+			Background: cyberintel-button
+			TextColor: F0A46E
+		Button@RECOVER_LOCAL_GAME:
+			X: (WINDOW_WIDTH - WIDTH) / 2
+			Y: WINDOW_HEIGHT - 87
+			Width: 320
+			Height: 34
+			Font: Bold
+			Background: cyberintel-button
+			TextColor: F0A46E
+		Label@STARTUP_PROGRESS:
+			X: (WINDOW_WIDTH - WIDTH) / 2
+			Y: WINDOW_HEIGHT - 48
+			Width: 320
+			Height: 28
+			Align: Center
+			Font: Bold
+			Contrast: true
+		Button@CANCEL_STARTUP_ACTION:
+			X: (WINDOW_WIDTH - WIDTH) / 2
+			Y: WINDOW_HEIGHT - 87
+			Width: 180
+			Height: 34
+			Text: button-cancel-startup-action
 			Font: Bold
 			Background: cyberintel-button
 			TextColor: F0A46E

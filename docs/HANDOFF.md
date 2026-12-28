@@ -1,3 +1,7 @@
+# Cameo startup performance
+
+Cameo startup requires [cameo-mod/OpenRA#126](https://github.com/cameo-mod/OpenRA/pull/126). `mod.config` pins its merge commit `3835f7a8216347b304c64228ecd1167f7e461319`. See [startup settings and verification](design/STARTUP.md) for launch modes, cache cleanup and separate menu, shellmap and game checks.
+
 # LEARN-P0-FIX — 2026-10-06 Codex Sol checkpoint
 
 Next: `C:/cameo-wt/codex-learn-p0-fix` / `codex/learn-p0-fix` (base229a2563b), specification fleet `SPEC_2026-10-05_bot_meta_learning.md`; push and hand to Devin-Reviewer; coordinator order-stream identity gate remains pending. Build/tests/audits/isolated boot PASS. No merge. Queue: P6 fix → garrison implementation → trait U0. Details: `docs/design/AI_LOG_PRIVACY.md`, DEVELOPMENT_LOG newest entry.

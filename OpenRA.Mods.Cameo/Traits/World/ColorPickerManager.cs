@@ -123,6 +123,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Action<Color> onExit)
 		{
 			dropdownButton.RemovePanel();
+			var finalColor = initialColor;
 
 			// We do not want to force other ColorPickerManager implementations to have an Actor preview.
 			// We achieve this by fully encapsulating its initialisation.
@@ -131,6 +132,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				var preview = parent.GetOrNull<ActorPreviewWidget>("PREVIEW");
 				if (preview == null)
 					return;
+
+				// Settings, the first-run prompt and a standalone lobby can all be used
+				// before a world exists. Show the selected colour in the preview slot.
+				if (worldRenderer == null)
+				{
+					preview.Visible = false;
+					parent.AddChild(new ColorBlockWidget(Game.ModData) { Bounds = preview.Bounds, GetColor = () => finalColor });
+					return;
+				}
 
 				var actorType = PreviewActorType(worldRenderer.World, initialFaction);
 				if (actorType == null)
@@ -153,8 +163,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				preview.SetPreview(actor, td);
 			}
 
-			var finalColor = initialColor;
-			var colorChooser = Game.LoadWidget(worldRenderer.World, "COLOR_CHOOSER", null, new WidgetArgs()
+			var colorChooser = Game.LoadWidget(worldRenderer?.World, "COLOR_CHOOSER", null, new WidgetArgs()
 			{
 				{ "onChange", (Action<Color>)(c => { finalColor = c; OnColorPickerColorUpdate?.Invoke(c); }) },
 				{ "initialColor", initialColor },
