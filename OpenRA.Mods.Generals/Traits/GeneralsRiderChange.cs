@@ -59,12 +59,14 @@ namespace OpenRA.Mods.Generals.Traits
 	public class GeneralsRiderChange : INotifyPassengerEntered, INotifyPassengerExited, ITick
 	{
 		readonly GeneralsRiderChangeInfo info;
+		readonly System.Func<Actor, bool> isRider;
 		int topple = -1;
 		int token = Actor.InvalidConditionToken;
 
 		public GeneralsRiderChange(GeneralsRiderChangeInfo info)
 		{
 			this.info = info;
+			isRider = p => info.Riders.Contains(p.Info.Name);
 		}
 
 		void INotifyPassengerEntered.OnPassengerEntered(Actor self, Actor passenger)
@@ -106,7 +108,7 @@ namespace OpenRA.Mods.Generals.Traits
 				return;
 
 			// somebody else is already in the saddle
-			if (self.Trait<Cargo>().Passengers.Any(p => info.Riders.Contains(p.Info.Name)))
+			if (self.Trait<Cargo>().Passengers.Any(isRider))
 			{
 				topple = -1;
 				if (token != Actor.InvalidConditionToken)

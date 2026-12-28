@@ -138,6 +138,7 @@ namespace OpenRA.Mods.Generals.Traits
 		TechTree techTree;
 
 		IBotRequestPauseUnitProduction[] requestPause;
+		readonly List<string> intervalKeys = new();
 		int idleUnitCount;
 		int currentQueueIndex = 0;
 		PlayerResources playerResources;
@@ -207,6 +208,34 @@ namespace OpenRA.Mods.Generals.Traits
 			idleUnitCount = idleUnits.Count;
 		}
 
+		/// <summary>One tick off every interval, dropping those that run out. The keys are walked from a list that is kept, so no copy of the table is made.</summary>
+		public static void CountDown(Dictionary<string, int> intervals, List<string> keys)
+		{
+			if (intervals.Count == 0)
+				return;
+
+			keys.Clear();
+			foreach (var key in intervals.Keys)
+				keys.Add(key);
+
+			foreach (var key in keys)
+			{
+				intervals[key]--;
+				if (intervals[key] <= 0)
+					intervals.Remove(key);
+			}
+		}
+
+		/// <summary>Whether a module other than the given one asks for unit production to stop.</summary>
+		public static bool PausedByAnother(IBotRequestPauseUnitProduction[] requests, IBotRequestPauseUnitProduction own)
+		{
+			foreach (var rp in requests)
+				if (!ReferenceEquals(rp, own) && rp.PauseUnitProduction)
+					return true;
+
+			return false;
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
 			if (firstTick)
@@ -216,15 +245,19 @@ namespace OpenRA.Mods.Generals.Traits
 			}
 
 			// Decrement any active unit intervals, removing any that reach zero
-			foreach (KeyValuePair<string, int> i in activeUnitIntervals.ToList())
+			CountDown(activeUnitIntervals, intervalKeys);
+
+			IBotRequestPauseUnitProduction baseBuilderPause = null;
+			foreach (var rp in requestPause)
 			{
-				activeUnitIntervals[i.Key]--;
-				if (activeUnitIntervals[i.Key] <= 0)
-					activeUnitIntervals.Remove(i.Key);
+				if (ReferenceEquals(rp, baseBuilder))
+				{
+					baseBuilderPause = rp;
+					break;
+				}
 			}
 
-			var baseBuilderPause = requestPause.FirstOrDefault(rp => ReferenceEquals(rp, baseBuilder));
-			if (requestPause.Any(rp => !ReferenceEquals(rp, baseBuilderPause) && rp.PauseUnitProduction))
+			if (PausedByAnother(requestPause, baseBuilderPause))
 				return;
 
 			if (baseBuilderPause != null && baseBuilderPause.PauseUnitProduction)
