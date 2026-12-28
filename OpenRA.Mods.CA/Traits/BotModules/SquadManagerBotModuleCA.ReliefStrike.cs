@@ -94,6 +94,7 @@ namespace OpenRA.Mods.CA.Traits
 			var now = World.WorldTick;
 			if (seen?.Owner == null || !WaveMinActive || strikeSquad != null ||
 				squad.Type != SquadCAType.Rush || !DefendAllyFreeSquad(squad) || FireSquadHeld(squad, ArmyDuty.AllyDefend) ||
+				DisguiseFools(seen, Player.PlayerActor) ||
 				StrikeHomeAlarm() || !TeamLeadFocusEnemy(seen.Owner))
 			{
 #if CAMEO_DEV_LOGGING

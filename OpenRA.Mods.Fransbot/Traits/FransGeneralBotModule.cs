@@ -13,6 +13,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Traits;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
@@ -3880,6 +3881,9 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (target == null || !target.IsInWorld || target.IsDead || target.OccupiesSpace == null ||
 				!target.CanBeViewedByPlayer(player) || !PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(target.Owner)))
+				return false;
+
+			if (SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor))
 				return false;
 
 			var type = target.Info.Name;

@@ -169,6 +169,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (resumed && (a.IsDead || !a.IsInWorld))
 					return 0;
 
+				// a disguised enemy that fools the bot scores nothing
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					return 0;
+
 				// SUPPORT-POWER-VISION-MEMO-01: the engine's term without its visibility test (relation first, then types), then that test for a term
 				// that is not 0, asked once per actor per tick.
 				if (module.Info.VisionMemo && !decision.IgnoreVisibility)
@@ -260,6 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool LegalOnce(Actor x, SupportPowerDecisionAS decision) =>
 			x.IsInWorld && !x.IsDead &&
 			decision.Against.HasRelationship(player.RelationshipWith(x.Owner)) &&
+			!SquadManagerBotModuleCA.DisguiseFools(x, player.PlayerActor) &&
 			decision.Types.Overlaps(x.GetEnabledTargetTypes()) &&
 			(decision.IgnoreVisibility || vision.Viewable(x));
 

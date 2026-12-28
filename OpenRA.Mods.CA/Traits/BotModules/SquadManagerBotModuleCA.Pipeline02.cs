@@ -511,6 +511,7 @@ namespace OpenRA.Mods.CA.Traits
 			var actor = World.GetActorById(id);
 			var seenNow = actor != null && actor.CanBeViewedByPlayer(Player);
 			var liveGone = seenNow && (actor.IsDead || !actor.IsInWorld || actor.Owner == null || !TeamLeadFocusEnemy(actor.Owner));
+			liveGone |= seenNow && DisguiseFools(actor, Player.PlayerActor);
 
 			var frozen = FrozenKnowledge.None;
 			if (!seenNow)
