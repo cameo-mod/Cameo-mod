@@ -1,0 +1,1151 @@
+# The buildings' shadows, cast from the original models by a sun travelling along 0.218,-0.590,-0.777,0.
+china_airfield:
+	shadow:
+		Filename: generals_shadow8_china_airfield.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.45,13.88
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_airfield-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.00,13.36
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_airfield-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.18,13.07
+		ZOffset: -16384
+		ShadowStart: -1
+china_barracks:
+	shadow:
+		Filename: generals_shadow8_china_barracks-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.18,4.01
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_barracks-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -1.45,2.73
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_barracks-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 41.15,-14.31
+		ZOffset: -16384
+		ShadowStart: -1
+china_bunker:
+	shadow:
+		Filename: generals_shadow8_china_bunker-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.52,2.15
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_bunker-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.48,0.65
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_bunker-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -1.80,1.00
+		ZOffset: -16384
+		ShadowStart: -1
+china_commandcenter:
+	shadow:
+		Filename: generals_shadow8_china_commandcenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.05,0.47
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_commandcenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 7.55,-7.03
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_commandcenter-a84-dead.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 5.05,-1.53
+		ZOffset: -16384
+		ShadowStart: -1
+china_gattlingcannon:
+	shadow:
+		Filename: generals_shadow8_china_gattlingcannon-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.14,1.30
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_gattlingcannon-damaged-idle-reg.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.14,6.39
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_gattlingcannon-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -2.52,5.25
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-turret:
+		Filename: generals_shadow8_china_gattlingcannon-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 7.14,11.30
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-turret:
+		Filename: generals_shadow8_china_gattlingcannon-damaged-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 8.25,16.96
+		ZOffset: -16384
+		ShadowStart: -1
+china_internetcenter:
+	shadow:
+		Filename: generals_shadow8_china_internetcenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.72,-11.44
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_internetcenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.72,-11.44
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_internetcenter-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -1.63,-9.66
+		ZOffset: -16384
+		ShadowStart: -1
+china_nuclearreactor:
+	shadow:
+		Filename: generals_shadow8_china_nuclearreactor-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.05,-1.34
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_nuclearreactor-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.05,-1.34
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_nuclearreactor-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.01,-1.38
+		ZOffset: -16384
+		ShadowStart: -1
+china_nuclearsilo:
+	shadow:
+		Filename: generals_shadow8_china_nuclearsilo-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.00,-10.49
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_nuclearsilo-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -1.50,-14.99
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_nuclearsilo-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -1.70,-15.31
+		ZOffset: -16384
+		ShadowStart: -1
+china_propagandacenter:
+	shadow:
+		Filename: generals_shadow8_china_propagandacenter-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -4.84,-3.00
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_propagandacenter-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -5.84,-2.50
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_propagandacenter-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.72,-4.37
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-loop:
+		Filename: generals_shadow8_china_propagandacenter-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 222
+		Scale: 1
+		Offset: 10.16,55.00
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-loop:
+		Filename: generals_shadow8_china_propagandacenter-damaged-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 222
+		Scale: 1
+		Offset: 9.16,54.50
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow-loop:
+		Filename: generals_shadow8_blank.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -16384
+		ShadowStart: -1
+china_speakertower:
+	shadow:
+		Filename: generals_shadow8_china_speakertower-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 11.65,25.53
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_speakertower-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 16.15,27.03
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_speakertower-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 11.28,41.20
+		ZOffset: -16384
+		ShadowStart: -1
+china_supplycenter:
+	shadow:
+		Filename: generals_shadow8_china_supplycenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.96,-5.82
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_supplycenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.96,-5.82
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_supplycenter-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -14.90,-2.06
+		ZOffset: -16384
+		ShadowStart: -1
+china_weaponsfactory:
+	shadow:
+		Filename: generals_shadow8_china_weaponsfactory-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 14.55,3.76
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_china_weaponsfactory-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 13.55,3.76
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_china_weaponsfactory-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 15.88,7.58
+		ZOffset: -16384
+		ShadowStart: -1
+gla_barracks:
+	shadow:
+		Filename: generals_shadow8_gla_barracks-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.09,6.46
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_barracks-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 4.09,-0.27
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_barracks-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 8.85,-2.27
+		ZOffset: -16384
+		ShadowStart: -1
+gla_blackmarket:
+	shadow:
+		Filename: generals_shadow8_gla_blackmarket-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.46,-2.13
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_blackmarket-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.97,-3.11
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_blackmarket-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 10.24,-7.10
+		ZOffset: -16384
+		ShadowStart: -1
+gla_commandcenter:
+	shadow:
+		Filename: generals_shadow8_gla_commandcenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 15.10,17.58
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_commandcenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 15.10,15.08
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_commandcenter-a84-dead.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 15.10,15.08
+		ZOffset: -16384
+		ShadowStart: -1
+gla_demotrap:
+	shadow:
+		Filename: generals_shadow8_gla_demotrap-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.50,4.51
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_demotrap-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.50,4.51
+		ZOffset: -16384
+		ShadowStart: -1
+gla_palace:
+	shadow:
+		Filename: generals_shadow8_gla_palace-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 3.48,5.37
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_palace-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.01,2.40
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_palace-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.29,0.83
+		ZOffset: -16384
+		ShadowStart: -1
+gla_scudstorm:
+	shadow:
+		Filename: generals_shadow8_gla_scudstorm.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 8.47,-18.12
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_scudstorm-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 8.96,-19.12
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_scudstorm-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 7.60,-18.75
+		ZOffset: -16384
+		ShadowStart: -1
+gla_stingersite:
+	shadow:
+		Filename: generals_shadow8_gla_stingersite-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.66,0.12
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_stingersite-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.16,0.12
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_stingersite-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.02,2.63
+		ZOffset: -16384
+		ShadowStart: -1
+gla_supplystash:
+	shadow:
+		Filename: generals_shadow8_gla_supplystash-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.26,6.04
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_supplystash-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -6.12,2.43
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_supplystash-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -6.64,1.18
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-loop:
+		Filename: generals_shadow8_gla_supplystash-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 222
+		Scale: 1
+		Offset: 40.74,44.04
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-loop:
+		Filename: generals_shadow8_gla_supplystash-damaged-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 222
+		Scale: 1
+		Offset: 34.88,38.43
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow-loop:
+		Filename: generals_shadow8_blank.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -16384
+		ShadowStart: -1
+gla_tunnelnetwork:
+	shadow:
+		Filename: generals_shadow8_gla_tunnelnetwork-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.00,-2.78
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_tunnelnetwork-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.00,-5.28
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_tunnelnetwork-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.04,-13.80
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-turret:
+		Filename: generals_shadow8_gla_tunnelnetwork-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 9.50,11.72
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-turret:
+		Filename: generals_shadow8_gla_tunnelnetwork-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 8.50,9.22
+		ZOffset: -16384
+		ShadowStart: -1
+gla_weaponsdealer:
+	shadow:
+		Filename: generals_shadow8_gla_weaponsdealer.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.50,6.77
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_gla_weaponsdealer-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 5.99,2.43
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_gla_weaponsdealer-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 6.75,-4.27
+		ZOffset: -16384
+		ShadowStart: -1
+usa_airfield:
+	critical-shadow:
+		Filename: generals_shadow8_usa_airfield-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -41.93,1.52
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow:
+		Filename: generals_shadow8_usa_airfield-idle-hangarlayer-back.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -42.86,9.68
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_airfield-damaged-idle-hangarlayer-back.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -42.97,10.02
+		ZOffset: -16384
+		ShadowStart: -1
+usa_barracks:
+	shadow:
+		Filename: generals_shadow8_usa_barracks-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 2.50,13.45
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_barracks-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.50,10.45
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_barracks-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.58,9.43
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-loop:
+		Filename: generals_shadow8_usa_barracks-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 225
+		Scale: 1
+		Offset: 44.50,101.45
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-loop:
+		Filename: generals_shadow8_usa_barracks-damaged-idle-loop.png
+		Start: 0
+		Length: 16
+		Tick: 225
+		Scale: 1
+		Offset: 44.50,98.45
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow-loop:
+		Filename: generals_shadow8_blank.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -16384
+		ShadowStart: -1
+usa_coldfusionreactor:
+	shadow:
+		Filename: generals_shadow8_usa_coldfusionreactor-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 1.00,1.00
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_coldfusionreactor-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.00,1.50
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_coldfusionreactor-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.90,0.76
+		ZOffset: -16384
+		ShadowStart: -1
+usa_commandcenter:
+	shadow:
+		Filename: generals_shadow8_usa_commandcenter.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 10.98,6.62
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_commandcenter-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 5.50,-1.13
+		ZOffset: -16384
+		ShadowStart: -1
+usa_firebase:
+	shadow:
+		Filename: generals_shadow8_usa_firebase.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.00,-0.32
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_firebase-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.49,-0.18
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_firebase-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.48,1.44
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-turret:
+		Filename: generals_shadow8_usa_firebase-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 14.27,24.11
+		ZOffset: -16384
+		ShadowStart: -1
+		UseClassicFacings: True
+	damaged-shadow-turret:
+		Filename: generals_shadow8_usa_firebase-damaged-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 14.27,23.76
+		ZOffset: -16384
+		ShadowStart: -1
+		UseClassicFacings: True
+usa_particlecannon:
+	shadow:
+		Filename: generals_shadow8_usa_particlecannon.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -7.51,-6.65
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_particlecannon-damaged-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -7.51,-7.16
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_particlecannon-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -10.97,-13.02
+		ZOffset: -16384
+		ShadowStart: -1
+usa_patriotdefensesystem:
+	shadow:
+		Filename: generals_shadow8_usa_patriotdefensesystem-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.66,2.65
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_patriotdefensesystem-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -0.16,1.65
+		ZOffset: -16384
+		ShadowStart: -1
+	shadow-turret:
+		Filename: generals_shadow8_usa_patriotdefensesystem-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 6.84,11.15
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow-turret:
+		Filename: generals_shadow8_usa_patriotdefensesystem-damaged-turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		Stride: 1
+		Scale: 1
+		Offset: 6.84,11.65
+		ZOffset: -16384
+		ShadowStart: -1
+usa_strategycenter:
+	shadow:
+		Filename: generals_shadow8_usa_strategycenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.50,-2.00
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_strategycenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 9.50,2.00
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_strategycenter-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 3.67,2.58
+		ZOffset: -16384
+		ShadowStart: -1
+usa_supplycenter:
+	shadow:
+		Filename: generals_shadow8_usa_supplycenter-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 5.14,-2.20
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_supplycenter-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 5.64,-1.70
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_supplycenter-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 6.17,-5.65
+		ZOffset: -16384
+		ShadowStart: -1
+usa_supplydropzone:
+	shadow:
+		Filename: generals_shadow8_usa_supplydropzone.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 0.00,-3.71
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_supplydropzone-damaged-idle-reg.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -3.18,-0.46
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_supplydropzone-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: -15.69,3.19
+		ZOffset: -16384
+		ShadowStart: -1
+usa_warfactory:
+	shadow:
+		Filename: generals_shadow8_usa_warfactory-a84-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 11.03,-6.24
+		ZOffset: -16384
+		ShadowStart: -1
+	damaged-shadow:
+		Filename: generals_shadow8_usa_warfactory-a84-damaged.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 8.03,-5.24
+		ZOffset: -16384
+		ShadowStart: -1
+	critical-shadow:
+		Filename: generals_shadow8_usa_warfactory-critical-idle.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		Scale: 1
+		Offset: 16.88,-7.82
+		ZOffset: -16384
+		ShadowStart: -1

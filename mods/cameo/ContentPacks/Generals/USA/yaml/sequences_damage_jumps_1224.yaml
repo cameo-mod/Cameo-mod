@@ -1,0 +1,95 @@
+china_barracks:
+	damaged-idle:
+		Offset: 0,-4.9826
+	damaged-shadow:
+		Offset: 0.55,3.23
+china_gattlingcannon:
+	damaged-idle:
+		Offset: -5.721,-25.4023
+	damaged-turret:
+		Offset: -5.721,-25.4023
+	critical-idle:
+		Offset: 2.243,-20.9259
+	damaged-shadow:
+		Offset: -1.36,0.39
+	damaged-shadow-turret:
+		Offset: 6.75,10.96
+	critical-shadow:
+		Offset: -2.52,0.75
+china_internetcenter:
+	critical-idle:
+		Offset: -0.2071,-28.8194
+	critical-shadow:
+		Offset: -0.13,-10.66
+china_speakertower:
+	critical-idle:
+		Offset: 19.9625,-123.0564
+	critical-shadow:
+		Offset: 15.78,15.7
+gla_barracks:
+	damaged-idle:
+		Offset: 0.9059,-3.6238
+	damaged-fortified-idle:
+		Offset: 1.8959,-2.1809
+	damaged-fortified-idle-top:
+		Offset: 1.8959,-2.1809
+	damaged-shadow:
+		Offset: 2.09,4.73
+gla_blackmarket:
+	damaged-idle:
+		Offset: -1.5,-19
+	damaged-fortified-idle:
+		Offset: -5.49,-19.02
+	critical-idle:
+		Offset: -2.1499,-15.5471
+	critical-fortified-idle:
+		Offset: -4.6441,-18.0541
+	damaged-shadow:
+		Offset: 2.47,-4.11
+	critical-shadow:
+		Offset: 8.74,-6.6
+gla_palace:
+	damaged-idle:
+		Offset: 2,-11.5
+	damaged-fortified-idle:
+		Offset: -1.48,-11
+	damaged-shadow:
+		Offset: 2.99,4.9
+gla_supplystash:
+	damaged-idle:
+		Offset: -4.12,-6.07
+	damaged-fortified-idle:
+		Offset: -3.12,-6.57
+	damaged-shadow:
+		Offset: -1.12,5.43
+	damaged-shadow-loop:
+		Offset: 39.88,41.43
+gla_weaponsdealer:
+	damaged-idle:
+		Offset: 0.5,-4.5
+	damaged-fortified-idle:
+		Offset: -1.99,-5.99
+	damaged-fortified-idle-top:
+		Offset: -1.99,-5.99
+	damaged-shadow:
+		Offset: 1.49,6.93
+usa_coldfusionreactor:
+	critical-idle:
+		Offset: 2.2732,-30.2533
+	critical-idle-rods:
+		Offset: 2.2732,-30.2533
+	critical-idle-rods2:
+		Offset: 2.2732,-30.2533
+	critical-idle-rods-laser:
+		Offset: 2.2732,-30.2533
+	critical-idle-rods-super:
+		Offset: 2.2732,-30.2533
+	critical-idle-rods-rise:
+		Offset: 2.2732,-30.2533
+	critical-shadow:
+		Offset: 1.1,0.76
+usa_commandcenter:
+	damaged-idle:
+		Offset: 8,-10
+	damaged-shadow:
+		Offset: 8.5,8.87
