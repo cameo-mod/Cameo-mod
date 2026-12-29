@@ -156,7 +156,7 @@ scrin_devastator_warship:
 		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 30
-		Prerequisites: scrin_planetary_starport, scrin_technology_assembler
+		Prerequisites: scrin_planetary_stargate, scrin_technology_assembler
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
@@ -220,7 +220,7 @@ scrin_planetary_assault_carrier:
 		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 40
-		Prerequisites: scrin_planetary_starport, scrin_technology_assembler, scrin_signal_transmitter
+		Prerequisites: scrin_planetary_stargate, scrin_technology_assembler, scrin_signal_transmitter
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
@@ -328,7 +328,7 @@ scrin_mothership:
 		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 50
-		Prerequisites: scrin_planetary_starport, scrin_technology_assembler, scrin_signal_transmitter
+		Prerequisites: scrin_planetary_stargate, scrin_technology_assembler, scrin_signal_transmitter
 		BuildLimit: 1
 		Icon: icon
 		IconPalette: player_rgba

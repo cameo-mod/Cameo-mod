@@ -333,7 +333,7 @@
     "tier_chain_cost": 7100.0,
     "tier_multiplier": 1.0
    },
-   "scrin_planetary_starport": {
+   "scrin_planetary_stargate": {
     "tier_chain_cost": 12600.0,
     "tier_multiplier": 0.7269
    },

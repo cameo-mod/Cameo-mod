@@ -16,7 +16,7 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	[TestFixture]
 	[NonParallelizable]
-	public sealed class ScrinStarportProductionQueueTest
+	public sealed class ScrinStargateProductionQueueTest
 	{
 		static T Info<T>(params (string Field, string Value)[] fields)
 			where T : new()
@@ -41,14 +41,14 @@ namespace OpenRA.Mods.Cameo.Test
 			{
 				[ship.Name] = ship,
 				["port"] = new("port", Info<ProductionInfo>(("Produces", air)),
-					Info<ProductionInfo>(("Produces", capital), ("RequiresCondition", "starport")),
-					Info<ScrinStarportProductionQueueInfo>(("Type", air)))
+					Info<ProductionInfo>(("Produces", capital), ("RequiresCondition", "stargate")),
+					Info<ScrinStargateProductionQueueInfo>(("Type", air)))
 			};
 
 			typeof(Map).GetProperty(nameof(Map.Rules)).SetValue(game.World.Map, new Ruleset(actors,
 				rules.Weapons, rules.Voices, rules.Notifications, rules.Music, rules.Playlists, null, null));
 			var host = game.World.CreateActor(false, "port", new TypeDictionary { new OwnerInit(game.Player) });
-			var queue = host.Trait<ScrinStarportProductionQueue>();
+			var queue = host.Trait<ScrinStargateProductionQueue>();
 			queue.TechTree.Update();
 			var cash = game.Resources.GetCashAndResources();
 			Assert.That(cash, Is.GreaterThan(100));
@@ -56,7 +56,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// Without an admission snapshot the old and new sets of available products
 			// are both empty, so the normal cancellation pass can skip this order.
-			var token = host.GrantCondition("starport");
+			var token = host.GrantCondition("stargate");
 			Assert.That(queue.CanBuild(ship), Is.True);
 			host.ResolveOrder(Order.StartProduction(host, ship.Name, 1));
 			var item = queue.CurrentItem();

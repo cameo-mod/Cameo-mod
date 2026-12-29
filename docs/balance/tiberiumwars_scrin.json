@@ -72,7 +72,7 @@
     },
     "name": "actor_scrin_devastator_warship.name",
     "prerequisites": [
-     "scrin_planetary_starport",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler"
     ],
     "queue": [
@@ -304,7 +304,7 @@
     },
     "name": "actor_scrin_mothership.name",
     "prerequisites": [
-     "scrin_planetary_starport",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler",
      "scrin_signal_transmitter"
     ],
@@ -382,7 +382,7 @@
     },
     "name": "actor_scrin_planetary_assault_carrier.name",
     "prerequisites": [
-     "scrin_planetary_starport",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler",
      "scrin_signal_transmitter"
     ],
@@ -1423,7 +1423,7 @@
      "v": "7c0"
     }
    },
-   "scrin_planetary_starport": {
+   "scrin_planetary_stargate": {
     "build_duration": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Buildable.BuildDuration",
      "v": "500"
@@ -1440,10 +1440,10 @@
      "tech_tier": null,
      "unit_class": null
     },
-    "name": "actor_scrin_planetary_starport.name",
+    "name": "actor_scrin_planetary_stargate.name",
     "prerequisites": [
      "scrin_technology_assembler",
-     "scrin_planetary_starport_upgrade_available"
+     "scrin_planetary_stargate_upgrade_available"
     ],
     "queue": [
      "BuildingAddons"

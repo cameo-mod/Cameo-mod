@@ -33,13 +33,13 @@
 		BasePalette: scrin_gravity_stabilizer
 		BaseName: scrin_gravity_stabilizer_player
 		RemapIndex: 249, 250, 251, 252, 253, 254, 255
-	PaletteFromEmbeddedSpritePalette@scrin_planetary_starport:
-		Name: scrin_planetary_starport
-		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+	PaletteFromEmbeddedSpritePalette@scrin_planetary_stargate:
+		Name: scrin_planetary_stargate
+		Filename: scrin_sprites|scrin_planetary_stargate_indexed8.png
 		AllowModifiers: true
-	PlayerColorPalette@scrin_planetary_starport:
-		BasePalette: scrin_planetary_starport
-		BaseName: scrin_planetary_starport_player
+	PlayerColorPalette@scrin_planetary_stargate:
+		BasePalette: scrin_planetary_stargate
+		BaseName: scrin_planetary_stargate_player
 		RemapIndex: 249, 250, 251, 252, 253, 254, 255
 	PaletteFromEmbeddedSpritePalette@scrin_nerve_center:
 		Name: scrin_nerve_center

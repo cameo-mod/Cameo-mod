@@ -385,10 +385,10 @@ scrin_gravity_stabilizer:
 	Inherits@shape: ^3x2Shape
 	Tooltip:
 		Name: actor_scrin_gravity_stabilizer.name
-		RequiresCondition: !scrin_planetary_starport
-	Tooltip@STARPORT:
-		Name: actor_scrin_planetary_starport.name
-		RequiresCondition: scrin_planetary_starport
+		RequiresCondition: !scrin_planetary_stargate
+	Tooltip@STARGATE:
+		Name: actor_scrin_planetary_stargate.name
+		RequiresCondition: scrin_planetary_stargate
 	Buildable:
 		BuildDurationModifier: 45
 		Queue: Building, RABuilding
@@ -402,21 +402,21 @@ scrin_gravity_stabilizer:
 		Cost: 1500
 	Power:
 		Amount: -30
-	Power@STARPORT:
+	Power@STARGATE:
 		Amount: -50
-		RequiresCondition: scrin_planetary_starport
-	ProvidesPrerequisite@STARPORT:
-		Prerequisite: scrin_planetary_starport
-		RequiresCondition: scrin_planetary_starport
-	ProvidesPrerequisite@STARPORTUPGRADEAVAILABLE:
-		Prerequisite: scrin_planetary_starport_upgrade_available
-		RequiresCondition: !scrin_planetary_starport && !build-incomplete
+		RequiresCondition: scrin_planetary_stargate
+	ProvidesPrerequisite@STARGATE:
+		Prerequisite: scrin_planetary_stargate
+		RequiresCondition: scrin_planetary_stargate
+	ProvidesPrerequisite@STARGATEUPGRADEAVAILABLE:
+		Prerequisite: scrin_planetary_stargate_upgrade_available
+		RequiresCondition: !scrin_planetary_stargate && !build-incomplete
 	Pluggable:
 		Offset: 0,0
 		Conditions:
-			scrin_gravity_stabilizer: scrin_planetary_starport
+			scrin_gravity_stabilizer: scrin_planetary_stargate
 		Requirements:
-			scrin_gravity_stabilizer: !scrin_planetary_starport && !build-incomplete
+			scrin_gravity_stabilizer: !scrin_planetary_stargate && !build-incomplete
 	Building:
 		Dimensions: 3,2
 		Footprint: xxx xxx
@@ -428,13 +428,13 @@ scrin_gravity_stabilizer:
 	WithSpriteBody@STABILIZER:
 		Sequence: idle
 		Name: stabilizer
-		RequiresCondition: !scrin_planetary_starport && !build-incomplete
-	WithSpriteBody@STARPORT:
-		Sequence: starport
-		Name: starport
-		Palette: scrin_planetary_starport_player
+		RequiresCondition: !scrin_planetary_stargate && !build-incomplete
+	WithSpriteBody@STARGATE:
+		Sequence: stargate
+		Name: stargate
+		Palette: scrin_planetary_stargate_player
 		IsPlayerPalette: true
-		RequiresCondition: scrin_planetary_starport && !build-incomplete
+		RequiresCondition: scrin_planetary_stargate && !build-incomplete
 	WithIdleOverlay@CORE:
 		Image: scrin_gravity_stabilizer_core
 		Sequence: idle
@@ -445,9 +445,9 @@ scrin_gravity_stabilizer:
 		PauseOnCondition: disabled
 	MaterializingProduction@SCRINCAPITAL:
 		Produces: ScrinCapitalAircraft
-		RequiresCondition: scrin_planetary_starport
+		RequiresCondition: scrin_planetary_stargate
 		PauseOnCondition: disabled
-	ScrinStarportProductionQueue@SCRINAIRCRAFT:
+	ScrinStargateProductionQueue@SCRINAIRCRAFT:
 		Type: ScrinAircraft
 		DisplayOrder: 4
 		Group: Aircraft
@@ -469,12 +469,12 @@ scrin_gravity_stabilizer:
 	Exit@SCRINCAPITAL:
 		SpawnOffset: 59,0,0
 		ProductionTypes: ScrinCapitalAircraft
-		RequiresCondition: scrin_planetary_starport
+		RequiresCondition: scrin_planetary_stargate
 
-scrin_planetary_starport:
+scrin_planetary_stargate:
 	Inherits: ^BuildingPlug
 	Tooltip:
-		Name: actor_scrin_planetary_starport.name
+		Name: actor_scrin_planetary_stargate.name
 	Valued:
 		Cost: 1500
 	Buildable:
@@ -482,15 +482,15 @@ scrin_planetary_starport:
 		BuildDuration: 500
 		BuildDurationModifier: 45
 		Queue: BuildingAddons
-		Prerequisites: scrin_technology_assembler, scrin_planetary_starport_upgrade_available
+		Prerequisites: scrin_technology_assembler, scrin_planetary_stargate_upgrade_available
 		Icon: icon
-		IconPalette: scrin_planetary_starport_player
+		IconPalette: scrin_planetary_stargate_player
 		IconPaletteIsPlayerPalette: true
-		Description: actor_scrin_planetary_starport.description
+		Description: actor_scrin_planetary_stargate.description
 	Plug:
 		Type: scrin_gravity_stabilizer
 	RenderSprites:
-		Image: scrin_planetary_starport
+		Image: scrin_planetary_stargate
 
 scrin_nerve_center:
 	BotRoles:

@@ -13,19 +13,19 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
-	[Desc("One aircraft queue per Gravity Stabilizer. Only a local Starport can offer or deliver capital aircraft.")]
-	public sealed class ScrinStarportProductionQueueInfo : ProductionQueueInfo, IObservesVariablesInfo
+	[Desc("One aircraft queue per Gravity Stabilizer. Only a local Stargate can offer or deliver capital aircraft.")]
+	public sealed class ScrinStargateProductionQueueInfo : ProductionQueueInfo, IObservesVariablesInfo
 	{
-		public override object Create(ActorInitializer init) => new ScrinStarportProductionQueue(init, this);
+		public override object Create(ActorInitializer init) => new ScrinStargateProductionQueue(init, this);
 	}
 
-	public sealed class ScrinStarportProductionQueue : ProductionQueue, IObservesVariables, ITechTreeElement
+	public sealed class ScrinStargateProductionQueue : ProductionQueue, IObservesVariables, ITechTreeElement
 	{
 		const string CapitalType = "ScrinCapitalAircraft";
 		readonly Dictionary<ActorInfo, ProductionState> locked = [];
 		Production capitalProducer;
 
-		public ScrinStarportProductionQueue(ActorInitializer init, ScrinStarportProductionQueueInfo info)
+		public ScrinStargateProductionQueue(ActorInitializer init, ScrinStargateProductionQueueInfo info)
 			: base(init, info) { }
 
 		IEnumerable<VariableObserver> IObservesVariables.GetVariableObservers()
@@ -36,14 +36,14 @@ namespace OpenRA.Mods.Cameo.Traits
 			var condition = capitalProducer?.Info.RequiresCondition;
 			if (condition == null)
 			{
-				SetStarport(false);
+				SetStargate(false);
 				yield break;
 			}
 
-			yield return new VariableObserver((_, vars) => SetStarport(condition.Evaluate(vars)), condition.Variables);
+			yield return new VariableObserver((_, vars) => SetStargate(condition.Evaluate(vars)), condition.Variables);
 		}
 
-		void SetStarport(bool installed)
+		void SetStargate(bool installed)
 		{
 			// AllItems, BuildableItems, AnyItemsToBuild and even nonvirtual CanBuild
 			// read this dictionary. Keep the base cached queries and tick path intact.
@@ -66,7 +66,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		// TechTree only sends changes. Keep watching locked products so a second site
-		// can unlock immediately even when the player already owns another Starport.
+		// can unlock immediately even when the player already owns another Stargate.
 		ProductionState LockedState(string key)
 		{
 			var unit = Actor.World.Map.Rules.Actors[key];

@@ -226,7 +226,7 @@ scrin_gravity_stabilizer_core:
 
 scrin_gravity_stabilizer:
 	body-invisible:
-		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+		Filename: scrin_sprites|scrin_planetary_stargate_indexed8.png
 		Start: 2
 		Length: 1
 		Offset: 4.000,-8.000
@@ -237,8 +237,8 @@ scrin_gravity_stabilizer:
 		ShadowStart: 1
 		ShadowZOffset: -5
 		Offset: 4.000,-8.000
-	starport:
-		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+	stargate:
+		Filename: scrin_sprites|scrin_planetary_stargate_indexed8.png
 		Start: 0
 		Length: 1
 		ShadowStart: 1
@@ -265,16 +265,16 @@ scrin_gravity_stabilizer:
 		Filename: scrin_sprites|scrin_gravity_stabilizer_icon.png
 		Length: 1
 
-scrin_planetary_starport:
+scrin_planetary_stargate:
 	idle:
-		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+		Filename: scrin_sprites|scrin_planetary_stargate_indexed8.png
 		Start: 0
 		Length: 1
 		ShadowStart: 1
 		ShadowZOffset: -5
 		Offset: 4.000,-8.000
 	icon:
-		Filename: scrin_sprites|scrin_planetary_starport_icon.png
+		Filename: scrin_sprites|scrin_planetary_stargate_icon.png
 		Length: 1
 
 scrin_nerve_center:
