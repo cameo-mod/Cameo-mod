@@ -1,55 +1,28 @@
 # Cameo shared agent entry point
 
-Read `docs/AGENT_WORKSPACE.md` for the canonical coordination design and its activation status.
-The Project is preparatory until the three developers agree to activate the pilot. Current human
-task instructions remain controlling; this proposal does not revoke existing assignments.
-Provider files add technical context and should point here for collaboration procedure.
+## Before editing
 
-## Start every task
+Current human task instructions remain controlling. Existing assignments remain in effect until explicitly changed. Read `docs/WORKFLOW.md` for roles and `docs/AGENT_WORKSPACE.md` for the coordination procedure and activation status. Use the merge sequence below.
 
-0. **Read `docs/WORKFLOW.md` — the standing operating rules (binding, maintainer 2026-10-01):** plan first; the
-   coordinator (Claude) is the only one who merges and runs A/B tests; Devin agents code on branches and hand in
-   "INC-N ready: <branch>@<hash> — switch: <name>"; work goes into increments, not per-PR tests; ≤ 3 game drivers on
-   the machine; boot gates launch `OpenRA.exe` directly; minimum tokens (read sections, script sweeps, short notes).
-1. Read `docs/TASK_INDEX.md`, then the exact sections and existing tools it routes for the task.
-2. Inspect the current checkout, branch, remotes, worktrees, open task record, and related pull
-   requests before deciding that work is missing.
-3. Treat repository source and current generated evidence as stronger than chat, agent memory,
-   dated orders, or old handoffs. Correct stale summaries instead of following them.
-4. Verify the human-authorized outcome and scope before editing. During the active pilot, record
-   the approved claim as described in `docs/AGENT_WORKSPACE.md`.
+1. Plan the work first. Confirm the requested outcome, approved revision, writable files, exclusions and current owner. Inspect the checkout, branch, remotes, worktrees, related issues and pull requests before starting new work.
+2. Read `docs/TASK_INDEX.md` and the relevant sections in `docs/README.md`. Use `CLAUDE.md` for the checklist and `docs/AGENT_CONTRACT.md` for the full technical rules. Verify dated claims in `docs/HANDOFF.md` against the current task and source. Report a conflict before taking the affected action.
+3. Use `docs/design/ROADMAP.md` for project context, `docs/design/BALANCE_PROGRAM_PLAN.md` for balance work and `docs/design/AI_MASTER_PLAN.md` for AI work. Confirm the current priority with the maintainer. A planning document cannot assign write access.
 
-## Live task and claim state
+## Ownership
 
-- The organization GitHub Project and its linked issue or draft item are the live task ledger once
-  the workflow is activated. `docs/HANDOFF.md` and `docs/design/ROADMAP.md` retain project context
-  and priorities; they do not grant a write claim.
-- A Project item is a coordination record, not an atomic lock. Aedis's designated coordinator
-  agent approves task claims and reviews work. Blackrobe takes over when that agent runs out of
-  quota. Record the active approver and explicit takeover/handback per `docs/AGENT_WORKSPACE.md`.
-- Each outcome has one task record, human owner and current approver. Each independent writer has its
-  own branch and isolated worktree; research-only tasks need no branch or pull request.
-- Record the provider/session identity, base commit, exact writable paths, excluded paths,
-  dependencies, acceptance evidence, runtime impact, and an explicit claim-expiry timestamp.
-- Expiry never transfers ownership automatically. The current approver must release or reassign a stale
-  claim after inspecting its branch, commits, worktree, and handoff evidence.
-- Read-only investigation may overlap. Write scopes may not. Stop and contact the current approver when
-  scopes overlap or the task record is missing, stale, or ambiguous.
+A Project item is a coordination record, not an atomic lock. Aedis's designated coordinator agent approves task claims and reviews work. Blackrobe takes over when that agent runs out of quota. Record the active approver and explicit takeover/handback per `docs/AGENT_WORKSPACE.md`.
 
-Do not infer activation from the existence of a Project or issue form. The team must record its
-go-live decision in `docs/AGENT_WORKSPACE.md` and the Project README.
+Keep one task record per outcome. Identify the owner, approver, base revision, affected files, dependencies, expected validation and runtime impact. Read-only research can overlap and needs no branch. Use an isolated branch and worktree for each writer. Stop and contact the approver if write scopes overlap or the assignment is missing, ambiguous or stale.
+
+Use the GitHub Project claim procedure only when activation is explicitly recorded in both `docs/AGENT_WORKSPACE.md` and the Project README and the task has been migrated. For those tasks use the linked issue or draft item to record the approved claim, contributor, scope and expiry. The existence of a board or issue form grants no permission. Expiry never transfers ownership. The approver must inspect the work, release or reassign it explicitly and record any handover.
 
 ## Git and worktree isolation
 
 - Never perform agent work in another person's dirty checkout or another task's worktree.
 - Create an isolated worktree from the approved base ref. Re-check the base and active claims
   immediately before the first edit.
-- Use a provider-prefixed branch containing the task number and subject, such as
-  `codex/123-fix-description` or `claude/123-fix-description`.
-- After activation, for tasks migrated into the Project, and after the current approver approves a
-  write claim, create an empty claim commit and push the
-  branch ref to the agreed remote. A local branch name alone is not a verifiable claim. If push
-  authorization or connectivity is missing, remain read-only and record the blocker.
+- Follow the branch convention approved for the task. Include the task number and a short description, for example `123-fix-description`. Use a prefix if required.
+- For an activated Project task, obtain approval for the write claim before creating the empty claim commit. Push the branch to the agreed remote only with explicit permission. If the required push is unavailable or unauthorized, remain read-only and report the blocker. A local branch alone cannot establish the claim.
 - Stage named paths only. Never broadly stage, reset, clean, restore, rebase, delete, or move work
   that may belong to another person or agent.
 - Keep each branch to one sentence-worth of purpose. Before an overnight handoff, publish a draft
@@ -58,29 +31,19 @@ go-live decision in `docs/AGENT_WORKSPACE.md` and the Project README.
   within the human-authorized scope. An agent may execute an explicitly authorized merge, but
   cannot expand that authority or infer it from green checks. Preserve explicit
   HOLD, no-merge, and review-only instructions.
+- Obtain independent review of the exact change. When an agent reviews work by another agent, use a different model.
+- Only the coordinator designated by `docs/WORKFLOW.md` may merge to master or run A/B tests. The exact revision requires independent review by a different model than the author. Then run the full local suite and have the maintainer playtest the revision. Only after those checks pass may the coordinator perform an authorized merge. This order takes precedence over `docs/WORKFLOW.md` §3 until that section is corrected. A/B tests measure behaviour only. They do not determine merge eligibility. Recheck a changed revision. Passing checks alone grant no merge or publication permission. Respect all holds and review-only instructions.
 
 ## Engine and validation boundaries
 
-- Treat `engine/` as a fetched build input, not the authoritative engine repository. Engine source
-  changes belong in the separate `cameo-mod/OpenRA` repository and require their own task and pull
-  request before a Cameo engine-pin update.
-- Never change `mod.config`, `ENGINE_VERSION`, or `engine/VERSION` without explicit maintainer
-  authorization and a verified upstream engine commit.
-- Follow the validation and engine procedure in `docs/AGENT_WORKSPACE.md`, using technical checks
-  routed by `docs/TASK_INDEX.md`. State what was proven statically, by build/boot, and in game.
-- Do not claim gameplay or visual approval from static checks. The human maintainer makes the final
-  gameplay and visual call.
-- Do not run `--check-yaml` or `make test` (which invokes it). Continuous Integration is disabled
-  in GitHub; use relevant local validation and human review. Do not enable or replace CI unless
-  a human explicitly requests it. CI is not a coordination-pilot activation prerequisite.
+- Use the engine source and revision specified in `mod.config`. Treat `engine/` as a fetched build input. An engine change needs its own task, pull request, reviewed commit and successful engine tests before a separate mod pin update. Obtain explicit maintainer approval before changing `mod.config`, `ENGINE_VERSION` or `engine/VERSION`.
+- Plan local validation with the maintainer. Use the checks routed by `docs/TASK_INDEX.md` and `docs/AGENT_WORKSPACE.md`. Get explicit approval before starting a game, an A/B measurement or a full validation run. Respect the approved resource limits and stop only processes you started.
+- Do not run `--check-yaml` or `make test` on your own initiative. The test target invokes the YAML checker. If those checks are requested, report new, resolved and pre-existing errors against the agreed baseline. YAML validation cannot establish that the game boots.
+- Check the actual run for the revision in GitHub Actions before claiming a CI result. A workflow file alone cannot establish that a run occurred. Do not change CI without explicit approval. CI status does not activate the Project procedure.
+- Report source review, build, boot and game results separately. Identify any missing checks. The maintainer decides gameplay and visual acceptance.
 
 ## Handoff and communication
 
-- Put binding decisions in their canonical repository document and implementation evidence in the
-  linked pull request. Use the task item for ownership and status only.
-- Report milestones, blockers, decisions needed, and completion receipts. Do not stream internal
-  reasoning or duplicate the same status across documents and chat systems.
-- Discord, MCP, ACP, AionUI, and provider-native agent teams are optional interfaces. They do not
-  override the GitHub task record, grant write scope, or authorize a merge.
-- Never place tokens, SSH details, private conversation text, or other credentials in public task
-  records, pull requests, logs, or repository files.
+- Put durable decisions in the relevant repository document and implementation evidence in the pull request. Keep ownership and status in the task record.
+- Report the revision, checks, outcomes, blockers and remaining decisions. Avoid duplicate status records. A communication tool cannot authorize a change.
+- Keep credentials, private messages, private account details, machine-specific paths and internal coordination details out of public reports, logs and repository files.
