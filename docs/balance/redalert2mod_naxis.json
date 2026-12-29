@@ -6169,7 +6169,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "240"
+     "v": "220"
     },
     "design": {
      "category": "Infantry",

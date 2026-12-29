@@ -1066,7 +1066,7 @@ ra1_soviets_hiptransport:
 	Tooltip:
 		Name: Hip Transport
 	Valued:
-		Cost: 2760
+		Cost: 2710
 	Buildable:
 		BuildPaletteOrder: 10
 		Prerequisites: ~ra1_soviets_airfield

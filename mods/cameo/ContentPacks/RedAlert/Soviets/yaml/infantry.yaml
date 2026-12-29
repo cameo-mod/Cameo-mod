@@ -311,7 +311,7 @@ ra1_soviets_mortarsoldier:
 		Prerequisites: ~ra1_soviets_barracks, ra1_soviets_radardome, ~ra1_soviets_promotion_mortarsoldier
 		Description: actor_mortarsoldier.description
 	Valued:
-		Cost: 500
+		Cost: 450
 	Tooltip:
 		Name: Soviet Mortar Soldier
 	UpdatesPlayerStatistics:

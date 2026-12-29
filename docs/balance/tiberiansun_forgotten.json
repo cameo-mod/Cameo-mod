@@ -4480,7 +4480,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "v": "225"
     },
     "design": {
      "category": "Infantry",
@@ -4616,7 +4616,7 @@
     "buildable": false,
     "cost": {
      "src": "inherited",
-     "v": "250"
+     "v": "225"
     },
     "design": {
      "category": "Infantry",
@@ -8904,7 +8904,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "6500"
+     "v": "6939"
     },
     "design": {
      "category": "Vehicles",
@@ -9984,7 +9984,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "5200"
+     "v": "5100"
     },
     "design": {
      "category": "Vehicles",
