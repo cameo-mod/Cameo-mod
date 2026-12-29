@@ -1,0 +1,26 @@
+
+generals_variant_overlay:
+	carpetnuke:
+		Filename: generals_overlay_carpetnuke.png
+	superlotus:
+		Filename: generals_overlay_superlotus.png
+	minigunner:
+		Filename: generals_overlay_minigunner.png
+	advdemotrap:
+		Filename: generals_overlay_advdemotrap.png
+	toxambush1:
+		Filename: generals_overlay_toxambush1.png
+	toxambush2:
+		Filename: generals_overlay_toxambush2.png
+	toxambush3:
+		Filename: generals_overlay_toxambush3.png
+	combatchinook:
+		Filename: generals_overlay_combatchinook.png
+	supwfusion:
+		Filename: generals_overlay_supwfusion.png
+	lowpowercannon:
+		Filename: generals_overlay_lowpowercannon.png
+
+icon:
+	chcarpetnuke:
+		Filename: generals_overlay_carpetnuke.png

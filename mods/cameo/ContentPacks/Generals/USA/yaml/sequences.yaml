@@ -1710,7 +1710,7 @@ usa_biohazardtech:
 		Facings: 8
 		Scale: 0.8
 	icon:
-		Filename: generals_cameo_sachemsuit.png
+		Filename: usachemsuiticon_icon.png
 
 	stand2:
 		Filename: usa_biohazardtech.png
@@ -1730,7 +1730,7 @@ usa_supportstealthfighter:
 		Filename: usasupportstealthfighter.shp
 		Facings: -32
 	icon:
-		Filename: generals_cameo_sastealth.png
+		Filename: usastealthicon_icon.png
 
 usa_unstableeffects:
 	idle:
@@ -3266,7 +3266,7 @@ usa_kingraptor:
 
 usa_lasercrusader:
 	damaged-idle:
-		Filename: usa_lasercrusader_damaged_idle.png
+		Filename: usa_crusadertank_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-10.0000
@@ -3286,7 +3286,7 @@ usa_lasercrusader:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: usa_lasercrusader.png
+		Filename: usa_crusadertank.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-9.0000
@@ -4905,7 +4905,7 @@ usa_supplydropzone:
 
 usa_supportstealthfighter:
 	damaged-idle:
-		Filename: usa_supportstealthfighter_damaged_idle.png
+		Filename: usa_stealthfighter_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-3.0000
@@ -4915,7 +4915,7 @@ usa_supportstealthfighter:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: usa_supportstealthfighter.png
+		Filename: usa_stealthfighter.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-3.0000
@@ -5711,7 +5711,7 @@ usa_comanche:
 		ShadowStart: -1
 	slow-rotor:
 		Offset: 0.1477,-8.5186
-		Filename: usa_comanche_slow_rotor.png
+		Filename: usa_comanche_rotor.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -5721,7 +5721,7 @@ usa_comanche:
 		ShadowStart: -1
 	slow-rotor2:
 		Offset: 0.1477,-8.5186
-		Filename: usa_comanche_slow_rotor2.png
+		Filename: usa_comanche_rotor2.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -5751,7 +5751,7 @@ usa_comanche:
 		ShadowStart: -1
 	damaged-slow-rotor:
 		Offset: 0.1477,-8.5186
-		Filename: usa_comanche_slow_rotor.png
+		Filename: usa_comanche_rotor.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -5761,7 +5761,7 @@ usa_comanche:
 		ShadowStart: -1
 	damaged-slow-rotor2:
 		Offset: 0.1477,-8.5186
-		Filename: usa_comanche_slow_rotor2.png
+		Filename: usa_comanche_rotor2.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -6134,7 +6134,7 @@ usa_comanche:
 		ShadowStart: -1
 	slow-rotor:
 		Offset: 0.1684,-10.3456
-		Filename: usa_comanche_slow_rotor.png
+		Filename: usa_comanche_rotor.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -6144,7 +6144,7 @@ usa_comanche:
 		ShadowStart: -1
 	slow-rotor2:
 		Offset: 0.1684,-10.3456
-		Filename: usa_comanche_slow_rotor2.png
+		Filename: usa_comanche_rotor2.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -6174,7 +6174,7 @@ usa_comanche:
 		ShadowStart: -1
 	damaged-slow-rotor:
 		Offset: 0.1684,-10.3456
-		Filename: usa_comanche_slow_rotor.png
+		Filename: usa_comanche_rotor.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -6184,7 +6184,7 @@ usa_comanche:
 		ShadowStart: -1
 	damaged-slow-rotor2:
 		Offset: 0.1684,-10.3456
-		Filename: usa_comanche_slow_rotor2.png
+		Filename: usa_comanche_rotor2.png
 		Facings: 32
 		UseClassicFacings: True
 		Length: 4
@@ -7304,7 +7304,7 @@ usa_supportstealthfighter:
 	idle:
 		UseClassicFacings: False
 	generals_cameo_sastealth:
-		Filename: generals_cameo_sastealth.png
+		Filename: usastealthicon_icon.png
 
 # fork-wide re-render, sequences_yaw_yaw_batch2b.yaml: Offsets and UseClassicFacings of the re-rendered sheets
 
@@ -7606,7 +7606,7 @@ usa_scoutdrone:
 
 usa_spectregunship:
 	icon:
-		Filename: usa_spectregunship_icon.png
+		Filename: usaspectre1icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -7886,7 +7886,7 @@ usa_humvee:
 
 usa_lasercrusader:
 	icon:
-		Filename: usalasertankicon_icon.png
+		Filename: usacrusadericon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -8082,7 +8082,7 @@ usa_fuelbomb_icon:
 		Start: 0
 		Facings: 1
 	generals_picks_sacdaisycutter:
-		Filename: generals_picks_sacdaisycutter.png
+		Filename: generals_cameo_sacdaisycutter.png
 
 usa_motherbomb_icon:
 	icon:

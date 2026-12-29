@@ -1,0 +1,127 @@
+# The general's own button pictures (retail CommandButton.ini).
+
+Player:
+	ProductionIconOverlayManager@gv_carpetnuke:
+		Type: gv_carpetnuke
+		Image: generals_variant_overlay
+		Sequence: carpetnuke
+	ProductionIconOverlayManager@gv_superlotus:
+		Type: gv_superlotus
+		Image: generals_variant_overlay
+		Sequence: superlotus
+	ProductionIconOverlayManager@gv_minigunner:
+		Type: gv_minigunner
+		Image: generals_variant_overlay
+		Sequence: minigunner
+	ProductionIconOverlayManager@gv_advdemotrap:
+		Type: gv_advdemotrap
+		Image: generals_variant_overlay
+		Sequence: advdemotrap
+	ProductionIconOverlayManager@gv_toxambush1:
+		Type: gv_toxambush1
+		Image: generals_variant_overlay
+		Sequence: toxambush1
+	ProductionIconOverlayManager@gv_toxambush2:
+		Type: gv_toxambush2
+		Image: generals_variant_overlay
+		Sequence: toxambush2
+	ProductionIconOverlayManager@gv_toxambush3:
+		Type: gv_toxambush3
+		Image: generals_variant_overlay
+		Sequence: toxambush3
+	ProductionIconOverlayManager@gv_combatchinook:
+		Type: gv_combatchinook
+		Image: generals_variant_overlay
+		Sequence: combatchinook
+	ProductionIconOverlayManager@gv_supwfusion:
+		Type: gv_supwfusion
+		Image: generals_variant_overlay
+		Sequence: supwfusion
+	ProductionIconOverlayManager@gv_lowpowercannon:
+		Type: gv_lowpowercannon
+		Image: generals_variant_overlay
+		Sequence: lowpowercannon
+
+china_promotion_carpetbombing:
+	WithProductionIconOverlay@gv_carpetnuke:
+		Types: gv_carpetnuke
+		Prerequisites: china_nukegeneral
+
+china_blacklotus:
+	WithProductionIconOverlay@gv_superlotus:
+		Types: gv_superlotus
+		Prerequisites: china_infantrygeneral
+
+china_promotion_redguardtraining:
+	WithProductionIconOverlay@gv_minigunner:
+		Types: gv_minigunner
+		Prerequisites: china_infantrygeneral
+
+gla_demotrap:
+	WithProductionIconOverlay@gv_advdemotrap:
+		Types: gv_advdemotrap
+		Prerequisites: gla_demolitiongeneral
+
+gla_promotion_rebelambush1:
+	WithProductionIconOverlay@gv_toxambush1:
+		Types: gv_toxambush1
+		Prerequisites: gla_toxingeneral
+
+gla_promotion_rebelambush2:
+	WithProductionIconOverlay@gv_toxambush2:
+		Types: gv_toxambush2
+		Prerequisites: gla_toxingeneral
+
+gla_promotion_rebelambush:
+	WithProductionIconOverlay@gv_toxambush3:
+		Types: gv_toxambush3
+		Prerequisites: gla_toxingeneral
+
+usa_chinook:
+	WithProductionIconOverlay@gv_combatchinook:
+		Types: gv_combatchinook
+		Prerequisites: usa_airforcegeneral
+
+usa_coldfusionreactor:
+	WithProductionIconOverlay@gv_supwfusion:
+		Types: gv_supwfusion
+		Prerequisites: usa_superweaponsgeneral
+
+usa_particlecannon:
+	WithProductionIconOverlay@gv_lowpowercannon:
+		Types: gv_lowpowercannon
+		Prerequisites: usa_superweaponsgeneral
+
+china_commandcenter:
+	AirstrikePower@carpet:
+		Prerequisites:
+			2: china_promotion_carpetbombing, china_nukegeneral
+		Icons:
+			2: chcarpetnuke
+		Names:
+			2: Carpet Bomb
+		Descriptions:
+			2: Carpet Bomb target area\n\nCountdown Timer: 2:30
+		UnitTypes:
+			2: china_jetcarpetbomber
+		SquadSizes:
+			2: 1
+		BeaconPosters:
+			2: airstrike
+
+china_commandcenterleang:
+	AirstrikePower@carpet:
+		Prerequisites:
+			2: china_promotion_carpetbombing, china_nukegeneral
+		Icons:
+			2: chcarpetnuke
+		Names:
+			2: Carpet Bomb
+		Descriptions:
+			2: Carpet Bomb target area\n\nCountdown Timer: 2:30
+		UnitTypes:
+			2: china_jetcarpetbomber
+		SquadSizes:
+			2: 1
+		BeaconPosters:
+			2: airstrike

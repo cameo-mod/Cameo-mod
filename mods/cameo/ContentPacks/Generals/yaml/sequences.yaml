@@ -257,21 +257,21 @@ generals_seq_icon:
 	generals_cameo_sacdaisycutter:
 		Filename: generals_cameo_sacdaisycutter.png
 	generals_cameo_sacparatroopers:
-		Filename: generals_cameo_sacparatroopers.png
+		Filename: upusaparadrop1icon_icon.png
 	generals_cameo_sacparatroopers2:
-		Filename: generals_cameo_sacparatroopers2.png
+		Filename: upusaparadrop2icon_icon.png
 	generals_cameo_sacparatroopers3:
-		Filename: generals_cameo_sacparatroopers3.png
+		Filename: upusaparadrop3icon_icon.png
 	generals_cameo_saleaflet:
-		Filename: generals_cameo_saleaflet.png
+		Filename: usaleafleticon_icon.png
 	generals_cameo_sascout:
-		Filename: generals_cameo_sascout.png
+		Filename: usa_scoutdrone_icon.png
 	generals_cameo_snfrenzy01:
-		Filename: generals_cameo_snfrenzy01.png
+		Filename: upfrenzy1icon_icon.png
 	generals_cameo_snfrenzy02:
-		Filename: generals_cameo_snfrenzy02.png
+		Filename: upfrenzy2icon_icon.png
 	generals_cameo_snfrenzy03:
-		Filename: generals_cameo_snfrenzy03.png
+		Filename: upfrenzy3icon_icon.png
 	generals_cameo_ssbuildinghack:
 		Filename: generals_cameo_ssbuildinghack.png
 	generals_cameo_sscashhack:
@@ -279,7 +279,7 @@ generals_seq_icon:
 	generals_cameo_sscontaminate:
 		Filename: generals_cameo_sscontaminate.png
 	generals_cameo_ssemp:
-		Filename: generals_cameo_ssemp.png
+		Filename: chempicon_icon.png
 	generals_cameo_ssfirestorm:
 		Filename: generals_cameo_ssfirestorm.png
 	generals_cameo_ssparticlefire:
