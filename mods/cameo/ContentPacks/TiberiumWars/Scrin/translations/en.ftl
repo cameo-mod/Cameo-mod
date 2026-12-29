@@ -32,7 +32,7 @@ actor_scrin_gravity_stabilizer =
    .name = Scrin Gravity Stabilizer
 
 actor_scrin_planetary_starport =
-   .name = Planetary Starport
+   .name = Planetary Stargate
    .description = In-place upgrade for a Gravity Stabilizer. Adds capital aircraft production and increases power draw by 50.
 
 actor_scrin_nerve_center =
