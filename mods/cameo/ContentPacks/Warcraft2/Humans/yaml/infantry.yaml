@@ -419,7 +419,7 @@ wc2_humans_mortarteam:
 	Tooltip:
 		Name: Mortar Team
 	Valued:
-		Cost: 800
+		Cost: 740
 	Power:
 		Amount: -40
 	Health:

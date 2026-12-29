@@ -889,7 +889,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/aircraft.yaml#Valued.Cost",
-     "v": "2760"
+     "v": "2710"
     },
     "design": {
      "category": "Aircraft",
@@ -5605,7 +5605,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "v": "450"
     },
     "design": {
      "class_anchor": null,

@@ -398,7 +398,7 @@ forgotten_mutantsoldier:
 	FirepowerMultiplier@ScoutInfantryBuff:
 		Modifier: 100
 	Valued:
-		Cost: 250
+		Cost: 225
 	Tooltip:
 		Name: actor_forgotten_mutantsoldier.name
 	UpdatesPlayerStatistics:

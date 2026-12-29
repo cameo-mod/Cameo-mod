@@ -843,7 +843,7 @@ forgotten_thumperbus:
 	Inherits@TiberiumBoosters: ^TiberiumBoosters
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 5200
+		Cost: 5100
 	Tooltip:
 		Name: actor_forgotten_thumperbus.name
 	Buildable:
@@ -924,7 +924,7 @@ forgotten_nomadbarracks:
 	Inherits@TiberiumBoosters: ^TiberiumBoosters
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 6500
+		Cost: 6939
 	Tooltip:
 		Name: actor_forgotten_nomadbarracks.name
 	Buildable:
