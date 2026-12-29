@@ -7,6 +7,8 @@ OrdosCombatTankCannon:
 	ReloadDelay: 41
 	Projectile: Bullet
 		Speed: 523
+	Warhead@Effect:
+		ImpactSounds: EXPLSML1.WAV
 	Warhead@CannonHE_Medium:
 		PercentageScale: 10000
 		Damage: 8000

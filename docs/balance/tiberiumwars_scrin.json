@@ -72,11 +72,11 @@
     },
     "name": "actor_scrin_devastator_warship.name",
     "prerequisites": [
-     "~scrin_warp_chasm",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler"
     ],
     "queue": [
-     "ScrinWarpAircraft"
+     "ScrinAircraft"
     ],
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -135,8 +135,7 @@
      "scrin_extractor"
     ],
     "queue": [
-     "ScrinAircraft",
-     "ScrinWarpAircraft"
+     "ScrinAircraft"
     ],
     "shield_flat": {
      "src": "inherited",
@@ -305,12 +304,12 @@
     },
     "name": "actor_scrin_mothership.name",
     "prerequisites": [
-     "~scrin_warp_chasm",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler",
      "scrin_signal_transmitter"
     ],
     "queue": [
-     "ScrinWarpAircraft"
+     "ScrinAircraft"
     ],
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -383,12 +382,12 @@
     },
     "name": "actor_scrin_planetary_assault_carrier.name",
     "prerequisites": [
-     "~scrin_warp_chasm",
+     "scrin_planetary_stargate",
      "scrin_technology_assembler",
      "scrin_signal_transmitter"
     ],
     "queue": [
-     "ScrinWarpAircraft"
+     "ScrinAircraft"
     ],
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -474,8 +473,7 @@
      "scrin_extractor"
     ],
     "queue": [
-     "ScrinAircraft",
-     "ScrinWarpAircraft"
+     "ScrinAircraft"
     ],
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -508,26 +506,20 @@
    "scrin_buzzer_hive": {
     "armaments": [
      {
-      "damage_warheads": [
-       {
-        "damage": "10000",
-        "falloff": null,
-        "spread": "256",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
+      "armament_name": "hive",
+      "burst": "3",
+      "burstdelays": "0",
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "6c0",
-      "reloaddelay": "10",
+      "reloaddelay": "25",
       "slot": "Armament",
-      "versus_templates": [
-       "ScrinDefenseBeam"
-      ],
+      "versus_templates": [],
       "warheads": [],
-      "weapon": "ScrinBuzzerHiveBeam",
+      "weapon": "ScrinHiveLaunch",
       "weapon_class_source": "none"
      }
     ],
@@ -1171,6 +1163,81 @@
      "v": "5c0"
     }
    },
+   "scrin_neutron_spire": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "36000",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "8c0",
+      "reloaddelay": "50",
+      "slot": "Armament",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "ScrinNeutronSpirePulse",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Armor.Type",
+     "v": "Concrete"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
+     "v": "1500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Building",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Health.HP",
+     "v": "120000"
+    },
+    "integrity_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "name": "actor_scrin_neutron_spire.name",
+    "prerequisites": [
+     "~scrin_drone_platform",
+     "scrin_nerve_center"
+    ],
+    "queue": [
+     "Defence",
+     "RADefence"
+    ],
+    "resolved_firepower_modifiers": [],
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
+     "v": "8c0"
+    }
+   },
    "scrin_outpost": {
     "armor": {
      "src": "inherited",
@@ -1355,6 +1422,32 @@
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#RevealsShroud.Range",
      "v": "7c0"
     }
+   },
+   "scrin_planetary_stargate": {
+    "build_duration": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Buildable.BuildDuration",
+     "v": "500"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Valued.Cost",
+     "v": "1500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Building",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_scrin_planetary_stargate.name",
+    "prerequisites": [
+     "scrin_technology_assembler",
+     "scrin_planetary_stargate_upgrade_available"
+    ],
+    "queue": [
+     "BuildingAddons"
+    ]
    },
    "scrin_plasma_missile_battery": {
     "armaments": [
@@ -1700,7 +1793,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "36000",
+        "damage": "60000",
         "falloff": null,
         "spread": "512",
         "tag": "1Dam",
@@ -1881,26 +1974,22 @@
    "scrin_tiberium_hive": {
     "armaments": [
      {
-      "damage_warheads": [
-       {
-        "damage": "5000",
-        "falloff": "100, 100, 0",
-        "spread": "96",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
+      "armament_name": "hive",
+      "burst": "6",
+      "burstdelays": "0",
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
-      "pricing": true,
-      "range": "5c0",
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "6c0",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "ScrinAcidBeam"
+       "ScrinHiveLaunch"
       ],
       "warheads": [],
-      "weapon": "ScrinHiveAcid",
+      "weapon": "ScrinTiberiumHiveLaunch",
       "weapon_class_source": "none"
      }
     ],
@@ -1922,7 +2011,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Health.HP",
-     "v": "110000"
+     "v": "165000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1959,10 +2048,6 @@
     "armor": {
      "src": "inherited",
      "v": "Wood"
-    },
-    "build_limit": {
-     "src": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml#Buildable.BuildLimit",
-     "v": "1"
     },
     "buildable": true,
     "cost": {
@@ -2145,6 +2230,73 @@
     "speed": {
      "src": "inherited",
      "v": "50"
+    }
+   },
+   "scrin_buzzer_hive_drone": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "11200",
+        "falloff": null,
+        "spread": "224",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "1c512",
+      "reloaddelay": "9",
+      "slot": "Armament",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "ScrinBuzzerBlades",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "inherited",
+     "v": "None"
+    },
+    "buildable": false,
+    "cost": {
+     "src": "inherited",
+     "v": "120"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Infantry",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "18000"
+    },
+    "name": "actor_scrin_buzzers.name",
+    "resolved_firepower_modifiers": [],
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "inherited",
+     "v": "8c0"
+    },
+    "speed": {
+     "src": "inherited",
+     "v": "126"
     }
    },
    "scrin_buzzers": {
@@ -2767,7 +2919,7 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "7c0",
+      "range": "8c0",
       "reloaddelay": "55",
       "slot": "Armament",
       "versus_templates": [],
@@ -3001,7 +3153,7 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "7c0",
+      "range": "8c0",
       "reloaddelay": "50",
       "slot": "Armament",
       "versus_templates": [
@@ -3074,7 +3226,7 @@
     "armaments": [
      {
       "burst": "7",
-      "burstdelays": "1, 1, 2, 1, 1, 2",
+      "burstdelays": "3, 3, 3, 3, 3, 3",
       "damage_warheads": [
        {
         "damage": "18000",
@@ -3094,8 +3246,8 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "10c0",
-      "reloaddelay": "48",
+      "range": "13c0",
+      "reloaddelay": "38",
       "slot": "Armament",
       "versus_templates": [
        "^ScrinSiegeDiscs"
@@ -3413,7 +3565,7 @@
       "defined_in": "mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "8c0",
+      "range": "9c0",
       "reloaddelay": "55",
       "slot": "Armament",
       "versus_templates": [

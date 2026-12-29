@@ -295,6 +295,21 @@ scrin_portal:
 		SpawnOffset: 0,0,0
 		ExitCell: 1,1
 		ProductionTypes: ScrinInfantry
+		Priority: 3
+	# A defense can obstruct the center exit. Keep the original facing
+	# and try the two adjacent cells in order, even without a rally point.
+	Exit@SCRININFANTRYLEFT:
+		SpawnOffset: 0,0,0
+		ExitCell: 0,1
+		Facing: 512
+		ProductionTypes: ScrinInfantry
+		Priority: 2
+	Exit@SCRININFANTRYRIGHT:
+		SpawnOffset: 0,0,0
+		ExitCell: 2,1
+		Facing: 512
+		ProductionTypes: ScrinInfantry
+		Priority: 1
 
 scrin_warp_gate:
 	Inherits: ^ScrinBuilding
@@ -361,6 +376,7 @@ scrin_warp_gate:
 
 scrin_gravity_stabilizer:
 	Inherits: ^ScrinBuilding
+	Inherits@plug: ^BuildingPlugProducer
 	Health:
 		HP: 300000
 	Voiced:
@@ -369,6 +385,10 @@ scrin_gravity_stabilizer:
 	Inherits@shape: ^3x2Shape
 	Tooltip:
 		Name: actor_scrin_gravity_stabilizer.name
+		RequiresCondition: !scrin_planetary_stargate
+	Tooltip@STARGATE:
+		Name: actor_scrin_planetary_stargate.name
+		RequiresCondition: scrin_planetary_stargate
 	Buildable:
 		BuildDurationModifier: 45
 		Queue: Building, RABuilding
@@ -377,17 +397,44 @@ scrin_gravity_stabilizer:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Produces Stormriders and Drone Ships.
+		Description: Produces Stormriders and Drone Ships. Can be upgraded in place for capital aircraft.
 	Valued:
 		Cost: 1500
 	Power:
 		Amount: -30
+	Power@STARGATE:
+		Amount: -50
+		RequiresCondition: scrin_planetary_stargate
+	ProvidesPrerequisite@STARGATE:
+		Prerequisite: scrin_planetary_stargate
+		RequiresCondition: scrin_planetary_stargate
+	ProvidesPrerequisite@STARGATEUPGRADEAVAILABLE:
+		Prerequisite: scrin_planetary_stargate_upgrade_available
+		RequiresCondition: !scrin_planetary_stargate && !build-incomplete
+	Pluggable:
+		Offset: 0,0
+		Conditions:
+			scrin_gravity_stabilizer: scrin_planetary_stargate
+		Requirements:
+			scrin_gravity_stabilizer: !scrin_planetary_stargate && !build-incomplete
 	Building:
 		Dimensions: 3,2
 		Footprint: xxx xxx
 		LocalCenterOffset: 0,0,0
 	RenderSprites:
 		PlayerPalette: scrin_gravity_stabilizer_player
+	WithSpriteBody:
+		Sequence: body-invisible
+	WithSpriteBody@STABILIZER:
+		Sequence: idle
+		Name: stabilizer
+		RequiresCondition: !scrin_planetary_stargate && !build-incomplete
+	WithSpriteBody@STARGATE:
+		Sequence: stargate
+		Name: stargate
+		Palette: scrin_planetary_stargate_player
+		IsPlayerPalette: true
+		RequiresCondition: scrin_planetary_stargate && !build-incomplete
 	WithIdleOverlay@CORE:
 		Image: scrin_gravity_stabilizer_core
 		Sequence: idle
@@ -396,7 +443,11 @@ scrin_gravity_stabilizer:
 	MaterializingProduction@SCRINAIRCRAFT:
 		Produces: ScrinAircraft
 		PauseOnCondition: disabled
-	ProductionQueue@SCRINAIRCRAFT:
+	MaterializingProduction@SCRINCAPITAL:
+		Produces: ScrinCapitalAircraft
+		RequiresCondition: scrin_planetary_stargate
+		PauseOnCondition: disabled
+	ScrinStargateProductionQueue@SCRINAIRCRAFT:
 		Type: ScrinAircraft
 		DisplayOrder: 4
 		Group: Aircraft
@@ -415,6 +466,31 @@ scrin_gravity_stabilizer:
 		# Gravity Stabilizer reuses the Warp Gate core's horizontal center.
 		SpawnOffset: 59,0,0
 		ProductionTypes: ScrinAircraft
+	Exit@SCRINCAPITAL:
+		SpawnOffset: 59,0,0
+		ProductionTypes: ScrinCapitalAircraft
+		RequiresCondition: scrin_planetary_stargate
+
+scrin_planetary_stargate:
+	Inherits: ^BuildingPlug
+	Tooltip:
+		Name: actor_scrin_planetary_stargate.name
+	Valued:
+		Cost: 1500
+	Buildable:
+		BuildPaletteOrder: 50
+		BuildDuration: 500
+		BuildDurationModifier: 45
+		Queue: BuildingAddons
+		Prerequisites: scrin_technology_assembler, scrin_planetary_stargate_upgrade_available
+		Icon: icon
+		IconPalette: scrin_planetary_stargate_player
+		IconPaletteIsPlayerPalette: true
+		Description: actor_scrin_planetary_stargate.description
+	Plug:
+		Type: scrin_gravity_stabilizer
+	RenderSprites:
+		Image: scrin_planetary_stargate
 
 scrin_nerve_center:
 	BotRoles:
@@ -578,7 +654,7 @@ scrin_buzzer_hive:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Close defense against infantry swarms.
+		Description: Launches a small, replenishing Buzzer swarm against nearby infantry.
 	Valued:
 		Cost: 500
 	Power:
@@ -590,10 +666,29 @@ scrin_buzzer_hive:
 	RenderSprites:
 		PlayerPalette: scrin_buzzer_hive_player
 	Armament:
-		Weapon: ScrinBuzzerHiveBeam
+		Name: hive
+		Weapon: ScrinHiveLaunch
 	AttackOmni:
+		Armaments: hive
 		Voice:
 		PauseOnCondition: disabled
+	# Refresh on every designation. Pause recalls stragglers when the target leaves range.
+	GrantConditionOnAttack@BUZZERS:
+		ArmamentNames: hive
+		Condition: hive-engaged
+		RevokeDelay: 50
+	CarrierMaster@BUZZERS:
+		Name: hive
+		Actors: scrin_buzzer_hive_drone, scrin_buzzer_hive_drone, scrin_buzzer_hive_drone
+		ArmamentNames: hive
+		SpawnOffset: -1024,1024,0, 0,1024,0, 1024,1024,0
+		InitialActorCount: -1
+		RespawnTicks: 250
+		RearmTicks: 0
+		InstantRepair: false
+		PauseOnCondition: disabled || !hive-engaged
+		SlaveDisposalOnKill: KillSlaves
+		SlaveDisposalOnOwnerChange: GiveSlavesToAttacker
 
 scrin_photon_cannon:
 	Inherits: ^ScrinDefense
@@ -645,6 +740,70 @@ scrin_photon_cannon:
 		PauseOnCondition: disabled
 	RenderSprites:
 		PlayerPalette: scrin_photon_cannon_player
+
+scrin_neutron_spire:
+	Inherits: ^ScrinDefense
+	Armor:
+		Type: Concrete
+	Health:
+		HP: 120000
+	Inherits@buildup: ^ScrinAuthenticBuildup
+	Inherits@shape: ^1x1Shape
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	RevealsShroud:
+		Range: 8c0
+	Tooltip:
+		Name: actor_scrin_neutron_spire.name
+	Buildable:
+		Queue: Defence, RADefence
+		BuildPaletteOrder: 35
+		Prerequisites: ~scrin_drone_platform, scrin_nerve_center
+		Icon: icon
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: true
+		Description: Anti-ground lane defense. A piercing orb hits each enemy ground unit and ship along its path once. Cannot engage aircraft.
+	Valued:
+		Cost: 1500
+	Power:
+		Amount: -35
+	Building:
+		Dimensions: 1,1
+		Footprint: x
+		LocalCenterOffset: 0,0,0
+	RenderSprites:
+		Image: scrin_neutron_spire_rotating
+		Palette: effect
+	WithIdleOverlay@TEAM:
+		Image: scrin_neutron_spire_rotating_base_team
+		Sequence: idle
+		Palette: scrin_neutron_spire_player
+		IsPlayerPalette: true
+		RequiresCondition: !build-incomplete
+	Turreted:
+		TurnSpeed: 64
+		InitialFacing: 320
+		RealignDelay: -1
+	WithSpriteTurret@HEAD:
+		Sequence: turret
+		RequiresCondition: !build-incomplete
+	WithSpriteTurret@TEAM:
+		Sequence: turret-team
+		Palette: scrin_neutron_spire_player
+		IsPlayerPalette: true
+		RequiresCondition: !build-incomplete
+	WithSpriteTurret@GLOW:
+		Sequence: turret-glow
+		Palette: effect
+		RequiresCondition: !build-incomplete
+	Armament:
+		Turret: body
+		Weapon: ScrinNeutronSpirePulse
+		# Keep the muzzle just left of center. A larger eye-alignment offset would
+		# shift the parallel LinearPulse outside some small target hit shapes.
+		LocalOffset: 120,-120,825
+	AttackTurreted:
+		Voice:
+		PauseOnCondition: disabled
 
 scrin_plasma_missile_battery:
 	Inherits: ^ScrinDefense
@@ -936,7 +1095,7 @@ scrin_lightning_spike:
 scrin_tiberium_hive:
 	Inherits: ^ScrinDefense
 	Health:
-		HP: 110000
+		HP: 165000
 	Voiced:
 		VoiceSet: ScrinTiberiumHiveVoice
 	Inherits@buildup: ^ScrinAuthenticBuildup
@@ -951,7 +1110,7 @@ scrin_tiberium_hive:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Sprays acid across groups of scout vehicles. Vulnerable to tanks, infantry and aircraft.
+		Description: Durable Hive that launches a larger, replenishing Buzzer swarm against nearby infantry.
 	Valued:
 		Cost: 1200
 	Power:
@@ -963,10 +1122,29 @@ scrin_tiberium_hive:
 	RenderSprites:
 		PlayerPalette: scrin_tiberium_hive_player
 	Armament:
-		Weapon: ScrinHiveAcid
+		Name: hive
+		Weapon: ScrinTiberiumHiveLaunch
 	AttackOmni:
+		Armaments: hive
 		Voice:
 		PauseOnCondition: disabled
+	# Refresh on every designation. Pause recalls stragglers when the target leaves range.
+	GrantConditionOnAttack@BUZZERS:
+		ArmamentNames: hive
+		Condition: hive-engaged
+		RevokeDelay: 50
+	CarrierMaster@BUZZERS:
+		Name: hive
+		Actors: scrin_buzzer_hive_drone, scrin_buzzer_hive_drone, scrin_buzzer_hive_drone, scrin_buzzer_hive_drone, scrin_buzzer_hive_drone, scrin_buzzer_hive_drone
+		ArmamentNames: hive
+		SpawnOffset: -1024,1024,0, 0,1024,0, 1024,1024,0, -1024,-1024,0, 0,-1024,0, 1024,-1024,0
+		InitialActorCount: -1
+		RespawnTicks: 250
+		RearmTicks: 0
+		InstantRepair: false
+		PauseOnCondition: disabled || !hive-engaged
+		SlaveDisposalOnKill: KillSlaves
+		SlaveDisposalOnOwnerChange: GiveSlavesToAttacker
 
 scrin_warp_chasm:
 	Inherits: ^ScrinBuilding
@@ -980,13 +1158,12 @@ scrin_warp_chasm:
 		Name: actor_scrin_warp_chasm.name
 	Buildable:
 		Queue: Building, RABuilding
-		BuildLimit: 1
 		BuildPaletteOrder: 85
 		Prerequisites: ~scrin_drone_platform, scrin_technology_assembler
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Produces all Scrin vehicles and aircraft.
+		Description: Produces advanced Scrin ground vehicles.
 	Valued:
 		Cost: 3000
 	Power:
@@ -1003,21 +1180,8 @@ scrin_warp_chasm:
 		Palette: effect
 		RequiresCondition: !build-incomplete
 	MaterializingProduction@SCRINADVANCED:
-		Produces: ScrinAdvancedVehicle, ScrinWarpAircraft, ScrinCapitalAircraft
+		Produces: ScrinAdvancedVehicle
 		PauseOnCondition: disabled
-	ProductionQueue@SCRINWARPAIRCRAFT:
-		Type: ScrinWarpAircraft
-		DisplayOrder: 4
-		Group: Aircraft
-		AlwaysShowForFactions: scrin
-		LowPowerModifier: 300
-		ReadyAudio: UnitReady
-		BlockedAudio: NoBuild
-		LimitedAudio: BuildingInProgress
-		QueuedAudio: Building
-		OnHoldAudio: OnHold
-		CancelledAudio: Cancelled
-		InfiniteBuildLimit: 10
 	ProductionQueue@SCRINADVANCEDVEHICLE:
 		Type: ScrinAdvancedVehicle
 		DisplayOrder: 3
@@ -1032,8 +1196,6 @@ scrin_warp_chasm:
 		InfiniteBuildLimit: 10
 	ProductionBar@SCRINADVANCEDVEHICLE:
 		ProductionType: ScrinAdvancedVehicle
-	ProductionBar@SCRINWARPAIRCRAFT:
-		ProductionType: ScrinWarpAircraft
 	RallyPoint:
 		Path: 1,2
 	Exit@SCRINADVANCEDVEHICLE:
@@ -1041,9 +1203,6 @@ scrin_warp_chasm:
 		SpawnOffset: 0,0,0
 		ExitCell: 1,2
 		ProductionTypes: ScrinAdvancedVehicle
-	Exit@SCRINWARPAIRCRAFT:
-		SpawnOffset: 0,0,0
-		ProductionTypes: ScrinWarpAircraft, ScrinCapitalAircraft
 
 scrin_foundry:
 	Inherits: ^ScrinBuilding
