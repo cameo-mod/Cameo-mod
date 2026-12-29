@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Generals.Test
 		// each of these was read: nothing that depends on the local viewer decides whether, or how often, it draws
 		static readonly string[] SyncedDraws =
 		{
-			"AutoDeployer", "CashHackPower", "ClassicAirstrikePower", "CombatDropActivity", "GeneralsCombatDrop", "GeneralsConditionSound",
+			"AutoDeployer", "CashHackPower", "ClassicAirstrikePower", "CombatDropActivity", "GeneralsCombatDrop",
 			"GeneralsVehicleHack", "SalvageCrateAction", "WithFacingDeathAnimation"
 		};
 

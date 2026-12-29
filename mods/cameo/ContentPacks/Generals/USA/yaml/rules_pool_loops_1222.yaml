@@ -1,0 +1,117 @@
+gen_poolsound_toxin_250:  # sound only: our cloud of 250 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: toxin
+		StartSounds: gtoxlo1a.wav
+		LoopSounds: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 249
+		MergeRange: 2c0
+gen_poolsound_toxin_400:  # sound only: our cloud of 400 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: toxin
+		StartSounds: gtoxlo1a.wav
+		LoopSounds: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 399
+		MergeRange: 2c0
+gen_poolsound_toxin_600:  # sound only: our cloud of 600 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: toxin
+		StartSounds: gtoxlo1a.wav
+		LoopSounds: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 599
+		MergeRange: 2c0
+gen_poolsound_anthrax_300:  # sound only: our cloud of 300 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: anthrax
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 299
+		MergeRange: 2c0
+gen_poolsound_anthrax_350:  # sound only: our cloud of 350 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: anthrax
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 349
+		MergeRange: 2c0
+gen_poolsound_anthrax_450:  # sound only: our cloud of 450 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: anthrax
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 449
+		MergeRange: 2c0
+gen_poolsound_anthrax_500:  # sound only: our cloud of 500 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: anthrax
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 499
+		MergeRange: 2c0
+gen_poolsound_anthrax_600:  # sound only: our cloud of 600 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: anthrax
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 599
+		MergeRange: 2c0
+gen_poolsound_radiation_900:  # sound only: our cloud of 900 ticks
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: radiation
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+		Lifetime: 899
+		MergeRange: 2c0
+gen_field_radiationfieldmedium:
+	-AmbientSound@poolstart:
+	-AmbientSound@poolloop:
+	GeneralsPoolSound:
+		Group: radiation
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2
+gen_field_radiationfieldsmall:
+	-AmbientSound@poolstart:
+	-AmbientSound@poolloop:
+	GeneralsPoolSound:
+		Group: radiation
+		StartSounds: gantlo1a.wav
+		LoopSounds: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+		Limit: 2

@@ -1,0 +1,207 @@
+# What these set off sounds as in the original (nothing where the original plays nothing). Only sounds.
+
+gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		ImpactSounds: gexpscu1.wav
+
+gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		ImpactSounds: gexpscu1.wav
+
+gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		ImpactSounds: gexpscu1.wav
+
+gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		ImpactSounds: gexpscu1.wav
+
+generals_ownsound_gla_terroristexplosive_genwh:
+	Inherits: gla_terroristexplosive_genwh
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+china_tankhunterbomb_gen:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		ImpactSounds: bgendiea.aud, bgendieb.aud, bgendiec.aud, bgendied.aud, bgendiee.aud, bgendief.aud
+	Warhead@EffectAir:
+		-ImpactSounds:
+
+china_infernocannonc:
+	Warhead@Effect:
+		-ImpactSounds:
+	-StartBurstReport:
+
+china_infernocannoncblue:
+	Warhead@Effect:
+		-ImpactSounds:
+	-StartBurstReport:
+
+generals_ownsound_gldemolitiondestroyed:
+	Inherits: GLDemolitionDestroyed
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_ownsound_generalsbombfire1223:
+	Inherits: GeneralsBombFire1223
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_ownsound_generalscarpetfire1223:
+	Inherits: GeneralsCarpetFire1223
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_ownsound_chflame:
+	Inherits: CHFlame
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_ownsound_chflameblue:
+	Inherits: CHFlameBlue
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_ownsound_thermobaricflame:
+	Inherits: ThermobaricFlame
+	Warhead@Effect:
+		-ImpactSounds:
+
+china_dragonflamer:
+	-StartBurstReport:
+
+china_dragonflamerblue_gen:
+	-StartBurstReport:
+
+china_dragonfirestormb:
+	-StartBurstReport:
+
+usa_stryker:
+	-StartBurstReport:
+
+usa_microwaveflame:
+	-Report:
+
+usa_microwaveclear:
+	-Report:
+
+usa_ambulanceheal:
+	-Report:
+
+usa_fuelbomb:
+	-Report:
+
+generals_boobytrapexplode:
+	Inherits: GLBarrelExplode
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		ImpactSounds: bgendiea.aud, bgendieb.aud, bgendiec.aud, bgendied.aud, bgendiee.aud, bgendief.aud
+
+gla_rebelattach:
+	Warhead@1:
+		Weapon: generals_boobytrapexplode
+
+GeneralsBombCluster1223_3413:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_generalsbombfire1223
+
+GeneralsBombCluster1223_5120:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_generalsbombfire1223
+
+usa_gecarpetbomb:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_generalscarpetfire1223
+
+CHFirestormFlames:
+	Warhead@Smoke:
+		Weapon: generals_ownsound_chflame
+
+china_dragonfirestorm:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflame
+
+china_dragonfirestorm2:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflame
+
+china_infernocannonblue:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflame
+
+china_infernocannonc:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflame
+
+CHFirestormBlackFlames:
+	Warhead@Smoke:
+		Weapon: generals_ownsound_chflameblue
+
+china_dragonfirestormb:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflameblue
+
+china_dragonfirestormb2:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflameblue
+
+china_flameradiationb:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflameblue
+
+china_infernocannoncblue:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflameblue
+
+china_migweaponblue:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_chflameblue
+
+usa_thermobariccluster:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_thermobaricflame
+
+usa_thermobariccluster2:
+	Warhead@Cloud:
+		Weapon: generals_ownsound_thermobaricflame
