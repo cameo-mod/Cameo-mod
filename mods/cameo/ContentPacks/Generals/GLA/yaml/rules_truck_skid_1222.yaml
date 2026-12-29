@@ -1,0 +1,13 @@
+# Retail's truck skid as it turns (TruckPowerslideSound, W3DTruckDraw.cpp). Sound only.
+gla_rocketbuggy:
+	GeneralsTruckSkid:
+		Sounds: vrocslia.wav, vrocslib.wav, vrocslic.wav, vrocslid.wav, vrocslie.wav, vrocslif.wav, vrocslig.wav, vrocslih.wav
+		Volume: 0.21
+gla_technical:
+	GeneralsTruckSkid:
+		Sounds: vrocslia.wav, vrocslib.wav, vrocslic.wav, vrocslid.wav, vrocslie.wav, vrocslif.wav, vrocslig.wav, vrocslih.wav
+		Volume: 0.21
+gla_battlebus_toxin:
+	GeneralsTruckSkid:
+		Sounds: vrocslia.wav, vrocslib.wav, vrocslic.wav, vrocslid.wav, vrocslie.wav, vrocslif.wav, vrocslig.wav, vrocslih.wav
+		Volume: 0.21

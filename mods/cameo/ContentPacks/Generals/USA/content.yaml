@@ -38,6 +38,8 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_truck_skid_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_firestorm_hum_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
