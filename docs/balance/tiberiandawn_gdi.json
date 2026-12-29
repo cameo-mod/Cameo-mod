@@ -1027,10 +1027,10 @@
     "armaments": [
      {
       "burst": "2",
-      "burstdelays": "5",
+      "burstdelays": "8",
       "damage_warheads": [
        {
-        "damage": "16000",
+        "damage": "27000",
         "falloff": "100, 0",
         "spread": "85",
         "tag": "MissileAP_Heavy",
@@ -1090,7 +1090,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "8772",
-      "reloaddelay": "25",
+      "reloaddelay": "42",
       "requires": "!td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
@@ -1105,10 +1105,10 @@
      },
      {
       "burst": "2",
-      "burstdelays": "5",
+      "burstdelays": "8",
       "damage_warheads": [
        {
-        "damage": "16000",
+        "damage": "27000",
         "falloff": "100, 0",
         "spread": "85",
         "tag": "MissileAP_Heavy",
@@ -1168,7 +1168,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "8772",
-      "reloaddelay": "25",
+      "reloaddelay": "42",
       "requires": "td_gdi_upgrade_advancedmissiletargeting",
       "slot": "Armament@AdvancedMissileTargeting",
       "versus_templates": [
