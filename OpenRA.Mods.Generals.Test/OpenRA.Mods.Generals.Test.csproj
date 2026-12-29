@@ -11,4 +11,8 @@
     <PackageReference Include="NUnit" Version="4.3.2" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../mods/cameo/ContentPacks/Generals/USA/yaml/rules_stealth_holdfire_1222.yaml" Link="source/generals/holdfire.yaml" CopyToOutputDirectory="Always" />
+    <None Include="../mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml" Link="source/generals/gla-infantry.yaml" CopyToOutputDirectory="Always" />
+  </ItemGroup>
 </Project>
