@@ -33,6 +33,14 @@
 		BasePalette: scrin_gravity_stabilizer
 		BaseName: scrin_gravity_stabilizer_player
 		RemapIndex: 249, 250, 251, 252, 253, 254, 255
+	PaletteFromEmbeddedSpritePalette@scrin_planetary_starport:
+		Name: scrin_planetary_starport
+		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+		AllowModifiers: true
+	PlayerColorPalette@scrin_planetary_starport:
+		BasePalette: scrin_planetary_starport
+		BaseName: scrin_planetary_starport_player
+		RemapIndex: 249, 250, 251, 252, 253, 254, 255
 	PaletteFromEmbeddedSpritePalette@scrin_nerve_center:
 		Name: scrin_nerve_center
 		Filename: scrin_sprites|scrin_nerve_center_indexed8.png
@@ -80,6 +88,15 @@
 	PlayerColorPalette@scrin_photon_cannon:
 		BasePalette: scrin_photon_cannon
 		BaseName: scrin_photon_cannon_player
+		RemapIndex: 249, 250, 251, 252, 253, 254, 255
+	# The Neutron Spire's layered mask uses the matching embedded player-color band.
+	PaletteFromEmbeddedSpritePalette@scrin_neutron_spire:
+		Name: scrin_neutron_spire
+		Filename: scrin_sprites|scrin_neutron_spire_team.png
+		AllowModifiers: true
+	PlayerColorPalette@scrin_neutron_spire:
+		BasePalette: scrin_neutron_spire
+		BaseName: scrin_neutron_spire_player
 		RemapIndex: 249, 250, 251, 252, 253, 254, 255
 	PaletteFromEmbeddedSpritePalette@scrin_plasma_missile_battery:
 		Name: scrin_plasma_missile_battery

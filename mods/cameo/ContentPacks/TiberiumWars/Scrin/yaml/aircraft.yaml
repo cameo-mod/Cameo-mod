@@ -24,7 +24,7 @@
 		TurnSpeed: 20
 		AltitudeVelocity: 100
 		CanForceLand: false
-		Repulsable: false
+		Repulsable: true
 		Voice: Move
 	DeathSounds:
 	-WithShadow:
@@ -50,7 +50,7 @@ scrin_drone_ship:
 	Tooltip:
 		Name: actor_scrin_drone_ship.name
 	Buildable:
-		Queue: ScrinAircraft, ScrinWarpAircraft
+		Queue: ScrinAircraft
 		BuildPaletteOrder: 10
 		Prerequisites: scrin_reactor, scrin_extractor
 		Icon: icon
@@ -75,7 +75,7 @@ scrin_drone_ship:
 		CruiseAltitude: 768
 		AltitudeVelocity: 35
 		CanForceLand: false
-		Repulsable: false
+		Repulsable: true
 		Voice: Move
 	-WithShadow:
 	-Hovers@CRUISING:
@@ -102,7 +102,7 @@ scrin_stormrider:
 	Tooltip:
 		Name: actor_scrin_stormrider.name
 	Buildable:
-		Queue: ScrinAircraft, ScrinWarpAircraft
+		Queue: ScrinAircraft
 		BuildPaletteOrder: 20
 		Prerequisites: scrin_reactor, scrin_extractor
 		Icon: icon
@@ -153,10 +153,10 @@ scrin_devastator_warship:
 	Tooltip:
 		Name: actor_scrin_devastator_warship.name
 	Buildable:
-		Queue: ScrinWarpAircraft
+		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 30
-		Prerequisites: ~scrin_warp_chasm, scrin_technology_assembler
+		Prerequisites: scrin_planetary_starport, scrin_technology_assembler
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
@@ -217,10 +217,10 @@ scrin_planetary_assault_carrier:
 	Tooltip:
 		Name: actor_scrin_planetary_assault_carrier.name
 	Buildable:
-		Queue: ScrinWarpAircraft
+		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 40
-		Prerequisites: ~scrin_warp_chasm, scrin_technology_assembler, scrin_signal_transmitter
+		Prerequisites: scrin_planetary_starport, scrin_technology_assembler, scrin_signal_transmitter
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
@@ -233,6 +233,7 @@ scrin_planetary_assault_carrier:
 		CruiseAltitude: 2488
 		Speed: 50
 		TurnSpeed: 12
+		IdealSeparation: 3c0
 	Armament:
 		Weapon: ScrinCarrierLaunch
 	AttackAircraft:
@@ -243,11 +244,17 @@ scrin_planetary_assault_carrier:
 	CarrierMaster:
 		Actors: scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter, scrin_invader_fighter
 		LoadedCondition: pac-loaded
+		LaunchingCondition: pac-launching
+		LaunchingTicks: 0
 		RearmTicks: 25
 		RespawnTicks: 50
 		InstaRepair: true
 		SlaveDisposalOnKill: KillSlaves
 		SpawnAllAtOnce: false
+	# Empty launch attempts still retarget airborne fighters.
+	SoundAnnouncement@Launch:
+		RequiresCondition: pac-launching
+		SoundFiles: weapon-pac-launch-1.aud, weapon-pac-launch-2.aud, weapon-pac-launch-3.aud
 	Selectable:
 		Bounds: 2048, 2048, 0, -704
 	RenderSprites:
@@ -292,7 +299,8 @@ scrin_invader_fighter:
 		PauseOnCondition: disabled
 		OpportunityFire: true
 		PersistentTargeting: true
-	Selectable:
+	-Selectable:
+	Interactable:
 		Bounds: 1024, 1024, 0, -448
 	RenderSprites:
 		PlayerPalette: scrin_invader_fighter_player
@@ -317,10 +325,10 @@ scrin_mothership:
 	Tooltip:
 		Name: actor_scrin_mothership.name
 	Buildable:
-		Queue: ScrinWarpAircraft
+		Queue: ScrinAircraft
 		BuildAtProductionType: ScrinCapitalAircraft
 		BuildPaletteOrder: 50
-		Prerequisites: ~scrin_warp_chasm, scrin_technology_assembler, scrin_signal_transmitter
+		Prerequisites: scrin_planetary_starport, scrin_technology_assembler, scrin_signal_transmitter
 		BuildLimit: 1
 		Icon: icon
 		IconPalette: player_rgba
@@ -334,6 +342,7 @@ scrin_mothership:
 		CruiseAltitude: 2180
 		Speed: 30
 		TurnSpeed: 8
+		IdealSeparation: 3c0
 	Armament:
 		Weapon: ScrinMothershipDiscs
 		# No weapon bone in KW (AlienMothership defines none): the disc leaves

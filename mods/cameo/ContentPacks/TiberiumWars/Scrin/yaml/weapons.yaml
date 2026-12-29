@@ -541,6 +541,7 @@ ScrinSeekerDiscs:
 ScrinDevourerBeam:
 	Inherits: ScrinHeavyBeam
 	ReloadDelay: 50
+	Range: 8c0
 	Report: weapon-devourer-1.aud, weapon-devourer-2.aud, weapon-devourer-3.aud
 	# Per-impact override: 8 ImpactTicks x 2300 = 18400 per shot.
 	# Parent ScrinHeavyBeam keeps its own 11000 for ScrinShockDiscs.
@@ -870,7 +871,7 @@ ScrinTripodLaser:
 	ReloadDelay: 55
 	Burst: 3
 	BurstDelays: 13, 12
-	Range: 7c0
+	Range: 8c0
 	TargetActorCenter: true
 	ValidTargets: Ground, Water
 	Projectile: PlasmaBeam
@@ -954,7 +955,7 @@ ScrinReaperTripodLaser:
 	Inherits: ScrinTripodLaser
 	Report: weapon-reaper-tripod-1.aud, weapon-reaper-tripod-2.aud, weapon-reaper-tripod-3.aud
 	ReloadDelay: 55
-	Range: 8c0
+	Range: 9c0
 	ValidTargets: Ground, Water
 	Projectile:
 		Colors: 33FF00E0, 00EE00E0
@@ -1034,7 +1035,6 @@ ScrinMothershipBeam:
 		ImpactSounds: impact-hexapod-1.aud, impact-hexapod-2.aud, impact-hexapod-3.aud
 
 ScrinCarrierLaunch:
-	Report: weapon-pac-launch-1.aud, weapon-pac-launch-2.aud, weapon-pac-launch-3.aud
 	ReloadDelay: 100
 	# Match Protoss InterceptorLauncher cadence, covering all eight docks.
 	Burst: 8
@@ -1080,10 +1080,12 @@ ScrinHexapodDiscs:
 	# KW Eradicator: seven large plasma discs, not a continuous laser.
 	Inherits: ^ScrinSiegeDiscs
 	Report: weapon-hexapod-1.aud, weapon-hexapod-2.aud, weapon-hexapod-3.aud
-	# KW AlienEradicatorPlasmaDiskBattery: 1.8-2.0 s reload; midpoint at 25 Hz.
-	ReloadDelay: 48
-	Range: 10c0
+	# Seven discs over 18 ticks (0.72 s at 25 Hz). The base cycle stays at 56 ticks (18 + 38).
+	BurstDelays: 3, 3, 3, 3, 3, 3
+	ReloadDelay: 38
+	Range: 13c0
 	Projectile:
+		Image: scrin_fx_hexapod_disc
 		Speed: 300
 		LaunchAngle: 0
 		Inaccuracy: 0c512
@@ -1172,6 +1174,23 @@ ScrinDefenseBeam:
 	Range: 7c0
 	Warhead@1Dam:
 		Damage: 5200
+
+# Target designation only. The hive's replenishing Buzzers deliver the damage.
+ScrinHiveLaunch:
+	ValidTargets: Infantry
+	InvalidTargets: Air
+	Range: 6c0
+	ReloadDelay: 25
+	Projectile: InstantHit
+	Warhead@Dummy: Dummy
+	# CarrierMaster launches one occupant per shot. Designate the full swarm together.
+	Burst: 3
+	BurstDelays: 0
+	StartBurstReport: weapon-buzzer-hive-1.aud, weapon-buzzer-hive-2.aud, weapon-buzzer-hive-3.aud
+
+ScrinTiberiumHiveLaunch:
+	Inherits: ScrinHiveLaunch
+	Burst: 6
 
 ScrinBuzzerHiveBeam:
 	Inherits: ScrinDefenseBeam
@@ -1264,6 +1283,66 @@ ScrinPhotonCannonBeam:
 		ValidTargets: Vehicle
 		ValidRelationships: Enemy, Neutral
 
+ScrinNeutronSpirePulse:
+	ReloadDelay: 90
+	Range: 8c0
+	TargetActorCenter: true
+	ValidTargets: Ground, Water
+	Projectile: LinearPulse
+		Speed: 768
+		ImpactInterval: 384
+		ImpactType: Rectangle
+		RectangleLength: 768
+		RectangleWidth: 512
+		SingleHitPerActor: true
+		ForceGround: DamageOnly
+		DamageFalloff@PATH:
+			Falloff: 100, 90, 80, 70, 60
+			Range: 0c0, 2c0, 4c0, 6c0, 9c0
+			FalloffBasis: DistanceFromSource
+			DamageCalculationType: CenterPosition
+		ProjectileAnimation@RIM:
+			Image: scrin_neutron_spire_orb
+			Sequences: rim
+			Palette: effect
+			RepeatAnimation: true
+		ProjectileAnimation@CORE:
+			Image: scrin_neutron_spire_orb
+			Sequences: core
+			Palette: effect
+			RepeatAnimation: true
+			HitAnim: scrin_neutron_spire_impact
+			HitAnimSequence: impact
+			HitAnimPalette: effect
+		ImpactAnimation@WAKE:
+			Image: scrin_neutron_spire_trail
+			Sequences: wake
+			Palette: effect
+	Warhead@1Dam: TargetDamage
+		Damage: 12000
+		Versus:
+			None: 110
+			Wood: 105
+			Light: 100
+			Medium: 75
+			Heavy: 50
+			Concrete: 35
+			CyborgLight: 100
+			AntiAirVehicle: 80
+			ShipLight: 100
+			ShipMedium: 65
+			AntiAirShip: 80
+			SubmarineLight: 100
+			Flak: 100
+			Plate: 40
+			Heroic: 100
+			Scout: 95
+			Superheavy: 35
+			Steel: 25
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+		ValidTargets: Ground, Water
+		ValidRelationships: Enemy
+
 ScrinLightningSpikeBeam:
 	Inherits: ScrinDefenseBeam
 	# KW: 0.5 s firing duration plus mean 1.25 s reload.
@@ -1341,14 +1420,11 @@ ScrinRiftShockwavePulse:
 		FadeFrames: 60
 		FadeInFrames: 6
 
-# DAMAGE-ONLY companion to the Rift's shockwave pulse. It inherits the resolved
-# RedAlert Allied Chrono Vortex reference (ra1_allies_chronovortex) so every damage
-# warhead - AreaDamage @Magic_HeavyFlatCompatibility, both AreaDamagePercentage
-# warheads, DamagesConcrete - is identical to the reference, including friendly
-# fire, targets, radii, falloff, Versus and percentages.
-# Every NON-damage warhead the reference chain carries is cancelled, so the Rift
-# deals damage and nothing else: no freezing (PhysicalStateCryo1..12), no smudges,
-# no effect explosions, no impact sounds and no shield-hit condition.
+# Damage only. At six ticks per pulse the Allied Chrono Vortex fires 71 times
+# in 425 ticks and the Rift fires 42 times in 250 ticks. Scale each hit by
+# 1.10 x 71 / 42 for about 10% more total damage over a full exposure.
+# The two max-health hits use basis points. Keep the original falloff,
+# armor tables and relationships, without the Vortex freeze or impact effects.
 ScrinRiftDamage:
 	Inherits@roleflat: ^Warhead_Magic_Heavy
 	Inherits@fx_cover: ^Effect_Concussion_Heavy
@@ -1448,12 +1524,13 @@ ScrinRiftDamage:
 		ValidTargets: Ground, Water, Air
 	Warhead@Magic_Heavy:
 		ValidTargets: Ground, Water
-		Damage: 4888
+		Damage: 9100
 		PercentageScale: 0
 	Warhead@HeavyBombPercentage: AreaDamagePercentage
 		ValidTargets: Air, Ground, Water
 		Spread: 12345
-		Damage: 1
+		Damage: 186
+		PercentageDenominator: 10000
 		Falloff: 100, 50, 25, 10, 5
 		Versus:
 			Shield: 35
@@ -1527,11 +1604,12 @@ ScrinRiftDamage:
 		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
 		ValidTargets: Shielded
 	Warhead@Concrete:
-		Damage: 250
+		Damage: 465
 	Warhead@MagicWeaponPercentage: AreaDamagePercentage
 		ValidTargets: Air, Ground, Water
 		Spread: 12345
-		Damage: 1
+		Damage: 186
+		PercentageDenominator: 10000
 		Falloff: 111, 88, 44, 22, 11
 		Versus:
 			REFLECTOR: 50
@@ -1571,10 +1649,7 @@ ScrinRiftDamage:
 		UpdatesUnitStatistics: false
 	-Warhead@Effect1:
 	-Warhead@Glow:
-	# Materialized from ra1_allies_chronovortex for pack self-containment
-	# (resolved-identical). Reference cadence kept: PeriodicExplosion fires
-	# every 6 ticks (ReloadDelay 5 + 1); the 17 s budget is NOT compressed
-	# into the Rift's 10 s lifetime - only the damage RATE is reproduced.
+	# Match the six-tick pulse interval of ra1_allies_chronovortex.
 	# Drop the donor's InstantHit children (point-of-impact only) and Report
 	# (the Rift stays silent; the reference reports rift1/rift2/rift3.aud).
 	ReloadDelay: 5

@@ -31,6 +31,10 @@ actor_scrin_warp_gate =
 actor_scrin_gravity_stabilizer =
    .name = Scrin Gravity Stabilizer
 
+actor_scrin_planetary_starport =
+   .name = Planetary Starport
+   .description = In-place upgrade for a Gravity Stabilizer. Adds capital aircraft production and increases power draw by 50.
+
 actor_scrin_nerve_center =
    .name = Scrin Nerve Center
 
@@ -48,6 +52,9 @@ actor_scrin_buzzer_hive =
 
 actor_scrin_photon_cannon =
    .name = Scrin Photon Cannon
+
+actor_scrin_neutron_spire =
+   .name = Neutron Spire
 
 actor_scrin_plasma_missile_battery =
    .name = Scrin Plasma Missile Battery

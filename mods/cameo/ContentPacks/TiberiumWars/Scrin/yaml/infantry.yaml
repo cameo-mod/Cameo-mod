@@ -58,6 +58,19 @@ scrin_buzzers:
 	RenderSprites:
 		PlayerPalette: scrin_buzzers_player
 
+scrin_buzzer_hive_drone:
+	Inherits: scrin_buzzers
+	-Buildable:
+	-RecycleLifeform:
+	RejectsOrders:
+	# The hive designates targets. Return to the host instead of scanning while idle.
+	AutoTarget:
+		ScanOnIdle: false
+	CarrierSlave:
+	RenderSprites:
+		Image: scrin_buzzers
+		PlayerPalette: scrin_buzzers_player
+
 scrin_disintegrator:
 	Inherits: ^ScrinInfantryVisual
 	Inherits@EXPERIENCE: ^GainsExperienceInfantry

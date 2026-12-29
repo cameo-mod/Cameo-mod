@@ -1616,9 +1616,9 @@ td_gdi_advancedguardtower_towermissile:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
 	Inherits@fx: ^td_gdi_td_gdi_advancedguardtower_towermissile
 	ValidTargets: Ground, Water, Air
-	ReloadDelay: 25
+	ReloadDelay: 42
 	Burst: 2
-	BurstDelays: 5
+	BurstDelays: 8
 	Range: 8772
 	Report: rocket2.aud
 
@@ -1933,7 +1933,7 @@ td_gdi_advancedguardtower_towermissile:
 		FriendlyFireDamage: 50
 		FriendlyFireSpread: 50
 		ValidTargets: Ground, Water, Air
-		Damage: 16000
+		Damage: 27000
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 		PercentageScale: 0
 		PercentageSpread: 50
@@ -1965,7 +1965,7 @@ td_gdi_advancedguardtower_towermissileamt:
 		FriendlyFireDamage: 50
 		FriendlyFireSpread: 50
 		ValidTargets: Ground, Water, Air
-		Damage: 16000
+		Damage: 27000
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 		PercentageScale: 0
 		PercentageSpread: 50
@@ -2091,7 +2091,8 @@ td_gdi_advancedguardtower_towermissileamt:
 		Damage: 1
 		Spread: 200
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
-	BurstDelays: 5
+	ReloadDelay: 42
+	BurstDelays: 8
 	Report: rocket2.aud
 	Warhead@TankDestroyerCannonPercentage: AreaDamagePercentage
 		Versus:

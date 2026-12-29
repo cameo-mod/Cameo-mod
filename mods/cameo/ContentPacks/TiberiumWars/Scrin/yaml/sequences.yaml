@@ -225,8 +225,20 @@ scrin_gravity_stabilizer_core:
 		Scale: 0.923077
 
 scrin_gravity_stabilizer:
+	body-invisible:
+		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+		Start: 2
+		Length: 1
+		Offset: 4.000,-8.000
 	idle:
 		Filename: scrin_sprites|scrin_gravity_stabilizer_indexed8.png
+		Start: 0
+		Length: 1
+		ShadowStart: 1
+		ShadowZOffset: -5
+		Offset: 4.000,-8.000
+	starport:
+		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
 		Start: 0
 		Length: 1
 		ShadowStart: 1
@@ -251,6 +263,18 @@ scrin_gravity_stabilizer:
 		IgnoreWorldTint: true
 	icon:
 		Filename: scrin_sprites|scrin_gravity_stabilizer_icon.png
+		Length: 1
+
+scrin_planetary_starport:
+	idle:
+		Filename: scrin_sprites|scrin_planetary_starport_indexed8.png
+		Start: 0
+		Length: 1
+		ShadowStart: 1
+		ShadowZOffset: -5
+		Offset: 4.000,-8.000
+	icon:
+		Filename: scrin_sprites|scrin_planetary_starport_icon.png
 		Length: 1
 
 scrin_nerve_center:
@@ -435,6 +459,144 @@ scrin_photon_cannon:
 	icon:
 		Filename: scrin_sprites|scrin_photon_cannon_icon.png
 		Length: 1
+
+scrin_neutron_spire:
+	idle:
+		Filename: scrin_sprites|scrin_neutron_spire_idle.png
+		Start: 0
+		Length: 1
+		ShadowStart: 1
+		ShadowZOffset: -5
+		Offset: 0,-32
+	make:
+		Filename: scrin_sprites|scrin_neutron_spire_make.png
+		Start: 0
+		Length: 56
+		Tick: 33
+		ShadowStart: 56
+		ShadowZOffset: -5
+		Offset: 0,-32
+	aurora-make:
+		Filename: scrin_sprites|scrin_building_aurora.png
+		Start: 0
+		Length: 28
+		Tick: 66
+		Offset: 5.266,-49.263
+		Scale: 0.306473
+		ZOffset: 1024
+		IgnoreWorldTint: true
+	icon:
+		Filename: scrin_sprites|scrin_neutron_spire_icon.png
+		Length: 1
+
+scrin_neutron_spire_rotating:
+	idle:
+		Filename: scrin_sprites|scrin_neutron_spire_rotating_base.png
+		Start: 0
+		Length: 1
+		ShadowStart: 1
+		ShadowZOffset: -5
+		Offset: 0,-32
+	make:
+		Filename: scrin_sprites|scrin_neutron_spire_make.png
+		Start: 0
+		Length: 56
+		Tick: 33
+		ShadowStart: 56
+		ShadowZOffset: -5
+		Offset: 0,-32
+	aurora-make:
+		Filename: scrin_sprites|scrin_building_aurora.png
+		Start: 0
+		Length: 28
+		Tick: 66
+		Offset: 5.266,-49.263
+		Scale: 0.306473
+		ZOffset: 1024
+		IgnoreWorldTint: true
+	icon:
+		Filename: scrin_sprites|scrin_neutron_spire_icon.png
+		Length: 1
+	turret:
+		Filename: scrin_sprites|scrin_neutron_spire_turret.png
+		Start: 0
+		Length: 1
+		Facings: 32
+		ShadowStart: 32
+		ShadowZOffset: -5
+		Offset: 0,-32
+	turret-team:
+		Filename: scrin_sprites|scrin_neutron_spire_turret_team.png
+		Length: 1
+		Facings: 32
+		Offset: 0,-32
+		IgnoreWorldTint: true
+	turret-glow:
+		Filename: scrin_sprites|scrin_neutron_spire_turret_glow.png
+		Length: 1
+		Facings: 32
+		Offset: 0,-32
+		IgnoreWorldTint: true
+
+scrin_neutron_spire_rotating_base_team:
+	idle:
+		Filename: scrin_sprites|scrin_neutron_spire_rotating_base_team.png
+		Length: 1
+		Offset: 0,-32
+		IgnoreWorldTint: true
+scrin_neutron_spire_team:
+	idle:
+		Filename: scrin_sprites|scrin_neutron_spire_team.png
+		Length: 1
+		Offset: 0,-32
+		IgnoreWorldTint: true
+
+scrin_neutron_spire_glow:
+	idle:
+		Filename: scrin_sprites|scrin_neutron_spire_glow.png
+		Length: 1
+		Offset: 0,-32
+		IgnoreWorldTint: true
+
+scrin_neutron_spire_orb:
+	rim:
+		Filename: scrin_sprites|scrin_neutron_spire_orb.png
+		Start: 0
+		Length: 8
+		Tick: 40
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+	core:
+		Filename: scrin_sprites|scrin_neutron_spire_orb.png
+		Start: 8
+		Length: 8
+		Tick: 40
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+
+scrin_neutron_spire_trail:
+	wake:
+		Filename: scrin_sprites|scrin_neutron_spire_trail.png
+		Start: 0
+		Length: 10
+		Facings: 16
+		Tick: 50
+		AlphaFade: true
+		ZOffset: 2046
+		BlendMode: Additive
+		IgnoreWorldTint: true
+
+scrin_neutron_spire_impact:
+	impact:
+		Filename: scrin_sprites|scrin_neutron_spire_impact.png
+		Start: 0
+		Length: 6
+		Tick: 40
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
 
 scrin_plasma_missile_battery:
 	idle:
@@ -779,8 +941,8 @@ scrin_control_node:
 		Length: 1
 		ShadowStart: 1
 		ShadowZOffset: -5
-		Offset: 4.000,-24.000
-		Scale: 0.923077
+		Offset: 3.000,-24.000
+		Scale: 0.536000
 	make:
 		Filename: scrin_sprites|scrin_control_node_make_indexed8.png
 		Start: 0
@@ -788,8 +950,8 @@ scrin_control_node:
 		Tick: 33
 		ShadowStart: 56
 		ShadowZOffset: -5
-		Offset: 4.000,-24.000
-		Scale: 0.923077
+		Offset: 3.000,-24.000
+		Scale: 0.536000
 	aurora-make:
 		Filename: scrin_sprites|scrin_building_aurora.png
 		Start: 0
@@ -1409,6 +1571,16 @@ scrin_fx_plasma_disc_large:
 		ZOffset: 2047
 		BlendMode: Additive
 		IgnoreWorldTint: true
+
+scrin_fx_hexapod_disc:
+	idle:
+		Filename: scrin_sprites|scrin_fx_hexapod_disc.shp
+		Length: *
+		Tick: 50
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Scale: 1.5
 
 scrin_fx_plasma_torpedo_small:
 	idle:
