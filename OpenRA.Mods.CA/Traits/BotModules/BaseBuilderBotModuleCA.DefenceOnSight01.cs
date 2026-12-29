@@ -97,6 +97,9 @@ namespace OpenRA.Mods.CA.Traits
 						|| !a.Info.HasTraitInfo<AttackBaseInfo>() || !a.CanBeViewedByPlayer(player))
 						continue;
 
+					if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+						continue;
+
 					defenceSight.NoteSeen(yard.ActorID, a.ActorID, DefenceSightCells(a, yard), near);
 					if (!defenceSight.IsClosed)
 						return;

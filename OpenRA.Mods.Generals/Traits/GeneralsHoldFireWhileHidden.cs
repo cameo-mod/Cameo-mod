@@ -26,6 +26,7 @@ namespace OpenRA.Mods.Generals.Traits
 	public class GeneralsHoldFireWhileHidden : ConditionalTrait<GeneralsHoldFireWhileHiddenInfo>, IOverrideAutoTarget, INotifyDamage, ITick, ISync
 	{
 		Cloak[] cloaks;
+		INotifyDamage autoTarget;
 		[VerifySync]
 		int provoked;
 
@@ -35,12 +36,19 @@ namespace OpenRA.Mods.Generals.Traits
 		protected override void Created(Actor self)
 		{
 			cloaks = self.TraitsImplementing<Cloak>().ToArray();
+			autoTarget = self.Trait<AutoTarget>();
 			base.Created(self);
 		}
 
 		public static bool HoldsFire(bool traitDisabled, bool idle, bool hidden, int provokedTicks)
 		{
 			return !traitDisabled && idle && hidden && provokedTicks <= 0;
+		}
+
+		/// <summary>Does this hit, the one that starts the provoked time, go to AutoTarget a second time? Never for drones (0 ticks).</summary>
+		public static bool HandsHitBack(int provokedBefore, int provokedTicks)
+		{
+			return provokedBefore <= 0 && provokedTicks > 0;
 		}
 
 		// An override that hands back no target: the idle scan finds nothing. A unit with an order or an activity is not idle and scans as usual.
@@ -55,7 +63,17 @@ namespace OpenRA.Mods.Generals.Traits
 		{
 			if (e.Damage.Value > 0 && e.Attacker != null && !e.Attacker.Disposed && !e.Attacker.AppearsFriendlyTo(self)
 				&& cloaks.All(c => c.IsVisible(self, e.Attacker.Owner)))
+			{
+				var handBack = HandsHitBack(provoked, Info.ProvokedTicks);
 				provoked = Info.ProvokedTicks;
+
+				// AutoTarget is created first, so it was asked about this hit before the hit counted here, and was told to hold fire. On
+				// Return Fire nothing asks again, so it gets the hit once more. Had it answered already, the unit is busy and this does nothing.
+				// Whether it was told to hold fire is not asked again here: a camouflage that drops when hit can uncloak between the two
+				// calls, and the answer would then read as if it had not held.
+				if (handBack)
+					autoTarget.Damaged(self, e);
+			}
 		}
 
 		void ITick.Tick(Actor self)

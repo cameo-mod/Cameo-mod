@@ -1494,6 +1494,7 @@ namespace OpenRA.Mods.CA.Traits
 				var originCell = new CPos(bin.X * cellRadius + cellRadius / 2, bin.Y * cellRadius + cellRadius / 2);
 				var origin = world.Map.CenterOfCell(originCell);
 				var threatActors = world.ActorMap.ActorsInBox(origin - vec, origin + vec)
+					.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, actor.Owner.PlayerActor))
 					.Where(u => !u.IsDead && actor.Owner.RelationshipWith(u.Owner) == PlayerRelationship.Enemy);
 
 				// For each actor in the threat radius, every cell we want to move is an extra cost than a threat-free area.
