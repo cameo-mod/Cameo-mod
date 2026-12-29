@@ -1168,7 +1168,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "12000",
+        "damage": "36000",
         "falloff": null,
         "spread": null,
         "tag": "1Dam",
@@ -1179,7 +1179,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "8c0",
-      "reloaddelay": "90",
+      "reloaddelay": "50",
       "slot": "Armament",
       "versus_templates": [],
       "warheads": [],
@@ -1793,7 +1793,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "36000",
+        "damage": "60000",
         "falloff": null,
         "spread": "512",
         "tag": "1Dam",

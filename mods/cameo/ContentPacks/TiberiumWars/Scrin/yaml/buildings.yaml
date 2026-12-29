@@ -761,7 +761,7 @@ scrin_neutron_spire:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Lane defense. A piercing orb hits each enemy ground unit and ship along its path once. Weak against heavy armor and cannot engage aircraft.
+		Description: Anti-ground lane defense. A piercing orb hits each enemy ground unit and ship along its path once. Cannot engage aircraft.
 	Valued:
 		Cost: 1500
 	Power:

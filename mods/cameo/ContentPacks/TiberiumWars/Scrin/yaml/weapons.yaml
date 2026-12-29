@@ -1263,12 +1263,12 @@ ScrinPhotonCannonBeam:
 		Versus:
 			None: 30
 			Wood: 55
-			Light: 125
-			Medium: 205
-			Heavy: 155
+			Light: 165
+			Medium: 190
+			Heavy: 185
 			Concrete: 35
 			CyborgLight: 92
-			AntiAirVehicle: 105
+			AntiAirVehicle: 150
 			ShipLight: 82
 			ShipMedium: 48
 			AntiAirShip: 63
@@ -1276,15 +1276,15 @@ ScrinPhotonCannonBeam:
 			Flak: 35
 			Plate: 40
 			Heroic: 53
-			Scout: 93
-			Superheavy: 120
+			Scout: 145
+			Superheavy: 145
 			Steel: 37
 		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
 		ValidTargets: Vehicle
 		ValidRelationships: Enemy, Neutral
 
 ScrinNeutronSpirePulse:
-	ReloadDelay: 90
+	ReloadDelay: 50
 	Range: 8c0
 	TargetActorCenter: true
 	ValidTargets: Ground, Water
@@ -1319,25 +1319,25 @@ ScrinNeutronSpirePulse:
 			Sequences: wake
 			Palette: effect
 	Warhead@1Dam: TargetDamage
-		Damage: 12000
+		Damage: 36000
 		Versus:
-			None: 110
-			Wood: 105
-			Light: 100
-			Medium: 75
-			Heavy: 50
-			Concrete: 35
-			CyborgLight: 100
-			AntiAirVehicle: 80
-			ShipLight: 100
-			ShipMedium: 65
-			AntiAirShip: 80
-			SubmarineLight: 100
+			None: 100
+			Wood: 70
+			Light: 56
+			Medium: 65
+			Heavy: 60
+			Concrete: 30
+			CyborgLight: 95
+			AntiAirVehicle: 50
+			ShipLight: 65
+			ShipMedium: 55
+			AntiAirShip: 55
+			SubmarineLight: 65
 			Flak: 100
-			Plate: 40
-			Heroic: 100
-			Scout: 95
-			Superheavy: 35
+			Plate: 90
+			Heroic: 85
+			Scout: 50
+			Superheavy: 45
 			Steel: 25
 		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
 		ValidTargets: Ground, Water
@@ -1380,7 +1380,7 @@ ScrinStormColumnBeam:
 	Projectile: LightningZap
 	Range: 10c0
 	Warhead@1Dam:
-		Damage: 36000
+		Damage: 60000
 		Spread: 512
 		ValidRelationships: Enemy, Neutral
 
