@@ -851,7 +851,7 @@ asianalliance_plasmacannon:
 	Turreted:
 		TurnSpeed: 12
 		InitialFacing: 896
-		Offset: -700,1,1
+		Offset: -1,1,1
 	AttackTurreted:
 		Voice: Attack
 	Armament:
