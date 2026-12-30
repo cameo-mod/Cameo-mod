@@ -202,6 +202,22 @@ def subtype_to_anchor(subtype) -> str | None:
     return SUBTYPE_TO_CLASS.get(_norm(subtype))
 
 
+DEFENSE_TAGS = frozenset({"basicdefense", "advanceddefense", "defense",
+                          "antiairdefense", "superdefense", "bunker"})
+
+
+def is_defense_tag(design):
+    return _norm((design or {}).get("subtype")) in DEFENSE_TAGS
+
+
+def classify_defense(design, reviewed_role):
+    """Separate from classify(): a generic Building needs actor-level routing."""
+    explicit = (design or {}).get("class_anchor")
+    if explicit and explicit != "defense." + reviewed_role:
+        return explicit, "conflict"
+    return reviewed_role, "explicit" if explicit else "roster"
+
+
 def classify(design: dict) -> tuple[str | None, str]:
     """(class, why) for one ledger `design` block. An explicit hand tag always wins.
 
@@ -238,6 +254,10 @@ def ledger_rows():
 
 
 def main() -> int:
+    if "--defenses" in sys.argv[1:]:
+        from defense_report import main as defense_main
+        return defense_main("class_membership")
+
     ap = argparse.ArgumentParser(description="template -> balance class, and the coverage it buys")
     ap.add_argument("--gaps", action="store_true", help="only what still has no class")
     args = ap.parse_args()
