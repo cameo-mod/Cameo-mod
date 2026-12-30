@@ -567,8 +567,8 @@ asianalliance_sentryflamer:
 	AttackTurreted:
 		Voice: Attack
 	Armament:
-		Weapon: AsianFlamerTurret
-		LocalOffset: 500,128,100, 500,-128,100
+		Weapon: AsianSentryFlamer
+		LocalOffset: 500,0,100
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 	WithMuzzleOverlay:
@@ -865,7 +865,12 @@ asianalliance_plasmacannon:
 		RequiresCondition: !build-incomplete
 	WithRangeCircle:
 	AutoTarget:
-		DynamicWeaponPriority: true
+		DynamicWeaponPriority: false
+	AutoTargetPriority@VEHICLES:
+		RequiresCondition: !stance-attackanything
+		Priority: 2
+		ValidTargets: Vehicle, Water
+		InvalidTargets: NoAutoTarget, NavalYard
 	DamageMultiplier@2x2Shape:
 		Modifier: 50
 	Power:
