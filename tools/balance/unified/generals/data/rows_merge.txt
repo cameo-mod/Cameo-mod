@@ -1,0 +1,30 @@
+-	W	china_dragonflamerblue_gen	Tank	666000	Explosive	Cannon	Tank
++	W	china_dragonflamerblue_gen	Tank	640019	Fire	Spray	Tank
+-	W	china_infernocannonblue	Artillery	982000	Explosive	Cannon	Artillery
++	W	china_infernocannonblue	Artillery	959041	Explosive	Artillery	Artillery
+-	W	gla_quadcannonair_aa_quadcannongunupgradeoneair	Anti-air	1145793	Explosive	Cannon	Anti-air
++	W	gla_quadcannonair_aa_quadcannongunupgradeoneair	Anti-air	568038	Fragmentation	Anti-air burst	Anti-air
+-	W	gla_quadcannongroundsalvage	Anti-air	486000	Explosive	Cannon	Anti-air
++	W	gla_quadcannongroundsalvage	Anti-air	520547	Fragmentation	Anti-air burst	Anti-air
+-	W	gla_scudpower2_genwh	Defence	985000	Explosive	Cannon	Defence
++	W	gla_scudpower2_genwh	Defence	962902	Fire	Artillery	Defence
+-	W	gla_scudpower3_genwh	Defence	985000	Explosive	Cannon	Defence
++	W	gla_scudpower3_genwh	Defence	962902	Fire	Artillery	Defence
+-	W	gla_tractortoxinbeta	Tank	582742	Explosive	Cannon	Tank
++	W	gla_tractortoxinbeta	Tank	540440	Fire	Beam	Tank
+-	W	gla_tractortoxingamma	Tank	603357	Explosive	Cannon	Tank
++	W	gla_tractortoxingamma	Tank	560296	Fire	Beam	Tank
+-	W	gla_trooperrpgmissilegtoxin	Rocket infantry	762000	Explosive	Cannon	Rocket infantry
++	W	gla_trooperrpgmissilegtoxin	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
+-	W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	762000	Explosive	Cannon	Rocket infantry
++	W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
+-	W	glascudpower_demo	Defence	985000	Explosive	Cannon	Defence
++	W	glascudpower_demo	Defence	962902	Fire	Artillery	Defence
+-	W	usa_bunkerbuster	Strike aircraft	908000	Explosive	Cannon	Strike aircraft
++	W	usa_bunkerbuster	Strike aircraft	931736	Armor piercing	Missile	Strike aircraft
+-	W	usa_gecarpetnuke	Defence	826706	Explosive	Cannon	Defence
++	W	usa_gecarpetnuke	Defence	975820	Explosive	Cannon	Defence
+-	W	usa_gecarpetnuke	Economy and support	825429	Explosive	Cannon	Economy and support
++	W	usa_gecarpetnuke	Economy and support	975455	Explosive	Cannon	Economy and support
+-	W	usa_gunshiparty	Economy and support	669198	Explosive	Cannon	Economy and support
++	W	usa_gunshiparty	Economy and support	975455	Explosive	Cannon	Economy and support

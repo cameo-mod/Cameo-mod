@@ -1,0 +1,132 @@
+﻿id,name,side,weight,unit type,class group,armor number
+china_advancednuclearplant,Advanced Nuclear Plant,china,Light,Building,Structure,20
+china_airfield,Airfield,china,Light,Building,Structure,20
+china_assaulttroopcrawler,Assault Troop Crawler (8x Minigunner),china,Medium,Vehicle,Light combat vehicle,30
+china_attackoutpost,Attack Outpost (3x Tank Hunter),china,Heavy,Vehicle,Light combat vehicle,40
+china_aurora,Aurora Bomber,china,Light,Aircraft,Strike aircraft,20
+china_barracks,China Barracks,china,Light,Building,Structure,20
+china_battlemastertank,Battlemaster Tank,china,Medium,Vehicle,Tank,30
+china_blacklotus,Black Lotus,china,Light,Infantry,Hero,20
+china_bunker,Bunker (Red Guard),china,Heavy,Building,Structure,40
+china_dragontank,Dragon Tank,china,Medium,Vehicle,Tank,30
+china_ecmtank,ECM Tank,china,Heavy,Vehicle,Economy and support,40
+china_emperoroverlord,Emperor Overlord,china,Heavy,Vehicle,Tank,40
+china_fortifiedbunker,Fortified Bunker (Minigunner),china,Heavy,Building,Structure,40
+china_gattlingcannon,Gattling Cannon,china,Heavy,Building,Defence,40
+china_gattlingtank,Gattling Tank,china,Medium,Vehicle,Anti-air,30
+china_hacker,Hacker,china,Light,Infantry,Economy and support,20
+china_helix,Helix,china,Light,Aircraft,Strike aircraft,20
+china_infernocannon,Inferno Cannon,china,Light,Vehicle,Artillery,20
+china_internetcenter,Internet Center,china,Heavy,Building,Structure,40
+china_internetcenter_ai,Internet Center (8x Hacker),china,Heavy,Building,Structure,40
+china_kingraptor,King Raptor,china,Light,Aircraft,Fighter,20
+china_listeningoutpost,Listening Outpost,china,Heavy,Vehicle,Light combat vehicle,40
+china_mig,MiG,china,Light,Aircraft,Strike aircraft,20
+china_minigunner,Minigunner,china,Light,Infantry,Line infantry,20
+china_mobileconstructionvehicle,Mobile Construction Vehicle (China),china,Light,Vehicle,Economy and support,20
+china_mobileconstructionvehicle_bot,Mobile Construction Vehicle (China),china,Light,Vehicle,Economy and support,20
+china_mobileconstructionvehicleboss,Mobile Construction Vehicle (Boss),china,Light,Vehicle,Economy and support,20
+china_mobileconstructionvehicleboss_bot,Mobile Construction Vehicle (Boss),china,Light,Vehicle,Economy and support,20
+china_nuclearbattlemaster,Nuclear Battlemaster,china,Medium,Vehicle,Tank,30
+china_nuclearoverlord,Nuclear Overlord,china,Heavy,Vehicle,Tank,40
+china_nuclearreactor,Nuclear Reactor,china,Light,Building,Structure,20
+china_nuclearsilo,Nuclear Silo,china,Heavy,Building,Structure,40
+china_nukecannon,Nuke Cannon,china,Heavy,Vehicle,Artillery,40
+china_overlordtank,Overlord Tank,china,Heavy,Vehicle,Tank,40
+china_propagandacenter,Propaganda Center,china,Light,Building,Structure,20
+china_redguard,Red Guard,china,Light,Infantry,Line infantry,20
+china_speakertower,Speaker Tower,china,Heavy,Building,Structure,40
+china_supplycenter,Supply Center,china,Heavy,Building,Structure,40
+china_supplytruck,Supply Truck,china,Light,Vehicle,Economy and support,20
+china_tacticalnukemig,Tactical Nuke MiG,china,Light,Aircraft,Strike aircraft,20
+china_tankhunter,Tank Hunter,china,Light,Infantry,Rocket infantry,20
+china_troopcrawler,Troop Crawler,china,Medium,Vehicle,Economy and support,30
+china_weaponsfactory,War Factory,china,Light,Building,Structure,20
+gla_angrymob,Angry Mob,gla,Light,Infantry,Line infantry,20
+gla_barracks,GLA Barracks,gla,Light,Building,Structure,20
+gla_battlebus,Battle Bus,gla,Heavy,Vehicle,Light combat vehicle,40
+gla_battlebus_e1,Battle Bus (5x Rebel),gla,Heavy,Vehicle,Light combat vehicle,40
+gla_battlebus_e2,"Battle Bus (2x Rebel, 3x RPG Trooper)",gla,Heavy,Vehicle,Light combat vehicle,40
+gla_battlebus_toxin,"Battle Bus (2x Toxin Rebel, 3x RPG Trooper)",gla,Heavy,Vehicle,Light combat vehicle,40
+gla_blackmarket,Black Market,gla,Light,Building,Structure,20
+gla_bombtruck,Bomb Truck,gla,Light,Vehicle,Melee,20
+gla_combatcycle,Combat Cycle,gla,Light,Vehicle,Light combat vehicle,20
+gla_combatcycle_e3,Combat Cycle (RPG Trooper),gla,Light,Vehicle,Light combat vehicle,20
+gla_combatcycle_terror,Combat Cycle (Terrorist),gla,Light,Vehicle,Light combat vehicle,20
+gla_combatcycle_toxin,Combat Cycle (Toxin Rebel),gla,Light,Vehicle,Light combat vehicle,20
+gla_demolitionmaraudertank,Demolition Marauder Tank,gla,Medium,Vehicle,Tank,30
+gla_demotrap,Demo Trap,gla,Light,Building,Defence,20
+gla_fakeglaarmsdealer,Arms Dealer,gla,Light,Building,Structure,20
+gla_fakeglabarracks,GLA Barracks,gla,Light,Building,Structure,20
+gla_fakeglablackmarket,Black Market,gla,Light,Building,Structure,20
+gla_fakeglacommandcenter,Command Center (GLA),gla,Light,Building,Structure,20
+gla_fakeglasupplystash,Supply Stash,gla,Heavy,Building,Structure,40
+gla_hijacker,Hijacker,gla,Light,Infantry,Economy and support,20
+gla_jarmenkell,Jarmen Kell,gla,Light,Infantry,Hero,20
+gla_maraudertank,Marauder Tank,gla,Medium,Vehicle,Tank,30
+gla_mobileconstructionvehicle,Mobile Construction Vehicle (GLA),gla,Light,Vehicle,Economy and support,20
+gla_mobileconstructionvehicle_bot,Mobile Construction Vehicle (GLA),gla,Light,Vehicle,Economy and support,20
+gla_palace,Palace,gla,Light,Building,Structure,20
+gla_quadcannon,Quad Cannon,gla,Medium,Vehicle,Anti-air,30
+gla_radarvan,Radar Van,gla,Medium,Vehicle,Economy and support,30
+gla_rebel,Rebel,gla,Light,Infantry,Line infantry,20
+gla_rocketbuggy,Rocket Buggy,gla,Light,Vehicle,Artillery,20
+gla_rpgtrooper,RPG Trooper,gla,Light,Infantry,Rocket infantry,20
+gla_saboteur,Saboteur,gla,Light,Infantry,Economy and support,20
+gla_scorpiontank,Scorpion Tank,gla,Light,Vehicle,Tank,20
+gla_scudlauncher,Scud Launcher,gla,Light,Vehicle,Artillery,20
+gla_scudlauncher_exp,Scud Launcher,gla,Light,Vehicle,Artillery,20
+gla_scudlauncher_tox,Scud Launcher,gla,Light,Vehicle,Artillery,20
+gla_scudstorm,Scud Storm,gla,Heavy,Building,Defence,40
+gla_stingersite,Stinger Site,gla,Heavy,Building,Defence,40
+gla_supplystash,Supply Stash,gla,Heavy,Building,Structure,40
+gla_technical,Technical,gla,Light,Vehicle,Light combat vehicle,20
+gla_terrorist,Terrorist,gla,Light,Infantry,Melee,20
+gla_toxinnetwork,Toxin Network,gla,Heavy,Building,Defence,40
+gla_toxinrebel,Toxin Rebel,gla,Light,Infantry,Melee,20
+gla_toxintractor,Toxin Tractor,gla,Light,Vehicle,Tank,20
+gla_tunnelnetwork,Tunnel Network,gla,Heavy,Building,Defence,40
+gla_weaponsdealer,Arms Dealer,gla,Light,Building,Structure,20
+gla_worker,Worker,gla,Light,Infantry,Economy and support,20
+usa_airfield,Airfield,usa,Light,Building,Structure,20
+usa_ambulance,Ambulance,usa,Light,Vehicle,Economy and support,20
+usa_aurora,Aurora Bomber,usa,Light,Aircraft,Strike aircraft,20
+usa_auroraalpha,Aurora Alpha,usa,Light,Aircraft,Strike aircraft,20
+usa_avenger,Avenger,usa,Heavy,Vehicle,Anti-air,40
+usa_barracks,USA Barracks,usa,Light,Building,Structure,20
+usa_battleship,Battleship,usa,Heavy,Naval,Artillery,40
+usa_carrier,Aircraft Carrier,usa,Heavy,Naval,Capital,40
+usa_chinook,Chinook,usa,Heavy,Aircraft,Economy and support,40
+usa_coldfusionreactor,Cold Fusion Reactor,usa,Light,Building,Structure,20
+usa_colonelburton,Colonel Burton,usa,Light,Infantry,Hero,20
+usa_colonelburton_bot,Colonel Burton,usa,Light,Infantry,Hero,20
+usa_comanche,Comanche,usa,Light,Aircraft,Strike aircraft,20
+usa_crusadertank,Crusader Tank,usa,Heavy,Vehicle,Tank,40
+usa_emppatriot,EMP Patriot,usa,Heavy,Building,Defence,40
+usa_firebase,Firebase,usa,Heavy,Building,Defence,40
+usa_firebase_e1,Firebase (4x Ranger),usa,Heavy,Building,Defence,40
+usa_firebase_e3,"Firebase (3x Ranger, 1x Missile Defender)",usa,Heavy,Building,Defence,40
+usa_humvee,Humvee,usa,Light,Vehicle,Light combat vehicle,20
+usa_humvee_bot1,Humvee,usa,Light,Vehicle,Light combat vehicle,20
+usa_humvee_bot2,Humvee,usa,Light,Vehicle,Light combat vehicle,20
+usa_kingraptor,King Raptor,usa,Light,Aircraft,Fighter,20
+usa_lasercrusader,Laser Crusader,usa,Heavy,Vehicle,Tank,40
+usa_lazrpatriotdefensesystem,Patriot Battery,usa,Heavy,Building,Defence,40
+usa_microwavetank,Microwave Tank,usa,Heavy,Vehicle,Tank,40
+usa_missiledefender,Missile Defender,usa,Light,Infantry,Rocket infantry,20
+usa_mobileconstructionvehicle,Mobile Construction Vehicle (USA),usa,Light,Vehicle,Economy and support,20
+usa_mobileconstructionvehicle_bot,Mobile Construction Vehicle (USA),usa,Light,Vehicle,Economy and support,20
+usa_paladintank,Paladin Tank,usa,Heavy,Vehicle,Tank,40
+usa_particlecannon,Particle Cannon,usa,Heavy,Building,Structure,40
+usa_pathfinder,Pathfinder,usa,Light,Infantry,Sniper,20
+usa_patriotdefensesystem,Patriot Missile System,usa,Heavy,Building,Defence,40
+usa_ranger,Ranger,usa,Light,Infantry,Line infantry,20
+usa_raptor,Raptor,usa,Light,Aircraft,Fighter,20
+usa_sentrydrone,Sentry Drone,usa,Light,Vehicle,Light combat vehicle,20
+usa_stealthfighter,Stealth Fighter,usa,Light,Aircraft,Strike aircraft,20
+usa_strategycenter,Strategy Center,usa,Light,Building,Defence,20
+usa_supplycenter,Supply Center,usa,Heavy,Building,Structure,40
+usa_supplydropzone,Supply Drop Zone,usa,Light,Building,Structure,20
+usa_supportstealthfighter,Support Stealth Fighter,usa,Light,Aircraft,Strike aircraft,20
+usa_tomahawk,Tomahawk,usa,Heavy,Vehicle,Artillery,40
+usa_warfactory,War Factory,usa,Light,Building,Structure,20

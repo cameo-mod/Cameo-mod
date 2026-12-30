@@ -1,0 +1,597 @@
+﻿id,class group,judged,even price,mixed_prices_1.0 price
+EDEN_LYNX_ACIDCLOUD,Tank,yes,143,132
+EDEN_LYNX_EMP,Tank,yes,727,695
+EDEN_LYNX_LASER,Tank,yes,787,759
+EDEN_LYNX_RAILGUN,Artillery,yes,628,603
+EDEN_LYNX_THORSHAMMER,Artillery,yes,834,798
+EDEN_SCOUT,Light combat vehicle,yes,645,662
+EDEN_TIGER_ACIDCLOUD,Tank,yes,360,310
+EDEN_TIGER_EMP,Tank,yes,1086,1013
+EDEN_TIGER_LASER,Tank,yes,2149,1823
+EDEN_TIGER_RAILGUN,Artillery,yes,1498,1442
+EDEN_TIGER_THORSHAMMER,Artillery,yes,1481,1407
+PLYMOUTH_LYNX_EMP,Tank,yes,562,543
+PLYMOUTH_LYNX_ESG,Tank,yes,143,132
+PLYMOUTH_LYNX_MICROWAVE,Tank,yes,320,321
+PLYMOUTH_LYNX_RPG,Tank,yes,168,154
+PLYMOUTH_LYNX_STICKYFOAM,Tank,yes,543,449
+PLYMOUTH_SCORPION,Heavy infantry,yes,29,35
+PLYMOUTH_SCOUT,Light combat vehicle,yes,719,738
+PLYMOUTH_TIGER_EMP,Tank,yes,1004,942
+PLYMOUTH_TIGER_ESG,Tank,yes,360,310
+PLYMOUTH_TIGER_MICROWAVE,Tank,yes,781,763
+PLYMOUTH_TIGER_RPG,Tank,yes,419,363
+PLYMOUTH_TIGER_STICKYFOAM,Tank,yes,1251,1061
+army_action_figure,Tank,yes,5549,3969
+army_bazooka,Heavy infantry,yes,376,445
+army_grenadier,Line infantry,yes,413,436
+army_grunt,Heavy infantry,yes,250,323
+army_halftrack,Anti-air,yes,375,372
+army_lunar_buggy,Artillery,yes,631,611
+army_machinegunner,Heavy infantry,yes,689,858
+army_mortar,Heavy infantry,yes,903,747
+army_skateboard,Tank,yes,1081,991
+army_sniper,Sniper,yes,423,562
+army_tank,Tank,yes,1549,1300
+army_toaster_artillery,Artillery,yes,2344,1598
+asianalliance_alligator,Melee,yes,456,579
+asianalliance_asdf,Sniper,yes,616,762
+asianalliance_commando,Hero,yes,1886,2208
+asianalliance_fanatic,Line infantry,yes,685,867
+asianalliance_flametank,Tank,yes,2176,1787
+asianalliance_flametrooper,Heavy infantry,yes,681,677
+asianalliance_heavyrailguntank,Artillery,yes,1542,1492
+asianalliance_howitzer,Artillery,yes,1177,799
+asianalliance_japanesesamurai,Melee,yes,715,975
+asianalliance_lynxtank,Tank,yes,1096,896
+asianalliance_militia,Line infantry,yes,251,324
+asianalliance_plasmatrooper,Heavy infantry,yes,1946,1775
+asianalliance_ptnk,Tank,yes,5971,4278
+asianalliance_pulverizer,Anti-air,yes,994,995
+asianalliance_pulverizermecha,Capital,yes,2188,2097
+asianalliance_quasar,Tank,yes,1671,1198
+asianalliance_railguntank,Artillery,yes,1228,1195
+asianalliance_shinobi,Sniper,yes,530,652
+asianalliance_tankkiller,Rocket infantry,yes,335,404
+asianalliance_type89mlrs,Artillery,yes,533,491
+asianalliance_veteranarcher,Rocket infantry,yes,336,402
+asianalliance_viper,Artillery,yes,1145,880
+asianalliance_warturtle,Tank,yes,1595,1069
+atreides_apc,Light combat vehicle,yes,657,659
+atreides_combattank,Tank,yes,1364,1142
+atreides_fremen,Line infantry,yes,211,264
+atreides_lightinfantry,Line infantry,yes,353,445
+atreides_minotaurus,Artillery,yes,1157,987
+atreides_missiletank,Artillery,yes,653,600
+atreides_mongoose,Artillery,yes,572,532
+atreides_rockettrooper,Rocket infantry,yes,423,503
+atreides_sandbike,Light combat vehicle,yes,197,219
+atreides_siegetank,Artillery,yes,1157,987
+atreides_sonictank,Tank,yes,105,78
+atreides_trike,Light combat vehicle,yes,197,219
+cabal_artilleryspider,Artillery,yes,2239,1691
+cabal_ascended,Rocket infantry,yes,1539,1719
+cabal_avatar,Tank,yes,4267,4080
+cabal_beholder,Tank,yes,1394,1862
+cabal_berserker,Hero,yes,4615,6351
+cabal_coredefender,Capital,yes,5901,5632
+cabal_cyborgassassin,Line infantry,yes,408,491
+cabal_cyborgcommando,Heavy infantry,yes,5057,4891
+cabal_cyborgcommandov2,Heavy infantry,yes,6000,5850
+cabal_cyborginfantry,Heavy infantry,yes,597,739
+cabal_cyborgreaper,Rocket infantry,yes,1471,1680
+cabal_devout,Heavy infantry,yes,608,806
+cabal_dissolver,Heavy infantry,yes,620,695
+cabal_eliminator800,Heavy infantry,yes,1240,1495
+cabal_enlighted,Heavy infantry,yes,2910,3315
+cabal_hackercyborg,Economy and support,,,
+cabal_heavyreaper,Rocket infantry,yes,1816,2013
+cabal_laserspider,Artillery,yes,701,690
+cabal_manticore,Anti-air,yes,866,1055
+cabal_mantis,Artillery,yes,533,526
+cabal_orbdrone,Line infantry,yes,278,342
+cabal_ravager,Tank,yes,3088,2472
+cabal_rocketcyborg,Rocket infantry,yes,756,889
+cabal_spidercnc4,Artillery,yes,787,776
+cabal_tarantula,Tank,yes,1383,1158
+cabal_widow,Tank,yes,2817,2743
+corrino_bmp,Tank,yes,927,794
+corrino_buggy,Tank,yes,277,269
+corrino_combattank,Tank,yes,902,737
+corrino_lightinfantry,Line infantry,yes,353,445
+corrino_missiletank,Artillery,yes,653,600
+corrino_sardaukar_bazooka,Rocket infantry,yes,921,1119
+corrino_sardaukar_berserker,Melee,yes,570,764
+corrino_sardaukar_javelin,Rocket infantry,yes,587,750
+corrino_sardaukar_laser,Rocket infantry,yes,586,769
+corrino_sardaukar_sword,Melee,yes,570,764
+corrino_siegetank,Artillery,yes,1157,987
+corrino_trooper,Rocket infantry,yes,423,503
+devastator,Tank,yes,3481,2562
+forgotten_apctruck,Light combat vehicle,yes,603,571
+forgotten_bowler,Light combat vehicle,yes,779,797
+forgotten_chemicalmammothtank,Capital,yes,10479,7783
+forgotten_chemsprayinfantry,Melee,yes,1197,1386
+forgotten_closhtank,Tank,yes,2854,2259
+forgotten_engineer,Economy and support,,383,528
+forgotten_experimentalmammothtank,Capital,yes,7033,6291
+forgotten_flametank,Tank,yes,4392,3338
+forgotten_ghoststalker,Hero,yes,1814,1883
+forgotten_m113adats,Anti-air,yes,846,813
+forgotten_missilevan,Artillery,yes,3224,2287
+forgotten_mlrs,Artillery,yes,5286,3413
+forgotten_mutant,Line infantry,yes,200,291
+forgotten_mutantmortarman,Artillery,yes,1046,853
+forgotten_mutantsergeant,Heavy infantry,yes,758,972
+forgotten_mutantsniper,Sniper,yes,182,255
+forgotten_mutantsoldier,Line infantry,yes,426,548
+forgotten_nomadbarracks,Capital,yes,3989,3938
+forgotten_raidercar,Light combat vehicle,yes,560,577
+forgotten_rattytank,Tank,yes,800,666
+forgotten_rocketinfantry,Rocket infantry,yes,309,375
+forgotten_ruiner,Light combat vehicle,yes,649,620
+forgotten_runnershotgal,Melee,yes,904,1065
+forgotten_scoopertank,Tank,yes,2820,2357
+forgotten_tankkiller,Artillery,yes,951,926
+forgotten_thumperbus,Tank,yes,3937,2813
+forgotten_tiberianfiend,Heavy infantry,yes,1232,1319
+forgotten_viniferafiend,Heavy infantry,yes,3242,3054
+forgotten_warriortank,Artillery,yes,1566,1561
+forgotten_zombiemutant,Melee,yes,917,1192
+futuretech_blackwidow,Melee,yes,999,1290
+futuretech_cannondroid,Heavy infantry,yes,1077,1105
+futuretech_cryolegionnaire,Hero,yes,1633,2134
+futuretech_energizer,Artillery,yes,773,750
+futuretech_enforcer,Melee,yes,592,694
+futuretech_futuretank,Capital,yes,9502,7688
+futuretech_guardiantank,Tank,yes,1029,839
+futuretech_gunstrider,Artillery,yes,1677,1593
+futuretech_javelinsoldier,Rocket infantry,yes,378,452
+futuretech_missiledroid,Rocket infantry,yes,1030,1176
+futuretech_oriontank,Tank,yes,2636,2504
+futuretech_phalanxwip,Artillery,yes,827,693
+futuretech_plasmastrider,Tank,yes,6337,4532
+futuretech_riptideacv,Light combat vehicle,yes,849,858
+futuretech_robottank,Tank,yes,1201,1180
+futuretech_salamanderifv,Light combat vehicle,yes,1127,1101
+futuretech_scoutdroid,Line infantry,yes,434,540
+futuretech_shotgundroid,Line infantry,yes,603,744
+harkonnen_adp,Anti-air,,,
+harkonnen_assaulttank,Tank,yes,796,657
+harkonnen_buzzsaw,Artillery,yes,823,706
+harkonnen_combat_tank,Tank,yes,796,657
+harkonnen_devastatormech,Tank,yes,6127,4389
+harkonnen_flametank,Tank,yes,4873,3508
+harkonnen_inkvine,Artillery,yes,352,240
+harkonnen_lightinfantry,Line infantry,yes,353,445
+harkonnen_rockettank,Artillery,yes,653,600
+harkonnen_rockettrooper,Rocket infantry,yes,423,503
+harkonnen_sardaukar,Rocket infantry,yes,931,1136
+ixian_duelist_tank,Tank,yes,2393,2154
+ixian_heavy_inf,Melee,yes,669,841
+ixian_heavy_rocket_raider,Light combat vehicle,yes,1225,1152
+ixian_heavykodatank,Tank,yes,1841,1479
+ixian_ixcombatsiege,Artillery,yes,1891,1348
+ixian_ixmissiletank,Artillery,yes,982,908
+ixian_ixprojector,Capital,,,
+ixian_ixsiegetank,Artillery,yes,1661,1100
+ixian_kodatank,Tank,yes,1337,1072
+ixian_lightinfantry,Line infantry,yes,378,475
+ixian_mongoose,Tank,yes,1222,1138
+ixian_neocymek,Capital,yes,3250,2731
+ixian_rocket_raider,Light combat vehicle,yes,914,871
+ixian_rockettrooper,Rocket infantry,yes,282,344
+ixian_shockinfantry,Heavy infantry,yes,739,915
+ixian_shockraider,Tank,yes,1977,1469
+ixian_storminfantry,Heavy infantry,yes,976,1063
+ixian_stormraider,Artillery,yes,3724,2691
+ixian_twinrockettrooper,Rocket infantry,yes,617,697
+japan_archermaiden,Rocket infantry,yes,368,445
+japan_armoredcar,Anti-air,yes,412,410
+japan_ballista,Artillery,yes,364,315
+japan_chihaheavytank,Tank,yes,1378,1082
+japan_exorcist,Hero,yes,892,1029
+japan_exorcistoitank,Capital,yes,8595,6349
+japan_grenadebuggy,Light combat vehicle,yes,1110,951
+japan_hovercraftflametank,Tank,yes,4138,2836
+japan_hovercrafttransport,Light combat vehicle,yes,723,674
+japan_igomediumtank,Tank,yes,1034,853
+japan_imperialscoutsman,Heavy infantry,yes,344,429
+japan_japaneseflamethrower,Heavy infantry,yes,738,794
+japan_nanodronebuggy,Artillery,yes,981,682
+japan_oitank,Tank,yes,8012,5764
+japan_rocketangel,Rocket infantry,yes,308,355
+japan_samurai,Melee,yes,676,938
+japan_scoutcar,Light combat vehicle,yes,559,575
+japan_shogunexecutioner,Capital,yes,12999,10728
+japan_shrineminitank,Tank,yes,743,675
+japan_tankbuster,Heavy infantry,yes,587,726
+japan_waveforcetank,Artillery,yes,941,889
+latinsyndicate_burrito,Artillery,yes,1608,1087
+latinsyndicate_carteltruck,Tank,yes,2926,2482
+latinsyndicate_diablo,Anti-air,yes,866,826
+latinsyndicate_freedomfighter,Hero,yes,1181,1407
+latinsyndicate_grenademonkey,Line infantry,yes,384,375
+latinsyndicate_lars,Artillery,yes,675,633
+latinsyndicate_latinapc,Light combat vehicle,yes,1613,1513
+latinsyndicate_latinflametrooper,Heavy infantry,yes,1983,1632
+latinsyndicate_latinmilitia,Line infantry,yes,169,234
+latinsyndicate_missiletruck,Artillery,yes,531,465
+latinsyndicate_mortarbike,Artillery,yes,934,794
+latinsyndicate_narco,Sniper,yes,774,875
+latinsyndicate_narcohummer,Light combat vehicle,yes,890,882
+latinsyndicate_raiderbuggy,Light combat vehicle,yes,766,759
+latinsyndicate_rushertank,Tank,yes,529,490
+latinsyndicate_smokertank,Tank,yes,1343,1030
+latinsyndicate_tankkiller,Rocket infantry,yes,305,372
+latinsyndicate_topolm,Capital,yes,11359,10129
+latinsyndicate_tortugatank,Tank,yes,2419,2314
+light_inf,Line infantry,yes,401,524
+missile_tank,Artillery,yes,653,600
+naxis_antitankcannon,Artillery,yes,421,512
+naxis_bmwbike,Light combat vehicle,yes,201,242
+naxis_brummbar,Artillery,yes,1261,805
+naxis_coneheadsknights,Line infantry,yes,617,815
+naxis_grille,Artillery,yes,932,661
+naxis_halftrack,Light combat vehicle,yes,995,934
+naxis_hetzer,Tank,yes,1155,1096
+naxis_imperialturbotank,Artillery,yes,1435,1341
+naxis_jagdpanzer,Tank,yes,1378,1283
+naxis_kingtigerheavytank,Tank,yes,1746,1456
+naxis_kubelwagen,Anti-air,yes,439,415
+naxis_maus,Tank,yes,3112,2418
+naxis_naxiflamer,Heavy infantry,yes,595,599
+naxis_naximachinegunners,Heavy infantry,yes,848,1025
+naxis_naximercenarysniper,Sniper,yes,231,311
+naxis_naxiriflerecruit,Line infantry,yes,195,259
+naxis_naxiriflesoldier,Line infantry,yes,215,283
+naxis_nokana,Capital,yes,6708,5051
+naxis_oldtank,Tank,yes,1390,1308
+naxis_panzerfausttrooper,Heavy infantry,yes,552,667
+naxis_panzerschreck,Heavy infantry,yes,943,1138
+naxis_portableflak,Rocket infantry,,,
+naxis_ratte,Capital,yes,5506,4405
+naxis_shoekarn,Tank,yes,2638,2010
+naxis_skymage,Line infantry,yes,475,572
+naxis_slave,Economy and support,,37,46
+naxis_slaveoverseer,Economy and support,,221,286
+naxis_sssoldier,Line infantry,yes,499,617
+naxis_sturmtiger,Capital,yes,3614,2249
+naxis_tiger,Tank,yes,1029,851
+naxis_wirbelwind,Anti-air,yes,1443,1372
+ordos_antiairtrooper,Rocket infantry,yes,489,562
+ordos_apc,Light combat vehicle,yes,845,780
+ordos_chemicaltrooper,Heavy infantry,yes,786,807
+ordos_cobratank,Artillery,yes,1057,1000
+ordos_combatautoguntank,Tank,yes,1514,1218
+ordos_combattank,Tank,yes,844,704
+ordos_contaminator,Melee,yes,894,1247
+ordos_deviatorartillery,Artillery,yes,1272,1173
+ordos_deviatortank,Tank,yes,1164,1075
+ordos_dustdrone,Artillery,yes,608,577
+ordos_facedancer,Hero,yes,1164,1359
+ordos_heavyautoguntank,Tank,yes,3291,2649
+ordos_heavycombattank,Tank,yes,1257,1043
+ordos_laboratorycrawler,Light combat vehicle,yes,3453,2524
+ordos_lasertank,Tank,yes,2120,2057
+ordos_leech,Light combat vehicle,yes,1147,1689
+ordos_lightinfantry,Line infantry,yes,276,358
+ordos_mortartrooper,Artillery,yes,1189,1011
+ordos_pythontank,Artillery,yes,1392,1315
+ordos_raider,Light combat vehicle,yes,1243,1275
+ordos_rockettrooper,Rocket infantry,yes,282,344
+ordos_stealthraider,Light combat vehicle,yes,661,671
+ordos_tankdestroyer,Tank,yes,1966,1715
+protoss_adept,Heavy infantry,yes,666,821
+protoss_amaranth,Melee,yes,1539,2029
+protoss_analogue,Tank,yes,360,229
+protoss_archon,Tank,yes,4976,5103
+protoss_atreus,Tank,yes,3334,3314
+protoss_darktemplar,Melee,yes,1065,1429
+protoss_dragoon,Tank,yes,2130,1906
+protoss_hightemplar,Rocket infantry,yes,2185,1701
+protoss_idol,Capital,yes,5772,4718
+protoss_legionnaire,Melee,yes,1229,1694
+protoss_manifold,Tank,yes,534,543
+protoss_patriarch,Hero,yes,1522,1472
+protoss_positron,Light combat vehicle,yes,1025,995
+protoss_probe,Economy and support,,266,336
+protoss_reaver,Artillery,yes,3793,2930
+protoss_zealot,Melee,yes,680,926
+protoss_zeratul,Hero,yes,3251,4085
+ra1_allies_apc,Light combat vehicle,yes,644,611
+ra1_allies_artillery,Artillery,yes,2574,1685
+ra1_allies_chronotank,Artillery,yes,1860,1786
+ra1_allies_heavyaatank,Anti-air,yes,549,526
+ra1_allies_lighttank,Tank,yes,1301,1102
+ra1_allies_machinegunner,Heavy infantry,yes,717,891
+ra1_allies_mediumtank,Tank,yes,1391,1164
+ra1_allies_phasetransport,Light combat vehicle,yes,879,849
+ra1_allies_ranger,Light combat vehicle,yes,596,610
+ra1_allies_raspy,Economy and support,,188,260
+ra1_allies_reconranger,Light combat vehicle,yes,575,556
+ra1_allies_rifleinfantry,Line infantry,yes,296,379
+ra1_allies_rocketsoldier,Rocket infantry,yes,230,283
+ra1_allies_sheridanassaulttank,Tank,yes,563,529
+ra1_allies_sniper,Sniper,yes,296,397
+ra1_allies_tankdestroyer,Tank,yes,1349,1280
+ra1_allies_tanya,Hero,yes,1378,1800
+ra1_allies_tigerheavytank,Tank,yes,1655,1305
+ra1_soviets_ak47conscript,Line infantry,yes,237,332
+ra1_soviets_btr80,Light combat vehicle,yes,1073,1061
+ra1_soviets_commissar,Sniper,yes,488,633
+ra1_soviets_cyberdog,Melee,yes,2364,3215
+ra1_soviets_dog,Melee,yes,835,1186
+ra1_soviets_dragunovantimaterialsniper,Sniper,yes,626,736
+ra1_soviets_firerocketsoldier,Rocket infantry,yes,467,528
+ra1_soviets_flaktruck,Anti-air,yes,762,735
+ra1_soviets_flamethrower,Heavy infantry,yes,937,826
+ra1_soviets_gatlingtank,Anti-air,yes,554,549
+ra1_soviets_gorynychtank,Tank,yes,3616,2602
+ra1_soviets_grad,Artillery,yes,1185,892
+ra1_soviets_grenadier,Line infantry,yes,322,341
+ra1_soviets_hammertank,Tank,yes,1730,1357
+ra1_soviets_heatraytank,Artillery,yes,2435,1970
+ra1_soviets_heavytank,Tank,yes,1823,1532
+ra1_soviets_heavyteslatank,Tank,yes,3516,3406
+ra1_soviets_kotinnucleartank,Tank,yes,1693,1319
+ra1_soviets_mammothtank,Tank,yes,3205,2714
+ra1_soviets_monstertank,Capital,yes,16998,12933
+ra1_soviets_mortarsoldier,Artillery,yes,696,585
+ra1_soviets_nuclearv2launcher,Artillery,yes,10211,9379
+ra1_soviets_rifleinfantry,Line infantry,yes,301,383
+ra1_soviets_rocketsoldier,Rocket infantry,yes,258,316
+ra1_soviets_shocktrooper,Heavy infantry,yes,513,613
+ra1_soviets_siegemammothtank,Tank,yes,4232,3522
+ra1_soviets_teslatank,Artillery,yes,1000,995
+ra1_soviets_v1rockettruck,Artillery,yes,498,422
+ra1_soviets_v2rocketlauncher,Artillery,yes,814,700
+ra1_soviets_volkov,Hero,yes,6578,6874
+ra1_soviets_zapper,Heavy infantry,yes,1274,1505
+ra2_allies_battlefortress,Tank,yes,1826,1744
+ra2_allies_chronolegionnaire,Economy and support,,247,342
+ra2_allies_dog,Melee,yes,835,1186
+ra2_allies_gi,Line infantry,yes,224,315
+ra2_allies_grizzlytank,Tank,yes,972,802
+ra2_allies_guardiangi,Rocket infantry,yes,527,649
+ra2_allies_heavymiragetank,Tank,yes,2147,2044
+ra2_allies_ifv,Light combat vehicle,yes,678,663
+ra2_allies_miragetank,Tank,yes,1722,1659
+ra2_allies_prismtank,Artillery,yes,975,882
+ra2_allies_rocketeer,Line infantry,yes,206,265
+ra2_allies_seal,Heavy infantry,yes,658,841
+ra2_allies_sniper,Sniper,yes,603,791
+ra2_allies_tankdestroyer,Tank,yes,1377,1286
+ra2_allies_tanyaii,Hero,yes,1327,1723
+ra2_soviets_apocalypsetank,Tank,yes,1612,1435
+ra2_soviets_boris,Hero,yes,1482,1818
+ra2_soviets_conscript,Line infantry,yes,97,157
+ra2_soviets_desolator,Heavy infantry,yes,1186,1105
+ra2_soviets_dog,Melee,yes,835,1186
+ra2_soviets_flaktrack,Anti-air,yes,674,635
+ra2_soviets_flaktrooper,Heavy infantry,yes,498,581
+ra2_soviets_irontrooper,Heavy infantry,yes,743,454
+ra2_soviets_rhinoheavytank,Tank,yes,1055,865
+ra2_soviets_terrordrone,Light combat vehicle,yes,647,735
+ra2_soviets_teslatank,Artillery,yes,983,963
+ra2_soviets_teslatrooper,Heavy infantry,yes,660,805
+ra2_soviets_warminer,Economy and support,,1194,1177
+schwarzermond_crystaltank,Artillery,yes,1177,1118
+schwarzermond_dalek,Capital,yes,4098,3973
+schwarzermond_komet,Artillery,yes,1613,1439
+schwarzermond_korruptesbiest,Artillery,yes,1368,1243
+schwarzermond_laserbeetle,Tank,yes,618,600
+schwarzermond_lasertank,Tank,yes,1189,1156
+schwarzermond_lunargrille,Artillery,yes,1229,850
+schwarzermond_lunarpanzer,Tank,yes,820,683
+schwarzermond_lunarrocket,Rocket infantry,yes,258,310
+schwarzermond_lunarsoldier,Heavy infantry,yes,545,648
+schwarzermond_lunartiger,Tank,yes,1229,1011
+schwarzermond_neojagdpanzer,Capital,yes,2508,2290
+schwarzermond_noidharvester,Economy and support,,685,767
+schwarzermond_noidmgarmor,Heavy infantry,yes,611,697
+schwarzermond_parzival,Hero,yes,1463,1739
+schwarzermond_ubermensch,Heavy infantry,yes,1235,1474
+scrin_annihilator_tripod,Tank,yes,437,293
+scrin_corrupter,Tank,yes,1235,1160
+scrin_devourer_tank,Tank,yes,440,403
+scrin_disintegrator,Line infantry,yes,213,277
+scrin_eradicator_hexapod,Capital,yes,5130,3818
+scrin_gun_walker,Tank,yes,802,784
+scrin_ravager,Heavy infantry,yes,328,414
+scrin_reaper_tripod,Tank,yes,796,572
+scrin_seeker,Tank,yes,690,655
+scrin_shard_walker,Tank,yes,804,783
+scrin_shock_trooper,Rocket infantry,yes,424,512
+scrin_shock_trooper_blink_pack,Rocket infantry,yes,455,542
+steelconsortium_barracuda,Anti-air,yes,704,718
+steelconsortium_clonetrooper,Rocket infantry,yes,248,311
+steelconsortium_dagger,Artillery,yes,1753,1203
+steelconsortium_defenderbot,Tank,yes,2634,2470
+steelconsortium_hammerheadartillerytank,Artillery,yes,967,838
+steelconsortium_hoverboardgrenadier,Line infantry,yes,381,453
+steelconsortium_katytank,Tank,yes,7817,5745
+steelconsortium_mako,Tank,yes,621,540
+steelconsortium_manta,Tank,yes,779,783
+steelconsortium_megalodon,Tank,yes,3405,3432
+steelconsortium_poseidontank,Tank,yes,2396,2032
+steelconsortium_quantummissiletrooper,Heavy infantry,yes,1179,1447
+steelconsortium_quantumtank,Tank,yes,1165,1112
+steelconsortium_stalker,Hero,yes,3646,3407
+steelconsortium_steelrunner,Hero,yes,1347,1593
+steelconsortium_whiterabbit,Hero,yes,4937,4838
+td_gdi_apc,Light combat vehicle,yes,632,600
+td_gdi_archerartillery,Artillery,yes,3395,2083
+td_gdi_assaultapc,Tank,yes,917,849
+td_gdi_battletank,Tank,yes,1426,1246
+td_gdi_boxer,Tank,yes,1090,1066
+td_gdi_commando,Hero,yes,1376,1760
+td_gdi_defenserig,Capital,yes,4852,4757
+td_gdi_empgrenadier,Line infantry,yes,426,491
+td_gdi_exosuit,Artillery,yes,879,870
+td_gdi_grenadier,Line infantry,yes,373,391
+td_gdi_havoc,Hero,yes,2239,2416
+td_gdi_heavysniper,Sniper,yes,463,567
+td_gdi_humvee,Light combat vehicle,yes,750,765
+td_gdi_humveemkii,Light combat vehicle,yes,344,340
+td_gdi_mammothtank,Tank,yes,2724,2282
+td_gdi_mammothtankmkiii,Tank,yes,2395,1974
+td_gdi_minigunner,Line infantry,yes,344,436
+td_gdi_mlrs,Artillery,yes,465,423
+td_gdi_officer,Heavy infantry,yes,1364,1669
+td_gdi_predatortank,Tank,yes,1132,967
+td_gdi_rocketsoldier,Rocket infantry,yes,277,339
+td_gdi_shotgunner,Line infantry,yes,399,515
+td_gdi_sonicmissilesoldier,Heavy infantry,yes,609,737
+td_nod_artillery,Artillery,yes,1659,1143
+td_nod_blackhandflamer,Heavy infantry,yes,1353,1210
+td_nod_buggy,Light combat vehicle,yes,643,660
+td_nod_buggymkii,Light combat vehicle,yes,260,263
+td_nod_chemicalattackbike,Artillery,yes,760,728
+td_nod_chemicalrocketsoldier,Rocket infantry,yes,661,691
+td_nod_chemicalssmlauncher,Artillery,yes,620,526
+td_nod_chemicalstealthtank,Tank,yes,1396,1269
+td_nod_chemicalwarrior,Melee,yes,1278,1456
+td_nod_commando,Hero,yes,1376,1760
+td_nod_flametank,Tank,yes,3900,3163
+td_nod_flametankmkii,Tank,yes,4937,3629
+td_nod_flamethrower,Melee,yes,718,795
+td_nod_lasercommando,Hero,yes,573,684
+td_nod_lasertrooper,Heavy infantry,yes,901,1077
+td_nod_lighttank,Tank,yes,1267,1073
+td_nod_lighttankmkii,Tank,yes,956,793
+td_nod_minigunner,Line infantry,yes,346,438
+td_nod_reconbike,Artillery,yes,631,611
+td_nod_rocketsoldier,Rocket infantry,yes,277,338
+td_nod_specterartillery,Artillery,yes,1400,952
+td_nod_ssmlauncher,Artillery,yes,1159,873
+td_nod_stealthsoldier,Heavy infantry,yes,673,787
+td_nod_stealthtank,Artillery,yes,737,699
+terran_cyclone,Artillery,yes,731,668
+terran_firebat,Melee,yes,1518,1547
+terran_ghost,Heavy infantry,yes,1162,1352
+terran_goliath,Tank,yes,1244,1184
+terran_goliathmk2,Tank,yes,2450,1941
+terran_harakan,Melee,yes,2403,2207
+terran_jimraynor,Hero,yes,1814,2271
+terran_madcap,Rocket infantry,yes,1023,1244
+terran_marauder,Heavy infantry,yes,1023,1213
+terran_marine,Rocket infantry,yes,741,905
+terran_matador,Tank,yes,4043,2729
+terran_medic,Economy and support,,440,460
+terran_reaper,Sniper,yes,497,638
+terran_scv,Economy and support,,70,297
+terran_siegetank,Artillery,yes,2526,2046
+terran_specter,Heavy infantry,yes,1441,1658
+terran_vulture,Tank,yes,1430,1243
+terran_warhound,Capital,yes,3643,2945
+tkm_abrams,Tank,yes,1228,1019
+tkm_as42,Light combat vehicle,yes,578,560
+tkm_bigshiee,Capital,yes,7488,6145
+tkm_dronepodtruck,Artillery,,,
+tkm_juggernaut,Heavy infantry,yes,725,920
+tkm_marine,Line infantry,yes,425,538
+tkm_quadtruck,Tank,yes,1113,1091
+tkm_rifleman,Line infantry,yes,237,306
+tkm_rocketeer,Rocket infantry,yes,226,277
+tkm_sandmarine,Capital,yes,6106,5018
+tkm_sniper,Sniper,yes,580,763
+tkm_spetsnaz,Melee,yes,668,884
+tkm_stryker,Artillery,yes,1175,1183
+tkm_t30,Capital,yes,2665,1982
+tkm_t72m,Tank,yes,1325,1219
+tkm_technical,Light combat vehicle,yes,639,656
+tkm_technicaltank,Tank,yes,888,742
+tkm_thermonaut,Melee,yes,1527,1550
+tkm_tornadoglauncher,Artillery,yes,2442,1597
+tkm_trenchtank,Tank,yes,2670,2129
+tkm_trooper,Heavy infantry,yes,208,276
+tkm_von,Hero,yes,1675,1970
+tkm_zaza,Tank,yes,1535,1500
+trooper,Rocket infantry,yes,282,344
+ts_gdi_amphibiousapc,Light combat vehicle,yes,826,770
+ts_gdi_discthrower,Line infantry,yes,791,709
+ts_gdi_disruptor,Tank,yes,736,631
+ts_gdi_engineer,Economy and support,,383,528
+ts_gdi_falconenforcer,Heavy infantry,yes,452,543
+ts_gdi_hovermlrs,Artillery,yes,544,525
+ts_gdi_juggernaut,Artillery,yes,3189,2132
+ts_gdi_juggernautmkii,Artillery,yes,6525,3944
+ts_gdi_jumpjetinfantry,Line infantry,yes,303,378
+ts_gdi_lightinfantry,Line infantry,yes,243,318
+ts_gdi_mammothmkii,Capital,yes,7514,7562
+ts_gdi_mammothprototype,Capital,yes,3765,3561
+ts_gdi_mobileemp,Tank,yes,4303,3290
+ts_gdi_pitbull,Light combat vehicle,yes,578,560
+ts_gdi_railguncommando,Hero,yes,2265,2756
+ts_gdi_riottrooper,Melee,yes,1057,1176
+ts_gdi_titan,Tank,yes,1203,1004
+ts_gdi_titanmkii,Tank,yes,1765,1497
+ts_gdi_wolverine,Artillery,yes,363,361
+ts_gdi_wolverinemkii,Artillery,yes,649,642
+ts_gdi_zonetrooper,Heavy infantry,yes,1319,1590
+ts_nod_artillery,Artillery,yes,1656,1164
+ts_nod_attackbuggy,Light combat vehicle,yes,781,802
+ts_nod_attackcycle,Artillery,yes,497,476
+ts_nod_chameleonspy,Melee,yes,654,859
+ts_nod_devilstongue,Tank,yes,3818,2726
+ts_nod_elitecadre,Heavy infantry,yes,677,840
+ts_nod_engineer,Economy and support,,383,528
+ts_nod_lightinfantry,Line infantry,yes,243,318
+ts_nod_rocketinfantry,Rocket infantry,yes,309,375
+ts_nod_shadowteam,Melee,yes,949,1213
+ts_nod_shotguncommando,Hero,yes,2011,2274
+ts_nod_stealthtank,Tank,yes,1279,1166
+ts_nod_subterraneanapc,Light combat vehicle,yes,1009,989
+ts_nod_ticktank,Tank,yes,960,901
+ts_nod_toxintrooper,Heavy infantry,yes,1281,1277
+wc2_humans_alleria,Rocket infantry,yes,904,1079
+wc2_humans_alleria_elite,Rocket infantry,yes,1687,2068
+wc2_humans_ballista,Artillery,yes,1410,1195
+wc2_humans_danath,Melee,yes,2335,3035
+wc2_humans_danath_elite,Melee,yes,3715,4920
+wc2_humans_dwarvenrifleman,Heavy infantry,yes,536,662
+wc2_humans_elvenarcher,Rocket infantry,yes,704,758
+wc2_humans_elvenranger,Rocket infantry,yes,757,811
+wc2_humans_footman,Melee,yes,902,1263
+wc2_humans_highelvenarcher,Rocket infantry,yes,1149,1226
+wc2_humans_militiapeasant,Economy and support,,517,745
+wc2_humans_mortarteam,Artillery,yes,547,522
+wc2_humans_peasant,Economy and support,,601,820
+wc2_humans_siegeengine,Artillery,yes,2073,1687
+wc2_humans_warcraft3footman,Melee,yes,1462,1947
+wc2_orcs_catapult,Artillery,yes,2384,1775
+wc2_orcs_grunt,Melee,yes,979,1355
+wc2_orcs_hellscream,Melee,yes,2335,3035
+wc2_orcs_hellscream_elite,Melee,yes,3715,4920
+wc2_orcs_kodobeast,Rocket infantry,yes,1124,1195
+wc2_orcs_peon,Economy and support,,601,820
+wc2_orcs_siegeengine,Artillery,yes,2073,1687
+wc2_orcs_trollaxethrower,Rocket infantry,yes,686,737
+wc2_orcs_trollberserker,Rocket infantry,yes,740,792
+wc2_orcs_trollheadhunter,Rocket infantry,yes,1114,1190
+wc2_orcs_warcraft3grunt,Melee,yes,1591,2195
+wc2_orcs_zuljin,Rocket infantry,yes,845,1014
+wc2_orcs_zuljin_elite,Rocket infantry,yes,1199,1446
+yuri_biotrooper,Heavy infantry,yes,1621,1549
+yuri_brute,Melee,yes,727,1002
+yuri_gatlingtank,Anti-air,yes,747,755
+yuri_gatlingtrooper,Heavy infantry,yes,762,935
+yuri_initiate,Rocket infantry,yes,404,447
+yuri_lashertank,Tank,yes,760,631
+yuri_magnetron,Artillery,yes,530,489
+yuri_slaveminer,Economy and support,,1454,1414
+yuri_virus,Sniper,yes,403,535
+zerg_defiler,Economy and support,,1278,1148
+zerg_drone,Economy and support,,70,297
+zerg_goremaw,Tank,yes,2084,2606
+zerg_hermit,Capital,yes,4647,4213
+zerg_hydralisk,Rocket infantry,yes,1100,1344
+zerg_kerrigan,Hero,yes,2704,3593
+zerg_shriek,Line infantry,yes,58,102
+zerg_spithid,Line infantry,yes,610,764
+zerg_sporemaw,Artillery,yes,1225,975
+zerg_swarmling,Line infantry,yes,491,462
+zerg_talon,Melee,yes,668,847
+zerg_ultralisk,Tank,yes,2831,3881
+zerg_zergling,Melee,yes,332,426

@@ -1,0 +1,54 @@
+﻿id,name,side,weight,unit type,class group,reason,how sure
+army_radio,Radio Operator,armymen,Medium,Infantry,Hero,"W: health 120,000 gives Medium (nearest cut 100,595)",likely
+asianalliance_commando,Asian Commando,asianalliance,Medium,Infantry,Hero,"W: health 50,000 gives Scout (nearest cut 59,330); the maintainer's example says Medium and wins",sure
+atreides_apc,Atreides APC,atreides,Heavy,Vehicle,Light combat vehicle,"G1: armed and carries units (health 90,000, range 3,072, speed 65)",likely
+atreides_fremen,Desert Phantom,atreides,Light,Infantry,Line infantry,"G9: cost 400, health 15,000, range 2,560",guess
+devastator,Devastator,harkonnen,Heavy,Vehicle,Tank,"G6: health 150,000, range 6,666, speed 33",likely
+eden_impulseitems,Impulse Items,eden,Scout,Infantry,Economy and support,"N: no armor, health 1, cost 300, no weapon",guess
+eden_impulseitems_2,Impulse Items,eden,Scout,Infantry,Economy and support,"N: no armor, health 1, cost 1000, no weapon",guess
+eden_impulseitems_3,Impulse Items,eden,Scout,Infantry,Economy and support,"N: no armor, health 1, cost 500, no weapon",guess
+forgotten_ghoststalker,Ghost Stalker,forgotten,Light,Infantry,Hero,"W: health 100,000 gives Light (nearest cut 100,595)",guess
+forgotten_mutanthijacker,Mutant Hijacker,forgotten,Scout,Infantry,Hero,"W: health 25,000 gives Scout (nearest cut 59,330)",likely
+futuretech_cryolegionnaire,Cryo Legionnaire,futuretech,Superheavy,Infantry,Hero,"W: health 360,000 gives Superheavy (nearest cut 282,843)",likely
+harkonnen_devastatormech,Harkonnen Devastator Mech,harkonnen,Superheavy,Vehicle,Tank,"G6: health 550,000, range 6,666, speed 31; could be Capital",guess
+japan_exorcist,Exorcist,japan,Light,Infantry,Hero,"W: health 75,000 gives Light (nearest cut 59,330)",likely
+latinsyndicate_freedomfighter,Freedom Fighter,latinsyndicate,Light,Infantry,Hero,"W: health 77,000 gives Light (nearest cut 59,330)",likely
+ordos_facedancer,Face Dancer,ordos,Light,Infantry,Hero,"W: health 90,000 gives Light (nearest cut 100,595)",likely
+protoss_patriarch,Patriarch,protoss,Light,Infantry,Hero,"W: health 75,000 gives Light (nearest cut 59,330)",likely
+protoss_zeratul,Zeratul,protoss,Heavy,Infantry,Hero,"W: health 250,000 gives Heavy (nearest cut 282,843)",likely
+ra1_allies_tanya,Tanya,ra1_allies,Scout,Infantry,Hero,"W: health 44,000 gives Scout (nearest cut 59,330)",sure
+ra1_soviets_volkov,Volkov,ra1_soviets,Superheavy,Infantry + Vehicle,Hero,"W: health 400,000 gives Superheavy (nearest cut 282,843); unit type from the maintainer's ""Cyborg Hero"", health 400,000",sure
+ra2_allies_tanyaii,Tanya II,ra2_allies,Scout,Infantry,Hero,"W: health 50,000 gives Scout (nearest cut 59,330)",likely
+ra2_soviets_boris,Boris,ra2_soviets,Light,Infantry,Hero,"W: health 90,000 gives Light (nearest cut 100,595)",likely
+schwarzermond_parzival,Parzival,schwarzermond,Medium,Infantry,Hero,"W: health 120,000 gives Medium (nearest cut 100,595)",likely
+scrin_annihilator_tripod,Scrin Annihilator Tripod,scrin,Heavy,Vehicle,Tank,"G6: health 260,000, range 7,168, speed 45",likely
+scrin_corrupter,Scrin Corrupter,scrin,Heavy,Vehicle,Tank,"G6: health 150,000, range 5,632, speed 55",likely
+scrin_devourer_tank,Scrin Devourer Tank,scrin,Heavy,Vehicle,Tank,"G6: health 120,000, range 7,168, speed 60",likely
+scrin_disintegrator,Scrin Disintegrator,scrin,Light,Infantry,Line infantry,"G9: cost 200, health 15,000, range 5,120",likely
+scrin_eradicator_hexapod,Scrin Eradicator Hexapod,scrin,Heavy,Vehicle,Capital,"G2: build limit 1, health 750,000",likely
+scrin_gun_walker,Scrin Gun Walker,scrin,Heavy,Vehicle,Tank,"G6: health 60,000, range 5,120, speed 75; could be Anti-air (air damage a second 5,787)",guess
+scrin_ravager,Scrin Ravager,scrin,Light,Infantry,Heavy infantry,"G8: cost 750, health 35,000",likely
+scrin_reaper_tripod,Scrin Reaper Tripod,scrin,Heavy,Vehicle,Tank,"G6: health 300,000, range 8,192, speed 45; could be Artillery (air damage a second 632)",guess
+scrin_seeker,Scrin Seeker,scrin,Heavy,Vehicle,Tank,"G6: health 65,000, range 5,120, speed 90; could be Anti-air (air damage a second 4,717)",guess
+scrin_shard_walker,Scrin Shard Walker,scrin,Heavy,Vehicle,Tank,"G6: health 70,000, range 6,144, speed 75",likely
+scrin_shock_trooper,Scrin Shock Trooper,scrin,Light,Infantry,Rocket infantry,"G7: vehicle/infantry damage 1.39, range 7,168",likely
+scrin_shock_trooper_blink_pack,Scrin Shock Trooper (Blink Pack),scrin,Light,Infantry,Rocket infantry,"G7: vehicle/infantry damage 1.39, range 7,168",likely
+steelconsortium_steelrunner,Steel Runner,steelconsortium,Light,Infantry,Hero,"W: health 60,000 gives Light (nearest cut 59,330)",guess
+td_gdi_commando,GDI Commando,td_gdi,Light,Infantry,Hero,"W: health 80,000 gives Light (nearest cut 100,595)",sure
+td_gdi_havoc,Havoc,td_gdi,Light,Infantry,Hero,"W: health 100,000 gives Light (nearest cut 100,595)",guess
+td_nod_commando,Nod Commando,td_nod,Light,Infantry,Hero,"W: health 80,000 gives Light (nearest cut 100,595)",likely
+td_nod_lasercommando,Laser Commando,td_nod,Scout,Infantry,Hero,"W: health 57,000 gives Scout (nearest cut 59,330)",guess
+terran_jimraynor,Jim Raynor,terran,Heavy,Infantry,Hero,"W: health 200,000 gives Heavy (nearest cut 159,054)",sure
+tkm_von,Von,tkm,Scout,Infantry,Hero,"W: health 50,000 gives Scout (nearest cut 59,330)",likely
+ts_gdi_railguncommando,Railgun Commando,ts_gdi,Light,Infantry,Hero,"W: health 100,000 gives Light (nearest cut 100,595)",guess
+ts_nod_shotguncommando,Shotgun Commando,ts_nod,Light,Infantry,Hero,"W: health 100,000 gives Light (nearest cut 100,595)",guess
+wc2_humans_alleria,Alleria,wc2_humans,Scout,Infantry,Rocket infantry,"W: health 50,000 gives Scout (nearest cut 59,330)",likely
+wc2_humans_alleria_elite,Ranger General Alleria,wc2_humans,Light,Infantry,Rocket infantry,"W: health 75,000 gives Light (nearest cut 59,330)",likely
+wc2_humans_danath,Danath,wc2_humans,Medium,Infantry,Melee,"W: health 150,000 gives Medium (nearest cut 159,054)",likely
+wc2_humans_danath_elite,Veteran Danath,wc2_humans,Heavy,Infantry,Melee,"W: health 250,000 gives Heavy (nearest cut 282,843)",likely
+wc2_orcs_hellscream,Grom Hellscream,wc2_orcs,Medium,Infantry,Melee,"W: health 150,000 gives Medium (nearest cut 159,054)",likely
+wc2_orcs_hellscream_elite,Chieftan Grom Hellscream,wc2_orcs,Heavy,Infantry,Melee,"W: health 250,000 gives Heavy (nearest cut 282,843)",likely
+wc2_orcs_zuljin,Zul-jin,wc2_orcs,Scout,Infantry,Rocket infantry,"W: health 50,000 gives Scout (nearest cut 59,330)",likely
+wc2_orcs_zuljin_elite,Immortal Zul-jin,wc2_orcs,Light,Infantry,Rocket infantry,"W: health 75,000 gives Light (nearest cut 59,330)",likely
+yuri_yurix,Yuri Prime,yuri,Scout,Infantry,Hero,"W: health 20,000 gives Scout (nearest cut 59,330)",likely
+zerg_kerrigan,Kerrigan,zerg,Superheavy,Infantry,Hero,"W: health 300,000 gives Superheavy (nearest cut 282,843)",likely

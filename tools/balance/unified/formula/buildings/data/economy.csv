@@ -1,0 +1,271 @@
+﻿id,name,pack,kind,cost,trait,settings
+EDEN_CARGOTRUCK_EMPTY,Eden Cargo Truck,rules/outpost2.yaml,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+EDEN_CARGOTRUCK_EMPTY,Eden Cargo Truck,rules/outpost2.yaml,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=5; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+EDEN_GORF,Eden GORF,rules/outpost2.yaml,building,800,ResourcePurifier,Modifier=25
+EDEN_MINE_COMMON,Eden Common Ore Mine,rules/outpost2.yaml,building,800,CashTrickler,Interval=375; Amount=50
+EDEN_SMELTER_COMMON,Eden Common Ore Smelter,rules/outpost2.yaml,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+EDEN_SMELTER_COMMON,Eden Common Ore Smelter,rules/outpost2.yaml,building,3000,Refinery,"TickRate=15; PlayerExperienceModifier=20; DockAngle=112; DockOffset=2c512, 2c512, 0; IsDragRequired=True; DragOffset=2c512, 2c512, 0; DragLength=12"
+OILB.Building,Oil Derrick,rules/shared.yaml,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=250; PauseOnCondition=disabled || blinded
+PLYMOUTH_CARGOTRUCK_EMPTY,Plymouth Cargo Truck,rules/outpost2.yaml,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+PLYMOUTH_CARGOTRUCK_EMPTY,Plymouth Cargo Truck,rules/outpost2.yaml,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+PLYMOUTH_GORF,Plymouth GORF,rules/outpost2.yaml,building,800,ResourcePurifier,Modifier=25
+PLYMOUTH_MINE_COMMON,Plymouth Common Ore Mine,rules/outpost2.yaml,building,800,CashTrickler,Interval=375; Amount=50
+PLYMOUTH_SMELTER_COMMON,Plymouth Common Ore Smelter,rules/outpost2.yaml,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+PLYMOUTH_SMELTER_COMMON,Plymouth Common Ore Smelter,rules/outpost2.yaml,building,3000,Refinery,"TickRate=15; PlayerExperienceModifier=20; DockAngle=112; DockOffset=2c512, 2c512, 0; IsDragRequired=True; DragOffset=2c512, 2c512, 0; DragLength=12"
+army_harv,Dump Truck,ArmyMen,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+army_harv,Dump Truck,ArmyMen,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; HarvestVoice=Harvest; BaleLoadDelay=3; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+army_refinery,Army Men Plastic Refinery,ArmyMen,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+army_refinery,Army Men Plastic Refinery,ArmyMen,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+asianalliance_droneminer,Drone Miner,RedAlert2Mod/AsianAlliance,unit,250,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+asianalliance_droneminer,Drone Miner,RedAlert2Mod/AsianAlliance,unit,250,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=4
+asianalliance_militaryacademy,Military Academy,RedAlert2Mod/AsianAlliance,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+asianalliance_orerefinery,Asian Ore Refinery,RedAlert2Mod/AsianAlliance,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+asianalliance_orerefinery,Asian Ore Refinery,RedAlert2Mod/AsianAlliance,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+atreides_refinery,Spice Refinery,D2k/Atreides,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+atreides_refinery,Spice Refinery,D2k/Atreides,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+atreides_refinery,Spice Refinery,D2k/Atreides,building,3000,ResourceValueMultiplier@d2k_spice_sifter_upgrade,Modifier=125; RequiresCondition=d2k_spice_sifter_upgrade
+atreides_spiceharvester,Atreides Spice Harvester,D2k/Atreides,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+atreides_spiceharvester,Atreides Spice Harvester,D2k/Atreides,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleUnloadDelay=1
+cabal_core,CABAL Core,TiberianSun/CABAL,defense,10000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+cabal_refinery,CABAL Refinery,TiberianSun/CABAL,building,1500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+cabal_refinery,CABAL Refinery,TiberianSun/CABAL,building,1500,Refinery,TickRate=15; PlayerExperienceModifier=20
+cabal_tiberiumharvester,Tiberium Harvester,TiberianSun/CABAL,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+cabal_tiberiumharvester,Tiberium Harvester,TiberianSun/CABAL,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium; PipCount=8; Capacity=35
+china_hacker,Hacker,Generals/China,unit,625,CashTrickler@Rank0,Interval=60; Amount=5; PauseOnCondition=disabled; RequiresCondition=(deployed || indoors) && rank-veteran == 0
+china_hacker,Hacker,Generals/China,unit,625,CashTrickler@Rank1,Interval=60; Amount=6; PauseOnCondition=disabled; RequiresCondition=(deployed || indoors) && rank-veteran == 1
+china_hacker,Hacker,Generals/China,unit,625,CashTrickler@Rank2,Interval=60; Amount=8; PauseOnCondition=disabled; RequiresCondition=(deployed || indoors) && rank-veteran == 2
+china_hacker,Hacker,Generals/China,unit,625,CashTrickler@Rank3,Interval=60; Amount=10; PauseOnCondition=disabled; RequiresCondition=(deployed || indoors) && rank-veteran == 3
+china_hacker,Hacker,Generals/China,unit,625,CashTrickler@Rank4,Interval=60; Amount=12; PauseOnCondition=disabled; RequiresCondition=(deployed || indoors) && rank-elite
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@1,Amount=30; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 1
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@2,Amount=60; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 2
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@3,Amount=90; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 3
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@4,Amount=120; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 4
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@5,Amount=150; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 5
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@6,Amount=180; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 6
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@7,Amount=210; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 7
+china_internetcenter,Internet Center,Generals/China,building,2500,CashTrickler@8,Amount=240; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 8
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@1,Amount=30; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 1
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@2,Amount=60; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 2
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@3,Amount=90; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 3
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@4,Amount=120; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 4
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@5,Amount=150; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 5
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@6,Amount=180; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 6
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@7,Amount=210; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 7
+china_internetcenter_ai,Internet Center (8x Hacker),Generals/China,building,8000,CashTrickler@8,Amount=240; Interval=75; UseResourceStorage=true; RequiresCondition=cond_loaded == 8
+china_supplycenter,Supply Center,Generals/China,building,1500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+china_supplycenter,Supply Center,Generals/China,building,1500,GeneralsRefinery,TickRate=15; PlayerExperienceModifier=20; UseStorage=false; ValuePerUnitHundredths=5000
+china_supplytruck,Supply Truck,Generals/China,unit,600,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; HarvestVoice=Supply
+corrino_refinery,Refinery,D2k/Corrino,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+corrino_refinery,Refinery,D2k/Corrino,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+corrino_refinery,Refinery,D2k/Corrino,building,3000,ResourceValueMultiplier@d2k_spice_sifter_upgrade,Modifier=125; RequiresCondition=d2k_spice_sifter_upgrade
+corrino_spiceharvester,Corrino Spice Harvester,D2k/Corrino,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+corrino_spiceharvester,Corrino Spice Harvester,D2k/Corrino,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleUnloadDelay=1
+d2k_spicesifter,Spice Sifter,D2k/Shared,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=250; PauseOnCondition=disabled || blinded
+eden_impulseitems,Impulse Items,rules/outpost2.yaml,unit,300,CashTrickler,Interval=3; Amount=600
+eden_impulseitems_2,Impulse Items,rules/outpost2.yaml,unit,1000,CashTrickler,Interval=3; Amount=2300
+eden_impulseitems_3,Impulse Items,rules/outpost2.yaml,unit,500,CashTrickler,Interval=3; Amount=1100
+forgotten_refinery,Forgotten Refinery,TiberianSun/Forgotten,building,1500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+forgotten_refinery,Forgotten Refinery,TiberianSun/Forgotten,building,1500,Refinery,TickRate=15; PlayerExperienceModifier=20
+forgotten_tiberiumharvester,Tiberium Harvester,TiberianSun/Forgotten,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+forgotten_tiberiumharvester,Tiberium Harvester,TiberianSun/Forgotten,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium; PipCount=8; Capacity=35
+forgotten_tiberiumspike,Tiberium Spike,TiberianSun/Forgotten,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+futuretech_hypercore,Hypercore,RedAlert2Mod/FutureTech,building,7500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=750; PauseOnCondition=disabled || blinded
+futuretech_prospector,Prospector,RedAlert2Mod/FutureTech,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+futuretech_prospector,Prospector,RedAlert2Mod/FutureTech,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Harvest; PipCount=10; BaleLoadDelay=4; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+futuretech_prospectormk2,Prospector MK2,RedAlert2Mod/FutureTech,unit,1200,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+futuretech_prospectormk2,Prospector MK2,RedAlert2Mod/FutureTech,unit,1200,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Harvest; PipCount=10; BaleLoadDelay=4; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+futuretech_refinery,FutureTech Refinery,RedAlert2Mod/FutureTech,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+futuretech_refinery,FutureTech Refinery,RedAlert2Mod/FutureTech,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+gla_blackmarket,Black Market,Generals/GLA,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=25; Amount=25; PauseOnCondition=disabled || blinded
+gla_supplystash,Supply Stash,Generals/GLA,building,1500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+gla_supplystash,Supply Stash,Generals/GLA,building,1500,GeneralsRefinery,TickRate=15; PlayerExperienceModifier=20; UseStorage=false; ValuePerUnitHundredths=3750
+gla_supplystash,Supply Stash,Generals/GLA,building,1500,ResourceValueMultiplier@gla_upgrade_workershoes_dock,Modifier=111; RequiresCondition=workershoesdock
+gla_worker,Worker,Generals/GLA,unit,200,Harvester,Type=Unload; FullyLoadedSpeed=75; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=8; BaleUnloadAmount=2; BaleUnloadDelay=5; HarvestVoice=Supply; MaxUnloadQueue=9
+harkonnen_refinery,Refinery,D2k/Harkonnen,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+harkonnen_refinery,Refinery,D2k/Harkonnen,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+harkonnen_refinery,Refinery,D2k/Harkonnen,building,3000,ResourceValueMultiplier@d2k_spice_sifter_upgrade,Modifier=125; RequiresCondition=d2k_spice_sifter_upgrade
+harkonnen_spiceharvester,Harkonnen Spice Harvester,D2k/Harkonnen,unit,600,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+harkonnen_spiceharvester,Harkonnen Spice Harvester,D2k/Harkonnen,unit,600,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleUnloadDelay=1
+harkonnen_starport,Starport,D2k/Harkonnen,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+ixian_refineryixian,Refinery,D2k/Ixian,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ixian_refineryixian,Refinery,D2k/Ixian,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ixian_refineryixian,Refinery,D2k/Ixian,building,3000,ResourceValueMultiplier@d2k_spice_sifter_upgrade,Modifier=125; RequiresCondition=d2k_spice_sifter_upgrade
+ixian_spiceharvester,Ixian Spice Harvester,D2k/Ixian,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ixian_spiceharvester,Ixian Spice Harvester,D2k/Ixian,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BuildDuration=250; BuildDurationModifier=100; BaleUnloadDelay=1
+ixian_starport,Starport,D2k/Ixian,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+japan_japaneseorerefinery,Japanese Ore Refinery,RedAlert/Japan,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+japan_japaneseorerefinery,Japanese Ore Refinery,RedAlert/Japan,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+japan_japaneseoretruck,Japanese Ore Truck,RedAlert/Japan,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+japan_japaneseoretruck,Japanese Ore Truck,RedAlert/Japan,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=2; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+latinsyndicate_collectiontruck,Collection Truck,RedAlert2Mod/Syndicate,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+latinsyndicate_collectiontruck,Collection Truck,RedAlert2Mod/Syndicate,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; HarvestVoice=Harvest; BaleLoadDelay=3; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+latinsyndicate_defensebureau,Defense Bureau,RedAlert2Mod/Syndicate,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+latinsyndicate_recyclingcenter,Recycling Center,RedAlert2Mod/Syndicate,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+latinsyndicate_recyclingrefinery,Recycling Refinery,RedAlert2Mod/Syndicate,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+latinsyndicate_recyclingrefinery,Recycling Refinery,RedAlert2Mod/Syndicate,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+naxis_beerfactory,Beer Factory,RedAlert2Mod/Naxis,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+naxis_orerefinery,Naxis Ore Refinery,RedAlert2Mod/Naxis,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+naxis_orerefinery,Naxis Ore Refinery,RedAlert2Mod/Naxis,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+naxis_sausagefactory,Sausage Factory,RedAlert2Mod/Naxis,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+naxis_slave,Slave,RedAlert2Mod/Naxis,unit,250,Harvester,Type=Unload; FullyLoadedSpeed=80; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Harvest; BaleLoadDelay=8; BaleUnloadDelay=4; BaleUnloadAmount=1; EmptyCondition=no-tiberium
+ordos_refineryordos,Refinery,D2k/Ordos,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ordos_refineryordos,Refinery,D2k/Ordos,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ordos_refineryordos,Refinery,D2k/Ordos,building,3000,ResourceValueMultiplier@d2k_spice_sifter_upgrade,Modifier=125; RequiresCondition=d2k_spice_sifter_upgrade
+ordos_spiceharvester,Ordos Spice Harvester,D2k/Ordos,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ordos_spiceharvester,Ordos Spice Harvester,D2k/Ordos,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BuildDuration=250; BuildDurationModifier=100; BaleUnloadDelay=1
+ordos_starport,Starport,D2k/Ordos,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+protoss_assimilator,Assimilator,StarCraft/Protoss,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+protoss_assimilator,Assimilator,StarCraft/Protoss,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+protoss_assimilator,Assimilator,StarCraft/Protoss,building,3000,CashTrickler@assimilatorupg,RequiresCondition=assimilatorupg; Interval=50; Amount=25; ShowTicks=True
+protoss_probe,Protoss Probe,StarCraft/Protoss,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+protoss_probe,Protoss Probe,StarCraft/Protoss,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=5; BaleUnloadDelay=1; BaleUnloadAmount=5
+ra1_allies_orerefinery,Allied Ore Refinery,RedAlert/Allies,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra1_allies_orerefinery,Allied Ore Refinery,RedAlert/Allies,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ra1_allies_oretruck,Allied Ore Truck,RedAlert/Allies,unit,1560,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra1_allies_oretruck,Allied Ore Truck,RedAlert/Allies,unit,1560,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=3; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+ra1_allies_reinforcementpad,Reinforcement Pad,RedAlert/Allies,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+ra1_soviets_heavyindustrialminer,Soviet Heavy Industrial Miner,RedAlert/Soviets,unit,1200,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra1_soviets_heavyindustrialminer,Soviet Heavy Industrial Miner,RedAlert/Soviets,unit,1200,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=2; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+ra1_soviets_orerefinery,Soviet Ore Refinery,RedAlert/Soviets,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra1_soviets_orerefinery,Soviet Ore Refinery,RedAlert/Soviets,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ra1_soviets_oretruck,Soviet Ore Truck,RedAlert/Soviets,unit,1560,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra1_soviets_oretruck,Soviet Ore Truck,RedAlert/Soviets,unit,1560,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=3; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+ra2_allies_chronominer,Chrono Miner,RedAlert2/Allies,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra2_allies_chronominer,Chrono Miner,RedAlert2/Allies,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Harvest; PipCount=10; BaleLoadDelay=4; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+ra2_allies_orepurifier,Ore Purifier,RedAlert2/Allies,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+ra2_allies_orepurifier,Ore Purifier,RedAlert2/Allies,building,5000,ResourcePurifier,Modifier=25
+ra2_allies_orerefinery,Allied Ore Refinery,RedAlert2/Allies,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra2_allies_orerefinery,Allied Ore Refinery,RedAlert2/Allies,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ra2_oilderrick,RA2 Oil Derrick,RedAlert2/Shared,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=250; PauseOnCondition=disabled || blinded
+ra2_soviets_industrialplant,Industrial Plant,RedAlert2/Soviets,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+ra2_soviets_orerefinery,Soviet Ore Refinery,RedAlert2/Soviets,building,2000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra2_soviets_orerefinery,Soviet Ore Refinery,RedAlert2/Soviets,building,2000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ra2_soviets_warminer,War Miner,RedAlert2/Soviets,unit,1200,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ra2_soviets_warminer,War Miner,RedAlert2/Soviets,unit,1200,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Harvest; BaleLoadDelay=2; BaleUnloadDelay=2; EmptyCondition=no-tiberium
+schwarzermond_airfield,Schwarzer Mond Airfield,RedAlert2Mod/SchwarzerMond,defense,3000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_barracks,Schwarzer Mond Barracks,RedAlert2Mod/SchwarzerMond,building,1000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_blackbomb,Black Bomb,RedAlert2Mod/SchwarzerMond,unit,3500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_corruptorpiercer,Corruptor Piercer,RedAlert2Mod/SchwarzerMond,unit,2500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_crystaltank,Crystal Tank,RedAlert2Mod/SchwarzerMond,unit,1700,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_dalek,Dalek,RedAlert2Mod/SchwarzerMond,unit,9000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_dieglocke,Die Glocke,RedAlert2Mod/SchwarzerMond,unit,15000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_engineeringarmor,Engineering Armor,RedAlert2Mod/SchwarzerMond,unit,800,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_gravitycore,Gravity Core,RedAlert2Mod/SchwarzerMond,building,2500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_gravitycoretank,Gravity Core Tank,RedAlert2Mod/SchwarzerMond,unit,1500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_haunebuii,Haunebu II,RedAlert2Mod/SchwarzerMond,unit,3200,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_haunebuiii,Haunebu III,RedAlert2Mod/SchwarzerMond,unit,4000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_hydrogenplant,Schwarzer Mond Hydrogen Plant,RedAlert2Mod/SchwarzerMond,building,800,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_komet,Komet,RedAlert2Mod/SchwarzerMond,unit,2500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_korruptesbiest,Korruptes Biest,RedAlert2Mod/SchwarzerMond,unit,3500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_laserbeetle,Laser Beetle,RedAlert2Mod/SchwarzerMond,unit,700,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lasertank,Laser Tank,RedAlert2Mod/SchwarzerMond,unit,1500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lasertower,Laser Tower,RedAlert2Mod/SchwarzerMond,defense,800,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lunargrille,Lunar Grille,RedAlert2Mod/SchwarzerMond,unit,600,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lunarpanzer,Lunar Panzer,RedAlert2Mod/SchwarzerMond,unit,650,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lunarrocket,Lunar Rocket,RedAlert2Mod/SchwarzerMond,unit,350,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lunarsoldier,Lunar Soldier,RedAlert2Mod/SchwarzerMond,unit,500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_lunartiger,Lunar Tiger,RedAlert2Mod/SchwarzerMond,unit,950,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_mars,MARS,RedAlert2Mod/SchwarzerMond,unit,2000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_meteortractionray,Meteor Traction Ray,RedAlert2Mod/SchwarzerMond,building,10000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_moondairyfarm,Moon Dairy Farm,RedAlert2Mod/SchwarzerMond,building,2500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_moondairyfarm,Moon Dairy Farm,RedAlert2Mod/SchwarzerMond,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=250; PauseOnCondition=disabled || blinded
+schwarzermond_naxismobileconstructionvehicle,Naxis Mobile Construction Vehicle,RedAlert2Mod/SchwarzerMond,unit,5000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_neojagdpanzer,Neo Jagdpanzer,RedAlert2Mod/SchwarzerMond,unit,4500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_noidharvester,Noid Harvester,RedAlert2Mod/SchwarzerMond,unit,500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_noidharvester,Noid Harvester,RedAlert2Mod/SchwarzerMond,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+schwarzermond_noidharvester,Noid Harvester,RedAlert2Mod/SchwarzerMond,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=5; BaleUnloadDelay=1
+schwarzermond_noidmgarmor,Noid MG Armor,RedAlert2Mod/SchwarzerMond,unit,500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_orerefinery,Schwarzer Mond Ore Refinery,RedAlert2Mod/SchwarzerMond,building,3000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_orerefinery,Schwarzer Mond Ore Refinery,RedAlert2Mod/SchwarzerMond,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+schwarzermond_orerefinery,Schwarzer Mond Ore Refinery,RedAlert2Mod/SchwarzerMond,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+schwarzermond_parzival,Parzival,RedAlert2Mod/SchwarzerMond,unit,3000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_radar,Schwarzer Mond Radar,RedAlert2Mod/SchwarzerMond,building,2500,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_spacezeppelin,Space Zeppelin,RedAlert2Mod/SchwarzerMond,unit,6000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_sturmcannon,Sturm Cannon,RedAlert2Mod/SchwarzerMond,defense,1200,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_techcenter,Schwarzer Mond Tech Center,RedAlert2Mod/SchwarzerMond,building,5000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_ubermensch,Übermensch,RedAlert2Mod/SchwarzerMond,unit,700,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+schwarzermond_warfactory,Schwarzer Mond War Factory,RedAlert2Mod/SchwarzerMond,building,2000,CashTrickler@cryptofascism,Interval=25; Amount=1; RequiresCondition=schwarzermond_upgrade_cryptofascism
+scrin_extractor,Scrin Extractor,TiberiumWars/Scrin,building,1500,Refinery,TickRate=15; PlayerExperienceModifier=20
+scrin_harvester,Scrin Harvester,TiberiumWars/Scrin,unit,1400,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=32; SearchFromProcRadius=50; SearchFromHarvesterRadius=25
+steelconsortium_consortiumminer,Consortium Miner,RedAlert2Mod/Consortium,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+steelconsortium_consortiumminer,Consortium Miner,RedAlert2Mod/Consortium,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; Voice=Move; PipCount=10; BaleLoadDelay=2; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+steelconsortium_consortiumrefinery,Consortium Refinery,RedAlert2Mod/Consortium,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+steelconsortium_consortiumrefinery,Consortium Refinery,RedAlert2Mod/Consortium,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+steelconsortium_geothermalreactor,Geothermal Reactor,RedAlert2Mod/Consortium,building,7500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=750; PauseOnCondition=disabled || blinded
+td_gdi_tiberiumharvester,GDI Tiberium Harvester,TiberianDawn/GDI,unit,1670,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+td_gdi_tiberiumharvester,GDI Tiberium Harvester,TiberianDawn/GDI,unit,1670,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+td_gdi_tiberiumrefinery,GDI Tiberium Refinery,TiberianDawn/GDI,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+td_gdi_tiberiumrefinery,GDI Tiberium Refinery,TiberianDawn/GDI,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+td_nod_stealthharvester,Stealth Harvester,TiberianDawn/Nod,unit,1520,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+td_nod_stealthharvester,Stealth Harvester,TiberianDawn/Nod,unit,1520,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=2; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+td_nod_templeprime,Temple Prime,TiberianDawn/Nod,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+td_nod_tiberiumharvester,Nod Tiberium Harvester,TiberianDawn/Nod,unit,1670,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+td_nod_tiberiumharvester,Nod Tiberium Harvester,TiberianDawn/Nod,unit,1670,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+td_nod_tiberiumrefinery,Nod Tiberium Refinery,TiberianDawn/Nod,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+td_nod_tiberiumrefinery,Nod Tiberium Refinery,TiberianDawn/Nod,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+terran_refinery,Refinery,StarCraft/Terran,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+terran_refinery,Refinery,StarCraft/Terran,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+terran_refinery,Refinery,StarCraft/Terran,building,3000,CashTrickler@refineryupg,RequiresCondition=refineryupg; Interval=50; Amount=25; ShowTicks=True
+terran_scv,SCV,StarCraft/Terran,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+terran_scv,SCV,StarCraft/Terran,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=5; BaleUnloadDelay=1; BaleUnloadAmount=5
+tkm_orerefinery,TKM Ore Refinery,RedAlert2Mod/TKM,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+tkm_orerefinery,TKM Ore Refinery,RedAlert2Mod/TKM,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+tkm_orerefinery,TKM Ore Refinery,RedAlert2Mod/TKM,building,3000,CashTrickler@refineryupg,RequiresCondition=refineryupg; Interval=50; Amount=25; ShowTicks=True
+tkm_templateharvesterraname,Ore Truck,RedAlert2Mod/TKM,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+tkm_templateharvesterraname,Ore Truck,RedAlert2Mod/TKM,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=3; BaleUnloadDelay=1; EmptyCondition=no-tiberium
+ts_gdi_dropshipbay,GDI Dropship Bay,TiberianSun/GDI,building,2000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+ts_gdi_tiberiumharvester,Tiberium Harvester,TiberianSun/GDI,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ts_gdi_tiberiumharvester,Tiberium Harvester,TiberianSun/GDI,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium; PipCount=8; Capacity=35
+ts_gdi_tiberiumrefinery,Tiberium Refinery,TiberianSun/GDI,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ts_gdi_tiberiumrefinery,Tiberium Refinery,TiberianSun/GDI,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ts_nod_tiberiumharvester,Tiberium Harvester,TiberianSun/Nod,unit,1000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ts_nod_tiberiumharvester,Tiberium Harvester,TiberianSun/Nod,unit,1000,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; EmptyCondition=no-tiberium; PipCount=8; Capacity=35
+ts_nod_tiberiumrefinery,Tiberium Refinery,TiberianSun/Nod,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+ts_nod_tiberiumrefinery,Tiberium Refinery,TiberianSun/Nod,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+ts_nod_tiberiumwastefacility,Tiberium Waste Facility,TiberianSun/Nod,building,1600,ResourcePurifier,Modifier=25
+ts_tiberiumpump,Tiberium Pump,rules/tiberiansun.yaml,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=250; PauseOnCondition=disabled || blinded
+usa_chinook,Chinook,Generals/USA,unit,1200,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; HarvestVoice=Supply
+usa_supplycenter,Supply Center,Generals/USA,building,2000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+usa_supplycenter,Supply Center,Generals/USA,building,2000,GeneralsRefinery,TickRate=15; PlayerExperienceModifier=20; UseStorage=false; ValuePerUnitHundredths=5000
+usa_supplycenter,Supply Center,Generals/USA,building,2000,ResourceValueMultiplier@usa_upgrade_supplylines,Modifier=110; RequiresCondition=usa_upgrade_supplylines
+usa_supplydropzone,Supply Drop Zone,Generals/USA,building,2500,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=300; Amount=300; PauseOnCondition=disabled || blinded
+wc2_human_oil_platform,Oil Platform,rules/warcraft2.yaml,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+wc2_human_oil_refinery,Oil Refinery,rules/warcraft2.yaml,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_human_oil_refinery,Oil Refinery,rules/warcraft2.yaml,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+wc2_human_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank0,Interval=80; Amount=10; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 0; UseResourceStorage=true
+wc2_human_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank1,Interval=80; Amount=13; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 1; UseResourceStorage=true
+wc2_human_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank2,Interval=80; Amount=17; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 2; UseResourceStorage=true
+wc2_human_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank3,Interval=80; Amount=21; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 3; UseResourceStorage=true
+wc2_human_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank4,Interval=80; Amount=25; PauseOnCondition=disabled; RequiresCondition=indoors && rank-elite; UseResourceStorage=true
+wc2_humans_elvenlumbermill,Elven Lumber Mill,Warcraft2/Humans,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_humans_elvenlumbermill,Elven Lumber Mill,Warcraft2/Humans,building,3000,Refinery,"TickRate=15; PlayerExperienceModifier=20; DockAngle=448; DockOffset=0,2; IsDragRequired=False; DragOffset=-554,512,0; DragLength=12"
+wc2_humans_humangoldmine,Human Gold Mine,Warcraft2/Humans,building,10000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled
+wc2_humans_humangoldmine_bot,Human Gold Mine,Warcraft2/Humans,building,15000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled
+wc2_humans_militiapeasant,Militia Peasant,Warcraft2/Humans,unit,300,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_humans_militiapeasant,Militia Peasant,Warcraft2/Humans,unit,300,Harvester,Type=Unload; FullyLoadedSpeed=75; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=4; BaleUnloadDelay=1; BaleUnloadAmount=2
+wc2_humans_peasant,Peasant,Warcraft2/Humans,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_humans_peasant,Peasant,Warcraft2/Humans,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=50; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=8; BaleUnloadDelay=1; BaleUnloadAmount=2
+wc2_orc_oil_platform,Oil Platform,rules/warcraft2.yaml,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+wc2_orc_oil_refinery,Oil Refinery,rules/warcraft2.yaml,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_orc_oil_refinery,Oil Refinery,rules/warcraft2.yaml,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+wc2_orc_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank0,Interval=80; Amount=10; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 0; UseResourceStorage=true
+wc2_orc_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank1,Interval=80; Amount=13; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 1; UseResourceStorage=true
+wc2_orc_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank2,Interval=80; Amount=17; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 2; UseResourceStorage=true
+wc2_orc_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank3,Interval=80; Amount=21; PauseOnCondition=disabled; RequiresCondition=indoors && rank-veteran == 3; UseResourceStorage=true
+wc2_orc_oil_tanker,Oil Tanker,rules/warcraft2.yaml,unit,400,CashTrickler@Rank4,Interval=80; Amount=25; PauseOnCondition=disabled; RequiresCondition=indoors && rank-elite; UseResourceStorage=true
+wc2_orcs_orcgoldmine,Orc Gold Mine,Warcraft2/Orcs,building,10000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled
+wc2_orcs_orcgoldmine_bot,Orc Gold Mine,Warcraft2/Orcs,building,15000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled
+wc2_orcs_peon,Peon,Warcraft2/Orcs,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_orcs_peon,Peon,Warcraft2/Orcs,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=50; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=8; BaleUnloadDelay=1; BaleUnloadAmount=2
+wc2_orcs_trolllumbermill,Troll Lumbermill,Warcraft2/Orcs,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+wc2_orcs_trolllumbermill,Troll Lumbermill,Warcraft2/Orcs,building,3000,Refinery,"TickRate=15; PlayerExperienceModifier=20; DockAngle=448; DockOffset=0,2; IsDragRequired=False; DragOffset=-554,512,0; DragLength=12"
+yuri_cloningvats,Yuri Cloning Vats,RedAlert2/Yuri,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+yuri_lunarcommandcenter,Lunar Command Center,RedAlert2/Yuri,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded
+yuri_slaveminer_deployed,Slave Miner,RedAlert2/Yuri,defense,2500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+yuri_slaveminer_deployed,Slave Miner,RedAlert2/Yuri,defense,2500,Refinery,TickRate=15; PlayerExperienceModifier=20
+zerg_drone,Zerg Drone,StarCraft/Zerg,unit,500,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+zerg_drone,Zerg Drone,StarCraft/Zerg,unit,500,Harvester,Type=Unload; FullyLoadedSpeed=100; HarvestFacings=8; SearchFromProcRadius=50; SearchFromHarvesterRadius=25; BaleLoadDelay=5; BaleUnloadDelay=1; BaleUnloadAmount=5
+zerg_extractor,Extractor,StarCraft/Zerg,building,3000,ResourceValueMultiplier@ra1_soviets_upgrade_wareconomy,Modifier=110; RequiresCondition=ra1_soviets_upgrade_wareconomy
+zerg_extractor,Extractor,StarCraft/Zerg,building,3000,Refinery,TickRate=15; PlayerExperienceModifier=20
+zerg_extractor,Extractor,StarCraft/Zerg,building,3000,CashTrickler@extractorupg,RequiresCondition=extractorupg; Interval=50; Amount=25; ShowTicks=True
+zerg_overmind,Overmind,StarCraft/Zerg,building,5000,CashTrickler,PlayerExperienceModifier=20; RequiresCondition=owned; Interval=250; Amount=500; PauseOnCondition=disabled || blinded

@@ -1,0 +1,37 @@
+﻿side,refinery,refinery cost,comes with,"credits a minute, 6 cells away","credits a minute, 12 cells away","credits a minute, 20 cells away",extra harvester,its cost,its health,credits a trip,trip seconds at 12 cells,credits a minute each,minutes to pay for itself,minutes for the refinery to pay for itself
+td_gdi,GDI Tiberium Refinery,3000.0,1 x td_gdi_tiberiumharvester,3520,2300,1573,GDI Tiberium Harvester,1670.0,240000.0,1125.0,29.4,2300,0.73,1.3
+td_nod,Nod Tiberium Refinery,3000.0,"1 x td_nod_tiberiumharvester, 1 x td_nod_stealthharvester",7058,4360,2896,Stealth Harvester,1520.0,175000.0,750.0,21.8,2061,0.74,0.69
+ra1_allies,Allied Ore Refinery,3000.0,1 x ra1_allies_oretruck,3341,2033,1335,Allied Ore Truck,1560.0,210000.0,750.0,22.1,2033,0.77,1.48
+ra1_soviets,Soviet Ore Refinery,3000.0,"1 x ra1_soviets_oretruck, 1 x ra1_soviets_heavyindustrialminer",7760,4717,3097,Soviet Heavy Industrial Miner,1200.0,135000.0,1000.0,22.4,2684,0.45,0.64
+japan,Japanese Ore Refinery,3000.0,1 x japan_japaneseoretruck,3636,2127,1370,Japanese Ore Truck,1000.0,75000.0,500.0,14.1,2127,0.47,1.41
+ts_gdi,Tiberium Refinery,3000.0,1 x ts_gdi_tiberiumharvester,3260,2083,1406,Tiberium Harvester,1000.0,150000.0,1125.0,32.4,2083,0.48,1.44
+ts_nod,Tiberium Refinery,3000.0,1 x ts_nod_tiberiumharvester,3260,2083,1406,Tiberium Harvester,1000.0,150000.0,1125.0,32.4,2083,0.48,1.44
+forgotten,Forgotten Refinery,1500.0,1 x forgotten_tiberiumharvester,3260,2083,1406,Tiberium Harvester,1000.0,150000.0,1125.0,32.4,2083,0.48,0.72
+cabal,CABAL Refinery,1500.0,1 x cabal_tiberiumharvester,3260,2083,1406,Tiberium Harvester,1000.0,150000.0,1125.0,32.4,2083,0.48,0.72
+scrin,Scrin Extractor,1500.0,1 x scrin_harvester,2988,2193,1618,Scrin Harvester,1400.0,140000.0,1250.0,34.2,2193,0.64,0.68
+ra2_allies,Allied Ore Refinery,3000.0,1 x ra2_allies_chronominer,2210,1342,881,Chrono Miner,1000.0,100000.0,400.0,17.9,1342,0.75,2.24
+ra2_soviets,Soviet Ore Refinery,2000.0,1 x ra2_soviets_warminer,3314,2013,1321,War Miner,1200.0,125000.0,800.0,23.8,2013,0.6,0.99
+yuri,Slave Miner,2500.0,4 x yrslav,3125,1786,1136,,,,,,,,1.4
+asianalliance,Asian Ore Refinery,3000.0,4 x asianalliance_droneminer,3874,2160,1359,Drone Miner,250.0,25000.0,100.0,11.1,540,0.46,1.39
+steelconsortium,Consortium Refinery,3000.0,1 x steelconsortium_consortiumminer,4316,2608,1707,Consortium Miner,1000.0,100000.0,600.0,13.8,2608,0.38,1.15
+latinsyndicate,Recycling Refinery,3000.0,1 x latinsyndicate_collectiontruck,3838,2579,1794,Collection Truck,1000.0,85000.0,800.0,18.6,2579,0.39,1.16
+naxis,Naxis Ore Refinery,3000.0,5 x naxis_slave,3906,2232,1420,Slave,250.0,10000.0,200.0,26.9,446,0.56,1.34
+schwarzermond,Schwarzer Mond Ore Refinery,3000.0,2 x schwarzermond_noidharvester,6176,4101,2832,Noid Harvester,500.0,75000.0,1250.0,36.6,2051,0.24,0.73
+futuretech,FutureTech Refinery,3000.0,1 x futuretech_prospector,3265,2210,1544,Prospector,1000.0,100000.0,800.0,21.7,2210,0.45,1.36
+tkm,TKM Ore Refinery,3000.0,1 x tkm_templateharvesterraname,3571,2205,1461,Ore Truck,1000.0,100000.0,750.0,20.4,2205,0.45,1.36
+ordos,Refinery,3000.0,2 x ordos_spiceharvester,5487,3358,2213,Ordos Spice Harvester,500.0,200000.0,1125.0,40.2,1679,0.3,0.89
+ixian,Refinery,3000.0,2 x ixian_spiceharvester,5487,3358,2213,Ixian Spice Harvester,500.0,200000.0,1125.0,40.2,1679,0.3,0.89
+atreides,Spice Refinery,3000.0,2 x atreides_spiceharvester,5859,3640,2419,Atreides Spice Harvester,500.0,180000.0,1125.0,37.1,1820,0.27,0.82
+harkonnen,Refinery,3000.0,2 x harkonnen_spiceharvester,5906,3677,2446,Harkonnen Spice Harvester,600.0,240000.0,1500.0,49.0,1838,0.33,0.82
+corrino,Refinery,3000.0,2 x corrino_spiceharvester,5859,3640,2419,Corrino Spice Harvester,500.0,180000.0,1125.0,37.1,1820,0.27,0.82
+terran,Refinery,3000.0,2 x terran_scv,2088,1125,697,SCV,500.0,45000.0,125.0,13.3,563,0.89,2.67
+protoss,Assimilator,3000.0,2 x protoss_probe,2088,1125,697,Protoss Probe,500.0,45000.0,125.0,13.3,563,0.89,2.67
+zerg,Extractor,3000.0,2 x zerg_drone,2088,1125,697,Zerg Drone,500.0,45000.0,125.0,13.3,563,0.89,2.67
+wc2_humans,Elven Lumber Mill,3000.0,2 x wc2_humans_peasant,1685,932,584,Militia Peasant,300.0,20000.0,100.0,16.6,360,0.83,3.22
+wc2_orcs,Troll Lumbermill,3000.0,2 x wc2_orcs_peon,1685,932,584,Peon,500.0,40000.0,200.0,25.8,466,1.07,3.22
+plymouth,Plymouth Common Ore Smelter,3000.0,1 x plymouth_cargotruck_empty,3576,2348,1610,Plymouth Cargo Truck,1000.0,120000.0,1000.0,25.6,2348,0.43,1.28
+eden,Eden Common Ore Smelter,3000.0,1 x eden_cargotruck_empty,3151,2107,1461,Eden Cargo Truck,1000.0,110000.0,875.0,24.9,2107,0.47,1.42
+armymen,Army Men Plastic Refinery,3000.0,1 x army_harv,3838,2579,1794,Dump Truck,1000.0,85000.0,800.0,18.6,2579,0.39,1.16
+usa,Supply Center,2000.0,1 x usa_chinook,2268,1496,1029,Chinook,1200.0,36000.0,300.0,12.0,1496,0.8,1.34
+china,Supply Center,1500.0,1 x china_supplytruck,967,539,339,Supply Truck,600.0,36000.0,150.0,16.7,539,1.11,2.78
+gla,Supply Stash,1500.0,1 x gla_worker,231,119,73,Worker,200.0,12000.0,50.0,25.1,119,1.68,12.61

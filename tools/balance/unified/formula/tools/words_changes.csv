@@ -1,0 +1,54 @@
+﻿id,weight,unit type,class group,reason,how sure
+EDEN_LYNX_EMP,Light,Vehicle,Tank,"E3 (G6): strength per credit 0.83 x the Tank median (139 units); health 50,000, range 5,500, speed 85",likely
+EDEN_TIGER_EMP,Medium,Vehicle,Tank,"E3 (G6): strength per credit 0.76 x the Tank median (139 units); health 100,000, range 6,000, speed 70",likely
+forgotten_apctruck,Light,Vehicle,Light combat vehicle,"E2: armed and carries units (health 80,000, range 6,147, speed 80)",likely
+futuretech_phalanxwip,Medium,Vehicle,Artillery,"E3 (G3): strength per credit 0.52 x the Artillery median (91 units); health 75,000, range 7,777, speed 90",guess
+futuretech_riptideacv,Light,Vehicle,Light combat vehicle,"E2: armed and carries units (health 65,000, range 5,555, speed 105)",likely
+ixian_heavy_rocket_raider,Heavy,Vehicle,Light combat vehicle,"E2: armed and carries units (health 85,000, range 6,400, speed 140)",likely
+ixian_rocket_raider,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 25,000, range 6,400, speed 160)",likely
+japan_hovercrafttransport,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 65,000, range 4,876, speed 130)",likely
+latinsyndicate_latinapc,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 180,000, range 5,740, speed 90)",likely
+latinsyndicate_narco,Light,Infantry,Sniper,"E3 (unit type SniperInfantry): strength per credit 2.06 x the Sniper median (18 units); health 28,000, range 5,701, speed 70",likely
+latinsyndicate_narcohummer,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 97,500, range 5,800, speed 110)",likely
+latinsyndicate_raiderbuggy,Light,Vehicle,Light combat vehicle,"E3 (G4): strength per credit 0.93 x the Light combat vehicle median (35 units); health 37,500, range 6,000, speed 115",likely
+naxis_halftrack,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 115,000, range 5,570, speed 115)",likely
+naxis_portableflak,Light,Infantry,Rocket infantry,"E3 (unit type AntiTankAntiAirInfantry): strength per credit 1.20 x the Rocket infantry median (42 units); health 12,000, range 8,888, speed 55",likely
+ordos_apc,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 67,500, range 6,500, speed 105)",likely
+ordos_laboratorycrawler,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 137,500, range 6,500, speed 105)",likely
+protoss_analogue,Light,Vehicle,Tank,"E3 (G6): strength per credit 0.85 x the Tank median (139 units); health 60,000, range 1,500, speed 60",likely
+protoss_hightemplar,Light,Infantry,Rocket infantry,"E3 (unit type AntiTankAntiAirInfantry): strength per credit 1.05 x the Rocket infantry median (42 units); health 35,000, range 6,400, speed 70",likely
+protoss_manifold,Light,Vehicle,Tank,"E3 (G6): strength per credit 0.94 x the Tank median (139 units); health 25,000, range 4,780, speed 75",likely
+ra1_allies_apc,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 50,000, range 5,978, speed 105)",likely
+ra1_allies_reconranger,Light,Vehicle,Light combat vehicle,"E3 (G4): strength per credit 0.93 x the Light combat vehicle median (35 units); health 25,000, range 4,925, speed 160",likely
+schwarzermond_komet,Medium,Vehicle,Artillery,"E3 (G3): strength per credit 0.66 x the Artillery median (91 units); health 70,000, range 7,825, speed 60",guess
+schwarzermond_laserbeetle,Medium,Vehicle,Tank,"E3 (G6): strength per credit 0.92 x the Tank median (139 units); health 47,500, range 6,448, speed 85",likely
+schwarzermond_lasertank,Medium,Vehicle,Tank,"E3 (G6): strength per credit 0.91 x the Tank median (139 units); health 100,000, range 6,500, speed 70",likely
+steelconsortium_defenderbot,Medium,Vehicle,Tank,"E3 (G6): strength per credit 0.98 x the Tank median (139 units); health 210,000, range 8,000, speed 70",likely
+td_gdi_boxer,Medium,Vehicle,Tank,"E3 (G6): strength per credit 0.90 x the Tank median (139 units); health 110,000, range 4,860, speed 80",likely
+tkm_quadtruck,Light,Vehicle,Tank,"E3 (G6): strength per credit 1.30 x the Tank median (139 units); health 65,000, range 5,253, speed 90",likely
+tkm_zaza,Light,Vehicle,Tank,"E3 (G6): strength per credit 1.11 x the Tank median (139 units); health 125,000, range 5,284, speed 75",likely
+ts_gdi_amphibiousapc,Heavy,Vehicle,Light combat vehicle,"E2: armed and carries units (health 80,000, range 6,263, speed 100)",likely
+ts_nod_subterraneanapc,Medium,Vehicle,Light combat vehicle,"E2: armed and carries units (health 17,500, range 5,300, speed 60)",likely
+PLYMOUTH_SCORPION,Heavy,Vehicle,Heavy infantry,"V2: heavywheeled machine with Heavy armor, health 10,000",guess
+PLYMOUTH_SPIDER,Heavy,Vehicle,Economy and support,"V2: heavywheeled machine with Heavy armor, health 10,000",guess
+army_plane,Scout,Aircraft,Strike aircraft,"F1: ground-only bomb ra1_soviets_yakscoutplane_napalm_bomb (10,000 a hit)",likely
+asianalliance_harbinger,Scout,Aircraft,Strike aircraft,F2: air/ground damage 0.40,guess
+cabal_cyborgreaper,Medium,Infantry + Vehicle,Rocket infantry,V3+G7: vehicle/infantry damage 1.74,likely
+cabal_heavyreaper,Medium,Infantry + Vehicle,Rocket infantry,V3+G7: vehicle/infantry damage 1.62,likely
+cabal_manticore,Light,Infantry + Vehicle,Anti-air,"V3+G5: air 64,500 vs ground 9,184",likely
+corrino_sardaukar_bazooka,Heavy,Infantry,Rocket infantry,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+corrino_sardaukar_berserker,Heavy,Infantry,Melee,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+corrino_sardaukar_javelin,Heavy,Infantry,Rocket infantry,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+corrino_sardaukar_laser,Heavy,Infantry,Rocket infantry,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+corrino_sardaukar_sword,Heavy,Infantry,Melee,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+harkonnen_sardaukar,Heavy,Infantry,Rocket infantry,"V1: moves on foot, speed 56, health 120,000; keeps weight Heavy",likely
+naxis_antitankcannon,Light,Vehicle,Artillery,"V2: wheeled machine with Light armor, health 17,500",likely
+ra1_soviets_nuclearyak,Scout,Aircraft,Strike aircraft,"F1: ground-only bomb ra1_soviets_nuclearyak_yaknuclearbomb (100,000 a hit)",likely
+ra1_soviets_teslayak,Scout,Aircraft,Strike aircraft,"F1: ground-only bomb ra1_soviets_teslayak_tesla_bomb (45,000 a hit)",likely
+ra1_soviets_yakscoutplane,Scout,Aircraft,Strike aircraft,"F1: ground-only bomb ra1_soviets_yakscoutplane_napalm_bomb (10,000 a hit)",likely
+wc2_humans_militiapeasant,Light,Infantry,Economy and support,"V1: moves on foot, speed 90, health 20,000; keeps weight Light",likely
+wc2_humans_peasant,Light,Infantry,Economy and support,"V1: moves on foot, speed 80, health 40,000; keeps weight Light",likely
+wc2_orcs_peon,Light,Infantry,Economy and support,"V1: moves on foot, speed 80, health 40,000; keeps weight Light",likely
+latinsyndicate_demolitiontruck,Light,Vehicle,Melee,"suicide unit that explodes on purpose and works at contact (decided in this proposal, December 21st): deploy sets ""triggered"", KillsSelf, death explosion",likely
+ra1_soviets_nukedemotruck,Light,Vehicle,Melee,"suicide unit that explodes on purpose and works at contact (decided in this proposal, December 21st): deploy sets ""triggered"", KillsSelf, death explosion",likely
+tsprobe,Light,Vehicle,Melee,"suicide unit by its SpawnedExplodes weapon while ""diving"" (TSHSeekerBomb), no deploy; decided in this proposal on suicide units",guess

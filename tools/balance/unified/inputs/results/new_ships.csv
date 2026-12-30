@@ -1,0 +1,68 @@
+﻿id,name,side,class group,price,formula price,new price,health,new health,damage factor,main weapon,damage of main weapon,new damage of main weapon,applied,why not
+asianalliance_gunb,Asian Gun Boat,asianalliance,Anti-air,1400,1398,1400,90000,90000,1.001,AAGunBoatCannon,16000,12350,yes,
+asianalliance_karrier,Kamikaze Carrier,asianalliance,Artillery,1750,,1750,175000,175000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+asianalliance_ksub,Kamikaze Submarine,asianalliance,Submarine,500,,500,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+asianalliance_lsub,Leviathan,asianalliance,Submarine,2400,2784,2780,240000,240000,0.999,AsianSmallTorpedo,24000,12730,yes,
+asianalliance_panth,Enforcer Transport,asianalliance,Warship,1000,719,720,100000,100000,1.002,RA2120mm,10000,7750,yes,
+asianalliance_quasfrig,Quasar Frigate,asianalliance,Warship,2000,2900,2900,137500,137000,1.0,AsianQuasarBoatAG,9888,7550,yes,
+asianalliance_tsun,Tsunami Carrier,asianalliance,Artillery,4500,,4500,275000,275000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+cabal_lazerboat,Laser Hydroboat,cabal,Warship,1500,898,1000,60000,67000,1.12,CabalLaserBoatLaser,41000,31780,yes,
+cabal_lcraft,Landing Craft,cabal,Economy and support,1200,,1200,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+cabal_plasmasub,Plasma Submarine,cabal,Submarine,2500,11974,2500,200000,58000,0.292,CabalSubmarinePlasma,75000,17350,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+cabal_radar_cruiser,CABAL Hacker Cruiser,cabal,Warship,0,,0,200000,200000,1.0,TSCABALCharge_EMP,1,10,,no price: its weapons do no direct damage the model reads
+forgotten_cannonboat,Cannon Tug,forgotten,Warship,1600,1487,1490,125000,125000,1.002,TSBoatcannon,18000,13740,yes,
+forgotten_juggerboat,Juggerboat,forgotten,Warship,1500,1502,1500,60000,60000,0.999,TSJuggerFlakAA_boat,10000,5780,yes,
+forgotten_lcraft,Warrior Ferry,forgotten,Warship,1200,2387,1800,100000,74000,0.742,TSVanMissile,24000,13510,yes,
+japan_japanesecarrier,Japanese Aircraft Carrier,japan,Artillery,3000,,3000,225000,225000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+japan_japanesespeedboat,Japanese Speedboat,japan,Warship,1200,714,800,40000,45000,1.129,JapanSpeedBoatGun,4000,2610,yes,
+japan_yamatobattleship,Yamato Battleship,japan,Warship,2200,2385,2380,250000,249000,0.998,YamatoCannon,40000,28740,yes,
+latin_rammax,Rammax Drone,latinsyndicate,Submarine,800,2227,1200,47500,25000,0.52,Rammax_Sabot,15600,3230,yes,
+latin_sub,Akula,latinsyndicate,Submarine,3600,3297,3300,240000,240000,1.001,RA2AkulaRockets,24000,14440,yes,
+latin_triton,Triton Speedboat,latinsyndicate,Warship,700,525,530,37500,38000,1.009,LatinSentryMG,6000,3490,yes,
+nax_bitsmark,Bitsmark Cruiser,naxis,Artillery,4000,8495,6000,335000,232000,0.692,8Inch,80000,39080,yes,
+naxis_muboat,Heavy Missile U boat,naxis,Submarine,2400,2241,2240,200000,200000,1.0,NaxiMissileUboat,48000,28930,yes,
+naxis_tuboat,Torpedo U boat,naxis,Submarine,1200,2375,1800,120000,89000,0.746,AsianSmallTorpedo,24000,9500,yes,
+ra1_allies_cruiser,Cruiser,ra1_allies,Artillery,3000,5059,4500,225000,199000,0.883,ra1_allies_cruiser_8inch,80000,49890,yes,
+ra1_allies_destroyer,Destroyer,ra1_allies,Warship,1600,1436,1440,125000,125000,1.003,ra1_allies_destroyer_missile,10000,6860,yes,
+ra1_allies_gunboat,Gunboat,ra1_allies,Warship,1300,1155,1150,60000,60000,0.996,ra1_allies_gunboat_cannon,30000,38170,yes,
+ra1_navaltransport,Naval Transport,japan,Economy and support,500,,500,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra1_soviets_missilesubmarine,Missile Submarine,ra1_soviets,Submarine,3000,2492,2490,70000,70000,0.999,ra1_soviets_missilesubmarine_227mm,17600,11640,yes,
+ra1_soviets_submarine,Soviet Submarine,ra1_soviets,Submarine,1000,2253,1500,100000,65000,0.65,ra1_soviets_submarine_torpedo,32000,9800,yes,
+ra2_allies_aegiscruiser,Aegis Cruiser,ra2_allies,Warship,1500,,1500,90000,90000,1.0,RA2Medusa_AA,30000,18870,,no price: unarmed or cannot hurt anything in its standard opponent
+ra2_soviets_seascorpion,Sea Scorpion,ra2_soviets,Warship,600,475,470,25000,25000,0.99,SeaScorpion_AA,8000,4580,yes,
+ra2carrier,Aircraft Carrier,ra2_allies,Artillery,2500,,2500,250000,250000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+ra2dest,Destroyer,ra2_allies,Warship,1700,1256,1260,160000,160000,1.003,RA2155mm,16000,12500,yes,
+ra2dlph,Dolphin,ra2_allies,Submarine,500,237,500,20000,28000,1.418,SonicZap,3000,3240,,"undercounted: beam that hits several times a shot, and the fights count it once"
+ra2dred,Dreadnought,ra2_soviets,Artillery,4000,,4000,250000,250000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+ra2lcrf,Amphibious Transport,ra2_allies,Economy and support,750,,750,150000,150000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra2sapc,Amphibious Transport,ra2_soviets,Economy and support,750,,750,150000,150000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra2sqd,Giant Squid,yuri,Submarine,1000,1102,1100,30000,30000,0.998,SquidPunch,10000,12060,yes,
+ra2sub,Typhoon Attack Sub,ra2_soviets,Submarine,1500,2321,2250,120000,116000,0.968,RA2TorpTube,36000,18500,yes,
+td_gdi_landingcraft,Landing Craft,td_gdi,Economy and support,500,,500,75000,75000,1.0,,0,,,no price: no weapon on a freshly built unit
+td_gdi_missileboat,Missile Boat,td_gdi,Warship,1600,1361,1360,75000,75000,1.0,td_gdi_missileboat_gunboatmissile,18000,13710,yes,
+td_gdi_railgunbattleship,Railgun Battleship,td_gdi,Warship,2600,2152,2150,167500,167000,0.999,td_gdi_railgunbattleship_gdibattleshiprailgun,51000,37200,yes,
+td_gdi_supercarrier,GDI Super Carrier,td_gdi,Artillery,4000,,4000,300000,300000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+td_nod_attacksubmarine,Nod Attack Submarine,td_nod,Submarine,1600,2727,2400,160000,140000,0.873,td_nod_attacksubmarine_nodtorptube,16000,8790,yes,
+td_nod_ballisticmissilesubmarine,Ballistic Missile Submarine,td_nod,Submarine,2800,4499,4200,200000,186000,0.93,td_nod_ballisticmissilesubmarine_honestjohn,100000,74850,yes,
+td_nod_lasercorvette,Nod Laser Corvette,td_nod,Warship,2300,1871,1870,150000,150000,0.999,td_nod_lasercorvette_corvettelaserobelisk,121000,86350,yes,
+td_nod_transportsubmarine,Transport Submarine,td_nod,Submarine,500,,500,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+ts_gdi_carrier,GDI Carrier,ts_gdi,Artillery,4000,,4000,350000,350000,1.0,TSAPCGun,4000,1640,,"no price: opponent: defence line and fleet, half each; solo and mixed differ x3.3; no formula price: the formula finds no offence for it"
+ts_gdi_cruiser,GDI Battleship,ts_gdi,Artillery,4000,11208,6000,350000,181000,0.516,TS8Inch,80000,29140,yes,
+ts_gdi_destroyer,GDI Destroyer,ts_gdi,Warship,1600,1725,1730,125000,125000,1.003,TSDestroyerMissiles,12000,7980,yes,
+ts_gdi_hover,Transport Hovercraft,ts_gdi,Economy and support,1200,,1200,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+ts_nod_cruiser,Nod Battleship,ts_nod,Artillery,4000,10250,6000,350000,199000,0.567,TS8Inch,80000,32030,yes,
+ts_nod_hover,Transport Hovercraft,ts_nod,Economy and support,1200,,1200,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+ts_nod_rayboat,Stingray,ts_nod,Submarine,1300,2371,1950,80000,65000,0.813,TSSBoatTusk,18000,9400,yes,
+ts_nod_submarine,Strike Submarine,ts_nod,Submarine,1600,2413,2400,140000,139000,0.994,TSTorpTube,36000,19010,yes,
+wc2_human_battleship,Battleship,wc2_humans,Warship,2000,709,1330,48000,93000,1.946,wc2heavyshipFire,29250,44050,yes,
+wc2_human_elven_destroyer,Elven Destroyer,wc2_humans,Warship,1400,456,1400,32000,68000,2.126,wc2lightshipFire,7875,13410,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+wc2_human_gnomish_submarine,Gnomish Submarine,wc2_humans,Submarine,1450,617,970,12000,19000,1.615,wc2submarineFire,9000,6760,yes,
+wc2_human_oil_tanker,Oil Tanker,wc2_humans,Economy and support,400,,400,18000,18000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_human_transport,Transport,wc2_humans,Economy and support,1000,,1000,30000,30000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_orc_giant_turtle,Giant Turtle,wc2_orcs,Submarine,1450,617,970,12000,19000,1.615,wc2submarineFire,9000,6760,yes,
+wc2_orc_ogre_juggernaught,Ogre Juggernaught,wc2_orcs,Warship,2000,709,1330,48000,93000,1.946,wc2heavyshipFire,29250,44050,yes,
+wc2_orc_oil_tanker,Oil Tanker,wc2_orcs,Economy and support,400,,400,18000,18000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_orc_transport,Transport,wc2_orcs,Economy and support,1000,,1000,30000,30000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_orc_trolldestroyer,Troll Destroyer,wc2_orcs,Warship,1400,456,1400,32000,68000,2.126,wc2lightshipFire,7875,13410,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+yrhovr,Hover Transport,yuri,Economy and support,750,,750,150000,150000,1.0,,0,,,no price: no weapon on a freshly built unit
+yuri_boomersubmarine,Boomer,yuri,Submarine,3350,3720,3720,100000,100000,1.0,YRBoomerTorpedo,40000,21240,yes,

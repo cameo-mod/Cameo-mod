@@ -1,0 +1,12 @@
+﻿weapon,used by,original Generals damage,added Cameo damage,both together,times the original,original entry,Cameo entry
+gla_quadcannonair_aa,Quad Cannon,600.0,4000.0,4600.0,7.7,1Dam,Flak_Medium_Flat
+gla_quadcannonair_aa_quadcannongunupgradeoneair,Quad Cannon,600.0,4000.0,4600.0,7.7,1Dam,Flak_Medium_Flat
+gla_quadcannongroundsalvage,Quad Cannon,960.0,4000.0,4960.0,5.2,1Dam,Flak_Medium_Flat
+gla_quadcannonground,Quad Cannon,1200.0,4000.0,5200.0,4.3,1Dam,Flak_Medium_Flat
+china_dragonfirestormb,"Dragon Tank, china_leangdragontank",1500.0,2000.0,3500.0,2.3,1Dam,Flame_Light
+china_dragonfirestormb2,"Dragon Tank, china_leangdragontank",1500.0,2000.0,3500.0,2.3,1Dam,Flame_Light
+gla_toxinbomb_genwh,gla_jetcargoplane,50000.0,20000.0,70000.0,1.4,1Dam,"Demolition_Heavy, Flame_Heavy"
+gla_toxinbombblue_genwh,gla_jetcargoplane,50000.0,20000.0,70000.0,1.4,1Dam,"Flame_Heavy, Demolition_Heavy"
+gla_toxinbombpurple_genwh,gla_jetcargoplane,50000.0,20000.0,70000.0,1.4,1Dam,"Flame_Heavy, Demolition_Heavy"
+usa_avengerlaser,"Avenger, china_avenger",12000.0,4000.0,16000.0,1.3,1Dam,Flak_Medium_Flat
+gla_kellsniper,"Jarmen Kell, china_jarmenkell, gla_miasma_comingsoon, gla_mirage_comingsoon, gla_tinker_comingsoon",21600.0,4000.0,25600.0,1.2,1Dam,Bullet_Medium_Flat

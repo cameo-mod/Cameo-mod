@@ -1,0 +1,1515 @@
+﻿id,name,side,weight,unit type,class group,needs a person
+E6,Engineer,td_gdi,Light,Infantry,Economy and support,
+EDEN_CARGOTRUCK_EMPTY,Eden Cargo Truck,eden,Medium,Vehicle,Economy and support,
+EDEN_CONVEC_STRUCTURE_FACTORY,Eden Convec - Structure Factory,eden,Medium,Vehicle,Economy and support,
+EDEN_LYNX_ACIDCLOUD,Eden AcidCloud Lynx,eden,Light,Vehicle,Tank,
+EDEN_LYNX_EMP,Eden EMP Lynx,eden,Light,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.83 x the Tank median (139 units); health 50,000, range 5,500, speed 85"
+EDEN_LYNX_LASER,Eden Laser Lynx,eden,Medium,Vehicle,Tank,
+EDEN_LYNX_RAILGUN,Eden Railgun Lynx,eden,Light,Vehicle,Artillery,
+EDEN_LYNX_STARFLARE,Eden Starflare Lynx,eden,Light,Vehicle,Tank,
+EDEN_LYNX_THORSHAMMER,Eden ThorsHammer Lynx,eden,Medium,Vehicle,Artillery,
+EDEN_SCOUT,Eden Scout,eden,Scout,Vehicle,Light combat vehicle,
+EDEN_TIGER_ACIDCLOUD,Eden AcidCloud Tiger,eden,Heavy,Vehicle,Tank,
+EDEN_TIGER_EMP,Eden EMP Tiger,eden,Medium,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.76 x the Tank median (139 units); health 100,000, range 6,000, speed 70"
+EDEN_TIGER_LASER,Eden Laser Tiger,eden,Heavy,Vehicle,Tank,
+EDEN_TIGER_RAILGUN,Eden Railgun Tiger,eden,Medium,Vehicle,Artillery,
+EDEN_TIGER_STARFLARE,Eden Starflare Tiger,eden,Medium,Vehicle,Tank,
+EDEN_TIGER_THORSHAMMER,Eden ThorsHammer Tiger,eden,Heavy,Vehicle,Artillery,
+PLYMOUTH_CARGOTRUCK_EMPTY,Plymouth Cargo Truck,plymouth,Medium,Vehicle,Economy and support,
+PLYMOUTH_CONVEC_STRUCTURE_FACTORY,Plymouth Convec - Structure Factory,plymouth,Medium,Vehicle,Economy and support,
+PLYMOUTH_LYNX_EMP,Plymouth EMP Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_ESG,Plymouth ESG Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_MICROWAVE,Plymouth Microwave Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_RPG,Plymouth RPG Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_STARFLARE,Plymouth Starflare Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_STICKYFOAM,Plymouth Stickyfoam Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_LYNX_SUPERNOVA,Plymouth Supernova Lynx,plymouth,Light,Vehicle,Tank,
+PLYMOUTH_SCORPION,Plymouth Scorpion,plymouth,Heavy,Vehicle,Heavy infantry,"word changed after review (guess): V2: heavywheeled machine with Heavy armor, health 10,000"
+PLYMOUTH_SCOUT,Plymouth Scout,plymouth,Scout,Vehicle,Light combat vehicle,
+PLYMOUTH_SPIDER,Plymouth Spider,plymouth,Heavy,Vehicle,Economy and support,"word changed after review (guess): V2: heavywheeled machine with Heavy armor, health 10,000"
+PLYMOUTH_TIGER_EMP,Plymouth EMP Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_ESG,Plymouth ESG Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_MICROWAVE,Plymouth Microwave Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_RPG,Plymouth RPG Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_STARFLARE,Plymouth Starflare Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_STICKYFOAM,Plymouth Stickyfoam Tiger,plymouth,Heavy,Vehicle,Tank,
+PLYMOUTH_TIGER_SUPERNOVA,Plymouth Supernova Tiger,plymouth,Heavy,Vehicle,Tank,
+army_action_figure,Cyborized Action Figure,armymen,Superheavy,Vehicle,Tank,
+army_bazooka,Bazooka,armymen,Medium,Infantry,Heavy infantry,
+army_biplane,Biplane,armymen,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+army_dozer,Army Men Construction Dozer,armymen,Medium,Vehicle,Economy and support,
+army_dundun,Dum Dum,armymen,Light,Vehicle,Economy and support,
+army_grenadier,Grenadier,armymen,Light,Infantry,Line infantry,
+army_grunt,Grunt,armymen,Medium,Infantry,Heavy infantry,
+army_halftrack,Half Track,armymen,Heavy,Vehicle,Anti-air,
+army_harv,Dump Truck,armymen,Medium,Vehicle,Economy and support,
+army_helicopter,Chopper,armymen,Medium,Aircraft,Strike aircraft,
+army_lunar_buggy,Lunar Buggy,armymen,Light,Vehicle,Artillery,
+army_machinegunner,Machinegunner,armymen,Heavy,Infantry,Heavy infantry,
+army_medic,Medic Jeep,armymen,Light,Vehicle,Economy and support,
+army_minelayer,Minelayer Jeep,armymen,Medium,Vehicle,Economy and support,
+army_mortar,Mortar,armymen,Medium,Infantry,Heavy infantry,
+army_plane,Attack Plane,armymen,Scout,Aircraft,Strike aircraft,"word changed after review (likely): F1: ground-only bomb ra1_soviets_yakscoutplane_napalm_bomb (10,000 a hit)"
+army_radio,Radio Operator,armymen,Medium,Infantry,Hero,"word chosen by rule (likely): W: health 120,000 gives Medium (nearest cut 100,595)"
+army_skateboard,Skateboard Crawler,armymen,Heavy,Vehicle,Tank,
+army_sniper,Sniper,armymen,Light,Infantry,Sniper,
+army_tank,Plastic Tank,armymen,Heavy,Vehicle,Tank,
+army_toaster_artillery,Toaster Artillery,armymen,Light,Vehicle,Artillery,
+army_transport,Army Men Helicopter Transport,armymen,Medium,Aircraft,Economy and support,
+asianalliance_alligator,Alligator,asianalliance,Light,Infantry,Melee,"class derived by upstream, not set"
+asianalliance_asdf,ASDF,asianalliance,Light,Infantry,Sniper,"class derived by upstream, not set"
+asianalliance_commando,Asian Commando,asianalliance,Medium,Infantry,Hero,"word chosen by rule (sure): W: health 50,000 gives Scout (nearest cut 59,330); the maintainer's example says Medium and wins"
+asianalliance_dragonfly,Dragonfly,asianalliance,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+asianalliance_droneminer,Drone Miner,asianalliance,Heavy,Vehicle,Economy and support,vehicle with other armor: Plate
+asianalliance_engineer,Engineer,asianalliance,Light,Infantry,Economy and support,
+asianalliance_fanatic,Fanatic,asianalliance,Heavy,Infantry,Line infantry,
+asianalliance_flametank,Asian Flame Tank,asianalliance,Superheavy,Vehicle,Tank,
+asianalliance_flametrooper,Asian Flame Trooper,asianalliance,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+asianalliance_gunb,Asian Gun Boat,asianalliance,Medium,Naval,Anti-air,
+asianalliance_harbinger,Harbinger,asianalliance,Scout,Aircraft,Strike aircraft,word changed after review (guess): F2: air/ground damage 0.40
+asianalliance_heavyrailguntank,Heavy Railgun Tank,asianalliance,Light,Vehicle,Artillery,
+asianalliance_howitzer,Howitzer,asianalliance,Medium,Vehicle,Artillery,
+asianalliance_japanesesamurai,Japanese Samurai,asianalliance,Heavy,Infantry,Melee,"class derived by upstream, not set"
+asianalliance_karrier,Kamikaze Carrier,asianalliance,Heavy,Naval,Artillery,artillery ship without a direct weapon
+asianalliance_ksub,Kamikaze Submarine,asianalliance,Medium,Naval,Submarine,
+asianalliance_lsub,Leviathan,asianalliance,Heavy,Naval,Submarine,
+asianalliance_lynxtank,Lynx Tank,asianalliance,Heavy,Vehicle,Tank,
+asianalliance_militia,Asian Militia,asianalliance,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+asianalliance_mobileconstructionvehicle,Asian Mobile Construction Vehicle,asianalliance,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+asianalliance_oiltruck,Oil Truck,asianalliance,Light,Vehicle,Economy and support,
+asianalliance_panth,Enforcer Transport,asianalliance,Heavy,Naval,Warship,
+asianalliance_pelican,Pelican,asianalliance,Medium,Aircraft,Strike aircraft,
+asianalliance_phoenix,Phoenix,asianalliance,Light,Aircraft,Strike aircraft,
+asianalliance_plasmatrooper,Plasma Trooper,asianalliance,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+asianalliance_ptnk,Plasma Tank,asianalliance,Heavy,Vehicle,Tank,
+asianalliance_pulverizer,Pulverizer,asianalliance,Medium,Vehicle,Anti-air,
+asianalliance_pulverizermecha,Pulverizer Mecha,asianalliance,Superheavy,Vehicle,Capital,
+asianalliance_quasar,Quasar,asianalliance,Medium,Vehicle,Tank,
+asianalliance_quasfrig,Quasar Frigate,asianalliance,Heavy,Naval,Warship,
+asianalliance_railguntank,Railgun Tank,asianalliance,Light,Vehicle,Artillery,
+asianalliance_shinobi,Shinobi,asianalliance,Light,Infantry,Sniper,"class derived by upstream, not set"
+asianalliance_tankkiller,Asian Tank Killer,asianalliance,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+asianalliance_tsun,Tsunami Carrier,asianalliance,Superheavy,Naval,Artillery,artillery ship without a direct weapon
+asianalliance_type89mlrs,Type 89 MLRS,asianalliance,Light,Vehicle,Artillery,
+asianalliance_veteranarcher,Veteran Archer,asianalliance,Light,Infantry,Rocket infantry,
+asianalliance_viper,Viper,asianalliance,Light,Vehicle,Artillery,
+asianalliance_warturtle,War Turtle,asianalliance,Superheavy,Vehicle,Tank,
+atreides_advancedcarryall,Atreides Advanced Carryall,atreides,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+atreides_airdrone,Atreides Air Drone,atreides,Light,Aircraft,Strike aircraft,aircraft with ground armor: Light
+atreides_apc,Atreides APC,atreides,Heavy,Vehicle,Light combat vehicle,"word chosen by rule (likely): G1: armed and carries units (health 90,000, range 3,072, speed 65)"
+atreides_combattank,Combat Tank,atreides,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+atreides_engineer,Atreides Engineer,atreides,Light,Infantry,Economy and support,"class derived by upstream, not set"
+atreides_fremen,Desert Phantom,atreides,Light,Infantry,Line infantry,"word chosen by rule (guess): G9: cost 400, health 15,000, range 2,560"
+atreides_lightinfantry,Atreides Light Infantry,atreides,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+atreides_minotaurus,Atreides Minotaurus,atreides,Light,Vehicle,Artillery,"class derived by upstream, not set"
+atreides_missiletank,Missile Tank,atreides,Medium,Vehicle,Artillery,"class derived by upstream, not set"
+atreides_mobileconstructionvehicle,Atreides Mobile Construction Vehicle,atreides,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+atreides_mongoose,Atreides Mongoose,atreides,Light,Vehicle,Artillery,"class derived by upstream, not set"
+atreides_ornithopter,Ornithopter,atreides,Light,Aircraft,Strike aircraft,aircraft with ground armor: Light
+atreides_repairtank,Atreides Repair Tank,atreides,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+atreides_rockettrooper,Atreides Rocket Trooper,atreides,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+atreides_sandbike,Atreides Sand Bike,atreides,Scout,Vehicle,Light combat vehicle,"class derived by upstream, not set"
+atreides_siegetank,Siege Tank,atreides,Light,Vehicle,Artillery,"class derived by upstream, not set"
+atreides_sonictank,Sonic Tank,atreides,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+atreides_spiceharvester,Atreides Spice Harvester,atreides,Heavy,Vehicle,Economy and support,
+atreides_trike,Atreides Trike,atreides,Scout,Vehicle,Light combat vehicle,"class derived by upstream, not set"
+cabal_artilleryspider,Artillery Spider,cabal,Light,Vehicle,Artillery,
+cabal_ascended,Ascended,cabal,Medium,Infantry + Vehicle,Rocket infantry,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_avatar,Avatar,cabal,Superheavy,Vehicle,Tank,"the maintainer's price class says Tank, the maintainer's unit type Dreadnought says Capital"
+cabal_beholder,Beholder,cabal,Superheavy,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?"
+cabal_berserker,Berserker,cabal,Heavy,Infantry + Vehicle,Hero,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_coredefender,Core Defender,cabal,Superheavy,Vehicle,Capital,
+cabal_cyborgassassin,Cyborg Assassin,cabal,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+cabal_cyborgcommando,Cyborg Commando,cabal,Superheavy,Infantry + Vehicle,Heavy infantry,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_cyborgcommandov2,Cyborg Commando V2,cabal,Superheavy,Infantry + Vehicle,Heavy infantry,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_cyborginfantry,Cyborg Infantry,cabal,Medium,Infantry + Vehicle,Heavy infantry,"two armors of different weight: Medium, Plate; infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_cyborgreaper,Cyborg Reaper,cabal,Medium,Infantry + Vehicle,Rocket infantry,word changed after review (likely): V3+G7: vehicle/infantry damage 1.74
+cabal_devout,Devout,cabal,Heavy,Infantry + Vehicle,Heavy infantry,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_dissolver,Dissolver,cabal,Heavy,Infantry + Vehicle,Heavy infantry,"two armors of different weight: Flak, Superheavy; infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_eliminator800,Eliminator 800,cabal,Medium,Infantry + Vehicle,Heavy infantry,"two armors of different weight: Flak, Heavy; infantry with vehicle armor: cyborg, or on purpose?"
+cabal_engineer,CABAL Engineer,cabal,Scout,Infantry + Vehicle,Economy and support,"two armors of different weight: None, Scout; infantry with vehicle armor: cyborg, or on purpose?"
+cabal_enlighted,Enlighted,cabal,Medium,Infantry + Vehicle,Heavy infantry,"two armors of different weight: Flak, Heavy; infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_hackercyborg,Hacker Cyborg,cabal,Scout,Infantry + Vehicle,Economy and support,"two armors of different weight: None, Scout; infantry with vehicle armor: cyborg, or on purpose?; the maintainer's price class says Economy and support, the maintainer's unit type HeavyInfantry says Heavy infantry"
+cabal_heavyreaper,Heavy Reaper,cabal,Medium,Infantry + Vehicle,Rocket infantry,word changed after review (likely): V3+G7: vehicle/infantry damage 1.62
+cabal_hunterdronecarrier,Hunter Drone Carrier,cabal,Heavy,Aircraft,Capital,
+cabal_hunterkillermk1,Hunter Killer,cabal,Medium,Aircraft,Strike aircraft,
+cabal_hunterkillermk1_elite,Super Hunter Killer,cabal,Medium,Aircraft,Strike aircraft,
+cabal_laserspider,Laser Spider,cabal,Light,Vehicle,Artillery,
+cabal_lazerboat,Laser Hydroboat,cabal,Medium,Naval,Warship,
+cabal_lcraft,Landing Craft,cabal,Heavy,Naval,Economy and support,
+cabal_manticore,Manticore,cabal,Light,Infantry + Vehicle,Anti-air,"word changed after review (likely): V3+G5: air 64,500 vs ground 9,184"
+cabal_mantis,Mantis,cabal,Light,Vehicle,Artillery,
+cabal_mobileconstructionvehicle,CABAL Mobile Construction Vehicle,cabal,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+cabal_mothership,Mothership,cabal,Heavy,Aircraft,Capital,
+cabal_orbdrone,Orb Drone,cabal,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+cabal_overkillgunship,Overkill Gunship,cabal,Medium,Aircraft,Strike aircraft,
+cabal_plasmasub,Plasma Submarine,cabal,Medium,Naval,Submarine,
+cabal_radar_cruiser,CABAL Hacker Cruiser,cabal,Medium,Naval,Warship,
+cabal_ravager,Ravager,cabal,Superheavy,Vehicle,Tank,"two armors of different weight: Plate, Superheavy; vehicle with other armor: Plate, Superheavy"
+cabal_repairdrone,Repair Drone,cabal,Medium,Aircraft,Economy and support,
+cabal_rocketcyborg,Rocket Cyborg,cabal,Medium,Infantry + Vehicle,Rocket infantry,"two armors of different weight: Flak, Light; infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+cabal_scarabapc,Scarab APC,cabal,Heavy,Vehicle,Economy and support,"class derived by upstream, not set"
+cabal_spidercnc4,Spider CNC4,cabal,Light,Vehicle,Artillery,
+cabal_tarantula,Tarantula,cabal,Heavy,Vehicle,Tank,
+cabal_tiberiumharvester,Tiberium Harvester,cabal,Heavy,Vehicle,Economy and support,
+cabal_widow,Widow,cabal,Heavy,Vehicle,Tank,
+carryall,Autonomous Carryall,ixian,Light,Aircraft,Economy and support,
+corrino_advancedcarryall,Corrino Advanced Carryall,corrino,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+corrino_apc,Corrino APC,corrino,Medium,Vehicle,Economy and support,
+corrino_bmp,Corrino BMP,corrino,Medium,Vehicle,Tank,"class derived by upstream, not set"
+corrino_buggy,Corrino Buggy,corrino,Light,Vehicle,Tank,"class derived by upstream, not set"
+corrino_carryall,Corrino Carryall,corrino,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+corrino_combattank,Combat Tank,corrino,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+corrino_engineer,Corrino Engineer,corrino,Light,Infantry,Economy and support,"class derived by upstream, not set"
+corrino_gunship,Corrino Gunship,corrino,Light,Aircraft,Strike aircraft,aircraft with ground armor: Light
+corrino_lightinfantry,Corrino Light Infantry,corrino,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+corrino_missiletank,Corrino Missile Tank,corrino,Medium,Vehicle,Artillery,"class derived by upstream, not set"
+corrino_mobileconstructionvehicle,Corrino Mobile Construction Vehicle,corrino,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+corrino_sardaukar_bazooka,Sardaukar Bazooka,corrino,Heavy,Infantry,Rocket infantry,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+corrino_sardaukar_berserker,Sardaukar Berserker,corrino,Heavy,Infantry,Melee,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+corrino_sardaukar_javelin,Sardaukar Javelin,corrino,Heavy,Infantry,Rocket infantry,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+corrino_sardaukar_laser,Sardaukar Laser,corrino,Heavy,Infantry,Rocket infantry,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+corrino_sardaukar_sword,Sardaukar Swordmaster,corrino,Heavy,Infantry,Melee,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+corrino_siegetank,Siege Tank,corrino,Light,Vehicle,Artillery,"class derived by upstream, not set"
+corrino_spiceharvester,Corrino Spice Harvester,corrino,Heavy,Vehicle,Economy and support,
+corrino_trooper,Corrino Trooper,corrino,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+devastator,Devastator,harkonnen,Heavy,Vehicle,Tank,"word chosen by rule (likely): G6: health 150,000, range 6,666, speed 33"
+eden_impulseitems,Impulse Items,eden,Scout,Infantry,Economy and support,"word chosen by rule (guess): N: no armor, health 1, cost 300, no weapon"
+eden_impulseitems_2,Impulse Items,eden,Scout,Infantry,Economy and support,"word chosen by rule (guess): N: no armor, health 1, cost 1000, no weapon"
+eden_impulseitems_3,Impulse Items,eden,Scout,Infantry,Economy and support,"word chosen by rule (guess): N: no armor, health 1, cost 500, no weapon"
+engineer,Engineer,atreides,Light,Infantry,Economy and support,
+forgotten_apache,Apache,forgotten,Medium,Aircraft,Strike aircraft,
+forgotten_apctruck,APC Truck,forgotten,Light,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 80,000, range 6,147, speed 80)"
+forgotten_bowler,Bowler,forgotten,Scout,Vehicle,Light combat vehicle,
+forgotten_cannonboat,Cannon Tug,forgotten,Heavy,Naval,Warship,
+forgotten_carryall,Carryall,forgotten,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+forgotten_chemicalmammothtank,Chemical Mammoth Tank,forgotten,Superheavy,Vehicle,Capital,
+forgotten_chemsprayinfantry,Chem Spray Infantry,forgotten,Heavy,Infantry,Melee,"class derived by upstream, not set"
+forgotten_closhtank,Closh Tank,forgotten,Superheavy,Vehicle,Tank,
+forgotten_cobracopter,Cobra Copter,forgotten,Medium,Aircraft,Strike aircraft,
+forgotten_cropplane,Crop Plane,forgotten,Light,Aircraft,Strike aircraft,
+forgotten_engineer,Engineer,forgotten,Light,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type SniperInfantry says Sniper"
+forgotten_experimentalmammothtank,Experimental Mammoth Tank,forgotten,Superheavy,Vehicle,Capital,
+forgotten_flametank,Flame Tank,forgotten,Superheavy,Vehicle,Tank,
+forgotten_ghoststalker,Ghost Stalker,forgotten,Light,Infantry,Hero,"word chosen by rule (guess): W: health 100,000 gives Light (nearest cut 100,595)"
+forgotten_juggerboat,Juggerboat,forgotten,Medium,Naval,Warship,
+forgotten_lcraft,Warrior Ferry,forgotten,Heavy,Naval,Warship,
+forgotten_locustbomber,Locust Bomber,forgotten,Light,Aircraft,Strike aircraft,
+forgotten_m113adats,M113 Adats,forgotten,Medium,Vehicle,Anti-air,
+forgotten_missilevan,Missile Van,forgotten,Medium,Vehicle,Artillery,
+forgotten_mlrs,Forgotten MLRS,forgotten,Medium,Vehicle,Artillery,
+forgotten_mobileconstructionvehicle,Mobile Construction Vehicle,forgotten,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+forgotten_mutant,Mutant,forgotten,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+forgotten_mutanthijacker,Mutant Hijacker,forgotten,Scout,Infantry,Hero,"word chosen by rule (likely): W: health 25,000 gives Scout (nearest cut 59,330)"
+forgotten_mutantmortarman,Mutant Mortarman,forgotten,Light,Infantry,Artillery,"class derived by upstream, not set"
+forgotten_mutantsergeant,Mutant Sergeant,forgotten,Heavy,Infantry,Heavy infantry,
+forgotten_mutantsniper,Mutant Sniper,forgotten,Light,Infantry,Sniper,"class derived by upstream, not set"
+forgotten_mutantsoldier,Mutant Soldier,forgotten,Medium,Infantry,Line infantry,
+forgotten_nomadbarracks,Nomad Barracks,forgotten,Superheavy,Vehicle,Capital,
+forgotten_raidercar,Raider Car,forgotten,Scout,Vehicle,Light combat vehicle,
+forgotten_rattytank,Ratty Tank,forgotten,Heavy,Vehicle,Tank,
+forgotten_rocketinfantry,Rocket Infantry,forgotten,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+forgotten_ruiner,Ruiner,forgotten,Scout,Vehicle,Light combat vehicle,
+forgotten_runnershotgal,Runner Shotgal,forgotten,Heavy,Infantry,Melee,"class derived by upstream, not set"
+forgotten_scoopertank,Scooper Tank,forgotten,Superheavy,Vehicle,Tank,
+forgotten_tankkiller,Tank Killer,forgotten,Light,Vehicle,Artillery,
+forgotten_thumperbus,Thumper Bus,forgotten,Superheavy,Vehicle,Tank,
+forgotten_tiberianfiend,Tiberian Fiend,forgotten,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+forgotten_tiberiumharvester,Tiberium Harvester,forgotten,Heavy,Vehicle,Economy and support,
+forgotten_viniferafiend,Vinifera Fiend,forgotten,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+forgotten_warriortank,Warrior Tank,forgotten,Light,Vehicle,Artillery,
+forgotten_wasp,Wasp,forgotten,Medium,Aircraft,Strike aircraft,
+forgotten_zombiemutant,Zombie Mutant,forgotten,Heavy,Infantry,Melee,"class derived by upstream, not set"
+futuretech_athenacannon,Athena Cannon,futuretech,Light,Vehicle,Artillery,
+futuretech_beehivedronecarrier,Beehive Drone Carrier,futuretech,Light,Vehicle,Artillery,
+futuretech_blackwidow,Black Widow,futuretech,Heavy,Infantry,Melee,"class derived by upstream, not set"
+futuretech_cannondroid,Cannon Droid,futuretech,Medium,Infantry + Vehicle,Heavy infantry,"two armors of different weight: Medium, Plate; infantry with vehicle armor: cyborg, or on purpose?; the maintainer's price class says Heavy infantry, the maintainer's unit type MainBattleTank says Tank"
+futuretech_cryocopter,Cryocopter,futuretech,Medium,Aircraft,Strike aircraft,
+futuretech_cryolegionnaire,Cryo Legionnaire,futuretech,Superheavy,Infantry,Hero,"word chosen by rule (likely): W: health 360,000 gives Superheavy (nearest cut 282,843)"
+futuretech_energizer,Energizer,futuretech,Light,Vehicle,Artillery,
+futuretech_enforcer,Enforcer,futuretech,Heavy,Infantry,Melee,"class derived by upstream, not set"
+futuretech_engineer,Engineer,futuretech,Light,Infantry,Economy and support,
+futuretech_futuretank,Future Tank,futuretech,Superheavy,Vehicle,Capital,
+futuretech_guardiantank,Guardian Tank,futuretech,Heavy,Vehicle,Tank,
+futuretech_gunstrider,Gun Strider,futuretech,Light,Vehicle,Artillery,
+futuretech_harbingergunship,Harbinger Gunship,futuretech,Heavy,Aircraft,Capital,
+futuretech_javelinsoldier,Javelin Soldier,futuretech,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+futuretech_missiledroid,Missile Droid,futuretech,Medium,Infantry + Vehicle,Rocket infantry,"two armors of different weight: Flak, Light; infantry with vehicle armor: cyborg, or on purpose?; the maintainer's price class says Rocket infantry, the maintainer's unit type FireSupport says Artillery"
+futuretech_mobileconstructionvehicle,FutureTech Mobile Construction Vehicle,futuretech,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+futuretech_oriontank,Orion Tank,futuretech,Superheavy,Vehicle,Tank,
+futuretech_phalanxwip,Phalanx (WIP),futuretech,Medium,Vehicle,Artillery,"word changed after review (guess): E3 (G3): strength per credit 0.52 x the Artillery median (91 units); health 75,000, range 7,777, speed 90"
+futuretech_plasmastrider,Plasma Strider,futuretech,Superheavy,Vehicle,Tank,
+futuretech_prospector,Prospector,futuretech,Medium,Vehicle,Economy and support,
+futuretech_prospectormk2,Prospector MK2,futuretech,Medium,Vehicle,Economy and support,
+futuretech_repairdroid,Repair Droid,futuretech,Heavy,Infantry,Economy and support,
+futuretech_riptideacv,Riptide ACV,futuretech,Light,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 65,000, range 5,555, speed 105)"
+futuretech_robottank,Robot Tank,futuretech,Medium,Vehicle,Tank,
+futuretech_salamanderifv,Salamander IFV,futuretech,Scout,Vehicle,Light combat vehicle,
+futuretech_scoutdroid,Scout Droid,futuretech,Scout,Infantry + Vehicle,Line infantry,"two armors of different weight: None, Scout; infantry with vehicle armor: cyborg, or on purpose?; the maintainer's price class says Line infantry, the maintainer's unit type ScoutVehicle says Light combat vehicle"
+futuretech_shotgundroid,Shotgun Droid,futuretech,Heavy,Infantry + Vehicle,Line infantry,"infantry with vehicle armor: cyborg, or on purpose?; the maintainer's price class says Line infantry, the maintainer's unit type LineBreaker says Tank"
+futuretech_spyfutu,Infiltrator,futuretech,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+futuretech_twister,Twister,futuretech,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+harkonnen_adp,Harkonnen ADP,harkonnen,Medium,Vehicle,Anti-air,"class derived by upstream, not set"
+harkonnen_advancedcarryall,Harkonnen Advanced Carryall,harkonnen,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+harkonnen_assaulttank,Harkonnen Assault Tank,harkonnen,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+harkonnen_buzzsaw,Harkonnen Buzzsaw,harkonnen,Light,Vehicle,Artillery,"class derived by upstream, not set"
+harkonnen_carryall,Harkonnen Carryall,harkonnen,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+harkonnen_combat_tank,Harkonnen Combat Tank,harkonnen,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+harkonnen_devastatormech,Harkonnen Devastator Mech,harkonnen,Superheavy,Vehicle,Tank,"word chosen by rule (guess): G6: health 550,000, range 6,666, speed 31; could be Capital"
+harkonnen_engineer,Harkonnen Engineer,harkonnen,Light,Infantry,Economy and support,"class derived by upstream, not set"
+harkonnen_flametank,Harkonnen Flame Tank,harkonnen,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+harkonnen_gunship,Harkonnen Gunship,harkonnen,Light,Aircraft,Strike aircraft,aircraft with ground armor: Light
+harkonnen_inkvine,Harkonnen Inkvine Catapult,harkonnen,Light,Vehicle,Artillery,"class derived by upstream, not set"
+harkonnen_lightinfantry,Harkonnen Light Infantry,harkonnen,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+harkonnen_mobileconstructionvehicle,Harkonnen Mobile Construction Vehicle,harkonnen,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+harkonnen_rockettank,Harkonnen Rocket Tank,harkonnen,Medium,Vehicle,Artillery,"class derived by upstream, not set"
+harkonnen_rockettrooper,Harkonnen Rocket Trooper,harkonnen,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+harkonnen_sardaukar,Baron Elite,harkonnen,Heavy,Infantry,Rocket infantry,"word changed after review (likely): V1: moves on foot, speed 56, health 120,000; keeps weight Heavy"
+harkonnen_spiceharvester,Harkonnen Spice Harvester,harkonnen,Heavy,Vehicle,Economy and support,
+ixian_airdrone,Ixian Air Drone,ixian,Light,Aircraft,Strike aircraft,
+ixian_duelist_tank,Ix Duelist Tank,ixian,Superheavy,Vehicle,Tank,"class derived by upstream, not set"
+ixian_empbomber,Ixian EMP Bomber,ixian,Light,Aircraft,Strike aircraft,
+ixian_farasha,Farasha,ixian,Heavy,Aircraft,Capital,
+ixian_heavy_inf,Rashidan,ixian,Heavy,Infantry,Melee,"class derived by upstream, not set"
+ixian_heavy_rocket_raider,Heavy Ix Raider,ixian,Heavy,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 85,000, range 6,400, speed 140)"
+ixian_heavykodatank,Heavy Koda Tank,ixian,Heavy,Vehicle,Tank,
+ixian_ixcombatsiege,Ix Combat Siege,ixian,Medium,Vehicle,Artillery,
+ixian_ixmissiletank,Ix Missile Tank,ixian,Light,Vehicle,Artillery,
+ixian_ixprojector,Ix Projector,ixian,Superheavy,Vehicle,Capital,
+ixian_ixsiegetank,Ix Siege Tank,ixian,Light,Vehicle,Artillery,
+ixian_kodatank,Koda Tank,ixian,Heavy,Vehicle,Tank,
+ixian_lightinfantry,Ixian Light Infantry,ixian,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ixian_mobileconstructionvehicle,Ixian Mobile Construction Vehicle,ixian,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ixian_mongoose,Mongoose,ixian,Heavy,Vehicle,Tank,
+ixian_neocymek,Neo Cymek,ixian,Superheavy,Vehicle,Capital,
+ixian_railgundrone,Ixian Railgun Drone,ixian,Medium,Aircraft,Strike aircraft,
+ixian_resonancedrone,Ixian Resonance Drone,ixian,Medium,Aircraft,Economy and support,
+ixian_rocket_raider,Ix Raider,ixian,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 25,000, range 6,400, speed 160)"
+ixian_rockettrooper,Ixian Rocket Trooper,ixian,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ixian_shockinfantry,Shock Infantry,ixian,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ixian_shockraider,Shock Raider,ixian,Medium,Vehicle,Tank,
+ixian_spiceharvester,Ixian Spice Harvester,ixian,Heavy,Vehicle,Economy and support,
+ixian_storminfantry,Storm Infantry,ixian,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ixian_stormraider,Storm Raider,ixian,Light,Vehicle,Artillery,
+ixian_twinrockettrooper,Twin Rocket Trooper,ixian,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+japan_archermaiden,Archer Maiden,japan,Light,Infantry,Rocket infantry,"the maintainer's price class says Rocket infantry, the maintainer's unit type SniperInfantry says Sniper"
+japan_armoredcar,Armored Car,japan,Medium,Vehicle,Anti-air,
+japan_ballista,Ballista,japan,Light,Vehicle,Artillery,
+japan_chihaheavytank,Chi-Ha Heavy Tank,japan,Heavy,Vehicle,Tank,
+japan_coreairfield,Core (Airfield),japan,Light,Vehicle,Economy and support,
+japan_corebarracks,Core (Barracks),japan,Light,Vehicle,Economy and support,
+japan_corepowerplant,Core (Power Plant),japan,Light,Vehicle,Economy and support,
+japan_coreradar,Core (Radar),japan,Light,Vehicle,Economy and support,
+japan_corerefinery,Core (Refinery),japan,Light,Vehicle,Economy and support,
+japan_coreservicedepot,Core (Service Depot),japan,Light,Vehicle,Economy and support,
+japan_coretechcenter,Core (Tech Center),japan,Light,Vehicle,Economy and support,
+japan_corewarfactory,Core (War Factory),japan,Light,Vehicle,Economy and support,
+japan_exorcist,Exorcist,japan,Light,Infantry,Hero,"word chosen by rule (likely): W: health 75,000 gives Light (nearest cut 59,330)"
+japan_exorcistoitank,Exorcist O-I Tank,japan,Superheavy,Vehicle,Capital,
+japan_grenadebuggy,Grenade Buggy,japan,Scout,Vehicle,Light combat vehicle,
+japan_hovercraftflametank,Hovercraft Flametank,japan,Superheavy,Vehicle,Tank,
+japan_hovercrafttransport,Hovercraft Transport,japan,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 65,000, range 4,876, speed 130)"
+japan_igomediumtank,I-Go Medium Tank,japan,Heavy,Vehicle,Tank,
+japan_imperialscoutsman,Imperial Scoutsman,japan,Medium,Infantry,Heavy infantry,
+japan_japanesebomber,Japanese Bomber,japan,Light,Aircraft,Strike aircraft,
+japan_japanesecarrier,Japanese Aircraft Carrier,japan,Superheavy,Naval,Artillery,artillery ship without a direct weapon
+japan_japaneseflamethrower,Japanese Flamethrower,japan,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+japan_japanesemobileconstructionvehicle,Japanese Mobile Construction Vehicle,japan,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+japan_japaneseoretruck,Japanese Ore Truck,japan,Light,Vehicle,Economy and support,
+japan_japanesespeedboat,Japanese Speedboat,japan,Light,Naval,Warship,
+japan_nanodronebuggy,Nanodrone Buggy,japan,Light,Vehicle,Artillery,
+japan_oitank,O-I Tank,japan,Superheavy,Vehicle,Tank,
+japan_rocketangel,Rocket Angel,japan,Scout,Infantry + Aircraft,Rocket infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+japan_samurai,Samurai,japan,Heavy,Infantry,Melee,"class derived by upstream, not set"
+japan_scoutcar,Scout Car,japan,Scout,Vehicle,Light combat vehicle,
+japan_shogunexecutioner,Shogun Executioner,japan,Superheavy,Vehicle,Capital,
+japan_shrineminitank,Shrine Minitank,japan,Medium,Vehicle,Tank,
+japan_skyhawk,Sky Hawk,japan,Medium,Aircraft,Strike aircraft,
+japan_tankbuster,Tank Buster,japan,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+japan_waveforceartillery,Waveforce Artillery,japan,Medium,Vehicle,Artillery,
+japan_waveforcetank,Waveforce Tank,japan,Light,Vehicle,Artillery,
+japan_yamatobattleship,Yamato Battleship,japan,Superheavy,Naval,Warship,
+japan_zerofighter,Zero Fighter,japan,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+latin_rammax,Rammax Drone,latinsyndicate,Medium,Naval,Submarine,
+latin_sub,Akula,latinsyndicate,Heavy,Naval,Submarine,
+latin_triton,Triton Speedboat,latinsyndicate,Light,Naval,Warship,
+latinsyndicate_burrito,Burrito,latinsyndicate,Light,Vehicle,Artillery,
+latinsyndicate_carteltruck,Cartel Truck,latinsyndicate,Superheavy,Vehicle,Tank,
+latinsyndicate_collectiontruck,Collection Truck,latinsyndicate,Medium,Vehicle,Economy and support,
+latinsyndicate_demolitiontruck,Demolition Truck,latinsyndicate,Light,Vehicle,Melee,"word changed after review (likely): suicide unit that explodes on purpose and works at contact (decided in this proposal, December 21st): deploy sets ""triggered"", KillsSelf, death explosion"
+latinsyndicate_diablo,Diablo,latinsyndicate,Medium,Vehicle,Anti-air,
+latinsyndicate_engineer,Engineer,latinsyndicate,Light,Infantry,Economy and support,
+latinsyndicate_freedomfighter,Freedom Fighter,latinsyndicate,Light,Infantry,Hero,"word chosen by rule (likely): W: health 77,000 gives Light (nearest cut 59,330)"
+latinsyndicate_grenademonkey,Grenade Monkey,latinsyndicate,Light,Infantry,Line infantry,"class derived by upstream, not set"
+latinsyndicate_hindtransport,Hind Transport,latinsyndicate,Medium,Aircraft,Strike aircraft,
+latinsyndicate_lars,LARS,latinsyndicate,Light,Vehicle,Artillery,
+latinsyndicate_latinapc,Latin APC,latinsyndicate,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 180,000, range 5,740, speed 90)"
+latinsyndicate_latinflametrooper,Latin Flame Trooper,latinsyndicate,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+latinsyndicate_latinmilitia,Latin Militia,latinsyndicate,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+latinsyndicate_mig21,MiG-21,latinsyndicate,Light,Aircraft,Strike aircraft,
+latinsyndicate_missiletruck,Missile Truck,latinsyndicate,Light,Vehicle,Artillery,
+latinsyndicate_mortarbike,Mortar Bike,latinsyndicate,Light,Infantry,Artillery,"class derived by upstream, not set"
+latinsyndicate_narco,Narco,latinsyndicate,Light,Infantry,Sniper,"word changed after review (likely): E3 (unit type SniperInfantry): strength per credit 2.06 x the Sniper median (18 units); health 28,000, range 5,701, speed 70"
+latinsyndicate_narcohummer,Narco Hummer,latinsyndicate,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 97,500, range 5,800, speed 110)"
+latinsyndicate_nuketruck,Nuke Truck,latinsyndicate,Superheavy,Vehicle,Capital,
+latinsyndicate_raiderbuggy,Raider Buggy,latinsyndicate,Light,Vehicle,Light combat vehicle,"word changed after review (likely): E3 (G4): strength per credit 0.93 x the Light combat vehicle median (35 units); health 37,500, range 6,000, speed 115"
+latinsyndicate_rushertank,Rusher Tank,latinsyndicate,Medium,Vehicle,Tank,
+latinsyndicate_smokertank,Smoker Tank,latinsyndicate,Heavy,Vehicle,Tank,
+latinsyndicate_syndicatemobileconstructionvehicle,Syndicate Mobile Construction Vehicle,latinsyndicate,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+latinsyndicate_tankkiller,Latin Tank Killer,latinsyndicate,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+latinsyndicate_terrorist,Terrorist,latinsyndicate,Heavy,Infantry,Melee,"class derived by upstream, not set"
+latinsyndicate_topolm,Topol-M,latinsyndicate,Superheavy,Vehicle,Capital,
+latinsyndicate_tortugatank,Tortuga Tank,latinsyndicate,Superheavy,Vehicle,Tank,
+latinsyndicate_yakovlev,Yakovlev,latinsyndicate,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+light_inf,Light Infantry,atreides,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+missile_tank,Missile Tank,harkonnen,Medium,Vehicle,Artillery,
+nax_bitsmark,Bitsmark Cruiser,naxis,Superheavy,Naval,Artillery,
+naxis_antitankcannon,Anti Tank Cannon,naxis,Light,Vehicle,Artillery,"word changed after review (likely): V2: wheeled machine with Light armor, health 17,500"
+naxis_bf109,BF 109,naxis,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+naxis_bmwbike,BMW Bike,naxis,Light,Vehicle,Light combat vehicle,"trained as infantry, but its class is a vehicle class; class derived by upstream, not set"
+naxis_brummbar,Brummbär,naxis,Light,Vehicle,Artillery,
+naxis_coneheadsknights,Coneheads Knights,naxis,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+naxis_donnerschlag,Donnerschlag,naxis,Light,Vehicle,Artillery,
+naxis_engineeringtruck,Engineering Truck,naxis,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+naxis_grille,Grille,naxis,Light,Vehicle,Artillery,
+naxis_halftrack,Halftrack,naxis,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 115,000, range 5,570, speed 115)"
+naxis_hetzer,Hetzer,naxis,Heavy,Vehicle,Tank,
+naxis_imperialturbotank,Imperial Turbo Tank,naxis,Light,Vehicle,Artillery,
+naxis_jagdpanzer,Jagdpanzer,naxis,Heavy,Vehicle,Tank,
+naxis_kingtigerheavytank,King Tiger Heavy Tank,naxis,Heavy,Vehicle,Tank,
+naxis_kubelwagen,Kübelwagen,naxis,Medium,Vehicle,Anti-air,
+naxis_maus,Maus,naxis,Superheavy,Vehicle,Tank,
+naxis_me262,Me 262,naxis,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+naxis_muboat,Heavy Missile U boat,naxis,Medium,Naval,Submarine,
+naxis_naxiflamer,Naxi Flamer,naxis,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+naxis_naximachinegunners,Naxi Machinegunners,naxis,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+naxis_naximercenarysniper,Naxi Mercenary Sniper,naxis,Light,Infantry,Sniper,"class derived by upstream, not set"
+naxis_naximobileconstructionvehicle,Naxi Mobile Construction Vehicle,naxis,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+naxis_naxiriflerecruit,Naxi Rifle Recruit,naxis,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+naxis_naxiriflesoldier,Naxi Rifle Soldier,naxis,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+naxis_nokana,Nokana,naxis,Superheavy,Vehicle,Capital,
+naxis_nop03sarubia,Nop-03 Sarubia,naxis,Light,Vehicle,Artillery,
+naxis_oldtank,Old Tank,naxis,Superheavy,Vehicle,Tank,
+naxis_panzerfausttrooper,Panzerfaust Trooper,naxis,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+naxis_panzerschreck,Panzerschreck,naxis,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+naxis_portableflak,Portable Flak,naxis,Light,Infantry,Rocket infantry,"word changed after review (likely): E3 (unit type AntiTankAntiAirInfantry): strength per credit 1.20 x the Rocket infantry median (42 units); health 12,000, range 8,888, speed 55"
+naxis_ratte,Ratte,naxis,Superheavy,Vehicle,Capital,
+naxis_shoekarn,Shoe Karn,naxis,Superheavy,Vehicle,Tank,
+naxis_skymage,Sky Mage,naxis,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+naxis_slave,Slave,naxis,Heavy,Infantry,Economy and support,"class derived by upstream, not set"
+naxis_slaveoverseer,Slave Overseer,naxis,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+naxis_sssoldier,SS Soldier,naxis,Heavy,Infantry,Line infantry,
+naxis_sturmtiger,Sturm Tiger,naxis,Superheavy,Vehicle,Capital,
+naxis_tiger,Tiger Heavy Tank,naxis,Heavy,Vehicle,Tank,
+naxis_transportzeppelin,Transport Zeppelin,naxis,Medium,Aircraft,Strike aircraft,
+naxis_tuboat,Torpedo U boat,naxis,Heavy,Naval,Submarine,
+naxis_wirbelwind,Wirbelwind,naxis,Medium,Vehicle,Anti-air,
+ordos_advancedcarryall,Advanced Carryall,ordos,Light,Aircraft,Strike aircraft,
+ordos_airmine,Air Mine,ordos,Light,Aircraft,Strike aircraft,aircraft with ground armor: Light
+ordos_antiairtrooper,Anti-Air Trooper,ordos,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ordos_apc,Ordos APC,ordos,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 67,500, range 6,500, speed 105)"
+ordos_banshee,Banshee,ordos,Medium,Aircraft,Strike aircraft,
+ordos_chemicaltrooper,Ordos Chemical Trooper,ordos,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ordos_cobratank,Cobra Tank,ordos,Medium,Vehicle,Artillery,
+ordos_combatautoguntank,Combat Autogun Tank,ordos,Heavy,Vehicle,Tank,
+ordos_combattank,Ordos Combat Tank,ordos,Medium,Vehicle,Tank,
+ordos_contaminator,Contaminator,ordos,Heavy,Infantry,Melee,"class derived by upstream, not set"
+ordos_deviatorartillery,Deviator Artillery,ordos,Light,Vehicle,Artillery,
+ordos_deviatortank,Deviator Tank,ordos,Superheavy,Vehicle,Tank,
+ordos_dustdrone,Dust Drone,ordos,Light,Vehicle,Artillery,
+ordos_eyeinthesky,Eye in the Sky,ordos,Light,Aircraft,Strike aircraft,
+ordos_facedancer,Face Dancer,ordos,Light,Infantry,Hero,"word chosen by rule (likely): W: health 90,000 gives Light (nearest cut 100,595)"
+ordos_heavyautoguntank,Heavy Autogun Tank,ordos,Superheavy,Vehicle,Tank,
+ordos_heavycombattank,Ordos Heavy Combat Tank,ordos,Heavy,Vehicle,Tank,
+ordos_laboratorycrawler,Laboratory Crawler,ordos,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 137,500, range 6,500, speed 105)"
+ordos_lasertank,Laser Tank,ordos,Superheavy,Vehicle,Tank,
+ordos_leech,Leech,ordos,Scout,Vehicle,Light combat vehicle,"trained as infantry, but its class is a vehicle class; class derived by upstream, not set"
+ordos_lightinfantry,Ordos Light Infantry,ordos,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ordos_mobileconstructionvehicle,Ordos Mobile Construction Vehicle,ordos,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ordos_mortartrooper,Ordos Mortar Trooper,ordos,Light,Infantry,Artillery,"class derived by upstream, not set"
+ordos_pythontank,Python Tank,ordos,Medium,Vehicle,Artillery,
+ordos_raider,Ordos Raider,ordos,Scout,Vehicle,Light combat vehicle,
+ordos_rockettrooper,Ordos Rocket Trooper,ordos,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ordos_spiceharvester,Ordos Spice Harvester,ordos,Heavy,Vehicle,Economy and support,
+ordos_stealthraider,Stealth Raider,ordos,Scout,Vehicle,Light combat vehicle,
+ordos_swarmerdrone,Swarmer Drone,ordos,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+ordos_tankdestroyer,Tank Destroyer,ordos,Heavy,Vehicle,Tank,
+ordos_wraith,Wraith,ordos,Heavy,Aircraft,Capital,
+protoss_adept,Adept,protoss,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+protoss_amaranth,Amaranth,protoss,Heavy,Infantry,Melee,"class derived by upstream, not set"
+protoss_analogue,Analogue,protoss,Light,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.85 x the Tank median (139 units); health 60,000, range 1,500, speed 60"
+protoss_arbiter,Arbiter,protoss,Medium,Aircraft,Strike aircraft,
+protoss_archon,Archon,protoss,Superheavy,Vehicle,Tank,
+protoss_atreus,Atreus,protoss,Superheavy,Vehicle,Tank,"trained as infantry, but its class is a vehicle class"
+protoss_carrier,Carrier,protoss,Heavy,Aircraft,Capital,
+protoss_corsair,Corsair,protoss,Medium,Aircraft,Strike aircraft,
+protoss_darktemplar,Dark Templar,protoss,Heavy,Infantry,Melee,"class derived by upstream, not set"
+protoss_dragoon,Dragoon,protoss,Heavy,Vehicle,Tank,"trained as infantry, but its class is a vehicle class"
+protoss_epigraph,Epigraph,protoss,Medium,Aircraft,Strike aircraft,
+protoss_gladius,Gladius,protoss,Medium,Aircraft,Strike aircraft,
+protoss_hightemplar,High Templar,protoss,Light,Infantry,Rocket infantry,"word changed after review (likely): E3 (unit type AntiTankAntiAirInfantry): strength per credit 1.05 x the Rocket infantry median (42 units); health 35,000, range 6,400, speed 70"
+protoss_idol,Idol,protoss,Superheavy,Vehicle,Capital,
+protoss_legionnaire,Legionnaire,protoss,Heavy,Infantry,Melee,"class derived by upstream, not set"
+protoss_manifold,Manifold,protoss,Light,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.94 x the Tank median (139 units); health 25,000, range 4,780, speed 75"
+protoss_mobilenexus,Protoss Mobile Nexus,protoss,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+protoss_observer,Observer,protoss,Medium,Aircraft,Economy and support,
+protoss_patriarch,Patriarch,protoss,Light,Infantry,Hero,"word chosen by rule (likely): W: health 75,000 gives Light (nearest cut 59,330)"
+protoss_positron,Positron,protoss,Scout,Vehicle,Light combat vehicle,
+protoss_probe,Protoss Probe,protoss,Light,Infantry + Vehicle,Economy and support,"infantry with vehicle armor: cyborg, or on purpose?"
+protoss_reaver,Reaver,protoss,Light,Vehicle,Artillery,
+protoss_scout,Scout,protoss,Medium,Aircraft,Strike aircraft,
+protoss_shuttle,Shuttle,protoss,Medium,Aircraft,Economy and support,
+protoss_starshipsovereign,Starship Sovereign,protoss,Heavy,Aircraft,Capital,
+protoss_voidray,Void Ray,protoss,Medium,Aircraft,Strike aircraft,
+protoss_zealot,Zealot,protoss,Heavy,Infantry,Melee,"class derived by upstream, not set"
+protoss_zeratul,Zeratul,protoss,Heavy,Infantry,Hero,"word chosen by rule (likely): W: health 250,000 gives Heavy (nearest cut 282,843)"
+ra1_allies_apc,Allied APC,ra1_allies,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 50,000, range 5,978, speed 105)"
+ra1_allies_artillery,Allied Artillery,ra1_allies,Light,Vehicle,Artillery,
+ra1_allies_blackhawk,Black Hawk,ra1_allies,Medium,Aircraft,Strike aircraft,
+ra1_allies_chinooktransport,Allied Chinook Transport,ra1_allies,Medium,Aircraft,Economy and support,
+ra1_allies_chronotank,Chrono Tank,ra1_allies,Light,Vehicle,Artillery,
+ra1_allies_cruiser,Cruiser,ra1_allies,Superheavy,Naval,Artillery,
+ra1_allies_destroyer,Destroyer,ra1_allies,Heavy,Naval,Warship,
+ra1_allies_gunboat,Gunboat,ra1_allies,Medium,Naval,Warship,
+ra1_allies_heavyaatank,Flakpanzer Gepard,ra1_allies,Medium,Vehicle,Anti-air,
+ra1_allies_lighttank,Allied Light Tank,ra1_allies,Medium,Vehicle,Tank,
+ra1_allies_longbow,Longbow,ra1_allies,Medium,Aircraft,Strike aircraft,
+ra1_allies_machinegunner,Machine Gunner,ra1_allies,Heavy,Infantry,Heavy infantry,
+ra1_allies_mechanic,Mechanic,ra1_allies,Light,Infantry,Economy and support,
+ra1_allies_medic,Medic,ra1_allies,Light,Infantry,Economy and support,
+ra1_allies_mediumtank,Allied Medium Tank,ra1_allies,Heavy,Vehicle,Tank,
+ra1_allies_minelayer,Minelayer,ra1_allies,Heavy,Vehicle,Economy and support,"class derived by upstream, not set"
+ra1_allies_mobileconstructionvehicle,Allied Mobile Construction Vehicle,ra1_allies,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ra1_allies_mobilegapgenerator,Mobile Gap Generator,ra1_allies,Light,Vehicle,Economy and support,
+ra1_allies_mobileradarjammer,Mobile Radar Jammer,ra1_allies,Light,Vehicle,Economy and support,
+ra1_allies_oretruck,Allied Ore Truck,ra1_allies,Medium,Vehicle,Economy and support,
+ra1_allies_phasetransport,Phase Transport,ra1_allies,Light,Vehicle,Light combat vehicle,"class derived by upstream, not set"
+ra1_allies_ranger,Ranger,ra1_allies,Scout,Vehicle,Light combat vehicle,
+ra1_allies_rapierjumpjet,Rapier Jumpjet,ra1_allies,Light,Aircraft,Strike aircraft,
+ra1_allies_raspy,Spy,ra1_allies,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+ra1_allies_reconranger,Recon Ranger,ra1_allies,Light,Vehicle,Light combat vehicle,"word changed after review (likely): E3 (G4): strength per credit 0.93 x the Light combat vehicle median (35 units); health 25,000, range 4,925, speed 160"
+ra1_allies_rifleinfantry,Rifle Infantry,japan,Medium,Infantry,Line infantry,
+ra1_allies_rocketsoldier,Allied Rocket Soldier,japan,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ra1_allies_sheridanassaulttank,Sheridan Assault Tank,ra1_allies,Medium,Vehicle,Tank,
+ra1_allies_sniper,Allied Sniper,ra1_allies,Light,Infantry,Sniper,"class derived by upstream, not set"
+ra1_allies_tankdestroyer,Allied Tank Destroyer,ra1_allies,Heavy,Vehicle,Tank,
+ra1_allies_tanya,Tanya,ra1_allies,Scout,Infantry,Hero,"word chosen by rule (sure): W: health 44,000 gives Scout (nearest cut 59,330)"
+ra1_allies_tigerheavytank,Allied Tiger Heavy Tank,ra1_allies,Heavy,Vehicle,Tank,
+ra1_engineer,Engineer,japan,Light,Infantry,Economy and support,
+ra1_navaltransport,Naval Transport,japan,Heavy,Naval,Economy and support,
+ra1_soviets_ak47conscript,AK-47 Conscript,ra1_soviets,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ra1_soviets_armoredyak,Armored Yak,ra1_soviets,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+ra1_soviets_btr80,BTR-80,ra1_soviets,Heavy,Vehicle,Light combat vehicle,"class derived by upstream, not set"
+ra1_soviets_commissar,Commissar,ra1_soviets,Light,Infantry,Sniper,"class derived by upstream, not set"
+ra1_soviets_cyberdog,Cyberdog,ra1_soviets,Heavy,Infantry,Melee,
+ra1_soviets_dog,Attack Dog,ra1_soviets,Light,Infantry,Melee,"class derived by upstream, not set"
+ra1_soviets_dragunovantimaterialsniper,Dragunov Anti Material Sniper,ra1_soviets,Light,Infantry,Sniper,"the maintainer's price class says Sniper, the maintainer's unit type AntiTankAntiAirInfantry says Rocket infantry"
+ra1_soviets_firerocketsoldier,Fire Rocket Soldier,ra1_soviets,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ra1_soviets_flaktruck,Flak Truck,ra1_soviets,Medium,Vehicle,Anti-air,
+ra1_soviets_flamethrower,Soviet Flamethrower,ra1_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra1_soviets_gatlingtank,Gatling Tank,ra1_soviets,Medium,Vehicle,Anti-air,
+ra1_soviets_gorynychtank,Gorynych Tank,ra1_soviets,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+ra1_soviets_grad,Grad,ra1_soviets,Medium,Vehicle,Artillery,
+ra1_soviets_grenadier,Soviet Grenadier,ra1_soviets,Light,Infantry,Line infantry,"class derived by upstream, not set"
+ra1_soviets_hammertank,Hammer Tank,ra1_soviets,Heavy,Vehicle,Tank,
+ra1_soviets_heatraytank,Heatray Tank,ra1_soviets,Light,Vehicle,Artillery,
+ra1_soviets_heavyindustrialminer,Soviet Heavy Industrial Miner,ra1_soviets,Medium,Vehicle,Economy and support,
+ra1_soviets_heavytank,Soviet Heavy Tank,ra1_soviets,Heavy,Vehicle,Tank,"class derived by upstream, not set"
+ra1_soviets_heavyteslatank,Heavy Tesla Tank,ra1_soviets,Superheavy,Vehicle,Tank,
+ra1_soviets_hindattackhelicopter,Hind Attack Helicopter,ra1_soviets,Medium,Aircraft,Strike aircraft,
+ra1_soviets_hiptransport,Hip Transport,ra1_soviets,Medium,Aircraft,Economy and support,
+ra1_soviets_kamovattackhelicopter,Kamov Attack Helicopter,ra1_soviets,Medium,Aircraft,Strike aircraft,
+ra1_soviets_kotinnucleartank,Kotin Nuclear Tank,ra1_soviets,Heavy,Vehicle,Tank,
+ra1_soviets_madtank,MAD Tank,ra1_soviets,Superheavy,Vehicle,Capital,
+ra1_soviets_mammothtank,Soviet Mammoth Tank,ra1_soviets,Superheavy,Vehicle,Tank,"class derived by upstream, not set"
+ra1_soviets_migattackbomber,Mig Attack Bomber,ra1_soviets,Light,Aircraft,Strike aircraft,
+ra1_soviets_missilesubmarine,Missile Submarine,ra1_soviets,Medium,Naval,Submarine,
+ra1_soviets_mobileconstructionvehicle,Soviet Mobile Construction Vehicle,ra1_soviets,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ra1_soviets_mobileironcurtain,Mobile Iron Curtain,ra1_soviets,Superheavy,Vehicle,Capital,"class derived by upstream, not set"
+ra1_soviets_monstertank,Monster Tank,ra1_soviets,Superheavy,Vehicle,Capital,
+ra1_soviets_mortarsoldier,Soviet Mortar Soldier,ra1_soviets,Light,Infantry,Artillery,"class derived by upstream, not set"
+ra1_soviets_nuclearv2launcher,Nuclear V2 Launcher,ra1_soviets,Light,Vehicle,Artillery,
+ra1_soviets_nuclearyak,Nuclear Yak,ra1_soviets,Scout,Aircraft,Strike aircraft,"word changed after review (likely): F1: ground-only bomb ra1_soviets_nuclearyak_yaknuclearbomb (100,000 a hit)"
+ra1_soviets_nukedemotruck,Nuke Demo Truck,ra1_soviets,Light,Vehicle,Melee,"word changed after review (likely): suicide unit that explodes on purpose and works at contact (decided in this proposal, December 21st): deploy sets ""triggered"", KillsSelf, death explosion"
+ra1_soviets_oretruck,Soviet Ore Truck,ra1_soviets,Medium,Vehicle,Economy and support,
+ra1_soviets_rifleinfantry,Rifle Infantry,ra1_soviets,Medium,Infantry,Line infantry,
+ra1_soviets_rocketsoldier,Soviet Rocket Soldier,ra1_soviets,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ra1_soviets_shocktrooper,Shock Trooper,ra1_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra1_soviets_siegemammothtank,Siege Mammoth Tank,ra1_soviets,Superheavy,Vehicle,Tank,
+ra1_soviets_stalinfist,Stalin Fist,ra1_soviets,Superheavy,Vehicle,Capital,"class derived by upstream, not set"
+ra1_soviets_su57attackbomber,Su-57 Attack Bomber,ra1_soviets,Light,Aircraft,Strike aircraft,
+ra1_soviets_submarine,Soviet Submarine,ra1_soviets,Heavy,Naval,Submarine,
+ra1_soviets_supersonicnuclearbomber,Supersonic Nuclear Bomber,ra1_soviets,Light,Aircraft,Strike aircraft,
+ra1_soviets_teslatank,Tesla Tank,ra1_soviets,Light,Vehicle,Artillery,
+ra1_soviets_teslayak,Tesla Yak,ra1_soviets,Scout,Aircraft,Strike aircraft,"word changed after review (likely): F1: ground-only bomb ra1_soviets_teslayak_tesla_bomb (45,000 a hit)"
+ra1_soviets_v1rockettruck,Katyusha,ra1_soviets,Light,Vehicle,Artillery,
+ra1_soviets_v2rocketlauncher,V2 Rocket Launcher,ra1_soviets,Light,Vehicle,Artillery,
+ra1_soviets_volkov,Volkov,ra1_soviets,Superheavy,Infantry + Vehicle,Hero,"word chosen by rule (sure): W: health 400,000 gives Superheavy (nearest cut 282,843); unit type from the maintainer's ""Cyborg Hero"", health 400,000"
+ra1_soviets_yakscoutplane,Yak Scout Plane,ra1_soviets,Scout,Aircraft,Strike aircraft,"word changed after review (likely): F1: ground-only bomb ra1_soviets_yakscoutplane_napalm_bomb (10,000 a hit)"
+ra1_soviets_zapper,Zapper,ra1_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra2_allies_aegiscruiser,Aegis Cruiser,ra2_allies,Medium,Naval,Warship,
+ra2_allies_battlefortress,Battle Fortress,ra2_allies,Superheavy,Vehicle,Tank,
+ra2_allies_battlefortress_chrono,Battle Fortress,ra2_allies,Superheavy,Vehicle,Tank,
+ra2_allies_battlefortress_empty,Battle Fortress,ra2_allies,Superheavy,Vehicle,Tank,
+ra2_allies_blackeagle,Black Eagle,ra2_allies,Light,Aircraft,Strike aircraft,
+ra2_allies_chronolegionnaire,Chrono Legionnaire,ra2_allies,Heavy,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type HeavyInfantry says Heavy infantry"
+ra2_allies_chronominer,Chrono Miner,ra2_allies,Medium,Vehicle,Economy and support,
+ra2_allies_dog,Attack Dog,ra2_allies,Light,Infantry,Melee,"class derived by upstream, not set"
+ra2_allies_engineer,Engineer,ra2_allies,Light,Infantry,Economy and support,
+ra2_allies_gi,G.I.,ra2_allies,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ra2_allies_grizzlytank,Grizzly Tank,ra2_allies,Heavy,Vehicle,Tank,
+ra2_allies_guardiangi,Guardian G.I.,ra2_allies,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ra2_allies_harrier,Harrier,ra2_allies,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+ra2_allies_heavymiragetank,Heavy Mirage Tank,ra2_allies,Superheavy,Vehicle,Tank,
+ra2_allies_ifv,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_ifv_chrono,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_ifv_hmg,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_ifv_mg,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_ifv_missile,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_ifv_repair,Infantry Fighting Vehicle,ra2_allies,Scout,Vehicle,Light combat vehicle,
+ra2_allies_miragetank,Mirage Tank,ra2_allies,Superheavy,Vehicle,Tank,
+ra2_allies_mobileconstructionvehicle,Allied Mobile Construction Vehicle,ra2_allies,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ra2_allies_nighthawk,Night Hawk,ra2_allies,Medium,Aircraft,Strike aircraft,
+ra2_allies_prismtank,Prism Tank,ra2_allies,Light,Vehicle,Artillery,
+ra2_allies_ra2spy,Spy,ra2_allies,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+ra2_allies_rocketeer,Rocketeer,ra2_allies,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+ra2_allies_seal,SEAL,ra2_allies,Heavy,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type MeleeInfantry says Melee"
+ra2_allies_sniper,Sniper,ra2_allies,Light,Infantry,Sniper,"class derived by upstream, not set"
+ra2_allies_tankdestroyer,Tank Destroyer,ra2_allies,Heavy,Vehicle,Tank,
+ra2_allies_tanyaii,Tanya II,ra2_allies,Scout,Infantry,Hero,"word chosen by rule (likely): W: health 50,000 gives Scout (nearest cut 59,330)"
+ra2_soviets_apocalypsetank,Apocalypse Tank,ra2_soviets,Superheavy,Vehicle,Tank,
+ra2_soviets_boris,Boris,ra2_soviets,Light,Infantry,Hero,"word chosen by rule (likely): W: health 90,000 gives Light (nearest cut 100,595)"
+ra2_soviets_conscript,Conscript,ra2_soviets,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ra2_soviets_crazyivan,Crazy Ivan,ra2_soviets,Heavy,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type MeleeInfantry says Melee"
+ra2_soviets_desolator,Desolator,ra2_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra2_soviets_dog,Attack Dog,ra2_soviets,Light,Infantry,Melee,"class derived by upstream, not set"
+ra2_soviets_engineer,Engineer,ra2_soviets,Light,Infantry,Economy and support,
+ra2_soviets_flaktrack,Flak Track,ra2_soviets,Medium,Vehicle,Anti-air,
+ra2_soviets_flaktrooper,Flak Trooper,ra2_soviets,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type AntiTankAntiAirInfantry says Rocket infantry"
+ra2_soviets_irontrooper,Iron Trooper,ra2_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra2_soviets_kirovairship,Kirov Airship,ra2_soviets,Heavy,Aircraft,Capital,
+ra2_soviets_migbomber,MiG Bomber,ra2_soviets,Light,Aircraft,Strike aircraft,
+ra2_soviets_mobileconstructionvehicle,Soviet Mobile Construction Vehicle,ra2_soviets,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ra2_soviets_rhinoheavytank,Rhino Heavy Tank,ra2_soviets,Heavy,Vehicle,Tank,
+ra2_soviets_seascorpion,Sea Scorpion,ra2_soviets,Light,Naval,Warship,
+ra2_soviets_siegechopper,Siege Chopper,ra2_soviets,Medium,Aircraft,Strike aircraft,
+ra2_soviets_terrordrone,Terror Drone,ra2_soviets,Scout,Vehicle,Light combat vehicle,
+ra2_soviets_teslatank,Tesla Tank,ra2_soviets,Light,Vehicle,Artillery,
+ra2_soviets_teslatrooper,Tesla Trooper,ra2_soviets,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ra2_soviets_transportkirov,Transport Kirov,ra2_soviets,Medium,Aircraft,Strike aircraft,
+ra2_soviets_v3rocketlauncher,V3 Rocket Launcher,ra2_soviets,Light,Vehicle,Artillery,
+ra2_soviets_warminer,War Miner,ra2_soviets,Medium,Vehicle,Economy and support,
+ra2carrier,Aircraft Carrier,ra2_allies,Superheavy,Naval,Artillery,artillery ship without a direct weapon
+ra2dest,Destroyer,ra2_allies,Heavy,Naval,Warship,
+ra2dlph,Dolphin,ra2_allies,Light,Naval,Submarine,
+ra2dred,Dreadnought,ra2_soviets,Superheavy,Naval,Artillery,artillery ship without a direct weapon
+ra2lcrf,Amphibious Transport,ra2_allies,Heavy,Naval,Economy and support,
+ra2sapc,Amphibious Transport,ra2_soviets,Heavy,Naval,Economy and support,
+ra2sqd,Giant Squid,yuri,Medium,Naval,Submarine,
+ra2sub,Typhoon Attack Sub,ra2_soviets,Heavy,Naval,Submarine,
+schwarzermond_blackbomb,Black Bomb,schwarzermond,Scout,Aircraft,Fighter,
+schwarzermond_corruptorpiercer,Corruptor Piercer,schwarzermond,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+schwarzermond_crystaltank,Crystal Tank,schwarzermond,Light,Vehicle,Artillery,
+schwarzermond_dalek,Dalek,schwarzermond,Superheavy,Vehicle,Capital,
+schwarzermond_dieglocke,Die Glocke,schwarzermond,Heavy,Aircraft,Capital,
+schwarzermond_engineeringarmor,Engineering Armor,schwarzermond,Heavy,Infantry,Economy and support,"class derived by upstream, not set"
+schwarzermond_gravitycoretank,Gravity Core Tank,schwarzermond,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+schwarzermond_haunebuii,Haunebu II,schwarzermond,Heavy,Aircraft,Capital,
+schwarzermond_haunebuiii,Haunebu III,schwarzermond,Heavy,Aircraft,Capital,
+schwarzermond_komet,Komet,schwarzermond,Medium,Vehicle,Artillery,"word changed after review (guess): E3 (G3): strength per credit 0.66 x the Artillery median (91 units); health 70,000, range 7,825, speed 60"
+schwarzermond_korruptesbiest,Korruptes Biest,schwarzermond,Light,Vehicle,Artillery,
+schwarzermond_laserbeetle,Laser Beetle,schwarzermond,Medium,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.92 x the Tank median (139 units); health 47,500, range 6,448, speed 85"
+schwarzermond_lasertank,Laser Tank,schwarzermond,Medium,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.91 x the Tank median (139 units); health 100,000, range 6,500, speed 70"
+schwarzermond_lunargrille,Lunar Grille,schwarzermond,Medium,Vehicle,Artillery,
+schwarzermond_lunarpanzer,Lunar Panzer,schwarzermond,Medium,Vehicle,Tank,
+schwarzermond_lunarrocket,Lunar Rocket,schwarzermond,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+schwarzermond_lunarsoldier,Lunar Soldier,schwarzermond,Medium,Infantry,Heavy infantry,
+schwarzermond_lunartiger,Lunar Tiger,schwarzermond,Heavy,Vehicle,Tank,
+schwarzermond_mars,MARS,schwarzermond,Medium,Vehicle,Artillery,
+schwarzermond_naxismobileconstructionvehicle,Naxis Mobile Construction Vehicle,schwarzermond,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+schwarzermond_neojagdpanzer,Neo Jagdpanzer,schwarzermond,Superheavy,Vehicle,Capital,
+schwarzermond_noidharvester,Noid Harvester,schwarzermond,Heavy,Infantry,Economy and support,
+schwarzermond_noidmgarmor,Noid MG Armor,schwarzermond,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+schwarzermond_parzival,Parzival,schwarzermond,Medium,Infantry,Hero,"word chosen by rule (likely): W: health 120,000 gives Medium (nearest cut 100,595)"
+schwarzermond_spacezeppelin,Space Zeppelin,schwarzermond,Medium,Aircraft,Strike aircraft,
+schwarzermond_ubermensch,Übermensch,schwarzermond,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+scrin_annihilator_tripod,Scrin Annihilator Tripod,scrin,Heavy,Vehicle,Tank,"word chosen by rule (likely): G6: health 260,000, range 7,168, speed 45"
+scrin_assimilator,Scrin Assimilator,scrin,Light,Infantry,Economy and support,
+scrin_corrupter,Scrin Corrupter,scrin,Heavy,Vehicle,Tank,"word chosen by rule (likely): G6: health 150,000, range 5,632, speed 55"
+scrin_devastator_warship,Scrin Devastator Warship,scrin,Heavy,Aircraft,Strike aircraft,aircraft with ground armor: Heavy
+scrin_devourer_tank,Scrin Devourer Tank,scrin,Heavy,Vehicle,Tank,"word chosen by rule (likely): G6: health 120,000, range 7,168, speed 60"
+scrin_disintegrator,Scrin Disintegrator,scrin,Light,Infantry,Line infantry,"word chosen by rule (likely): G9: cost 200, health 15,000, range 5,120"
+scrin_drone_ship,Scrin Drone Ship,scrin,Heavy,Aircraft,Economy and support,aircraft with ground armor: Heavy
+scrin_eradicator_hexapod,Scrin Eradicator Hexapod,scrin,Heavy,Vehicle,Capital,"word chosen by rule (likely): G2: build limit 1, health 750,000"
+scrin_explorer,Scrin Explorer,scrin,Heavy,Vehicle,Economy and support,
+scrin_gun_walker,Scrin Gun Walker,scrin,Heavy,Vehicle,Tank,"word chosen by rule (guess): G6: health 60,000, range 5,120, speed 75; could be Anti-air (air damage a second 5,787)"
+scrin_harvester,Scrin Harvester,scrin,Heavy,Vehicle,Economy and support,
+scrin_mastermind,Scrin Mastermind,scrin,Light,Infantry,Economy and support,
+scrin_mothership,Scrin Mothership,scrin,Heavy,Aircraft,Strike aircraft,aircraft with ground armor: Heavy
+scrin_planetary_assault_carrier,Scrin Planetary Assault Carrier,scrin,Heavy,Aircraft,Economy and support,aircraft with ground armor: Heavy
+scrin_prodigy,Scrin Prodigy,scrin,Light,Infantry,Economy and support,
+scrin_ravager,Scrin Ravager,scrin,Light,Infantry,Heavy infantry,"word chosen by rule (likely): G8: cost 750, health 35,000"
+scrin_reaper_tripod,Scrin Reaper Tripod,scrin,Heavy,Vehicle,Tank,"word chosen by rule (guess): G6: health 300,000, range 8,192, speed 45; could be Artillery (air damage a second 632)"
+scrin_repair_drone,Scrin Repair Drone,scrin,Heavy,Vehicle,Economy and support,
+scrin_seeker,Scrin Seeker,scrin,Heavy,Vehicle,Tank,"word chosen by rule (guess): G6: health 65,000, range 5,120, speed 90; could be Anti-air (air damage a second 4,717)"
+scrin_shard_walker,Scrin Shard Walker,scrin,Heavy,Vehicle,Tank,"word chosen by rule (likely): G6: health 70,000, range 6,144, speed 75"
+scrin_shock_trooper,Scrin Shock Trooper,scrin,Light,Infantry,Rocket infantry,"word chosen by rule (likely): G7: vehicle/infantry damage 1.39, range 7,168"
+scrin_shock_trooper_blink_pack,Scrin Shock Trooper (Blink Pack),scrin,Light,Infantry,Rocket infantry,"word chosen by rule (likely): G7: vehicle/infantry damage 1.39, range 7,168"
+scrin_stormrider,Scrin Stormrider,scrin,Heavy,Aircraft,Strike aircraft,aircraft with ground armor: Heavy
+steelconsortium_barracuda,Barracuda,steelconsortium,Medium,Vehicle,Anti-air,
+steelconsortium_cargoship,Cargo Ship,steelconsortium,Medium,Aircraft,Strike aircraft,
+steelconsortium_clonetrooper,Clone Trooper,steelconsortium,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+steelconsortium_cloudbreaker,Cloud Breaker,steelconsortium,Heavy,Aircraft,Capital,
+steelconsortium_consortiumminer,Consortium Miner,steelconsortium,Medium,Vehicle,Economy and support,
+steelconsortium_consortiummobileconstructionvehicle,Consortium Mobile Construction Vehicle,steelconsortium,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+steelconsortium_dagger,Dagger,steelconsortium,Light,Vehicle,Artillery,
+steelconsortium_defenderbot,Defender Bot,steelconsortium,Medium,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.98 x the Tank median (139 units); health 210,000, range 8,000, speed 70"
+steelconsortium_empressstation,Empress Station,steelconsortium,Heavy,Aircraft,Capital,
+steelconsortium_engineer,Engineer,steelconsortium,Light,Infantry,Economy and support,
+steelconsortium_hammerheadartillerytank,Hammerhead Artillery Tank,steelconsortium,Light,Vehicle,Artillery,
+steelconsortium_hoverboardgrenadier,Hover Board Grenadier,steelconsortium,Light,Infantry,Line infantry,"class derived by upstream, not set"
+steelconsortium_katytank,Katy Tank,steelconsortium,Superheavy,Vehicle,Tank,
+steelconsortium_mako,Mako,steelconsortium,Heavy,Vehicle,Tank,
+steelconsortium_manta,Manta,steelconsortium,Medium,Vehicle,Tank,
+steelconsortium_megalodon,Megalodon,steelconsortium,Superheavy,Vehicle,Tank,
+steelconsortium_poseidontank,Poseidon Tank,steelconsortium,Superheavy,Vehicle,Tank,
+steelconsortium_quantummissiletrooper,Quantum Missile Trooper,steelconsortium,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+steelconsortium_quantumtank,Quantum Tank,steelconsortium,Heavy,Vehicle,Tank,
+steelconsortium_skyhammer,Sky Hammer,steelconsortium,Medium,Aircraft,Strike aircraft,
+steelconsortium_stalker,Stalker,steelconsortium,Medium,Vehicle,Hero,"vehicle with other armor: Heroic, Medium; class derived by upstream, not set"
+steelconsortium_steelrunner,Steel Runner,steelconsortium,Light,Infantry,Hero,"word chosen by rule (guess): W: health 60,000 gives Light (nearest cut 59,330)"
+steelconsortium_supportshieldgenerator,Support Shield Generator,steelconsortium,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+steelconsortium_twister,Twister,steelconsortium,Scout,Aircraft,Fighter,fighter that also hits the ground: Fighter or Strike aircraft?
+steelconsortium_whiterabbit,White Rabbit,steelconsortium,Heavy,Vehicle,Hero,"vehicle with other armor: Heavy, Heroic; class derived by upstream, not set"
+td_gdi_apc,GDI APC,td_gdi,Medium,Vehicle,Light combat vehicle,"class derived by upstream, not set"
+td_gdi_archerartillery,Archer Artillery,td_gdi,Medium,Vehicle,Artillery,
+td_gdi_assaultapc,Assault APC,td_gdi,Superheavy,Vehicle,Tank,
+td_gdi_battletank,GDI Battle Tank,td_gdi,Heavy,Vehicle,Tank,
+td_gdi_boxer,Boxer,td_gdi,Medium,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 0.90 x the Tank median (139 units); health 110,000, range 4,860, speed 80"
+td_gdi_chinooktransport,GDI Chinook Transport,td_gdi,Medium,Aircraft,Economy and support,
+td_gdi_commando,GDI Commando,td_gdi,Light,Infantry,Hero,"word chosen by rule (sure): W: health 80,000 gives Light (nearest cut 100,595)"
+td_gdi_defenserig,GDI Defense Rig,td_gdi,Superheavy,Vehicle,Capital,
+td_gdi_empgrenadier,EMP Grenadier,td_gdi,Light,Infantry,Line infantry,"class derived by upstream, not set"
+td_gdi_exosuit,Exosuit,td_gdi,Light,Vehicle,Artillery,
+td_gdi_firehawk,Firehawk,td_gdi,Light,Aircraft,Strike aircraft,
+td_gdi_grenadier,GDI Grenadier,td_gdi,Light,Infantry,Line infantry,"class derived by upstream, not set"
+td_gdi_havoc,Havoc,td_gdi,Light,Infantry,Hero,"word chosen by rule (guess): W: health 100,000 gives Light (nearest cut 100,595)"
+td_gdi_heavysniper,GDI Heavy Sniper,td_gdi,Light,Infantry,Sniper,
+td_gdi_humvee,GDI Humvee,td_gdi,Scout,Vehicle,Light combat vehicle,
+td_gdi_humveemkii,Humvee Mk. II,td_gdi,Scout,Vehicle,Light combat vehicle,
+td_gdi_landingcraft,Landing Craft,td_gdi,Medium,Naval,Economy and support,
+td_gdi_mammothtank,GDI Mammoth Tank,td_gdi,Superheavy,Vehicle,Tank,
+td_gdi_mammothtankmkiii,Mammoth Tank Mk. III,td_gdi,Superheavy,Vehicle,Tank,
+td_gdi_minigunner,GDI Minigunner,td_gdi,Medium,Infantry,Line infantry,
+td_gdi_missileboat,Missile Boat,td_gdi,Heavy,Naval,Warship,
+td_gdi_mlrs,GDI MLRS,td_gdi,Light,Vehicle,Artillery,
+td_gdi_mobileconstructionvehicle,GDI Mobile Construction Vehicle,td_gdi,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+td_gdi_officer,GDI Officer,td_gdi,Heavy,Infantry,Heavy infantry,
+td_gdi_orca,Orca,td_gdi,Medium,Aircraft,Strike aircraft,
+td_gdi_predatortank,Predator Tank,td_gdi,Heavy,Vehicle,Tank,
+td_gdi_railgunbattleship,Railgun Battleship,td_gdi,Superheavy,Naval,Warship,
+td_gdi_rocketsoldier,GDI Rocket Soldier,td_gdi,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+td_gdi_shotgunner,Shotgunner,td_gdi,Heavy,Infantry,Line infantry,
+td_gdi_sonicmissilesoldier,Sonic Missile Soldier,td_gdi,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+td_gdi_supercarrier,GDI Super Carrier,td_gdi,Superheavy,Naval,Artillery,artillery ship without a direct weapon
+td_gdi_tiberiumharvester,GDI Tiberium Harvester,td_gdi,Heavy,Vehicle,Economy and support,
+td_nod_apacheattackhelicopter,Apache Attack Helicopter,td_nod,Medium,Aircraft,Strike aircraft,
+td_nod_artillery,Nod Artillery,td_nod,Light,Vehicle,Artillery,
+td_nod_attacksubmarine,Nod Attack Submarine,td_nod,Heavy,Naval,Submarine,
+td_nod_ballisticmissilesubmarine,Ballistic Missile Submarine,td_nod,Medium,Naval,Submarine,
+td_nod_blackhandflamer,Black Hand Flamer,td_nod,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+td_nod_buggy,Nod Buggy,td_nod,Scout,Vehicle,Light combat vehicle,
+td_nod_buggymkii,Nod Buggy Mk. II,td_nod,Scout,Vehicle,Light combat vehicle,
+td_nod_chemicalattackbike,Chemical Attack Bike,td_nod,Light,Vehicle,Artillery,
+td_nod_chemicalrocketsoldier,Chemical Rocket Soldier,td_nod,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+td_nod_chemicalssmlauncher,Chemical SSM Launcher,td_nod,Light,Vehicle,Artillery,
+td_nod_chemicalstealthtank,Chemical Stealth Tank,td_nod,Superheavy,Vehicle,Tank,
+td_nod_chemicalwarrior,Chemical Warrior,td_nod,Heavy,Infantry,Melee,"class derived by upstream, not set"
+td_nod_chinooktransport,Nod Chinook Transport,td_nod,Medium,Aircraft,Economy and support,
+td_nod_commando,Nod Commando,td_nod,Light,Infantry,Hero,"word chosen by rule (likely): W: health 80,000 gives Light (nearest cut 100,595)"
+td_nod_flametank,Nod Flame Tank,td_nod,Superheavy,Vehicle,Tank,
+td_nod_flametankmkii,Flame Tank Mk. II,td_nod,Superheavy,Vehicle,Tank,
+td_nod_flamethrower,Nod Flamethrower,td_nod,Heavy,Infantry,Melee,"class derived by upstream, not set"
+td_nod_lasercommando,Laser Commando,td_nod,Scout,Infantry,Hero,"word chosen by rule (guess): W: health 57,000 gives Scout (nearest cut 59,330)"
+td_nod_lasercorvette,Nod Laser Corvette,td_nod,Medium,Naval,Warship,
+td_nod_lasertrooper,Laser Trooper,td_nod,Medium,Infantry,Heavy infantry,
+td_nod_lighttank,Nod Light Tank,td_nod,Medium,Vehicle,Tank,
+td_nod_lighttankmkii,Light Tank Mk. II,td_nod,Medium,Vehicle,Tank,
+td_nod_minigunner,Nod Minigunner,td_nod,Medium,Infantry,Line infantry,
+td_nod_mobileconstructionvehicle,Nod Mobile Construction Vehicle,td_nod,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+td_nod_reconbike,Recon Bike,td_nod,Light,Vehicle,Artillery,
+td_nod_rocketsoldier,Nod Rocket Soldier,td_nod,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+td_nod_specterartillery,Specter Artillery,td_nod,Light,Vehicle,Artillery,
+td_nod_ssmlauncher,SSM Launcher,td_nod,Light,Vehicle,Artillery,
+td_nod_stealthharvester,Stealth Harvester,td_nod,Heavy,Vehicle,Economy and support,
+td_nod_stealthsoldier,Stealth Soldier,td_nod,Heavy,Infantry,Heavy infantry,
+td_nod_stealthtank,Stealth Tank,td_nod,Light,Vehicle,Artillery,
+td_nod_tiberiumharvester,Nod Tiberium Harvester,td_nod,Heavy,Vehicle,Economy and support,
+td_nod_transportsubmarine,Transport Submarine,td_nod,Light,Naval,Submarine,
+td_nod_venom,Venom,td_nod,Medium,Aircraft,Strike aircraft,
+terran_battlecruiser,Battlecruiser,terran,Heavy,Aircraft,Capital,
+terran_cyclone,Cyclone,terran,Light,Vehicle,Artillery,
+terran_dropship,Dropship,terran,Medium,Aircraft,Economy and support,
+terran_firebat,Firebat,terran,Heavy,Infantry,Melee,"class derived by upstream, not set"
+terran_ghost,Ghost,terran,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type SniperInfantry says Sniper"
+terran_goliath,Goliath,terran,Superheavy,Vehicle,Tank,
+terran_goliathmk2,Goliath Mk2,terran,Superheavy,Vehicle,Tank,
+terran_harakan,Harakan,terran,Heavy,Infantry,Melee,"class derived by upstream, not set"
+terran_jimraynor,Jim Raynor,terran,Heavy,Infantry,Hero,"word chosen by rule (sure): W: health 200,000 gives Heavy (nearest cut 159,054)"
+terran_madcap,Madcap,terran,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+terran_marauder,Marauder,terran,Heavy,Infantry,Heavy infantry,
+terran_marine,Marine,terran,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+terran_matador,Matador,terran,Medium,Vehicle,Tank,
+terran_medic,Medic,terran,Light,Infantry,Economy and support,
+terran_medivac,Medivac,terran,Medium,Aircraft,Economy and support,
+terran_mobilecommandcenter,Terran Mobile Command Center,terran,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+terran_phobos,Phobos,terran,Heavy,Aircraft,Capital,
+terran_pythean,Pythean,terran,Heavy,Aircraft,Capital,
+terran_raven,Raven,terran,Medium,Aircraft,Economy and support,
+terran_reaper,Reaper,terran,Light,Infantry,Sniper,"class derived by upstream, not set"
+terran_sciencevessel,Science Vessel,terran,Medium,Aircraft,Strike aircraft,
+terran_scv,SCV,terran,Light,Infantry + Vehicle,Economy and support,"infantry with vehicle armor: cyborg, or on purpose?"
+terran_siegetank,Siege Tank,terran,Heavy,Vehicle,Artillery,
+terran_specter,Specter,terran,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type SniperInfantry says Sniper"
+terran_sundog,Sundog,terran,Medium,Aircraft,Strike aircraft,
+terran_valkyrie,Valkyrie,terran,Medium,Aircraft,Fighter,
+terran_vulture,Vulture,terran,Medium,Vehicle,Tank,
+terran_warhound,Warhound,terran,Superheavy,Vehicle,Capital,
+terran_wraith,Wraith,terran,Medium,Aircraft,Strike aircraft,
+terran_wyvern,Wyvern,terran,Medium,Aircraft,Strike aircraft,
+tkm_abrams,Abrams,tkm,Heavy,Vehicle,Tank,
+tkm_as42,TKM AS42,tkm,Scout,Vehicle,Light combat vehicle,
+tkm_battlebus,Battle Bus,tkm,Superheavy,Vehicle,Tank,
+tkm_bigshiee,Big Shiee,tkm,Superheavy,Vehicle,Capital,
+tkm_dronepodtruck,Drone Pod Truck,tkm,Light,Vehicle,Artillery,
+tkm_engineer,Engineer,tkm,Light,Infantry,Economy and support,
+tkm_flakbus,Flak Bus,tkm,Medium,Vehicle,Anti-air,
+tkm_iroquois,Iroquois,tkm,Medium,Aircraft,Strike aircraft,
+tkm_juggernaut,Juggernaut,tkm,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+tkm_marine,Marine,tkm,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+tkm_medictruck,Medic Truck,tkm,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+tkm_mobileconstructionvehicletkm,Mobile Construction Vehicle (TKM),tkm,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+tkm_quadtruck,TKM Quad Truck,tkm,Light,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 1.30 x the Tank median (139 units); health 65,000, range 5,253, speed 90"
+tkm_radartruck,Radar Truck,tkm,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+tkm_repairtruck,Repair Truck,tkm,Light,Vehicle,Economy and support,"class derived by upstream, not set"
+tkm_rifleman,Rifleman,tkm,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+tkm_rocketeer,Rocketeer,tkm,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+tkm_sandmarine,Sand Marine,tkm,Superheavy,Vehicle,Capital,
+tkm_sniper,Sniper,tkm,Light,Infantry,Sniper,"class derived by upstream, not set"
+tkm_spetsnaz,Spetsnaz,tkm,Heavy,Infantry,Melee,"class derived by upstream, not set"
+tkm_stryker,TKM Stryker,tkm,Light,Vehicle,Artillery,
+tkm_t30,T-30,tkm,Superheavy,Vehicle,Capital,
+tkm_t72m,T-72M,tkm,Heavy,Vehicle,Tank,
+tkm_technical,TKM Technical,tkm,Scout,Vehicle,Light combat vehicle,
+tkm_technicaltank,Technical Tank,tkm,Heavy,Vehicle,Tank,
+tkm_templateharvesterraname,Ore Truck,tkm,Medium,Vehicle,Economy and support,
+tkm_thermonaut,Thermonaut,tkm,Heavy,Infantry,Melee,"class derived by upstream, not set"
+tkm_tornadoglauncher,Tornado-G Launcher,tkm,Light,Vehicle,Artillery,
+tkm_trenchtank,Trench Tank,tkm,Heavy,Vehicle,Tank,
+tkm_trenchtruck,Trench Truck,tkm,Heavy,Vehicle,Economy and support,"class derived by upstream, not set"
+tkm_trooper,Trooper,tkm,Medium,Infantry,Heavy infantry,"class derived by upstream, not set"
+tkm_viper,Viper,tkm,Light,Aircraft,Strike aircraft,
+tkm_von,Von,tkm,Scout,Infantry,Hero,"word chosen by rule (likely): W: health 50,000 gives Scout (nearest cut 59,330)"
+tkm_zaza,TKM Zaza,tkm,Light,Vehicle,Tank,"word changed after review (likely): E3 (G6): strength per credit 1.11 x the Tank median (139 units); health 125,000, range 5,284, speed 75"
+trooper,Rocket Trooper,atreides,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ts_gdi_amphibiousapc,Amphibious APC,ts_gdi,Heavy,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 80,000, range 6,263, speed 100)"
+ts_gdi_carrier,GDI Carrier,ts_gdi,Superheavy,Naval,Artillery,
+ts_gdi_carryall,Carryall,ts_gdi,Light,Aircraft,Economy and support,aircraft with ground armor: Light
+ts_gdi_cruiser,GDI Battleship,ts_gdi,Superheavy,Naval,Artillery,
+ts_gdi_destroyer,GDI Destroyer,ts_gdi,Heavy,Naval,Warship,
+ts_gdi_discthrower,Disc Thrower,ts_gdi,Light,Infantry,Line infantry,"class derived by upstream, not set"
+ts_gdi_disruptor,Disruptor,ts_gdi,Superheavy,Vehicle,Tank,
+ts_gdi_engineer,Engineer,ts_gdi,Light,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type SniperInfantry says Sniper"
+ts_gdi_falconenforcer,Falcon Enforcer,ts_gdi,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type AntiTankAntiAirInfantry says Rocket infantry"
+ts_gdi_hammerhead,Hammerhead,ts_gdi,Medium,Aircraft,Strike aircraft,
+ts_gdi_hover,Transport Hovercraft,ts_gdi,Heavy,Naval,Economy and support,
+ts_gdi_hovermlrs,Hover MLRS,ts_gdi,Light,Vehicle,Artillery,
+ts_gdi_juggernaut,Juggernaut,ts_gdi,Medium,Vehicle,Artillery,
+ts_gdi_juggernautmkii,Juggernaut MK II,ts_gdi,Light,Vehicle,Artillery,
+ts_gdi_jumpjetinfantry,Jumpjet Infantry,ts_gdi,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+ts_gdi_kodiakcommandship,Kodiak Command Ship,ts_gdi,Heavy,Aircraft,Capital,
+ts_gdi_lightinfantry,Light Infantry,ts_gdi,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ts_gdi_mammothmkii,Mammoth MK. II,ts_gdi,Superheavy,Vehicle,Capital,
+ts_gdi_mammothprototype,Mammoth Prototype,ts_gdi,Superheavy,Vehicle,Capital,
+ts_gdi_medic,Medic,ts_gdi,Light,Infantry,Economy and support,
+ts_gdi_mobileconstructionvehicle,Mobile Construction Vehicle,ts_gdi,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ts_gdi_mobileemp,Mobile EMP,ts_gdi,Superheavy,Vehicle,Tank,
+ts_gdi_mobilesensorarray,Mobile Sensor Array,ts_gdi,Light,Vehicle,Economy and support,vehicle with other armor: Wood
+ts_gdi_orcabomber,Orca Bomber,ts_gdi,Light,Aircraft,Strike aircraft,
+ts_gdi_orcafighter,Orca Fighter,ts_gdi,Medium,Aircraft,Strike aircraft,
+ts_gdi_pitbull,Pitbull,ts_gdi,Scout,Vehicle,Light combat vehicle,
+ts_gdi_railguncommando,Railgun Commando,ts_gdi,Light,Infantry,Hero,"word chosen by rule (guess): W: health 100,000 gives Light (nearest cut 100,595)"
+ts_gdi_riottrooper,Riot Trooper,ts_gdi,Heavy,Infantry,Melee,"class derived by upstream, not set"
+ts_gdi_tiberiumharvester,Tiberium Harvester,ts_gdi,Heavy,Vehicle,Economy and support,
+ts_gdi_titan,Titan,ts_gdi,Heavy,Vehicle,Tank,
+ts_gdi_titanmkii,Titan MK II,ts_gdi,Heavy,Vehicle,Tank,
+ts_gdi_wolverine,Wolverine,ts_gdi,Light,Vehicle,Artillery,
+ts_gdi_wolverinemkii,Wolverine MK II,ts_gdi,Light,Vehicle,Artillery,
+ts_gdi_zoneorcafighter,Zone Orca Fighter,ts_gdi,Medium,Aircraft,Strike aircraft,
+ts_gdi_zonetrooper,Zone Trooper,ts_gdi,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+ts_nod_artillery,Artillery,ts_nod,Medium,Vehicle,Artillery,
+ts_nod_attackbuggy,Attack Buggy,ts_nod,Scout,Vehicle,Light combat vehicle,
+ts_nod_attackcycle,Attack Cycle,ts_nod,Light,Vehicle,Artillery,
+ts_nod_bansheefighter,Banshee Fighter,ts_nod,Light,Aircraft,Strike aircraft,
+ts_nod_chameleonspy,Chameleon Spy,ts_nod,Heavy,Infantry,Melee,"class derived by upstream, not set"
+ts_nod_cruiser,Nod Battleship,ts_nod,Superheavy,Naval,Artillery,
+ts_nod_devilstongue,Devil's Tongue,ts_nod,Superheavy,Vehicle,Tank,
+ts_nod_elitecadre,Elite Cadre,ts_nod,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type AntiTankAntiAirInfantry says Rocket infantry"
+ts_nod_engineer,Engineer,ts_nod,Light,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type SniperInfantry says Sniper"
+ts_nod_harpy,Harpy,ts_nod,Medium,Aircraft,Strike aircraft,
+ts_nod_hover,Transport Hovercraft,ts_nod,Heavy,Naval,Economy and support,
+ts_nod_lightinfantry,Light Infantry,ts_nod,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+ts_nod_mobileconstructionvehicle,Nod Mobile Construction Vehicle,ts_nod,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+ts_nod_mobilerepairvehicle,Mobile Repair Vehicle,ts_nod,Heavy,Vehicle,Economy and support,
+ts_nod_mobilestealthgenerator,Mobile Stealth Generator,ts_nod,Light,Vehicle,Economy and support,vehicle with other armor: Wood
+ts_nod_rayboat,Stingray,ts_nod,Light,Naval,Submarine,
+ts_nod_rocketinfantry,Rocket Infantry,ts_nod,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+ts_nod_shadowteam,Shadow Team,ts_nod,Heavy,Infantry,Melee,"class derived by upstream, not set"
+ts_nod_shotguncommando,Shotgun Commando,ts_nod,Light,Infantry,Hero,"word chosen by rule (guess): W: health 100,000 gives Light (nearest cut 100,595)"
+ts_nod_stealthtank,Stealth Tank,ts_nod,Superheavy,Vehicle,Tank,
+ts_nod_submarine,Strike Submarine,ts_nod,Heavy,Naval,Submarine,
+ts_nod_subterraneanapc,Subterranean APC,ts_nod,Medium,Vehicle,Light combat vehicle,"word changed after review (likely): E2: armed and carries units (health 17,500, range 5,300, speed 60)"
+ts_nod_tiberiumharvester,Tiberium Harvester,ts_nod,Heavy,Vehicle,Economy and support,
+ts_nod_ticktank,Tick Tank,ts_nod,Heavy,Vehicle,Tank,
+ts_nod_toxintrooper,Toxin Trooper,ts_nod,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+tsprobe,Hunter-Seeker Droid,armymen,Light,Vehicle,Melee,"word changed after review (guess): suicide unit by its SpawnedExplodes weapon while ""diving"" (TSHSeekerBomb), no deploy; decided in this proposal on suicide units"
+wc2_human_battleship,Battleship,wc2_humans,Heavy,Naval,Warship,
+wc2_human_elven_destroyer,Elven Destroyer,wc2_humans,Heavy,Naval,Warship,
+wc2_human_gnomish_submarine,Gnomish Submarine,wc2_humans,Light,Naval,Submarine,naval with other armor: None
+wc2_human_oil_tanker,Oil Tanker,wc2_humans,Light,Naval,Economy and support,naval with other armor: None
+wc2_human_transport,Transport,wc2_humans,Light,Naval,Economy and support,naval with other armor: None
+wc2_humans_alleria,Alleria,wc2_humans,Scout,Infantry,Rocket infantry,"word chosen by rule (likely): W: health 50,000 gives Scout (nearest cut 59,330)"
+wc2_humans_alleria_elite,Ranger General Alleria,wc2_humans,Light,Infantry,Rocket infantry,"word chosen by rule (likely): W: health 75,000 gives Light (nearest cut 59,330)"
+wc2_humans_archmage,Archmage,wc2_humans,Light,Infantry,Sniper,"class derived by upstream, not set"
+wc2_humans_ballista,Ballista,wc2_humans,Light,Vehicle,Artillery,"trained as infantry, but its class is a vehicle class"
+wc2_humans_danath,Danath,wc2_humans,Medium,Infantry,Melee,"word chosen by rule (likely): W: health 150,000 gives Medium (nearest cut 159,054)"
+wc2_humans_danath_elite,Veteran Danath,wc2_humans,Heavy,Infantry,Melee,"word chosen by rule (likely): W: health 250,000 gives Heavy (nearest cut 282,843)"
+wc2_humans_demolitionsquad,Demolition Squad,wc2_humans,Superheavy,Vehicle,Tank,
+wc2_humans_dwarvenrifleman,Dwarven Rifleman,wc2_humans,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+wc2_humans_elvenarcher,Elven Archer,wc2_humans,Light,Infantry,Rocket infantry,
+wc2_humans_elvenranger,Elven Ranger,wc2_humans,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+wc2_humans_flyingmachine,Flying Machine,wc2_humans,Medium,Aircraft,Economy and support,
+wc2_humans_footman,Footman,wc2_humans,Heavy,Infantry,Melee,"class derived by upstream, not set"
+wc2_humans_gryphonrider,Gryphon Rider,wc2_humans,Heavy,Aircraft,Capital,
+wc2_humans_gyrocoptermachine,Gyrocopter Machine,wc2_humans,Medium,Aircraft,Economy and support,
+wc2_humans_highelfpriest,High Elf priest,wc2_humans,Light,Infantry,Sniper,"class derived by upstream, not set"
+wc2_humans_highelfsorceress,High Elf Sorceress,wc2_humans,Light,Infantry,Sniper,"class derived by upstream, not set"
+wc2_humans_highelvenarcher,High Elven Archer,wc2_humans,Light,Infantry,Rocket infantry,
+wc2_humans_knight,Knight,wc2_humans,Medium,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+wc2_humans_mage,Mage,wc2_humans,Light,Infantry,Sniper,"class derived by upstream, not set"
+wc2_humans_militiapeasant,Militia Peasant,wc2_humans,Light,Infantry,Economy and support,"word changed after review (likely): V1: moves on foot, speed 90, health 20,000; keeps weight Light"
+wc2_humans_mobileconstructionvehiclehuman,Mobile Construction Vehicle (Human),wc2_humans,Heavy,Vehicle,Economy and support,"vehicle with other armor: Plate; class derived by upstream, not set"
+wc2_humans_mortarteam,Mortar Team,wc2_humans,Light,Infantry,Artillery,"class derived by upstream, not set"
+wc2_humans_paladin,Paladin,wc2_humans,Medium,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?"
+wc2_humans_peasant,Peasant,wc2_humans,Light,Infantry,Economy and support,"word changed after review (likely): V1: moves on foot, speed 80, health 40,000; keeps weight Light"
+wc2_humans_siegeengine,Siege Engine,wc2_humans,Light,Vehicle,Artillery,
+wc2_humans_warcraft3footman,Warcraft 3 Footman,wc2_humans,Heavy,Infantry,Melee,"class derived by upstream, not set"
+wc2_humans_warcraft3knight,Warcraft 3 Knight,wc2_humans,Superheavy,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?"
+wc2_orc_giant_turtle,Giant Turtle,wc2_orcs,Light,Naval,Submarine,naval with other armor: None
+wc2_orc_ogre_juggernaught,Ogre Juggernaught,wc2_orcs,Heavy,Naval,Warship,
+wc2_orc_oil_tanker,Oil Tanker,wc2_orcs,Light,Naval,Economy and support,naval with other armor: None
+wc2_orc_transport,Transport,wc2_orcs,Light,Naval,Economy and support,naval with other armor: None
+wc2_orc_trolldestroyer,Troll Destroyer,wc2_orcs,Heavy,Naval,Warship,
+wc2_orcs_catapult,Catapult,wc2_orcs,Light,Vehicle,Artillery,"trained as infantry, but its class is a vehicle class"
+wc2_orcs_deathknight,Death Knight,wc2_orcs,Light,Infantry,Sniper,"class derived by upstream, not set"
+wc2_orcs_dragon,Dragon,wc2_orcs,Heavy,Aircraft,Capital,
+wc2_orcs_goblinsappers,Goblin Sappers,wc2_orcs,Superheavy,Vehicle,Tank,
+wc2_orcs_goblinzeppelin,Goblin Zeppelin,wc2_orcs,Medium,Aircraft,Economy and support,
+wc2_orcs_grunt,Grunt,wc2_orcs,Heavy,Infantry,Melee,"class derived by upstream, not set"
+wc2_orcs_hellscream,Grom Hellscream,wc2_orcs,Medium,Infantry,Melee,"word chosen by rule (likely): W: health 150,000 gives Medium (nearest cut 159,054)"
+wc2_orcs_hellscream_elite,Chieftan Grom Hellscream,wc2_orcs,Heavy,Infantry,Melee,"word chosen by rule (likely): W: health 250,000 gives Heavy (nearest cut 282,843)"
+wc2_orcs_kodobeast,Kodo Beast,wc2_orcs,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+wc2_orcs_mobileconstructionvehicleorc,Mobile Construction Vehicle (Orc),wc2_orcs,Heavy,Vehicle,Economy and support,"vehicle with other armor: Plate; class derived by upstream, not set"
+wc2_orcs_ogre,Ogre,wc2_orcs,Superheavy,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+wc2_orcs_ogremage,Ogre-Mage,wc2_orcs,Superheavy,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?"
+wc2_orcs_peon,Peon,wc2_orcs,Light,Infantry,Economy and support,"word changed after review (likely): V1: moves on foot, speed 80, health 40,000; keeps weight Light"
+wc2_orcs_siegeengine,Siege Engine,wc2_orcs,Light,Vehicle,Artillery,
+wc2_orcs_trollaxethrower,Troll Axethrower,wc2_orcs,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+wc2_orcs_trollberserker,Troll Berserker,wc2_orcs,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+wc2_orcs_trollheadhunter,Troll Headhunter,wc2_orcs,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+wc2_orcs_warcraft3grunt,Warcraft 3 Grunt,wc2_orcs,Heavy,Infantry,Melee,"class derived by upstream, not set"
+wc2_orcs_zuljin,Zul-jin,wc2_orcs,Scout,Infantry,Rocket infantry,"word chosen by rule (likely): W: health 50,000 gives Scout (nearest cut 59,330)"
+wc2_orcs_zuljin_elite,Immortal Zul-jin,wc2_orcs,Light,Infantry,Rocket infantry,"word chosen by rule (likely): W: health 75,000 gives Light (nearest cut 59,330)"
+yrhovr,Hover Transport,yuri,Heavy,Naval,Economy and support,
+yuri_biotrooper,Bio Trooper,yuri,Heavy,Infantry,Heavy infantry,"class derived by upstream, not set"
+yuri_boomersubmarine,Boomer,yuri,Medium,Naval,Submarine,
+yuri_brute,Brute,yuri,Heavy,Infantry,Melee,"class derived by upstream, not set"
+yuri_chaosdrone,Chaos Drone,yuri,Scout,Vehicle,Economy and support,"class derived by upstream, not set"
+yuri_clone,Yuri Clone,yuri,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+yuri_cosmonaut,Cosmonaut,yuri,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+yuri_engineer,Engineer,yuri,Light,Infantry,Economy and support,
+yuri_floatingdisk,Floating Disk,yuri,Heavy,Aircraft,Capital,
+yuri_gatlingtank,Yuri Gatling Tank,yuri,Medium,Vehicle,Anti-air,
+yuri_gatlingtrooper,Gatling Trooper,yuri,Light,Infantry,Heavy infantry,"the maintainer's price class says Heavy infantry, the maintainer's unit type AntiTankAntiAirInfantry says Rocket infantry"
+yuri_initiate,Yuri Initiate,yuri,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+yuri_lashertank,Lasher Tank,yuri,Medium,Vehicle,Tank,
+yuri_magnetron,Magnetron,yuri,Light,Vehicle,Artillery,
+yuri_mastermind,Master Mind,yuri,Superheavy,Vehicle,Tank,
+yuri_mobileconstructionvehicle,Yuri Mobile Construction Vehicle,yuri,Medium,Vehicle,Economy and support,"class derived by upstream, not set"
+yuri_slaveminer,Slave Miner,yuri,Heavy,Vehicle,Economy and support,"vehicle with other armor: Concrete, Heavy; class derived by upstream, not set"
+yuri_virus,Virus,yuri,Light,Infantry,Sniper,
+yuri_yurix,Yuri Prime,yuri,Scout,Infantry,Hero,"word chosen by rule (likely): W: health 20,000 gives Scout (nearest cut 59,330)"
+zerg_behemoth,Behemoth,zerg,Heavy,Aircraft,Capital,
+zerg_broodweaver,Broodweaver,zerg,Medium,Aircraft,Economy and support,
+zerg_corruptor,Corruptor,zerg,Medium,Aircraft,Strike aircraft,
+zerg_defiler,Defiler,zerg,Medium,Infantry,Economy and support,"the maintainer's price class says Economy and support, the maintainer's unit type ScoutInfantry says Line infantry"
+zerg_devourer,Devourer,zerg,Medium,Aircraft,Fighter,
+zerg_dreadshroud,Dreadshroud,zerg,Medium,Aircraft,Strike aircraft,
+zerg_drone,Zerg Drone,zerg,Light,Infantry + Vehicle,Economy and support,"infantry with vehicle armor: cyborg, or on purpose?"
+zerg_gorekraken,Gorekraken,zerg,Medium,Aircraft,Strike aircraft,
+zerg_goremaw,Goremaw,zerg,Superheavy,Vehicle,Tank,"trained as infantry, but its class is a vehicle class"
+zerg_guardian,Guardian,zerg,Medium,Aircraft,Strike aircraft,
+zerg_hatcherydrone,Zerg Hatchery Drone,zerg,Medium,Infantry + Vehicle,Economy and support,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+zerg_hermit,Hermit,zerg,Superheavy,Vehicle,Capital,"trained as infantry, but its class is a vehicle class"
+zerg_hydralisk,Hydralisk,zerg,Light,Infantry,Rocket infantry,"class derived by upstream, not set"
+zerg_infestedterranbomber,Infested Terran Bomber,zerg,Heavy,Vehicle,Melee,"vehicle with other armor: Plate; class derived by upstream, not set"
+zerg_kerrigan,Kerrigan,zerg,Superheavy,Infantry,Hero,"word chosen by rule (likely): W: health 300,000 gives Superheavy (nearest cut 282,843)"
+zerg_lurker,Lurker,zerg,Light,Infantry + Vehicle,Artillery,"infantry with vehicle armor: cyborg, or on purpose?"
+zerg_mutalisk,Mutalisk,zerg,Medium,Aircraft,Strike aircraft,
+zerg_overlord,Zerg Overlord,zerg,Medium,Aircraft,Economy and support,
+zerg_queen,Queen,zerg,Medium,Aircraft,Strike aircraft,
+zerg_scourge,Scourge,zerg,Scout,Aircraft,Fighter,
+zerg_shriek,Shriek,zerg,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+zerg_spithid,Spithid,zerg,Medium,Infantry,Line infantry,"class derived by upstream, not set"
+zerg_sporemaw,Sporemaw,zerg,Light,Infantry + Vehicle,Artillery,"infantry with vehicle armor: cyborg, or on purpose?"
+zerg_swarmling,Swarmling,zerg,Scout,Infantry + Aircraft,Line infantry,"flying infantry: group guessed from its weapon; class derived by upstream, not set"
+zerg_talon,Talon,zerg,Heavy,Infantry,Melee,"class derived by upstream, not set"
+zerg_ultralisk,Ultralisk,zerg,Heavy,Infantry + Vehicle,Tank,"infantry with vehicle armor: cyborg, or on purpose?; class derived by upstream, not set"
+zerg_zergling,Zergling,zerg,Heavy,Infantry,Melee,"class derived by upstream, not set"
+BRIK,Concrete Barrier,japan,Heavy,Building,Structure,
+CNCSPEN,Nod Sub Pen,td_nod,Heavy,Building,Structure,
+CNCSYRD,GDI Naval Yard,td_gdi,Heavy,Building,Structure,
+EDEN_AGRIDOME,Eden Agridome,eden,Light,Building,Structure,
+EDEN_DIRT,Eden Dirt,eden,Light,Building,Structure,
+EDEN_FACTORY_CONSUMER,Eden Consumer Factory,eden,Light,Building,Structure,
+EDEN_FACTORY_VEHICLE,Eden Vehicle Factory,eden,Heavy,Building,Structure,
+EDEN_GARAGE,Garage,eden,Light,Building,Structure,
+EDEN_GORF,Eden GORF,eden,Light,Building,Structure,
+EDEN_GP_EMP,Eden EMP Guard Post,eden,Heavy,Building,Defence,
+EDEN_GP_LASER,Eden Laser Guard Post,eden,Heavy,Building,Defence,
+EDEN_GP_RAILGUN,Eden Railgun Guard Post,eden,Heavy,Building,Defence,
+EDEN_LAB_ADVANCED,Eden Advanced Lab,eden,Light,Building,Structure,
+EDEN_LAB_BASIC,Eden Basic Lab,eden,Light,Building,Structure,
+EDEN_LAB_STANDARD,Eden Standard Lab,eden,Light,Building,Structure,
+EDEN_LIGHT_TOWER,Light Tower,eden,Light,Building,Structure,
+EDEN_MINE_COMMON,Eden Common Ore Mine,eden,Light,Building,Structure,
+EDEN_NURSERY,Eden Nursery,eden,Light,Building,Structure,
+EDEN_RCC,Eden Robot Command Center,eden,Light,Building,Structure,
+EDEN_RESIDENCE,Eden Residence,eden,Light,Building,Structure,
+EDEN_SMELTER_COMMON,Eden Common Ore Smelter,eden,Heavy,Building,Structure,
+EDEN_SMELTER_RARE,Eden Rare Ore Smelter,eden,Light,Building,Structure,
+EDEN_SOLAR_ARRAY,Eden Solar Array,eden,Light,Building,Structure,
+EDEN_SPACEPORT,Eden Space Port,eden,Heavy,Building,Structure,
+EDEN_STORAGE_COMMON,Common Storage,eden,Light,Building,Structure,
+EDEN_TOKAMAK,Eden Tokamak,eden,Light,Building,Structure,
+EDEN_UNIVERSITY,Eden University,eden,Light,Building,Structure,
+FENC,Wire Fence,forgotten,Light,Building,Structure,
+NUK2,Advanced Power Plant,td_gdi,Light,Building,Structure,
+NUKE,Power Plant,td_gdi,Light,Building,Structure,
+OILB.Building,Oil Derrick,japan,Light,Building,Structure,
+PLYMOUTH_AGRIDOME,Plymouth Agridome,plymouth,Light,Building,Structure,
+PLYMOUTH_BASIC_LAB,Plymouth Basic Lab,plymouth,Light,Building,Structure,
+PLYMOUTH_DIRT,Plymouth Dirt,plymouth,Light,Building,Structure,
+PLYMOUTH_FACTORY_ARACHNID,Plymouth Arachnid Factory,plymouth,Light,Building,Structure,
+PLYMOUTH_FACTORY_VEHICLE,Plymouth Vehicle Factory,plymouth,Heavy,Building,Structure,
+PLYMOUTH_GARAGE,Garage,plymouth,Light,Building,Structure,
+PLYMOUTH_GORF,Plymouth GORF,plymouth,Light,Building,Structure,
+PLYMOUTH_GP_MICROWAVE,Microwave Guard Post,plymouth,Heavy,Building,Defence,
+PLYMOUTH_GP_RPG,RPG Guard Post,plymouth,Heavy,Building,Defence,
+PLYMOUTH_GP_STICKYFOAM,Stickyfoam Guard Post,plymouth,Heavy,Building,Defence,
+PLYMOUTH_LAB_ADVANCED,Plymouth Advanced Lab,plymouth,Light,Building,Structure,
+PLYMOUTH_LAB_STANDARD,Plymouth Standard Lab,plymouth,Light,Building,Structure,
+PLYMOUTH_LIGHT_TOWER,Light Tower,plymouth,Light,Building,Structure,
+PLYMOUTH_MINE_COMMON,Plymouth Common Ore Mine,plymouth,Light,Building,Structure,
+PLYMOUTH_NURSERY,Plymouth Nursery,plymouth,Light,Building,Structure,
+PLYMOUTH_RCC,Plymouth Robot Command Center,plymouth,Light,Building,Structure,
+PLYMOUTH_RESIDENCE,Plymouth Residence,plymouth,Light,Building,Structure,
+PLYMOUTH_SMELTER_COMMON,Plymouth Common Ore Smelter,plymouth,Heavy,Building,Structure,
+PLYMOUTH_SMELTER_RARE,Plymouth Rare Ore Smelter,plymouth,Light,Building,Structure,
+PLYMOUTH_SOLARARRAY,Plymouth Solar Array,plymouth,Light,Building,Structure,
+PLYMOUTH_SPACEPORT,Plymouth Space Port,plymouth,Heavy,Building,Structure,
+PLYMOUTH_STORAGE_COMMON,Common Storage,plymouth,Light,Building,Structure,
+PLYMOUTH_TOKAMAK,Plymouth Tokamak,plymouth,Light,Building,Structure,
+PLYMOUTH_UNIVERSITY,Plymouth University,plymouth,Light,Building,Structure,
+SBAG,Sandbag Barrier,ra1_allies,Medium,Building,Structure,
+SILO,Tiberium Silo,td_gdi,Light,Building,Structure,
+army_aa_turret,Army Men AA Gun,armymen,Heavy,Building,Defence,
+army_airfield,Army Men Airfield,armymen,Light,Building,Structure,
+army_barracks,Soldier Mold Facility,armymen,Light,Building,Structure,
+army_garage,Army Men Garage,armymen,Heavy,Building,Structure,
+army_gun_tower,Machinegun Tower,armymen,Heavy,Building,Defence,
+army_pillbox,Pillbox,armymen,Heavy,Building,Structure,
+army_refinery,Army Men Plastic Refinery,armymen,Heavy,Building,Structure,
+asianalliance_advancedcommunicationcenter,Advanced Communication Center,asianalliance,Heavy,Building,Structure,
+asianalliance_airforcecommand,Asian Airforce Command,asianalliance,Light,Building,Structure,
+asianalliance_barracks,Asian Barracks,asianalliance,Light,Building,Structure,
+asianalliance_battlelab,Asian Battle Lab,asianalliance,Heavy,Building,Structure,
+asianalliance_cgpnch,Punisher,asianalliance,Heavy,Building,Defence,
+asianalliance_cgyard,Asian Naval Yard,asianalliance,Heavy,Building,Structure,
+asianalliance_chaosstorminductor,Chaos Storm Inductor,asianalliance,Heavy,Building,Structure,
+asianalliance_chaostower,Chaos Tower,asianalliance,Medium,Building,Defence,
+asianalliance_concretebarrier,Concrete Barrier,asianalliance,Heavy,Building,Structure,
+asianalliance_hyperionprojector,Hyperion Projector,asianalliance,Heavy,Building,Defence,
+asianalliance_militaryacademy,Military Academy,asianalliance,Heavy,Building,Structure,
+asianalliance_orerefinery,Asian Ore Refinery,asianalliance,Heavy,Building,Structure,
+asianalliance_petrolplant,Asian Petrol Plant,asianalliance,Light,Building,Structure,
+asianalliance_plasmacannon,Plasma Cannon,asianalliance,Medium,Building,Defence,
+asianalliance_pulsar,Pulsar,asianalliance,Heavy,Building,Defence,
+asianalliance_radar,Asian Radar,asianalliance,Light,Building,Structure,
+asianalliance_railtower,Rail Tower,asianalliance,Medium,Building,Defence,
+asianalliance_sentryflamer,Asian Sentry Flamer,asianalliance,Heavy,Building,Defence,
+asianalliance_servicedepot,Asian Service Depot,asianalliance,Heavy,Building,Structure,
+asianalliance_spitfire,Spitfire,asianalliance,Medium,Building,Defence,
+asianalliance_tankreactor,Tank Reactor,asianalliance,Heavy,Building,Structure,
+asianalliance_warfactory,Asian War Factory,asianalliance,Heavy,Building,Structure,
+atreides_barracks,Atreides Barracks,atreides,Light,Building,Structure,
+atreides_heavyfactory,Atreides Heavy Factory,atreides,Heavy,Building,Structure,
+atreides_hightechfactory,Atreides High Tech Factory,atreides,Heavy,Building,Structure,
+atreides_ixresearchcenter,Atreides Research Centre,atreides,Light,Building,Structure,
+atreides_lightfactory,Atreides Light Factory,atreides,Heavy,Building,Structure,
+atreides_machinegun_tower,Atreides Machinegun Post,atreides,Heavy,Building,Defence,
+atreides_outpost,Atreides Outpost,atreides,Light,Building,Structure,
+atreides_palace,Atreides Palace,atreides,Heavy,Building,Structure,
+atreides_refinery,Spice Refinery,atreides,Heavy,Building,Structure,
+atreides_rocketturret,Atreides Rocket Turret,atreides,Heavy,Building,Defence,
+atreides_storagesilo,Storage Silo,atreides,Light,Building,Structure,
+atreides_windtrap,Wind Trap,atreides,Heavy,Building,Structure,
+cabal_core,CABAL Core,cabal,Light,Building,Defence,
+cabal_cyborgfactory,Cyborg Factory,cabal,Light,Building,Structure,
+cabal_heavycabalobelisk,Fortified Obelisk,cabal,Medium,Building,Defence,
+cabal_helipad,CABAL Helipad,cabal,Light,Building,Structure,
+cabal_mechfactory,CABAL War Factory,cabal,Heavy,Building,Structure,
+cabal_navalyard,CABAL Naval Yard,cabal,Heavy,Building,Structure,
+cabal_obeliskofdarkness,Obelisk of Darkness,cabal,Heavy,Building,Defence,
+cabal_pillbox,Pillbox,cabal,Heavy,Building,Structure,
+cabal_plasmaturret,Plasma Turret,cabal,Heavy,Building,Defence,
+cabal_powerplant,CABAL Power Plant,cabal,Light,Building,Structure,
+cabal_radar,Radar,cabal,Light,Building,Structure,
+cabal_refinery,CABAL Refinery,cabal,Heavy,Building,Structure,
+cabal_servicedepot,Service Depot,cabal,Heavy,Building,Structure,
+cabal_silo,Silo,cabal,Light,Building,Structure,
+cabal_stealthgenerator,Stealth Generator,cabal,Heavy,Building,Structure,
+cabal_techcenter,CABAL Tech Center,cabal,Heavy,Building,Structure,
+corrino_barracks,Corrino Barracks,corrino,Light,Building,Structure,
+corrino_heavyfactory,Corrino Heavy Factory,corrino,Heavy,Building,Structure,
+corrino_hightechfactory,Corrino High Tech Factory,corrino,Heavy,Building,Structure,
+corrino_ixresearchcenter,Corrino Research Centre,corrino,Light,Building,Structure,
+corrino_lightfactory,Corrino Light Factory,corrino,Heavy,Building,Structure,
+corrino_refinery,Refinery,corrino,Heavy,Building,Structure,
+corrino_storagesilo,Storage Silo,corrino,Light,Building,Structure,
+corrino_windtrap,Wind Trap,corrino,Heavy,Building,Structure,
+cycl,Chain Link Fence,japan,Heavy,Building,Structure,
+d2k_spicesifter,Spice Sifter,atreides,Light,Building,Structure,
+forgotten_barracks,Forgotten Barracks,forgotten,Light,Building,Structure,
+forgotten_brokenrattytankturret,Broken Ratty Tank Turret,forgotten,Heavy,Building,Defence,
+forgotten_brokenscoopertankturret,Broken Scooper Tank Turret,forgotten,Medium,Building,Defence,
+forgotten_brokenwarriortankturret,Broken Warrior Tank Turret,forgotten,Medium,Building,Defence,
+forgotten_chemicalplant,Forgotten Chemical Plant,forgotten,Light,Building,Structure,
+forgotten_church,Forgotten Church,forgotten,Light,Building,Structure,
+forgotten_crystalpowerextractor,Crystal Power Extractor,forgotten,Light,Building,Structure,
+forgotten_helipad,Helipad (Forgotten),forgotten,Light,Building,Structure,
+forgotten_juggerflakwall,Juggerflak Wall,forgotten,Heavy,Building,Defence,
+forgotten_machineguntower,Machinegun Tower,forgotten,Heavy,Building,Defence,
+forgotten_navalyard,Forgotten Naval Yard,forgotten,Heavy,Building,Structure,
+forgotten_radar,Radar,forgotten,Light,Building,Structure,
+forgotten_refinery,Forgotten Refinery,forgotten,Heavy,Building,Structure,
+forgotten_servicedepot,Service Depot,forgotten,Heavy,Building,Structure,
+forgotten_silo,Silo,forgotten,Light,Building,Structure,
+forgotten_tiberiumspike,Tiberium Spike,forgotten,Heavy,Building,Structure,
+forgotten_veinhole,Veinhole,forgotten,Light,Building,Structure,
+forgotten_warfactory,Forgotten War Factory,forgotten,Heavy,Building,Structure,
+futuretech_battlelab,FutureTech Battle Lab,futuretech,Heavy,Building,Structure,
+futuretech_frostbiteturret,Frostbite Turret,futuretech,Medium,Building,Defence,
+futuretech_hypercore,Hypercore,futuretech,Heavy,Building,Structure,
+futuretech_launchpad,FutureTech Launch Pad,futuretech,Light,Building,Structure,
+futuretech_multiturretsystem,Multi Turret System,futuretech,Heavy,Building,Defence,
+futuretech_refinery,FutureTech Refinery,futuretech,Heavy,Building,Structure,
+futuretech_robotcontrolcenter,Robot Control Center,futuretech,Light,Building,Structure,
+futuretech_thermalpowerplant,Thermal Power Plant,futuretech,Light,Building,Structure,
+futuretech_transmissioncenter,Transmission Center,futuretech,Light,Building,Structure,
+futuretech_troopgate,Troop Gate,futuretech,Light,Building,Structure,
+futuretech_warpgate,Warp Gate,futuretech,Heavy,Building,Structure,
+harkonnen_autogunturret,Harkonnen Autogun Turret,harkonnen,Heavy,Building,Defence,
+harkonnen_barracks,Harkonnen Barracks,harkonnen,Light,Building,Structure,
+harkonnen_devastatorturret,Harkonnen Devastator Turret,harkonnen,Heavy,Building,Defence,
+harkonnen_flameturret,Harkonnen Flame Turret,harkonnen,Heavy,Building,Defence,
+harkonnen_heavyfactory,Harkonnen Heavy Factory,harkonnen,Heavy,Building,Structure,
+harkonnen_hightechfactory,High Tech Factory,harkonnen,Heavy,Building,Structure,
+harkonnen_ixresearchcenter,Ix Research Center,harkonnen,Heavy,Building,Structure,
+harkonnen_lightfactory,Harkonnen Light Factory,harkonnen,Heavy,Building,Structure,
+harkonnen_outpost,Harkonnen Outpost,harkonnen,Light,Building,Structure,
+harkonnen_palace,Harkonnen Palace,harkonnen,Heavy,Building,Structure,
+harkonnen_refinery,Refinery,harkonnen,Heavy,Building,Structure,
+harkonnen_repairpad,Harkonnen Repair Pad,harkonnen,Heavy,Building,Structure,
+harkonnen_rocketturret,Harkonnen Rocket Turret,harkonnen,Heavy,Building,Defence,
+harkonnen_starport,Starport,harkonnen,Heavy,Building,Structure,
+harkonnen_storagesilo,Storage Silo,harkonnen,Light,Building,Structure,
+harkonnen_windtrap,Wind Trap,harkonnen,Heavy,Building,Structure,
+ixian_advancedheavyfactory,Ixian Advanced Heavy Factory,ixian,Heavy,Building,Structure,
+ixian_barracks,Ixian Barracks,ixian,Light,Building,Structure,
+ixian_gunturret,Gun Turret,ixian,Heavy,Building,Defence,
+ixian_hightechfactory,High Tech Factory,ixian,Heavy,Building,Structure,
+ixian_ixresearchcenter,Ix Research Center,ixian,Heavy,Building,Structure,
+ixian_launchpad,Ixian Launchpad,ixian,Light,Building,Structure,
+ixian_machinegunturret,Machine Gun Turret,ixian,Heavy,Building,Defence,
+ixian_munitionssilo,Ixian Munitions Silo,ixian,Light,Building,Structure,
+ixian_outpost,Ixian Outpost,ixian,Light,Building,Structure,
+ixian_refineryixian,Refinery,ixian,Heavy,Building,Structure,
+ixian_repairpad,Ixian Repair Pad,ixian,Heavy,Building,Structure,
+ixian_rocketturret,Rocket Turret,ixian,Heavy,Building,Defence,
+ixian_starport,Starport,ixian,Heavy,Building,Structure,
+ixian_storagesilo,Storage Silo,ixian,Light,Building,Structure,
+ixian_stormlasher,Storm Lasher,ixian,Heavy,Building,Defence,
+ixian_supercomputer,Ixian Supercomputer,ixian,Heavy,Building,Structure,
+ixian_windtrap,Wind Trap,ixian,Heavy,Building,Structure,
+japan_ballistatower,Ballista Tower,japan,Medium,Building,Defence,
+japan_japaneseairfield,Japanese Airfield,japan,Light,Building,Structure,
+japan_japanesebarracks,Japanese Barracks,japan,Light,Building,Structure,
+japan_japanesemgnest,Japanese MG Nest,japan,Heavy,Building,Defence,
+japan_japanesenavalyard,Japanese Naval Yard,japan,Heavy,Building,Structure,
+japan_japaneseorerefinery,Japanese Ore Refinery,japan,Heavy,Building,Structure,
+japan_japaneseradararray,Japanese Radar Array,japan,Light,Building,Structure,
+japan_japaneseservicedepot,Japanese Service Depot,japan,Heavy,Building,Structure,
+japan_japaneseshrine,Japanese Shrine,japan,Heavy,Building,Structure,
+japan_japanesetechcenter,Japanese Tech Center,japan,Heavy,Building,Structure,
+japan_japanesewarfactory,Japanese War Factory,japan,Heavy,Building,Structure,
+japan_waveforcereactor,Waveforce Reactor,japan,Light,Building,Structure,
+japan_waveforceturret,Waveforce Turret,japan,Medium,Building,Defence,
+latin_cgyard,Syndicate Naval Yard,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_airstation,Air Station,latinsyndicate,Light,Building,Structure,
+latinsyndicate_bunkertower,Bunker Tower,latinsyndicate,Medium,Building,Structure,
+latinsyndicate_combatbarracks,Combat Barracks,latinsyndicate,Light,Building,Structure,
+latinsyndicate_defensebureau,Defense Bureau,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_latinaadefender,Latin AA Defender,latinsyndicate,Heavy,Building,Defence,
+latinsyndicate_latinempradar,Latin EMP Radar,latinsyndicate,Light,Building,Structure,
+latinsyndicate_latinsentrygun,Latin Sentry Gun,latinsyndicate,Heavy,Building,Defence,
+latinsyndicate_powerstation,Power Station,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_recyclingcenter,Recycling Center,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_recyclingrefinery,Recycling Refinery,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_smlturret,SML Turret,latinsyndicate,Medium,Building,Defence,
+latinsyndicate_spycenter,Spy Center,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_syndicatefactory,Syndicate Factory,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_syndicateservicedepot,Syndicate Service Depot,latinsyndicate,Heavy,Building,Structure,
+latinsyndicate_topolsilo,Topol Silo,latinsyndicate,Heavy,Building,Structure,
+naxis_academy,Naxis Academy,naxis,Heavy,Building,Structure,
+naxis_airfield,Naxis Airfield,naxis,Heavy,Building,Defence,
+naxis_barracks,Naxis Barracks,naxis,Light,Building,Structure,
+naxis_beerfactory,Beer Factory,naxis,Heavy,Building,Structure,
+naxis_flak88,Flak 88,naxis,Heavy,Building,Defence,
+naxis_naval,Naxis Naval Yard,naxis,Heavy,Building,Structure,
+naxis_naxibunker,Naxi Bunker,naxis,Medium,Building,Defence,
+naxis_naxirocketsilo,Naxi Rocket Silo,naxis,Heavy,Building,Structure,
+naxis_naxpetrolplant,Nax Petrol Plant,naxis,Light,Building,Structure,
+naxis_orerefinery,Naxis Ore Refinery,naxis,Heavy,Building,Structure,
+naxis_radar,Naxis Radar,naxis,Light,Building,Structure,
+naxis_rifletower,Rifle Tower,naxis,Heavy,Building,Defence,
+naxis_sausagefactory,Sausage Factory,naxis,Heavy,Building,Structure,
+naxis_techcenter,Naxis Tech Center,naxis,Heavy,Building,Structure,
+naxis_warfactory,Naxis War Factory,naxis,Heavy,Building,Structure,
+ordos_artilleryplatform,Artillery Platform,ordos,Heavy,Building,Defence,
+ordos_autogunturret,Autogun Turret,ordos,Heavy,Building,Defence,
+ordos_barracks,Ordos Barracks,ordos,Light,Building,Structure,
+ordos_chemturret,Gas Turret,ordos,Heavy,Building,Defence,
+ordos_heavyfactory,Ordos Heavy Factory,ordos,Heavy,Building,Structure,
+ordos_hightechfactory,High Tech Factory,ordos,Heavy,Building,Structure,
+ordos_ixresearchcenter,Ix Research Center,ordos,Heavy,Building,Structure,
+ordos_laserturret,Ordos Laser Turret,ordos,Heavy,Building,Defence,
+ordos_lightfactory,Ordos Light Factory,ordos,Heavy,Building,Structure,
+ordos_outpost,Ordos Outpost,ordos,Light,Building,Structure,
+ordos_palace,Palace,ordos,Heavy,Building,Structure,
+ordos_refineryordos,Refinery,ordos,Heavy,Building,Structure,
+ordos_repairpad,Ordos Repair Pad,ordos,Heavy,Building,Structure,
+ordos_starport,Starport,ordos,Heavy,Building,Structure,
+ordos_storagesilo,Storage Silo,ordos,Light,Building,Structure,
+ordos_windtrap,Wind Trap,ordos,Heavy,Building,Structure,
+protoss_arbitertribunal,Arbiter Tribunal,protoss,Light,Building,Structure,
+protoss_assimilator,Assimilator,protoss,Heavy,Building,Structure,
+protoss_citadelofadun,Citadel of Adun,protoss,Light,Building,Structure,
+protoss_cyberneticscore,Cybernetics Core,protoss,Light,Building,Structure,
+protoss_fleetbeacon,Fleet Beacon,protoss,Heavy,Building,Structure,
+protoss_forge,Forge,protoss,Light,Building,Structure,
+protoss_gateway,Gateway,protoss,Light,Building,Structure,
+protoss_observatory,Observatory,protoss,Light,Building,Structure,
+protoss_photoncannon,Photon Cannon,protoss,Heavy,Building,Defence,
+protoss_pylon,Pylon,protoss,Light,Building,Structure,
+protoss_roboticsfacility,Robotics Facility,protoss,Heavy,Building,Structure,
+protoss_roboticssupportbay,Robotics Support Bay,protoss,Light,Building,Structure,
+protoss_shieldbattery,Shield Battery,protoss,Light,Building,Defence,
+protoss_stargate,Stargate,protoss,Light,Building,Structure,
+protoss_templararchives,Templar Archives,protoss,Light,Building,Structure,
+ra1_advancedpowerplant,Advanced Power Plant,ra1_allies,Light,Building,Structure,
+ra1_allies_aagun,Allied AA Gun,ra1_allies,Heavy,Building,Defence,
+ra1_allies_barracks,Allied Barracks,ra1_allies,Light,Building,Structure,
+ra1_allies_bastionartillerybunker,Bastion Artillery Bunker,ra1_allies,Medium,Building,Defence,
+ra1_allies_camopillbox,Camo Pillbox,ra1_allies,Heavy,Building,Structure,
+ra1_allies_chronosphere,Chronosphere,ra1_allies,Heavy,Building,Structure,
+ra1_allies_gapgenerator,Gap Generator,ra1_allies,Medium,Building,Structure,
+ra1_allies_gunturret,Allied Gun Turret,ra1_allies,Heavy,Building,Defence,
+ra1_allies_helipad,Allied Helipad,ra1_allies,Light,Building,Structure,
+ra1_allies_navalyard,Allied Naval Yard,ra1_allies,Heavy,Building,Structure,
+ra1_allies_orerefinery,Allied Ore Refinery,ra1_allies,Heavy,Building,Structure,
+ra1_allies_pillbox,Pillbox,ra1_allies,Heavy,Building,Structure,
+ra1_allies_radardome,Allied Radar Dome,ra1_allies,Light,Building,Structure,
+ra1_allies_reinforcementpad,Reinforcement Pad,ra1_allies,Heavy,Building,Structure,
+ra1_allies_servicedepot,Allied Service Depot,ra1_allies,Heavy,Building,Structure,
+ra1_allies_techcenter,Allied Tech Center,ra1_allies,Heavy,Building,Structure,
+ra1_allies_warfactory,Allied War Factory,ra1_allies,Heavy,Building,Structure,
+ra1_oresilo,Ore Silo,ra1_allies,Light,Building,Structure,
+ra1_powerplant,Power Plant,ra1_allies,Light,Building,Structure,
+ra1_soviets_airfield,Soviet Airfield,ra1_soviets,Light,Building,Structure,
+ra1_soviets_barracks,Soviet Barracks,ra1_soviets,Light,Building,Structure,
+ra1_soviets_flametower,Flame Tower,ra1_soviets,Heavy,Building,Defence,
+ra1_soviets_ironcurtain,Iron Curtain,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_largefactory,Soviet Large Factory,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_largesovietairfield,Large Soviet Airfield,ra1_soviets,Light,Building,Structure,
+ra1_soviets_missilesilo,Soviet Missile Silo,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_orerefinery,Soviet Ore Refinery,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_radardome,Soviet Radar Dome,ra1_soviets,Light,Building,Structure,
+ra1_soviets_samsite,Soviet SAM Site,ra1_soviets,Heavy,Building,Defence,
+ra1_soviets_servicedepot,Soviet Service Depot,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_subpen,Soviet Sub Pen,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_techcenter,Soviet Tech Center,ra1_soviets,Heavy,Building,Structure,
+ra1_soviets_teslacoil,Tesla Coil,ra1_soviets,Medium,Building,Defence,
+ra1_soviets_warfactory,Soviet War Factory,ra1_soviets,Heavy,Building,Structure,
+ra2_allies_airforcecommandhq,Airforce Command HQ,ra2_allies,Light,Building,Structure,
+ra2_allies_barracks,Allied Barracks,ra2_allies,Light,Building,Structure,
+ra2_allies_battlelab,Allied Battle Lab,ra2_allies,Heavy,Building,Structure,
+ra2_allies_chronosphere,Chronosphere,ra2_allies,Heavy,Building,Structure,
+ra2_allies_concretebarrier,Concrete Barrier,ra2_allies,Heavy,Building,Structure,
+ra2_allies_gapgenerator,Gap Generator,ra2_allies,Medium,Building,Structure,
+ra2_allies_grandcannon,Grand Cannon,ra2_allies,Medium,Building,Defence,
+ra2_allies_orepurifier,Ore Purifier,ra2_allies,Heavy,Building,Structure,
+ra2_allies_orerefinery,Allied Ore Refinery,ra2_allies,Heavy,Building,Structure,
+ra2_allies_patriotmissilesystem,Patriot Missile System,ra2_allies,Heavy,Building,Defence,
+ra2_allies_pillbox,Pillbox,ra2_allies,Heavy,Building,Structure,
+ra2_allies_powerplant,Allied Power Plant,ra2_allies,Light,Building,Structure,
+ra2_allies_prismtower,Prism Tower,ra2_allies,Medium,Building,Defence,
+ra2_allies_servicedepot,Allied Service Depot,ra2_allies,Heavy,Building,Structure,
+ra2_allies_spysatelliteuplink,Spy Satellite Uplink,ra2_allies,Light,Building,Structure,
+ra2_allies_warfactory,Allied War Factory,ra2_allies,Heavy,Building,Structure,
+ra2_allies_weathercontrolcenter,Weather Control Center,ra2_allies,Heavy,Building,Structure,
+ra2_awall,Concrete Barrier,ra2_allies,Heavy,Building,Structure,
+ra2_oilderrick,RA2 Oil Derrick,ra2_allies,Light,Building,Structure,
+ra2_soviets_airfield,Soviet Airfield,ra2_soviets,Light,Building,Structure,
+ra2_soviets_barracks,Soviet Barracks,ra2_soviets,Light,Building,Structure,
+ra2_soviets_battlebunker,Battle Bunker,ra2_soviets,Medium,Building,Structure,
+ra2_soviets_battlelab,Soviet Battle Lab,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_concretebarrier,Concrete Barrier,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_flakcannon,Flak Cannon,ra2_soviets,Heavy,Building,Defence,
+ra2_soviets_industrialplant,Industrial Plant,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_ironcurtain,Iron Curtain,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_nuclearmissilesilo,Nuclear Missile Silo,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_nuclearreactor,Nuclear Reactor,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_orerefinery,Soviet Ore Refinery,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_radar,Soviet Radar,ra2_soviets,Light,Building,Structure,
+ra2_soviets_sentrygun,Sentry Gun,ra2_soviets,Heavy,Building,Defence,
+ra2_soviets_servicedepot,Soviet Service Depot,ra2_soviets,Heavy,Building,Structure,
+ra2_soviets_teslacoil,Tesla Coil,ra2_soviets,Medium,Building,Defence,
+ra2_soviets_teslareactor,Tesla Reactor,ra2_soviets,Light,Building,Structure,
+ra2_soviets_warfactory,Soviet War Factory,ra2_soviets,Heavy,Building,Structure,
+ra2_swall,Concrete Barrier,ra2_soviets,Heavy,Building,Structure,
+ra2_ywall,Concrete Barrier,yuri,Heavy,Building,Structure,
+ra2gayard,Allied Naval Yard,ra2_allies,Heavy,Building,Structure,
+ra2nayard,Soviet Shipyard,ra2_soviets,Heavy,Building,Structure,
+schwarzermond_airfield,Schwarzer Mond Airfield,schwarzermond,Heavy,Building,Defence,
+schwarzermond_barracks,Schwarzer Mond Barracks,schwarzermond,Light,Building,Structure,
+schwarzermond_gravitycore,Gravity Core,schwarzermond,Heavy,Building,Structure,
+schwarzermond_hydrogenplant,Schwarzer Mond Hydrogen Plant,schwarzermond,Light,Building,Structure,
+schwarzermond_lasertower,Laser Tower,schwarzermond,Medium,Building,Defence,
+schwarzermond_meteortractionray,Meteor Traction Ray,schwarzermond,Heavy,Building,Structure,
+schwarzermond_moondairyfarm,Moon Dairy Farm,schwarzermond,Light,Building,Structure,
+schwarzermond_orerefinery,Schwarzer Mond Ore Refinery,schwarzermond,Heavy,Building,Structure,
+schwarzermond_radar,Schwarzer Mond Radar,schwarzermond,Light,Building,Structure,
+schwarzermond_sturmcannon,Sturm Cannon,schwarzermond,Heavy,Building,Defence,
+schwarzermond_techcenter,Schwarzer Mond Tech Center,schwarzermond,Heavy,Building,Structure,
+schwarzermond_warfactory,Schwarzer Mond War Factory,schwarzermond,Heavy,Building,Structure,
+scrin_buzzer_hive,Scrin Buzzer Hive,scrin,Light,Building,Defence,
+scrin_control_node,Scrin Control Node,scrin,Light,Building,Structure,
+scrin_extractor,Scrin Extractor,scrin,Light,Building,Structure,
+scrin_foundry,Scrin Foundry,scrin,Light,Building,Structure,
+scrin_fusion_reactor,Scrin Fusion Reactor,scrin,Light,Building,Structure,
+scrin_gravity_stabilizer,Scrin Gravity Stabilizer,scrin,Light,Building,Structure,
+scrin_growth_accelerator,Scrin Growth Accelerator,scrin,Light,Building,Structure,
+scrin_growth_stimulator,Scrin Growth Stimulator,scrin,Light,Building,Structure,
+scrin_lifeform_recycling_plant,Scrin Lifeform Recycling Plant,scrin,Light,Building,Structure,
+scrin_lightning_spike,Scrin Lightning Spike,scrin,Light,Building,Defence,
+scrin_nerve_center,Scrin Nerve Center,scrin,Light,Building,Structure,
+scrin_phase_generator,Scrin Phase Generator,scrin,Light,Building,Structure,
+scrin_photon_cannon,Scrin Photon Cannon,scrin,Light,Building,Defence,
+scrin_plasma_missile_battery,Scrin Plasma Missile Battery,scrin,Light,Building,Defence,
+scrin_portal,Scrin Portal,scrin,Light,Building,Structure,
+scrin_reactor,Scrin Reactor,scrin,Light,Building,Structure,
+scrin_rift_generator,Scrin Rift Generator,scrin,Light,Building,Structure,
+scrin_signal_transmitter,Scrin Signal Transmitter,scrin,Light,Building,Structure,
+scrin_stasis_chamber,Scrin Stasis Chamber,scrin,Light,Building,Structure,
+scrin_storm_column,Scrin Storm Column,scrin,Light,Building,Defence,
+scrin_technology_assembler,Scrin Technology Assembler,scrin,Light,Building,Structure,
+scrin_terraforming_nexus,Scrin Terraforming Nexus,scrin,Light,Building,Structure,
+scrin_tiberium_hive,Scrin Tiberium Hive,scrin,Light,Building,Defence,
+scrin_warp_chasm,Scrin Warp Chasm,scrin,Light,Building,Structure,
+scrin_warp_gate,Scrin Warp Gate,scrin,Light,Building,Structure,
+steelconsortium_antiairquantummissileturret,Anti Air Quantum Missile Turret,steelconsortium,Heavy,Building,Defence,
+steelconsortium_bfg10000,BFG 10000,steelconsortium,Medium,Building,Defence,
+steelconsortium_cloningvats,Cloning Vats,steelconsortium,Light,Building,Structure,
+steelconsortium_consortiumairpad,Consortium Airpad,steelconsortium,Light,Building,Structure,
+steelconsortium_consortiumbattlelab,Consortium Battle Lab,steelconsortium,Heavy,Building,Structure,
+steelconsortium_consortiumpowerplant,Consortium Power Plant,steelconsortium,Light,Building,Structure,
+steelconsortium_consortiumradar,Consortium Radar,steelconsortium,Light,Building,Structure,
+steelconsortium_consortiumrefinery,Consortium Refinery,steelconsortium,Heavy,Building,Structure,
+steelconsortium_consortiumsentryturret,Consortium Sentry Turret,steelconsortium,Heavy,Building,Defence,
+steelconsortium_consortiumwarfactory,Consortium War Factory,steelconsortium,Heavy,Building,Structure,
+steelconsortium_geothermalreactor,Geothermal Reactor,steelconsortium,Heavy,Building,Structure,
+steelconsortium_orbitalcannonactivator,Orbital Cannon Activator,steelconsortium,Heavy,Building,Structure,
+steelconsortium_quantumcannon,Quantum Cannon,steelconsortium,Medium,Building,Defence,
+steelconsortium_steelbarracks,Steel Barracks,steelconsortium,Light,Building,Structure,
+td_gdi_advancedcommunicationscenter,Advanced Communications Center,td_gdi,Heavy,Building,Structure,
+td_gdi_advancedguardtower,Advanced Guard Tower,td_gdi,Medium,Building,Defence,
+td_gdi_barracks,GDI Barracks,td_gdi,Light,Building,Structure,
+td_gdi_communicationscenter,GDI Communications Center,td_gdi,Light,Building,Structure,
+td_gdi_guardtower,GDI Guard Tower,td_gdi,Heavy,Building,Defence,
+td_gdi_helipad,GDI Helipad,td_gdi,Light,Building,Structure,
+td_gdi_repairfacility,GDI Repair Facility,td_gdi,Heavy,Building,Structure,
+td_gdi_skyshield,Skyshield,td_gdi,Heavy,Building,Defence,
+td_gdi_tiberiumrefinery,GDI Tiberium Refinery,td_gdi,Heavy,Building,Structure,
+td_gdi_weaponsfactory,GDI Weapons Factory,td_gdi,Heavy,Building,Structure,
+td_nod_airstrip,Nod Airstrip,td_nod,Heavy,Building,Structure,
+td_nod_communicationscenter,Nod Communications Center,td_nod,Light,Building,Structure,
+td_nod_gunturret,Nod Gun Turret,td_nod,Heavy,Building,Defence,
+td_nod_handofnod,Hand of Nod,td_nod,Light,Building,Structure,
+td_nod_helipad,Nod Helipad,td_nod,Light,Building,Structure,
+td_nod_laserturret,Nod Laser Turret,td_nod,Heavy,Building,Defence,
+td_nod_obeliskoflight,Obelisk of Light,td_nod,Medium,Building,Defence,
+td_nod_repairfacility,Nod Repair Facility,td_nod,Heavy,Building,Structure,
+td_nod_samsite,Nod SAM Site,td_nod,Heavy,Building,Defence,
+td_nod_templeofnod,Temple of Nod,td_nod,Heavy,Building,Structure,
+td_nod_templeprime,Temple Prime,td_nod,Heavy,Building,Structure,
+td_nod_tiberiumrefinery,Nod Tiberium Refinery,td_nod,Heavy,Building,Structure,
+terran_academy,Academy,terran,Light,Building,Structure,
+terran_armory,Armory,terran,Light,Building,Structure,
+terran_barracks,Barracks,terran,Light,Building,Structure,
+terran_bunker,Bunker,terran,Medium,Building,Structure,
+terran_engineeringbay,Engineering Bay,terran,Light,Building,Structure,
+terran_missilesilo,Terran Missile Silo,terran,Heavy,Building,Structure,
+terran_missileturret,Missile Turret,terran,Heavy,Building,Defence,
+terran_refinery,Refinery,terran,Heavy,Building,Structure,
+terran_sciencefacility,Science Facility,terran,Heavy,Building,Structure,
+terran_sentinel,Sentinel,terran,Medium,Building,Defence,
+terran_starport,Starport,terran,Light,Building,Structure,
+terran_supplydepot,Supply Depot,terran,Light,Building,Structure,
+terran_weaponsfactory,Weapons Factory,terran,Heavy,Building,Structure,
+tkm_airpad,Air Pad,tkm,Light,Building,Structure,
+tkm_barracks,TKM Barracks,tkm,Light,Building,Structure,
+tkm_bunker,TKM Bunker,tkm,Medium,Building,Defence,
+tkm_observationvan,TKM Observation Van,tkm,Light,Building,Structure,
+tkm_orerefinery,TKM Ore Refinery,tkm,Heavy,Building,Structure,
+tkm_powerplant,Power Plant,tkm,Light,Building,Structure,
+tkm_quadturretbunker,TKM Quad Turret Bunker,tkm,Heavy,Building,Defence,
+tkm_tankturretbunker,TKM Tank Turret Bunker,tkm,Heavy,Building,Defence,
+tkm_techcenter,TKM Tech Center,tkm,Light,Building,Structure,
+tkm_warfactory,War Factory,tkm,Heavy,Building,Structure,
+ts_gdi_barracks,Barracks,ts_gdi,Light,Building,Structure,
+ts_gdi_dropshipbay,GDI Dropship Bay,ts_gdi,Heavy,Building,Structure,
+ts_gdi_empulsecannon,E.M. Pulse Cannon,ts_gdi,Heavy,Building,Defence,
+ts_gdi_helipad,Helipad (GDI),ts_gdi,Light,Building,Structure,
+ts_gdi_navalyard,GDI Naval Yard,ts_gdi,Heavy,Building,Structure,
+ts_gdi_powerplant,GDI Power Plant,ts_gdi,Light,Building,Structure,
+ts_gdi_radar,Radar,ts_gdi,Light,Building,Structure,
+ts_gdi_rpgtower,RPG Tower,ts_gdi,Medium,Building,Defence,
+ts_gdi_samtower,SAM Tower,ts_gdi,Light,Building,Defence,
+ts_gdi_servicedepot,Service Depot,ts_gdi,Heavy,Building,Structure,
+ts_gdi_silo,Silo,ts_gdi,Light,Building,Structure,
+ts_gdi_techcenter,GDI Tech Center,ts_gdi,Light,Building,Structure,
+ts_gdi_tiberiumrefinery,Tiberium Refinery,ts_gdi,Heavy,Building,Structure,
+ts_gdi_upgradecenter,Upgrade Center,ts_gdi,Heavy,Building,Structure,
+ts_gdi_vulcantower,Vulcan Tower,ts_gdi,Heavy,Building,Defence,
+ts_gdi_warfactory,GDI War Factory,ts_gdi,Heavy,Building,Structure,
+ts_nod_advancedpowerplant,Nod Advanced Power Plant,ts_nod,Light,Building,Structure,
+ts_nod_handof,Hand of Nod,ts_nod,Light,Building,Structure,
+ts_nod_helipad,Nod Helipad,ts_nod,Light,Building,Structure,
+ts_nod_laserfence,Laser Fence,cabal,Heavy,Building,Structure,
+ts_nod_laserturret,Laser Turret,ts_nod,Heavy,Building,Defence,
+ts_nod_missilesilo,Missile Silo,ts_nod,Light,Building,Defence,
+ts_nod_navalyard,Nod Sub Pen,ts_nod,Heavy,Building,Structure,
+ts_nod_obeliskoflight,Obelisk of Light,ts_nod,Medium,Building,Defence,
+ts_nod_powerplant,Nod Power Plant,ts_nod,Light,Building,Structure,
+ts_nod_radar,Radar,ts_nod,Light,Building,Structure,
+ts_nod_samsite,SAM Site,ts_nod,Heavy,Building,Defence,
+ts_nod_servicedepot,Service Depot,ts_nod,Heavy,Building,Structure,
+ts_nod_silo,Silo,ts_nod,Light,Building,Structure,
+ts_nod_stealthgenerator,Stealth Generator,ts_nod,Heavy,Building,Structure,
+ts_nod_techcenter,Nod Tech Center,ts_nod,Light,Building,Structure,
+ts_nod_tiberiumrefinery,Tiberium Refinery,ts_nod,Heavy,Building,Structure,
+ts_nod_tiberiumwastefacility,Tiberium Waste Facility,ts_nod,Light,Building,Structure,
+ts_nod_warfactory,Nod War Factory,ts_nod,Heavy,Building,Structure,
+ts_tiberiumpump,Tiberium Pump,cabal,Light,Building,Structure,
+wall,Concrete Wall,atreides,Heavy,Building,Structure,
+wc2_human_foundry,Foundry,wc2_humans,Light,Building,Structure,
+wc2_human_oil_platform,Oil Platform,wc2_humans,Heavy,Building,Structure,
+wc2_human_oil_refinery,Oil Refinery,wc2_humans,Heavy,Building,Structure,
+wc2_human_shipyard,Shipyard,wc2_humans,Heavy,Building,Structure,
+wc2_humans_barracks,Barracks,wc2_humans,Light,Building,Structure,
+wc2_humans_blacksmith,Blacksmith,wc2_humans,Light,Building,Structure,
+wc2_humans_cannontower,Cannon Tower,wc2_humans,Heavy,Building,Defence,
+wc2_humans_church,Church,wc2_humans,Light,Building,Structure,
+wc2_humans_elvenlumbermill,Elven Lumber Mill,wc2_humans,Heavy,Building,Structure,
+wc2_humans_farm,Farm,wc2_humans,Light,Building,Structure,
+wc2_humans_gnomishinventor,Gnomish Inventor,wc2_humans,Heavy,Building,Structure,
+wc2_humans_gryphonaviary,Gryphon Aviary,wc2_humans,Light,Building,Structure,
+wc2_humans_guardtower,Guard Tower,wc2_humans,Heavy,Building,Defence,
+wc2_humans_humangoldmine,Human Gold Mine,wc2_humans,Heavy,Building,Structure,
+wc2_humans_humangoldmine_bot,Human Gold Mine,wc2_humans,Heavy,Building,Structure,
+wc2_humans_humanscouttower,Human Scout Tower,wc2_humans,Light,Building,Defence,
+wc2_humans_magetower,Mage Tower,wc2_humans,Heavy,Building,Structure,
+wc2_humans_stables,Stables,wc2_humans,Light,Building,Structure,
+wc2_humans_sunwell,Sunwell,wc2_humans,Light,Building,Structure,
+wc2_humans_wall,Wall,wc2_humans,Heavy,Building,Structure,
+wc2_orc_foundry,Foundry,wc2_orcs,Light,Building,Structure,
+wc2_orc_oil_platform,Oil Platform,wc2_orcs,Heavy,Building,Structure,
+wc2_orc_oil_refinery,Oil Refinery,wc2_orcs,Heavy,Building,Structure,
+wc2_orc_shipyard,Shipyard,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_altarofstorms,Altar of Storms,wc2_orcs,Light,Building,Structure,
+wc2_orcs_barracks,Barracks,wc2_orcs,Light,Building,Structure,
+wc2_orcs_blacksmith,Blacksmith,wc2_orcs,Light,Building,Structure,
+wc2_orcs_cannontower,Cannon Tower,wc2_orcs,Heavy,Building,Defence,
+wc2_orcs_dragonroost,Dragon Roost,wc2_orcs,Light,Building,Structure,
+wc2_orcs_golbinalchemist,Golbin Alchemist,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_guardtower,Guard Tower,wc2_orcs,Heavy,Building,Defence,
+wc2_orcs_ogremound,Ogre Mound,wc2_orcs,Light,Building,Structure,
+wc2_orcs_orcgoldmine,Orc Gold Mine,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_orcgoldmine_bot,Orc Gold Mine,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_orcwatchtower,Orc Watch Tower,wc2_orcs,Light,Building,Defence,
+wc2_orcs_pigfarm,Pigfarm,wc2_orcs,Light,Building,Structure,
+wc2_orcs_templeofthedamned,Temple of the Damned,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_trolllumbermill,Troll Lumbermill,wc2_orcs,Heavy,Building,Structure,
+wc2_orcs_wall,Wall,wc2_orcs,Heavy,Building,Structure,
+yrygyard,Yuri Sub Pen,yuri,Heavy,Building,Structure,
+yuri_barracks,Yuri Barracks,yuri,Light,Building,Structure,
+yuri_battlelab,Yuri Battle Lab,yuri,Heavy,Building,Structure,
+yuri_bioreactor,Bio Reactor,yuri,Light,Building,Structure,
+yuri_cloningvats,Yuri Cloning Vats,yuri,Heavy,Building,Structure,
+yuri_concretebarrier,Concrete Barrier,yuri,Heavy,Building,Structure,
+yuri_gatlingcannon,Gatling Cannon,yuri,Heavy,Building,Defence,
+yuri_geneticmutator,Genetic Mutator,yuri,Heavy,Building,Structure,
+yuri_grinder,Grinder,yuri,Heavy,Building,Structure,
+yuri_lunarcommandcenter,Lunar Command Center,yuri,Heavy,Building,Structure,
+yuri_psychicdominator,Psychic Dominator,yuri,Heavy,Building,Structure,
+yuri_psychicsensor,Psychic Sensor,yuri,Light,Building,Structure,
+yuri_psychictower,Psychic Tower,yuri,Medium,Building,Defence,
+yuri_slaveminer_deployed,Slave Miner,yuri,Heavy,Building,Defence,
+yuri_tankbunker,Tank Bunker,yuri,Medium,Building,Structure,
+yuri_warfactory,Yuri War Factory,yuri,Heavy,Building,Structure,
+zerg_creepcolony,Creep Colony,zerg,Light,Building,Defence,
+zerg_creepcolony_defense,Creep Colony,zerg,Light,Building,Defence,
+zerg_defilermound,Defiler Mound,zerg,Light,Building,Structure,
+zerg_evolutionchamber,Evolution Chamber,zerg,Light,Building,Structure,
+zerg_extractor,Extractor,zerg,Heavy,Building,Structure,
+zerg_hydraliskden,Hydralisk Den,zerg,Light,Building,Structure,
+zerg_infestedcommandcenter,Infested Command Center,zerg,Heavy,Building,Structure,
+zerg_nyduscanal,Nydus Canal,zerg,Light,Building,Structure,
+zerg_overmind,Overmind,zerg,Heavy,Building,Structure,
+zerg_queensnest,Queen's Nest,zerg,Light,Building,Structure,
+zerg_spawningpool,Spawning Pool,zerg,Light,Building,Structure,
+zerg_spire,Spire,zerg,Light,Building,Structure,
+zerg_sporecolony,Spore Colony,zerg,Heavy,Building,Defence,
+zerg_sunkencolony_defense,Sunken Colony,zerg,Heavy,Building,Defence,
+zerg_ultraliskcavern,Ultralisk Cavern,zerg,Light,Building,Structure,
