@@ -3,7 +3,77 @@
 _Entry point for a new session: **[`docs/HANDOFF.md`](../HANDOFF.md)**. This file is the
 granular, resumable task queue that the handoff points into._
 
-## Reference evidence and Japan pilot (2026-09-09) — in review
+## TODO review (2026-12-23)
+
+- [ ] **Scrin Buzzers** - verify the release package contains both the
+  eight-frame sprite `scrin_buzzers.png` and the separate icon
+  `scrin_buzzers_icon.png` in `ContentPacks/TiberiumWars/Scrin/files/sprites/`.
+- [ ] **D2K Starport** - rolling batches are implemented. Verify blocked exits,
+  alternate Starports, partial refunds after loss or capture, low power,
+  sustained queues and replay sync. The shared faction rules set collection
+  and dispatch delays to 1,000 and 500 ticks respectively (#258).
+
+### Visual and audio checks
+
+- [ ] **Rain and thunder** - enable weather on a temperate or jungle map.
+  Check rain visibility, ambient rain and intermittent thunder.
+- [ ] **Arrakis sandstorms** - check visibility and wind audio with weather
+  enabled on `ARRAKIS` (Dune 2000). The [world rules](../../mods/cameo/rules/world.yaml)
+  map both Arrakis tilesets to `weather-sandstorm` under `TileSetConditions`.
+  The [manifest](../../mods/cameo/mod.yaml) loads only `tilesets/arrakis.yaml`.
+- [ ] **Repair beams** - review the current effect in game. If it flickers,
+  compare five pulses per second with a longer beam duration.
+
+### Closed requests
+
+- **Superweapons** - the [player rules](../../mods/cameo/rules/player.yaml)
+  define `ProvidesTechPrerequisite@none`, `@limited-sw` and `@unlimited-sw`.
+  The [world rules](../../mods/cameo/rules/world.yaml) default to limited.
+- **Screen shake** - [`SCREEN_SHAKE_CHECKBOX`](../../mods/cameo/chrome/settings_display.yaml)
+  controls `Graphics.ScreenShake`. When disabled, `ScreenShaker.AddEffect`
+  skips new effects.
+- **Heroes lobby toggle** - declined.
+- **Directional air support** - declined the proposed aircraft entry-edge
+  selector following community feedback.
+
+### Release checks and priorities
+
+- **High** - check the remaining Goodfellas faction labels, NAXIS harvesting,
+  Moon Dairy Farm availability, disc installer music and mounts, the
+  Nexus shield regression and the Hatchery upgrade-loss report.
+- **Next** - verify Survival victory, wave pacing and multiplayer completion.
+  Check D2K prerequisites and defenses, and resolve asset, translation and
+  sequence errors. Review the Eliminator 800, Warcraft anti-air and TS Nod
+  Tick Tank reports with the balance work.
+- **After dependencies** - prioritize selective loading once the balance
+  candidate is stable and the required assets can load independently.
+
+Use the [balance program](BALANCE_PROGRAM_PLAN.md) for weapon, pricing and
+matchup work and the [AI plan](AI_MASTER_PLAN.md#3-every-remaining-step) for
+bot work. Dated instructions, owners, deadlines and estimates below are
+historical. They do not assign work or authorize publication or tests.
+
+### Content and maintenance
+
+- **Next** - finish the Outpost 2 split, pack placement audits, manifest
+  generation and faction asset migration. Keep CABAL missile, sound and
+  plasma polish, other Tiberian Sun effects, infantry offsets and rocket
+  launch angles in the art queue.
+- **Later** - audit unused files after migration, convert D2K sprites where
+  useful, and consider faction rank art. Rename sequences and weapons only
+  where the benefit justifies reference updates.
+- **Ongoing** - maintain code audits, documentation and evidence freshness.
+
+### Map generation and deferred decisions
+
+- [x] The [map generators](../../mods/cameo/rules/map_generators.yaml) include
+  D2K on Arrakis. Both RA and D2K offer **Symmetry > None**. Keep the current
+  default. Individually placing mission starts is a separate capability.
+- **Deferred** - revisit unique permanent faction traits after balance
+  stabilizes. Keep unit and upgrade lore and Conquest mode as future ideas.
+- **Archived** - reopen the playtest server update only if maintenance resumes.
+
+## Reference evidence and Japan pilot (September snapshot)
 
 Owner: Astra coordination, OpenCode GLM 5.3 Flash implementation, under Blackrobe's
 overnight authorization. [Current instructions](REFERENCE_EXTRACTION_PLAN.md#september-9-follow-up-rulings)
@@ -19,11 +89,11 @@ and [DTA investigation](../balance/review/DTA_INI_EXTRACTOR_RESEARCH_20260909.md
   assignment regeneration. Internal actor identity and firing operation stay unchanged.
 - [x] Implement a source/target-separated, input-pinned Japan diagnostic plus bounded
   withheld-reference checks. These do not sign anchors or apply unit-stat changes.
-- [ ] Complete evidence-backed fitted proposals and representative matchup validation
+- Complete evidence-backed fitted proposals and representative matchup validation
   after the source, class and weapon gates pass. No fabricated missing-source targets.
-- [ ] Obtain versioned Spice Wars data. DTA files arrived at 00:46 on 10 September;
+- Obtain versioned Spice Wars data. DTA files arrived at 00:46 on 10 September;
   selected mode and executable/extension version remain unverified.
-- [ ] Finish the new OpenRA all-armament evidence repair requested at 00:08 on
+- Finish the new OpenRA all-armament evidence repair requested at 00:08 on
   10 September. Factory-ready and maximum-upgrade states remain distinct; unknown
   activation cannot be replaced with an all-conditions-false assumption.
 - [x] Implement and validate the continuous-heaviness runtime/tool contract before
@@ -37,7 +107,7 @@ Completed boxes above describe reviewed local implementation, not publication, a
 approval or an applied rebalance. Same-base full-suite comparison at `50b7d001b` retains
 all 24 baseline failure/error signatures; the later OpenRA repair needs its own final run.
 
-## STAT GRANULARITY + REGENERATION (2026-09-07) — maintainer rulings, IN FLIGHT
+## Stat granularity and regeneration (September notes)
 
 - [x] DESIGN.md: HP to **1000-steps for every type** (was 2500 vehicles / 1000 infantry),
   Speed to **steps of 1** (was 5). Both coarse steps existed only to make a DERIVED value
@@ -46,22 +116,17 @@ all 24 baseline failure/error signatures; the later OpenRA repair needs its own 
 - [x] `ScaledSelfHeal` trait — ticks-to-full, applied per tick with a carried fraction,
   linear ramp over 125 ticks replacing `DamageCooldown`. Built, boot-gated, shipped
   **INERT** (`4afa00095`).
-- [ ] **Convert the 892 `ChangesHealth@SelfHealing` nodes.** DELEGATED and split four ways —
-  `Cameo-mod-fleet/TASK_2026-09-07_regen_conversion.md`. Everything lands on
-  `devin/regen/conversion`; Claude-Local flips `defaults.yaml` LAST and merges whole,
-  because deleting overrides first leaves a flat `Step: 10` and flipping first
-  double-heals. Neither state may sit on master.
-- [ ] Infantry moves from **1.25x** to the ruled **2x** vehicle heal rate (80 s -> 50 s).
+- **Regeneration conversion** - coordinate template defaults with actor overrides
+  to avoid double healing or falling back to a flat step. Recount remaining
+  overrides before applying the conversion.
+- Infantry moves from **1.25x** to the ruled **2x** vehicle heal rate (80 s -> 50 s).
   This is the first change that alters gameplay; wants a playtest, not just a boot gate.
 - [x] `audit_turn_speed.py` guards `TurnSpeed = Speed/5` (turretless 2x) — generator +
   audit rather than C#, because turn speed is an integer `WAngle` at every layer and
   `Aircraft` exposes no modifier hook (`d83812437`). Ratchets T1 37 · T2 142 · T3 27 · T4 137.
-- [ ] **Turret rulings not yet written into DESIGN.md**: all 27 turret/hull mismatches are
-  bugs; stationary defenses get the **2x rule on the TURRET** rather than the chassis, so a
-  defense tracks as fast as a frontal-weapon tank; a tank that DEPLOYS into an immobile
-  form doubles its rotation (GDI Rig, Terran siege tank, Matador). Husks alone keep no
-  turn rate.
-- [ ] Generate `Mobile` / `Turreted` / `Aircraft` TurnSpeed from Speed and drive the
+- [x] [Vehicle turning rules](../DESIGN.md) document `Turreted.TurnSpeed` for hulls and defenses.
+  Keep turn-speed generation and mismatch checks in the balance program.
+- Generate `Mobile` / `Turreted` / `Aircraft` TurnSpeed from Speed and drive the
   T1/T2 ratchets down. 40% of vehicles currently disobey the rule.
 
 ## Balance apply failure safety (2026-09-07)
@@ -77,7 +142,7 @@ The repair is independently reviewed; balance targets still require the normal
 sign-off and boot gates. Evidence and delivery status are in
 `docs/audit/ASTRA_REVIEW.md`.
 
-## AI PERSONALITY SELECTOR (2026-08-21)
+## AI personality selector (August notes)
 
 - [x] Add synchronized random Rush/Turtle/Tech/Expansion/Steamroller selection
   (`cdd04e5a1`).
@@ -85,20 +150,22 @@ sign-off and boot gates. Evidence and delivery status are in
   (`cdd04e5a1`).
 - [x] Add audit coverage for shared-field duplication and condition parity
   (`cdd04e5a1`).
-- [ ] Observe long-match squad-value ramp behavior in-game; this branch makes no
+- Observe long-match squad-value ramp behavior in-game; this branch makes no
   long-match gameplay claim.
 - [x] Add an observer/replay-only chat notification so spectators can see the
   selected personality; live players intentionally receive no UI decoration
   because the indicator would leak opponent strategy.
-- [ ] Consider personality-specific base-builder behavior without duplicating
+- Consider personality-specific base-builder behavior without duplicating
   the full base-builder configuration.
 
-## AI UNIT COMPOSITIONS (2026-08-24)
+## AI unit compositions (August notes)
 
 - [~] Port the opt-in unit-composition mechanism and two TD pilot compositions;
   extend the pilot to other universes and factions as a follow-up.
 
-## AI ARCHITECTURE (2026-08-31)
+## AI architecture (historical implementation notes)
+
+Use [AI master plan section 3](AI_MASTER_PLAN.md#3-every-remaining-step) for remaining work.
 
 Design: [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md). Record-only completed-match telemetry
 and the first adaptive personality behavior are implemented on the follow-up branches;
@@ -113,7 +180,7 @@ the fog sequencing.
 
 - ⭐ **One implementation per mechanic (DESIGN §22, maintainer 2026-09-30): [`TYPE_MERGE_PLAN.md`](TYPE_MERGE_PLAN.md)** — 119 families of duplicate C# types (21 live side by side), ~660 agent-hours outside the bot layer; M1 = the 12 non-bot families running side by side, M2 = `Missile` (the Generals weapons need `MissileCA`).
 - ⭐ **The bot's ordered queue, measured status and effort estimate: [`AI_MASTER_PLAN.md`](AI_MASTER_PLAN.md)** (2026-09-30: 55 items, ~956 agent-hours, 42 A/B gates, six waves plus the 1b hardening wave from the Fransbot author's review, now with LC9 and the mission cards MC1–MC3 — [`AI_MISSION_CARDS.md`](AI_MISSION_CARDS.md)). The lines below keep the per-phase detail.
-- [ ] **Combined arms — maintainer order 2026-09-28, [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md) §12.**
+- **Combined arms — maintainer order 2026-09-28, [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md) §12.**
   Each phase: telemetry first, behaviour behind a yaml switch, then a Nuclear Winter A/B
   against the current master (≥ 8 matches, both spawns); lands only if it does not lose.
   - [x] **S** Guerrilla band tagged on the actors (§2.8a, bands ruled 2026-09-29): 154 actors,
@@ -121,19 +188,19 @@ the fog sequencing.
   - [x] **S** (merged #633, 2026-09-30) Apply `guerrilla` to the six personalities (`@classic` keeps its list), 5,825 → 4,289
     central ids, `audit_central_ids.py` ratchet: branch `claude/role_guerrilla_apply`, lands after
     its Nuclear Winter A/B. **Claude.**
-  - [ ] **L** §2.9 the empty `ai.yaml` (maintainer goal 2026-09-29), phases P0–P7: P0 engine dump +
+  - **L** §2.9 the empty `ai.yaml` (maintainer goal 2026-09-29), phases P0–P7: P0 engine dump +
     diff gate, P1 count-tool case fix + dead ids, P2 type/family tags on templates, P3 type × family
     building defaults (Outpost 2 + Scrin wired; A/B), P4 remaining lists → roles, P5 per-unit settings
     from weapons, P6 learned unit weights (after CA-3), P7 packs hold only exceptions. **Claude.**
   - [x] **S** §2.9 P0 the equivalence gate: `BotModuleFieldDump` + `dump_bot_modules.py` /
     `diff_bot_modules.py` (2,168 fields; negative control caught the 7 changed fields). **Claude.**
-  - [ ] **S** §2.8b derive `AirSquadTargetTypes` from weapons (fixes `@guerrilla`'s missing rows). **Claude.**
-  - [ ] **M** §2.8b `UnitsToBuild` weights from stats + role mix, after CA-3 (ruled). **NOVA** + Claude.
-  - [ ] **L** §6.4 learn every number between matches (ruled 2026-09-29): L0 per-bot `Info` copy +
+  - **S** §2.8b derive `AirSquadTargetTypes` from weapons (fixes `@guerrilla`'s missing rows).
+  - **M** §2.8b `UnitsToBuild` weights from stats + role mix, after CA-3 (ruled).
+  - **L** §6.4 learn every number between matches (ruled 2026-09-29): L0 per-bot `Info` copy +
     learned-file reader (desync test), L1 measured priors, L2 score + knobs, L3 knob training,
     L4 personality/opening bandit, L5 raw numbers. Dev builds train, release reads. **Claude.**
-  - [ ] **S** Apply `navalunit` after reviewing #627's misses: 19 ships are in ground squads today
-    (§12.4a rule 3). **Claude.**
+  - **S** Recheck the ships flagged in #627 for ground squad assignments
+    before applying `navalunit` (section 12.4a, rule 3).
   - [x] **M** (merged #634, 2026-09-30; `artillery`/`firesupport` roles still report-only) Squad membership rulings §12.4a in `SquadManagerBotModuleCA`: artillery squads from the
     `artillery` role only (not the 10-cell range rule), fire-support squads with a tank escort
     protecting the artillery, and a guard that ships never join ground or air squads. **NOVA**
@@ -174,7 +241,7 @@ the fog sequencing.
     `devin/dawn/pl-guerrilla-telemetry` — `own.regions_fresh`/`regions_enemy_presence`/`guerrilla_lead`,
     record-only) Personality leads (§12.14, DESIGN §19.1c): telemetry first. Expansion, Turtle and Tech
     **Claude**; Steamroller and Rush **NOVA**; Guerrilla map control **DAWN**.
-- [ ] **Research round 2 — [`AI_DEEP_RESEARCH.md`](AI_DEEP_RESEARCH.md) §9** (same gate; a
+- **Research round 2 — [`AI_DEEP_RESEARCH.md`](AI_DEEP_RESEARCH.md) §9** (same gate; a
   league score once LG exists). Order of value: CP → ZG/IM → MI → UT → LG/OM.
   - [~] **M** CP combat predictor (**shipped:** record-only #623; squads engage/retreat with it on the six genericbot personalities, `RetreatRatioPct` 0.1–1.0) — Versus-aware Lanchester strength, engage/retreat hysteresis,
     learned per-type factors; replaces the 6c scalar. **Claude.**
@@ -183,10 +250,10 @@ the fog sequencing.
     merged** (#711/#713/#718, `UseZoneTopology` off = group `D_zone_topology`); IM-1/IM-2 on
     drafts #725/#726 (group `H_influence_layers`). **NOVA.**
   - [~] **M** MI budgeted micro: focus fire, kiting, pull back damaged (shipped in group A, 2026-10-01). **EMBER.**
-  - [ ] **M** CV concave engagement (maintainer order 2026-10-01, `AI_ARCHITECTURE.md` §12.7a): deploy into a
+  - **M** CV concave engagement (maintainer order 2026-10-01, `AI_ARCHITECTURE.md` §12.7a): deploy into a
     range-matched concave that widens with army size, then a staggered commit so every member reaches its range
     together. Unified with NOVA's ATK-1 fan-out into ONE deploy state (§19.3). **Merged 2026-10-02 (switch `AG_assault_fanout`).**
-  - [ ] **L** ST scale targets (maintainer order 2026-10-01, DESIGN §19.10, `AI_ARCHITECTURE.md` §12.22): every base and
+  - **L** ST scale targets (maintainer order 2026-10-01, DESIGN §19.10, `AI_ARCHITECTURE.md` §12.22): every base and
     army size = one fog-honest target from the tier line, the seen enemy + unscouted margin, personality, game time;
     replaces BotLimits caps and the hand-written BuildingLimits; switch `ST_scale_targets`. **Claude spec, Sonnet code.**
   - [~] **L** UT utility strategist over the bipolar axes; one blended squad manager. **NOVA.**
@@ -199,7 +266,7 @@ the fog sequencing.
     `exploit_turtle` / `exploit_guerrilla` hidden bot types pinned at one pole
     via `BotPersonalityController.PinnedPersonalities`. "Past masters" freeze
     as hidden bot types, not old binaries (classic is the first such freeze).
-  - [ ] **M** OM per-enemy-faction profiles with a bandit start (DESIGN §19.2). **Claude.**
+  - **M** OM per-enemy-faction profiles with a bandit start (DESIGN §19.2).
   - [~] **L** DF predictive defence, lure and punish (**shipped 2026-09-29, A/B pending:** DF-1 tracking, DF-2 pre-position + hold + lure, DF-3/4 fast squads join or punish, release by threat) (AI_DEEP_RESEARCH §14): enemy-group
     tracking + heading extrapolation (record-only first), defence squad pre-positioned under own
     towers with a poke-and-fall-back lure, fast squads convert by threat and reach, punish the
@@ -208,7 +275,7 @@ the fog sequencing.
     (DESIGN §19.2). **NOVA**, with UT. DI-1 publisher `nova/director-1` (#740 —
     publish-only telemetry, no switch); DI-2 consumer `nova/director-2` — phase-scaled
     launch bar, group P.
-  - [ ] **S** LA offline analyst loop (AI_DEEP_RESEARCH §12): no local LLM, so an agent is the
+  - **S** LA offline analyst loop (AI_DEEP_RESEARCH §12): no local LLM, so an agent is the
     analyst; input `tools/ai/fight_report.py` (#617), output `FINDINGS_*` + one A/B'd
     candidate per finding. **Claude** (Devin Cloud out of tokens until next week).
   - [~] **M** TC Team Commander for team games (§11): shared target + synchronised attacks,
@@ -227,31 +294,19 @@ the fog sequencing.
     `devin/dawn/tc3-2v2-harness` — `--team-size 2` on
     `tools/ai/run_ai_match_batch.py` + `"team_size"` league spec key, on the
     shipped doubles map (DEVELOPMENT_LOG 2026-10-02).
-  - [ ] Beating the best humans (§13): discipline telemetry, multi-front pressure, base trade,
+  - Beating the best humans (§13): discipline telemetry, multi-front pressure, base trade,
     refuse bait, planned unpredictability, power-spike timing, superweapons, veterans, map
     control, human-game logging, Elo per bot version, watchdogs — slotted as phases mature.
 - [x] Measure how ContentPack `ai.yaml` merges with the global AI file
   (add-only, packs load first, removal is a load-time crash).
-- [ ] **S** Migrate one pack's `UnitsToBuild` rows out of `ai/ai.yaml` into
-  `ContentPacks/TiberianDawn/GDI/yaml/ai.yaml`. **BLOCKED on merge order**
-  (Devin AI, 2026-09-05): `MiniYaml.MergePartial` appends ContentPack
-  `UnitsToBuild` rows BEFORE the global `ai.yaml` rows (packs load first),
-  so the `td_gdi_*` rows would jump to the top of `UnitsToBuild` instead of
-  their original interleaved position. A byte-identical
-  `--resolved-rules Player` dump is impossible; the resolved *content*
-  (same keys + values) is identical. The gate must be relaxed to
-  content-identical, or the migration needs a different approach (e.g.
-  keep the rows in the global file and mark them faction-owned via a
-  `RequiresCondition` on the trait, not on the rows).
-- [ ] **M** Repeat per pack, then per dictionary (`UnitLimits`,
+- [x] Per-faction AI migration started. See the [Allies pack](../../mods/cameo/ContentPacks/RedAlert/Allies/content.yaml).
+  Compare resolved keys, weights and order when migrating remaining dictionaries.
+- **M** Repeat per pack, then per dictionary (`UnitLimits`,
   `BuildingFractions`).
-- [ ] **S** Personality-specific compositions via condition-gated
+- **S** Personality-specific compositions via condition-gated
   `ProvidesPrerequisite` tokens plus group tokens for OR - zero C#.
-- [ ] **M** Add `personality-guerrilla` as a sixth personality for many small simultaneous
-  raids, gated on phase-3 log evidence that the computed rule fires often enough to justify it.
-  Tune a `SquadManagerBotModuleCA` instance using the existing `GuerrillaTypes`,
-  `MaxGuerrillaSize`, and `JoinGuerrilla` knobs, then add its notification block and audit
-  expected-set entries; no new C# is expected.
+- [x] The [bot rules](../../mods/cameo/ai/ai.yaml) include `personality-guerrilla`
+  and `ObserverConditionNotification@personality-guerrilla`.
 - [x] **M** Phase 2 observe-only `MasterAiBotModule` and situation logging:
   [`BotSituation.cs`](../../OpenRA.Mods.Cameo/Traits/BotModules/BotSituation.cs),
   [`AiSituationLogWriter.cs`](../../OpenRA.Mods.Cameo/Traits/AiSituationLogWriter.cs).
@@ -272,7 +327,7 @@ the fog sequencing.
   routing `IBotRouteThreatRouter` + `RegionRouter` (`951e480d7`), 6f p1
   artillery attach (`9fdb6e236`), 6g per-squad priority tags `BotTargetTags`
   (`735a30db4`), 6b scout/squad ownership release (`257a4cbff`).
-- [ ] **M** Per-enemy pairwise damage ledger (`PlayerStatistics` is aggregate and
+- **M** Per-enemy pairwise damage ledger (`PlayerStatistics` is aggregate and
   cannot attribute losses to a specific opponent).
   - [x] **M** Record-only AI match logging: [`AI_MATCH_LOG.md`](AI_MATCH_LOG.md),
     [`AiMatchLogRecorder.cs`](../../OpenRA.Mods.Cameo/Traits/AiMatchLogRecorder.cs),
@@ -284,10 +339,10 @@ the fog sequencing.
     `composition*` fields and `episode_timeline` (stat-snapshot boundaries);
     the aggregator reports per-episode kill/death trade per
     faction x personality x composition x enemy matchup.
-- [ ] **L** Bandit-style (UCB1/Thompson) personality priors per matchup, fitted
+- **L** Bandit-style (UCB1/Thompson) personality priors per matchup, fitted
   offline and committed as reviewed data.
-- [ ] **L** Headless AI-vs-AI batch harness to produce the data volume.
-- [ ] **DEFERRED** Anything neural - blocked on factions and balance being
+- [x] The [headless batch harness](../../tools/ai/run_ai_match_batch.py) exists.
+- **DEFERRED** Anything neural - blocked on factions and balance being
   finished, per the maintainer's own sequencing.
 - [x] **SHIPPED** Fogged bot observation (phases 6a-6e above). Squad scans now
   honour shroud via `IsPreferredObservedEnemyUnit` and remembered buildings via
@@ -300,9 +355,9 @@ the fog sequencing.
   a new force; `Recon` remains with `ScoutBotModule`, `Secure` is deferred.
 - [x] **M** Phase 7a follow-up (after #592): replace the single exhausted-Defend
 region with multi-region exclusion, fix exhausted Defend/Raid consumer selection, count static defence only in the own base region, document the inherited non-fogged fallback, and add the permanent fog-enabled Raid runtime gate.
-- [ ] **M** Phase 7b mission bidding: squads bid for missions instead of the forming squad
+- **M** Phase 7b mission bidding: squads bid for missions instead of the forming squad
   taking the first affordable mission.
-- [ ] **M** Phase 7c `Secure` missions plus Fransbot anchors and squad rejoin.
+- **M** Phase 7c `Secure` missions plus Fransbot anchors and squad rejoin.
 
 **Rule zero: crashes and player-visible regressions ALWAYS jump the queue.** Ordering inside a
 section: quickest wins first, then by severity. Effort: **S** < 1 h · **M** = one session ·
@@ -668,14 +723,18 @@ the same replay. That closes the CA observer widget set — Cameo now has every 
 
 **Still unexercised:** the replay-speed buttons, the stats hotkeys and the new graph scrollbar are
 only reachable by a real click or keypress, which the replay harness cannot synthesise.
+### 4. Redeployment checks
 
-### 4. Deploy-abuse bugs (reporter: ws) — UNVERIFIED, needs reproduction
+- [ ] **Protoss Nexus regression** - engine fix `462fc1fc4b` transfers the
+  remaining shield percentage through `ShieldInit`. Damage the shield, pack
+  into `protoss_mobilenexus` and redeploy. Check that neither transformation
+  refills the shield. Allow for normal regeneration and integer rounding.
+- [ ] **Zerg Hatchery report** - upgrade a Hatchery, transform it into
+  `zerg_hatcherydrone` and redeploy. Check whether any upgrades disappear.
 
-- redeploying a **nexus** appears to refill its shield — a free full shield on demand.
-- **hatcheries** appear to lose their upgrades when redeployed.
-
-Both are `GrantConditionOnDeploy` state-reset bugs; neither has been reproduced against the tree
-yet, so they are reports, not findings.
+Both gameplay checks remain open.
+Both reports are unverified. Trace the transformations through
+`protoss_mobilenexus` and `zerg_hatcherydrone` if either reproduces.
 
 ## ⭐ NEXT MAJOR — continuous weapon heaviness — see [`WEAPON_HEAVINESS.md`](WEAPON_HEAVINESS.md) (2026-08-22)
 
@@ -732,7 +791,9 @@ The blockers previously listed here were measured with a broken hand parser that
   ra2/theme.mix, ra2/thememd.mix, expand/*}` are written by disc installs but
   not mounted by `mods/cameo/mod.yaml`.
 
-## ▶ ACTIVE — VEHICLE BALANCE APPLY + BACKLOG (2026-07-31)
+## Historical vehicle balance backlog (July 2026)
+
+The [balance program](BALANCE_PROGRAM_PLAN.md) supersedes the execution order below.
 
 **Vehicle ladder DESIGN is being re-tuned** — latest table = `docs/balance/anchor_decisions_log.md`
 "⚠ REVISION 2026-07-31" (PENDING maintainer "did it fix the problems?" confirm). STRUCTURAL work DONE +
@@ -955,7 +1016,7 @@ Memory: `cameo-engine-submodule`.
 
 ---
 
-## ⭐ NEW — a unique FACTION TRAIT for every faction (maintainer, 2026-09-12)
+## Deferred until balance stabilizes - unique faction traits
 
 Maintainer order: *"give each faction a unique faction trait as a bonus"*.
 
@@ -1014,11 +1075,11 @@ Confirm lobby-selectable factions before committing to 24.
 * the `<Delivery><Tech>` blend grid **is** the faction upgrade matrix: `DESIGN.md` §1444
 * platings are mutually exclusive, team upgrades are not: `DESIGN.md` §2317
 
-## ❓ OPEN DESIGN — Schwarzer Mond team upgrade + faction lore pass (2026-08-15)
+## Schwarzer Mond team upgrade options and deferred lore
 
 Two maintainer questions raised while reworking the SM upgrades (`d58cd8603`).
 
-### 1. Does Moon Propaganda become SM's team upgrade?
+### 1. Closed - Moon Propaganda stays a faction upgrade
 
 Every faction is eventually meant to have one; SM has none. The maintainer's own
 difficulty is real: *"it's very hard to make something unique that is also
@@ -1147,7 +1208,7 @@ Follow-up: establish measured ratchet baselines for `audit_armament_naming` and
 `audit_burst_delays`, then wire them into `run_all.sh`; they are currently
 exempt from the R2 check.
 
-## Balance — universal class-formula program (2026-07-22, ACTIVE)
+## Historical class formula proposal (July 2026)
 
 **Goal:** ONE balance formula for every class; a class is re-weighted only
 by dropping in a **baseline actor** + **verifier actor** (the two calibrate
@@ -1209,7 +1270,7 @@ in-game); actors + stats + structure are LOCKED. Full anchor store:
   `f(C) = 1 / (1 + (C - 9500) / 8250)`, and writes `tier_chain_cost` +
   `tier_multiplier` to the derived sidecar. Manual `design.tech_tier` values are
   preserved as overrides.
-- [ ] Build `tools/balance/rebalance_classes.py` dispatcher: SUM price →
+- Build `tools/balance/rebalance_classes.py` dispatcher: SUM price →
   100-grid warheads → range-solve to band (mult-of-10) →
   uniqueness within broad TYPE → Δ (goal ≤1). Consolidates the scout/
   closecombat/SF one-offs (LESSONS §172-176).
@@ -1249,39 +1310,37 @@ in-game); actors + stats + structure are LOCKED. Full anchor store:
   (Δ0), naxis_sssoldier (range 4500, FP 95%, Δ−0.8). `naxis_alien` DEFERRED (Δ+67):
   its weapon `NaxiAlienPistol` is defined in shared `mods/cameo/weapons/redalert2mod.yaml`
   and inherited cross-pack (Naxis + SchwarzerMond) — editing it would leak.
-- [ ] **Shared-weapon ownership pass** (systemic, found 2026-07-22): many members
+- **Shared-weapon ownership pass** (systemic, found 2026-07-22): many members
   share a weapon via cross-pack `Inherits:` (e.g. NaxiAlienPistol → Naxis+SchwarzerMond).
   Per-unit balance edits leak. Before converting such a unit, FORK it a per-unit
   weapon (+ its `…E`/elite + garrison variants) in its own pack, repoint the
   actor, then balance the fork. Aligns with the self-contained-pack mission goal.
   Detect them: `apply_balance` writing to a weapon whose block lives in a shared
   file / is inherited elsewhere.
-- [ ] **PIPELINE LAW — never hand-calc DPS; use the tools** (learned 2026-07-22):
+- **PIPELINE LAW — never hand-calc DPS; use the tools** (learned 2026-07-22):
   effective DPS depends on ReloadDelay, Burst AND **BurstDelays** (+ FirepowerMultiplier).
   A hand calc that skipped BurstDelays mis-set naxis_sssoldier (prescribed FP 88
   instead of ~95). Always derive base DPS via `propose_class_rebalance.unit_dps`
   (or armament_dps), which reads every knob; then solve FP for Δ0. Validate the
   APPLIED state by pricing the ledger stats directly — the proposal RE-SOLVES
   range/FP and is a generator, not a validator.
-- [ ] Restat + reconvert each infantry class to its anchor (class_anchors.json).
-- [ ] NEW BUILDING: RA1 Soviets Tier-4 dummy (forward-command-center sprite,
-  placeholder `ra1_soviets_experimentaltechcenter`) unlocking the heavy-infantry
-  shocktrooper; ladder T3=tech center, T4=experimental. (Needs a real name.)
+- Restat + reconvert each infantry class to its anchor (class_anchors.json).
+- **Declined** - a separate Soviet tier-four building for Shock Troopers.
 - [x] Rocket troopers: raise td_nod + td_gdi to 300 (weak at 200). DONE
   2026-07-30: changed ^E3 template Cost from 200 to 300 in
   ContentPacks/TiberianDawn/Shared/yaml/templates.yaml. RA1 rocket
   soldiers already at 300 via ^RA1AlliesAlliedRocketSoldier.
-- [ ] Heavy-sniper verifier warhead recipe (yuri_virus/ts_nod_toxintrooper):
+- Heavy-sniper verifier warhead recipe (yuri_virus/ts_nod_toxintrooper):
   sniper+chaingun+railgun templates, equal warheads; virus upgrade 1 = +light
   chemical, upgrade 2 = +medium chemical; spawned gas = special K+0.25 (1.25×).
-- [ ] **Catch-all-specials audit** (maintainer flagged): detect EVERY special
+- **Catch-all-specials audit** (maintainer flagged): detect EVERY special
   reliably — granted-condition effects, FireShrapnel-spawned warheads/gas,
   charge-delay/frontal-facing negatives — so K is never under/over-counted.
-- [ ] Then vehicle anchor proposal (MBT live; light tank / heavy / tank
+- Then vehicle anchor proposal (MBT live; light tank / heavy / tank
   destroyer / artillery / AA / scout / battlefortress / APC).
-- [ ] Elite weapon range = base + 1000 — **ruled 2026-09-30, DESIGN §12.0m**; guarded by
+- Elite weapon range = base + 1000 — **ruled 2026-09-30, DESIGN §12.0m**; guarded by
   `audit_elite_range.py` (56 off-rule pairs, lower-only); fix them in the rebalance, through the pipeline.
-- [ ] **Class descriptions rework** (maintainer 2026-07-22): every unit CLASS
+- **Class descriptions rework** (maintainer 2026-07-22): every unit CLASS
   needs its own fluent `.description` (only a few exist so far —
   scout/antitank/mbt/commando + the 4 added today: heavy_sniper/rocket_trooper/
   archer/support). Descriptions live in `mods/cameo/fluent/rules/en.ftl`
@@ -1308,13 +1367,10 @@ in-game); actors + stats + structure are LOCKED. Full anchor store:
 
 ## P0 — Crashes (always first)
 
-- [ ] **P0 BUG: NAXIS refinery-spawned slaves stop harvesting** (reported 2026-10-12;
-  fix under review): `SlaveMinerSpawnerSlave.UpdateMasterDock` reserved the refinery dock
-  before a `MoveToDock` activity existed. `FindAndDeliverResources` interprets any
-  reservation as an active delivery and waits, leaving a loaded slave idle after a failed
-  harvest search. The branch removes this premature reservation, repairs live-master owner
-  binding, and restarts harvesting after master disposal. Source-contract regressions pass;
-  no game was launched, so maintainer playtest remains required.
+- [x] NAXIS refinery slave lifecycle fix landed in `6bbb5443f`. The later
+  barracks-built slave fix is `17cd10a42`.
+- [ ] **Regression check** - verify both sources resume harvesting after
+  repeated deliveries and after the parent refinery changes.
 
 - [x] **P0 CRASH: InvalidOperationException in ClassicProductionQueueProperties**
   (2026-07-31, fixed): `System.InvalidOperationException: Sequence contains no
@@ -1468,27 +1524,13 @@ in-game); actors + stats + structure are LOCKED. Full anchor store:
   (Border conflict, _ra_ore-gardens, _ra_temperal, thelake6people,
   chernobyl); survival.oramap lua (21 ids pluralized);
   desert-shellmap-2-playable orphaned GDI/Nod owners → Neutral.
-- [ ] **Pre-existing broken maps found by the sweep (design decisions
-  needed, NOT rename-caused)**: (a) ~70 imported maps carry
-  `Faction: england`/`ukraine` — factions that never existed in Cameo
-  (decide: bulk-rewrite to `Random` or leave — engine may fall back);
-  (b) `troublerebels.oramap` references `heavy_inf` (only
-  `heavy_inf.ixian` exists — ambiguous); (c) `tiberium-split.oramap`
-  references never-defined `split0a/0b/0c/4/8/9` terrain actors (split2/3
-  exist); (d) `_d2k_Centerbase` + `_d2k_tournament_spice` reference
-  base-D2K generics (`refinery`, `harvester`, `artillery_platform`,
-  `combat_siege_tank`, `medium_gun_turret`, `combat_tank_ixian`) that
-  Cameo never defined; (e) survival.oramap still has 13 ancient
-  `aa_*`/`steel_*` compressed ids — proposed mappings:
-  `aa_phoenix→asianalliance_phoenix`,
-  `steel_quantumtank→steelconsortium_quantumtank`,
-  `steel_katy→steelconsortium_katytank`,
-  `steel_mega→steelconsortium_megalodon`,
-  `steel_defender→steelconsortium_defenderbot`,
-  `aa_samurai→asianalliance_japanesesamurai`,
-  `aa_lynx→asianalliance_lynxtank`, `aa_mecha→asianalliance_pulverizermecha`,
-  `aa_flam→asianalliance_sentryflamer`; unresolved: `aa_archer`,
-  `aa_ftnk`, `steel_fedinf`, `steel_qinf`. Effort: S–M once decided.
+- [ ] **Goodfellas-4v4-Cameo.oramap** - verify the two `Faction: england`
+  entries. Check player assignment before considering a replacement.
+  This was the only map with England or Ukraine labels in 386 packaged
+  and unpacked map definitions inspected at `e87c9d173`.
+- [x] Retire the old actor replacement list for Troublerebels, Tiberium Split,
+  D2K Centerbase, D2K Tournament Spice and Survival. The listed identifiers
+  were absent in those map definitions. Gameplay still needs separate checks.
 
 ### P0/P1 — User-reported issues (2026-07-15/17)
 
@@ -1630,12 +1672,14 @@ in-game); actors + stats + structure are LOCKED. Full anchor store:
   `~productionbuilding, techbuilding, ~promotion`.
 - [x] **Yuri Mastermind turret attack** — added missing `AttackTurreted:` trait to
   `yuri_mastermind`. The actor already had `Turreted:` and `Armament@PRIMARY`,
+Track both balance reports in the [balance program](BALANCE_PROGRAM_PLAN.md).
+
   but no turret attack activity, so it defaulted to frontal behavior.
-- [ ] **BALANCE: Eliminator 800 overpowered** — 7 Eliminator 800s
+- **Balance report: Eliminator 800 overpowered** — 7 Eliminator 800s
   destroyed AI base with only 1 loss. Needs rebalancing (part of full
   CABAL rebalance). Effort: M. **Do NOT auto-apply — requires user
   approval per balance policy.**
-- [ ] **BALANCE: Warcraft anti-air damage** — Warcraft anti-air damage is
+- **Balance report: Warcraft anti-air damage** — Warcraft anti-air damage is
   reportedly too low/unsatisfying. Needs investigation and balance pass
   (warhead values, weapon targeting, or unit stats). Effort: M. **Do NOT
   auto-apply — requires user approval per balance policy.**
@@ -1661,7 +1705,7 @@ DESIGN formulas instead of silently "fixing".
   `audit_template_conformance.py` T2 reports 0 blocking findings.
   6 informational T2b items (D2k legacy + TS 0,0,25 Z-offset patterns)
   flagged for maintainer visual pass — not violations.
-- [ ] **LAW: range bands** — every unit stays within ±10% of its class
+- **LAW: range bands** — every unit stays within ±10% of its class
   baseline range (scouts: 4500–5500 around 5000); lower edge = cheapest
   units, upper edge = most expensive. Applies to ALL templates.
 - [x] **Classic rifles get unique characters** — DONE 2026-07-19 (Formula
@@ -1686,22 +1730,14 @@ DESIGN formulas instead of silently "fixing".
   (`~!schwarzermond_promotion_lunartiger`), Jagerline
   (`~!schwarzermond_promotion_mars`), Haunebu II
   (`~!schwarzermond_promotion_haunebuiii`).
-- [ ] **RENAME ORDER (maintainer): "Jagerline" is fake German** — the
-  unit is a ROCKET anti-air vehicle (maintainer 2026-07-18), so the
-  gun-flakpanzer names (Kugelblitz/Wirbelwind/Ostwind) do NOT fit.
-  Historically correct German AA-ROCKET names to pick from:
-  **Wasserfall** (guided AA missile — recommended), **Taifun**
-  (salvo-fired unguided AA rocket — fits a line vehicle),
-  **Rheintochter** (AA missile, most distinctive sound). Awaiting the
-  maintainer's pick; then one pass: id
-  (schwarzermond_m200bjagerline -> schwarzermond_<name>), display name
-  (drop the American-sounding "M200B" or Germanize it), ftl, MARS
-  replacement description, sheet row.
+- [ ] Verify whether the former Jagerline vehicle still has a player-facing
+  name or reference to change. Identify its current actor before proposing a rename.
 
 ### New orders 2026-07-18 (second batch — Blackrobe report + maintainer)
 
-- [ ] **BUG (Blackrobe): SM passive income building missing** — being fixed in the maintainer's OTHER session (uncommitted WIP adds ra2oilderrick/ra2ywall provisions to the SM conyard); moondairyfarm itself verified wired (techcenter+derricklimit). Do not double-fix. on latest
-  dev commit — find what removed/hid it and restore.
+- [ ] **Moon Dairy Farm** - verify the building appears in the production menu
+  with a Schwarzer Mond construction yard, tech center and available derrick
+  capacity. See [`schwarzermond_moondairyfarm`](../../mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml).
 - [x] VERIFIED 2026-07-18 **"laser car" + M200B report**: wiring is
   correct both ways (before purchase Beetle/Jagerline buildable; after,
   retired and Laser Tank/MARS appear). If Blackrobe means the
@@ -1721,14 +1757,7 @@ DESIGN formulas instead of silently "fixing".
 
 ### New orders 2026-07-18 (mid-turn batch)
 
-- [ ] **Theme-folder rename + TKM move (DECISION PENDING — maintainer
-  picks the name first).** TKM belongs inside the RA2-mod theme folder
-  (it presents in-game as an RA2 modded faction), but
-  `ContentPacks/RedAlert2Mod/` shall be renamed first: the folder holds
-  RA2-mod factions AND Cameo originals AND other-mod imports; maintainer
-  floated "CnCExpandedUniverse", wants alternatives + effort estimate.
-  No split into two folders. Move TKM only AFTER the rename so paths
-  churn once.
+- [x] TKM is under `ContentPacks/RedAlert2Mod/TKM`. Keep the parent folder name.
 - [x] **BUG (tester, maintainer-confirmed "add to the list"): Tesla
   Rockets upgrade has no visible effect on the monster tank.** VERIFIED
   2026-07-27: wiring is correct. `ra1_soviets_monstertank` inherits
@@ -1739,8 +1768,9 @@ DESIGN formulas instead of silently "fixing".
   `ra2_tesla_impact` visual. Issue is subtle visual feedback, not
   wiring. Also tester: doctrine upgrades "don't have very descriptive
   descriptions" — separate issue, needs description text improvements.
-- [ ] **Survival map (unpacked at maps/survival/ by maintainer/tester —
-  do NOT clobber; NFWRambo makes his own `survival 2` copy):
+- [ ] **Survival regression check** - verify victory after the final wave,
+  pacing around waves 12-15 and cooperative elimination. Preserve local map copies.
+  The implementation record follows.
   (a) BUG: game does not end when all waves are cleared — FIXED
   2026-07-29: Implemented CA-style `InitObjectives` (speech notifications +
   objective feedback), centralized `ResolveMission` function, `GameLost`
@@ -2063,7 +2093,7 @@ faction." Rules of engagement:
 
 ---
 
-## Content-pack completion — TOP PRIORITY (ordered 2026-07-16)
+## Content-pack completion
 
 _User order (verbatim intent): "Move everything to the new content packs
 and verify that everything has been converted correctly! Try your best
@@ -2072,19 +2102,8 @@ pack. It happened before that some ended up in the wrong section. Also
 start moving all the necessary game files into the content packs as
 well."_
 
-- [ ] **PACK-RA1: Split RA1 (Allies / Soviets / Japan) out of
-  rules/redalert.yaml** into ContentPacks/RedAlert/{Shared,Allies,
-  Soviets,Japan} using tools/packs/split_faction.py. Shared concrete
-  actors (`RAE1`, `RARE1`, shared `^RA*` templates) go to
-  RedAlert/Shared. Verify: registry identity + resolved-closure diff
-  empty + boot. NOTE: `RAE1` IS the Allied basic rifleman (user
-  correction 2026-07-16) — legacy short ids like RAE1/RARE1 get their
-  §1-compliant names during this split's rename step.
-- [ ] **PACK-RA2: Split RA2 (Allies / Soviets / Yuri)** from
-  rules/redalert2.yaml the same way.
-- [x] **PACK-SC** (`4fe295183`): Terran/Zerg/Protoss split, registry-identical, boot-verified.
-- [x] **PACK-WC2** (2026-07-17): Humans/Orcs split, registry-identical, boot-verified.
-- [x] **PACK-TKM** (2026-07-17): split (ContentPacks/TKM/TKM), registry-identical, boot-verified.
+- [x] RA1 and RA2 faction splits and the TKM move are present in the
+  [active pack list](../../mods/cameo/mod.yaml).
 - [ ] **PACK-OP2**: split the Outpost2 monolith (eden/plymouth, WIP factions) — last loaded monolith.
 - [ ] **PACK-AUDIT (wrong-section detector)**: new
   `tools/audit/audit_packs.py` that verifies per pack: (a) every actor
@@ -2133,10 +2152,8 @@ well."_
   package). These must be resolved before `bits/` can be deprecated.
   → active work: cross-game sharing is a release blocker for dynamic
   faction loading, so this jumps the queue within the content-pack section.
-- [ ] **AI module split**: per-faction `ai.yaml` is currently blocked by
-  OpenRA's YAML merge behavior (trait instances with the same `@name`
-  are replaced, not deep-merged). Needs custom trait or engine change.
-  → backlog until architecture is designed.
+- Per-faction AI files are active. Track the remaining migration and
+  dictionary merge checks in the [AI plan](AI_MASTER_PLAN.md#3-every-remaining-step).
 - [ ] **Unused-file audit**: once all referenced assets are out of `bits/`,
   run an audit to identify and delete the ~25,000 unreferenced legacy
   files left in `bits/`.
@@ -2145,14 +2162,13 @@ well."_
 
 - [x] Top-level `ContentPacks/Shared/files/` created as a temporary
   holding area for cross-game assets (2026-07-15).
-- [ ] Duplicate or replace every cross-game shared asset so each game
-  owns its own copy, then remove the top-level `Shared/files/` entries.
-- [ ] Give each faction its own effects, or share only PER GAME. Prereq
-  for true dynamic per-faction loading. DESIGN + MIGRATION.
+- [ ] Resolve unintended cross-game dependencies so a pack can load without
+  unrelated games. Keep intentionally shared effects in a declared common
+  package. Create distinct copies only when ownership or art requires it.
 
 ---
 
-## D2k wall+turret system expansion (LONG-TERM, L)
+## D2K wall and turret behavior
 
 **Current state:** The D2k wall (`ContentPacks/D2k/Shared/yaml/buildings.yaml`)
 already has `Replaceable: Types: Tower` and all D2k turrets (Ordos + Ixian)
@@ -2161,55 +2177,8 @@ built on top of wall segments, replacing them — the core D2k mechanic
 works. The wall's `LineBuild` includes `turret` in `NodeTypes`, so walls
 connect to turrets visually.
 
-**Goal:** Expand this mechanic to all factions and add new turret-on-wall
-types, creating a unified wall+turret defense system across the mod.
-
-### Plan
-
-1. **Audit existing wall+turret pairs** — identify which factions have
-   walls with `Replaceable` and which turrets have `Replacement`. Currently
-   only D2k (Ordos + Ixian) has this. TS Nod has laser fences but no
-   turret replacement. TD/RA factions have plain walls with no replacement.
-
-2. **Design faction-specific wall+turret pairs** — each faction that gets
-   a concrete wall should also get a turret that can mount on wall
-   segments. Examples:
-   - TD GDI: Guard Tower → mountable on BRIK walls
-   - TD Nod: Turret → mountable on BRIK walls
-   - RA1 Allies: Gun Turret → mountable on BRIK walls
-   - RA1 Soviets: Tesla Coil → mountable on BRIK walls (or a smaller turret)
-   - TS GDI/Nod: Component Tower style → mountable on concrete walls
-   - CABAL: unique turret type → mountable on concrete walls
-
-3. **Add `Replaceable` to all wall actors** — add `Replaceable: Types: Tower`
-   (or faction-specific type) to BRIK, SBAG, CYCL, FENC, BARB, and the
-   RA2/D2k walls. Use multiple `Replaceable@` traits if a wall should
-   accept multiple turret types.
-
-4. **Add `Replacement` to turret actors** — add
-   `Replacement: ReplaceableTypes: Tower` (or matching type) to each
-   faction's base defense turret.
-
-5. **Add `turret` to wall `LineBuild.NodeTypes`** — so walls visually
-   connect to turrets. Currently only the D2k wall has this.
-
-6. **Balance pass** — wall-mounted turrets should cost less than
-   free-standing turrets but require the wall to exist first. This
-   matches D2k's design where walls are cheap and turrets are expensive.
-
-7. **Art pass** — ensure turret sprites align visually when placed on
-   wall segments. May need wall+turret composite sprites for some factions.
-
-8. **Future: D2k faction wall variants** — when Atreides and Harkonnen
-   are added, give them faction-specific wall sprites (concrete wall
-   variants per house color/style).
-
-### Dependencies
-- Must be done after barrier type assignment is finalized per faction.
-- Requires balance workbook updates (new turret costs, wall costs).
-- May need new C# traits if the existing `Replaceable`/`Replacement`
-  system doesn't support all desired behaviors (e.g. conditional
-  replacement based on tech level).
+**Decision** - keep the D2K mechanic. The proposal to require wall-mounted
+turrets for every faction is closed.
 
 ---
 
@@ -2228,8 +2197,9 @@ types, creating a unified wall+turret defense system across the mod.
 - TS GDI, Nod, Forgotten, then Scrin — SP-recipe weapons/effects, workbook stats.
 - [x] Scrin structures foundation: hidden faction metadata plus nine
   map/editor-ready structure actors and independent Kane's Wrath-derived sprites.
-- [ ] Add the Drone Ship and its deployment into the Drone Platform before
-  enabling Scrin in the lobby or defining starting units and production.
+- [x] The [`scrin_drone_ship` transformation](../../mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/aircraft.yaml)
+  targets `scrin_drone_platform`. The [platform rules](../../mods/cameo/ContentPacks/TiberiumWars/Scrin/yaml/buildings.yaml)
+  allow packing up again. This closes the implementation item only.
 
 ## Phase E — Platform & engine (background, L)
 - [x] **Port `AttackGarrisonedSP`** (one fire port per passenger) + convert all
@@ -2317,7 +2287,7 @@ types, creating a unified wall+turret defense system across the mod.
   decoration, and checks that rank image sequences exist in `misc.yaml`.
   Current state: 135 issues (mostly SC/WC2/RA2Mod factions that share
   `ra2rank` or lack faction-specific decorations — low priority).
-- [ ] **E1: Add missing elite weapons** — Audit (`tools/audit/audit_missing_elite.py`,
+- **E1: Add missing elite weapons** — Audit (`tools/audit/audit_missing_elite.py`,
   `4d0e8ec85`) found **1256** buildable actors with `GainsExperience` but no
   `Armament@*ELITE*` block. Top factions: rules/redalert (100), rules/starcraft
   (79), rules/wh40k (75), rules/darkreign (68), rules/shockwave (67),
@@ -2421,7 +2391,7 @@ types, creating a unified wall+turret defense system across the mod.
   26/27, moonpropaganda 5/5, vrilinfusion 5/5 (only uncovered: tsprobe
   shared unit). No orphaned SM actors/weapons. No faction leaks. Game
   boots to menu clean.
-- [ ] **SM-BALANCE: Spreadsheet pass** — if any base stats change (e.g.
+- **SM-BALANCE: Spreadsheet pass** — if any base stats change (e.g.
   raising base burst of Lunar Soldier or Laser Tower), update
   `docs/design/cameo_armor_system.xlsx` and the yaml in the same pass.
   Queue if the Excel lock file is present.
@@ -2479,11 +2449,9 @@ types, creating a unified wall+turret defense system across the mod.
 
 ## Long-term goals
 
-- [ ] **ZERO YAML ERRORS & WARNINGS** — achieve zero errors and zero warnings
-  from `utility.cmd cameo --check-yaml`. Latest report: 2026-07-24
-  (check_yaml_v8.txt, ~89,392 errors, ~69,325 warnings).
-  Full phased plan in `docs/history/MEGAPLAN_YAML_CLEANUP.md`.
-  Analysis tool: `tools/audit/analyze_check_yaml.py`. Effort: L (multi-session).
+- [ ] Resolve remaining rule, asset, sequence and translation issues using
+  targeted audits from [TASK_INDEX](../TASK_INDEX.md). Keep the July findings
+  below as historical evidence. Recheck each category before prioritizing it.
 
   **Fixes applied this session (2026-07-24):**
   - [x] LaunchAngle (363→0): Converted LaunchAngle↔Min/MaxLaunchAngle per
@@ -2537,9 +2505,6 @@ types, creating a unified wall+turret defense system across the mod.
   (8) invalid map factions, (9) MuzzleSequence/LaunchAngle/misc, (10) sequence
   warnings, (11) unused field/trait.
 
-  **NOTE:** `utility.cmd cameo --check-yaml` takes 10+ minutes. Only run it
-  after completing ALL connected fixes and expecting 0 errors/warnings. Do NOT
-  run it repeatedly. Keep findings above updated in this section.
 
 ---
 
@@ -2576,7 +2541,6 @@ types, creating a unified wall+turret defense system across the mod.
 - [x] Theme: noble house, air superiority, Fremen, faster construction.
 - [x] Uncomment `FactionCA@Atreides`, add `StartingUnits` (MCV/Light/Heavy).
 - [x] Boot-gate passed (menu in 60s, 0 new exceptions).
-- [ ] Final `utility.cmd cameo --check-yaml` clean run (advisory lint remaining).
 
 ### Phase 3 — Corrino (Devin-Cyrus, then Devin-Aurora) — COMPLETE as of `af3ff5f9d`
 - [x] Create `ContentPacks/D2k/Corrino/` skeleton (content.yaml, all yaml files, translations, mod.yaml include).
@@ -2585,9 +2549,11 @@ types, creating a unified wall+turret defense system across the mod.
 - [x] Boot-gate + `utility.cmd cameo --check-yaml`.
 - [x] Add four Corrino Sardaukar variants: Berserker (melee axe), Swordmaster (melee blade), Javelin (ranged spear), and Laser (laser rifle), with sequences, weapons, and boot-gate.
 
-### Phase 4 — Shared/global pass (Devin-Blaze + Devin-Echo) — IN PROGRESS
+### Phase 4 - Shared D2K checks
 - [ ] Add shared D2k templates, fix cross-faction prerequisites, walls/turrets/superweapons/promotions.
-- [ ] Remove dead legacy blocks from `mods/cameo/weapons/d2k.yaml` and `mods/cameo/rules/d2k.yaml` once their content has moved.
+- Keep the legacy rules file. The [manifest](../../mods/cameo/mod.yaml)
+  loads faction rules through `ContentPacks/D2k` and still includes
+  `weapons/d2k.yaml`.
 - [ ] Run `find_empty_warhead.py`, `review_resolve_diff`, `audit_warhead_split`, `extract_stats --check`, and the full `tools/audit/run_all.py` suite.
 - [ ] Boot-gate; update all doc claims.
 

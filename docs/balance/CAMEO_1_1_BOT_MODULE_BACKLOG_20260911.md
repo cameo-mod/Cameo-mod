@@ -57,7 +57,6 @@ it needs source review and profiling before any reuse decision.
 
 ## Current disposition
 
-The backlog is captured for later review. The next actionable Cameo 1.1
-research step is stage 0: inventory existing bot hooks and add deterministic
-fixture/logging boundaries. Implementation waits until the current 1.0
-rebalance candidate and Sunday playtest are stable, as Aedis requested.
+Use the [existing module inventory](../design/AI_MODULE_MAP.md). Follow
+[AI master plan section 3](../design/AI_MASTER_PLAN.md#3-every-remaining-step)
+for the remaining fairness and stage 0 review. The stages above are proposals.

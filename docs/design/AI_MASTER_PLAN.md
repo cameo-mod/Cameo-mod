@@ -166,6 +166,31 @@ CA: `audit_ca_drift` + `ca_vendor_sync` (a standing duty). Fransbot: `fransbot_d
 
 ## 3. Every remaining step
 
+**Queue review (2026-12-23).** Use the work rows below for these follow-ups.
+Check current implementations before reopening a dated task. Historical
+owners and hour estimates do not establish current assignments.
+
+- **Army composition** - finish per-faction production weights and role
+  migration. Compare resolved dictionaries and selection order. Derive
+  target types, ship classification and roles from actual capabilities.
+- **Behavior** - review personality-specific building, expansion and army
+  choices. Check formations, combined arms, reinforcements, mission selection,
+  defense and squad regrouping. Guerrilla already exists.
+- **Learning and evaluation** - use the [batch harness](../../tools/ai/run_ai_match_batch.py)
+  for matchup analysis. Verify combat statistics, opponent-specific strategy
+  and learning across matches. Keep neural methods deferred.
+- **Performance** - check long-match behavior, army growth and large battles
+  separately from win rates.
+
+**Cameo 1.1 fairness review** (after the four-faction candidate and playtest
+are stable). Use the [module map](AI_MODULE_MAP.md) and the
+[1.1 backlog](../balance/CAMEO_1_1_BOT_MODULE_BACKLOG_20260911.md) to separate
+configured advantages (vision, production speed, costs and passive income)
+from limits in the bot logic. Identify gaps in deterministic scenarios and
+logging. Estimate the work to close those gaps and outline a staged plan for
+fair play, including runtime costs and player impact. Keep learning experiments
+separate and leave bot behavior unchanged during the balance pass.
+
 Hours are focused agent work, three-point PERT as in `BALANCE_PIPELINE_ESTIMATE.md`
 (`E = (O + 4M + P) / 6`; a session is 5 h). A/B compute is counted separately (§4.1). Owners follow
 AI_ARCHITECTURE §12.10 and the 2026-09-29 "split by owner" ruling; a lane may be re-assigned when an
