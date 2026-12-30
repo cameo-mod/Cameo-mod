@@ -1,0 +1,132 @@
+# own-files set-generals-tunnels-rel-1226 7f7971aa6b4656db04f937036426c132196c5f15
+# The original's Tunnel Network (ZeroHour TunnelContain): units stay inside, the room is shared over all of the player's tunnels
+# (GameData.ini MaxTunnelCapacity = 10) and they come out at any tunnel. The jump tunnel stays for other armies' units.
+Player:
+	SharedCargoManager@generalstunnel:
+		Type: generalstunnel
+		MaxWeight: 10
+
+gla_tunnelnetwork:
+	GeneralsTunnelCargo:
+		ShareType: generalstunnel
+		Types: GeneralsTunnel
+		PipCount: 10
+		PauseOnCondition: build-incomplete
+	WithSharedCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	GeneralsTunnel:
+	# ZeroHour Command_TunnelEvacuate (ButtonImage SSEvacButton, CONTROLBAR:Evacuate, ToolTipEvacuate)
+	GeneralsTunnelEvacuatePower:
+		OrderName: generalstunnelevacuate
+		Icons:
+			1: gla_tunnelevacuate
+		Names:
+			1: Evacuate
+		Descriptions:
+			1: Order all units to exit.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Prerequisites:
+			1: ~generalstunnel
+	# a power without a prerequisite gets no button; owning a tunnel is the only one
+	ProvidesPrerequisite@generalstunnel:
+		Prerequisite: generalstunnel
+
+gla_hijacker:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_jarmenkell:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_rebel:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_rpgtrooper:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_saboteur:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_terrorist:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_toxinrebel:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_worker:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_battlebus:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_battlebus_e1:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_battlebus_e2:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_battlebus_toxin:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_bombtruck:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_combatcycle:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_combatcycle_e3:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_combatcycle_terror:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_combatcycle_toxin:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_demolitionmaraudertank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_maraudertank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_mobileconstructionvehicle:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_mobileconstructionvehicle_bot:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_quadcannon:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_radarvan:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_rocketbuggy:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_scorpiontank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_scudlauncher:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_scudlauncher_exp:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_scudlauncher_tox:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_technical:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+gla_toxintractor:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel

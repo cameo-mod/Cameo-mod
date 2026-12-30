@@ -49,7 +49,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public override object Create(ActorInitializer init) { return new GeneralsTunnelSounds(this); }
 	}
 
-	public class GeneralsTunnelSounds : INotifyCenterPositionChanged, INotifyAddedToWorld, INotifyRemovedFromWorld
+	public class GeneralsTunnelSounds : INotifyCenterPositionChanged, INotifyAddedToWorld, INotifyRemovedFromWorld, INotifyEnteredSharedCargo, INotifyExitedSharedCargo
 	{
 		readonly GeneralsTunnelSoundsInfo info;
 		WPos last;
@@ -64,6 +64,11 @@ namespace OpenRA.Mods.Generals.Traits
 		}
 
 		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self) { known = false; }
+
+		// A shared tunnel (SharedCargo) takes the unit out of the world and puts it back at the tunnel that unloads it
+		void INotifyEnteredSharedCargo.OnEnteredSharedCargo(Actor self, Actor tunnel) { Play(self, info.EnterSounds, tunnel.CenterPosition, info.EnterVolume); }
+
+		void INotifyExitedSharedCargo.OnExitedSharedCargo(Actor self, Actor tunnel) { Play(self, info.ExitSounds, tunnel.CenterPosition, info.ExitVolume); }
 
 		const string TunnelActivity = "OpenRA.Mods.AS.Activities.EnterTeleportNetwork";
 
