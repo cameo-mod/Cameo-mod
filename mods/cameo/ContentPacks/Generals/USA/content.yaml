@@ -35,6 +35,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_occupied_1225.yaml
 	ContentPacks|Generals/USA/yaml/rules_fortpalace_1225.yaml
 	ContentPacks|Generals/USA/yaml/rules_demomarauder_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_soldier_looks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
