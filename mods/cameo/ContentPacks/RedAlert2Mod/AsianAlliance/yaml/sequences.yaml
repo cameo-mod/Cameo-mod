@@ -140,27 +140,21 @@ asianalliance_warfactory:
 		ZOffset: -1024
 	build-ramp:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
-		ShadowStart: 2
 	damaged-build-ramp:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		Start: 1
-		ShadowStart: 3
 	build-top:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
-		ShadowStart: 2
 		ZOffset: 1024
 	damaged-build-top:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		Start: 1
-		ShadowStart: 3
 		ZOffset: 1024
 	build-door:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
-		ShadowStart: 2
 	damaged-build-door:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		Start: 1
-		ShadowStart: 3
 	#TODO: ggweap_3 and ggweap_4 are used for producing flying actors
 	build-air-open:
 		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
@@ -171,11 +165,9 @@ asianalliance_warfactory:
 		ShadowStart: 3
 	build-air-inside:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
-		ShadowStart: 2
 	damaged-air-inside:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		Start: 1
-		ShadowStart: 3
 	bib:
 		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_bib.shp
 		ShadowStart: 2
