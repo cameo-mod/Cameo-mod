@@ -7994,6 +7994,23 @@ AsianRailTank3:
 	Warhead@Railgun_Heavy:
 		ValidTargets: Ground, Water
 		Damage: 48000
+AsianSentryFlamer:
+	Inherits@wh: ^Warhead_Flame_Light
+	Inherits@proj: ^Projectile_Flame_Medium
+	Inherits@fx: ^Effect_Flame_Medium
+	ValidTargets: Ground, Water
+	ReloadDelay: 30
+	Burst: 6
+	BurstDelays: 3
+	Range: 6666
+	StartBurstReport: flamer2.aud
+	Projectile: Bullet
+		Speed: 180, 240
+		LaunchAngle: 10, 20
+		Image: tsflameall
+		Palette: tseffect
+	Warhead@Flame_Light:
+		Damage: 4000
 AsianFlamerTank:
 	Inherits@wh: ^Warhead_Flame_Light
 	Inherits@proj: ^Projectile_Flame_Light
@@ -8136,7 +8153,7 @@ AAHyperionMagnet:
 	-Warhead@Effect:
 	Range: 9000
 	ValidTargets: Air
-	ReloadDelay: 200
+	ReloadDelay: 300
 	Burst: 100
 	BurstDelays: 1
 	StartBurstReport: vmagatta.wav
@@ -8150,7 +8167,7 @@ AAHyperionMagnet:
 	Warhead@Laser_Heavy:
 		Range: 0, 32
 		Falloff: 100, 100
-		Damage: 2000
+		Damage: 1400
 		ValidTargets: Air
 	# Same conversion as Yuri's RA2Magnet: 200 a shot x `Burst: 100` fills the 20000
 	# Magnetism bar in one volley, replacing the 100 stacked `Magnet` tokens.
@@ -8165,6 +8182,7 @@ AAHyperionMagnet:
 	-Warhead@Smudge:
 
 	Warhead@Laser_Heavy_ExtraDamage:
+		Damage: 700
 		ValidTargets: Air
 AsianTSIonCannon: ### THIS ONE GENERATES THE MAIN ION BEAM DUMMY
 	Inherits: IonCannon
