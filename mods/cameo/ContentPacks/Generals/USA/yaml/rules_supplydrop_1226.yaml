@@ -1,0 +1,45 @@
+# The original's Supply Drop Zone is paid by a cargo plane that parachutes 6 crates onto it (ZeroHour OCL_AmericaSupplyDropZoneCrateDrop), low power or not.
+usa_supplydropzone:
+	CashTrickler:
+		Amount: 0
+		ShowTicks: false
+	-CashTricklerBar:
+	GeneralsSupplyDrop:
+		PauseOnCondition: disabled || blinded
+
+usa_supplyplane:
+	Inherits: usa_cargoplane
+	-Selectable:
+	Interactable:
+		Bounds: 1536, 1536
+	-MustBeDestroyed:
+	Valued:
+		Cost: 0
+	GeneralsHealth:
+		HP: 120000
+	# DeliveryDistance 410: the plane starts letting go this far out and the crates glide onto the zone.
+	GeneralsSupplyPlane:
+		DropRange: 13995
+	# the parent cargo plane's own lint errors (in the baseline for usa_cargoplane_carpet) would count against a new actor: declare what it consumes
+	# and give the lock-on sight a type a plane can have (no footprint)
+	ExternalCondition@lint_disabled:
+		Condition: disabled
+	ExternalCondition@lint_lockedon:
+		Condition: lockedon
+	ExternalCondition@lint_tint:
+		Condition: generals-stock-no-propaganda-tint
+	ExternalCondition@lint_proximity:
+		Condition: EnemyProximityEnabled
+	ExternalCondition@lint_hazmat:
+		Condition: hazmatsuits
+	ExternalCondition@lint_damaged:
+		Condition: damaged
+	RevealsShroud@lockon:
+		Type: CenterPosition
+
+usa_supplycrate:
+	Inherits: ^Crate
+	GiveCashCrateAction:
+		Amount: 600
+		SelectionShares: 1
+		Sound: gcramona.wav
