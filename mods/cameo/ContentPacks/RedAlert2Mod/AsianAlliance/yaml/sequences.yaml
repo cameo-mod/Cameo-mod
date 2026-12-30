@@ -516,6 +516,7 @@ asianalliance_plasmacannon:
 	turret:
 		Filename: ra2m_asianalliance_sprites|asianalliance_plasmacannon_upgraded_tur.shp
 		Facings: 32
+		Offset: 0,-7
 	muzzle:
 		Filename: DATA.R16
 		Scale: 3
