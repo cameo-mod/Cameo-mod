@@ -951,7 +951,7 @@ usa_chinook:
 		Speed: 120
 		Locomotor: fakeaircraft
 		PauseOnCondition: disabled
-	AttackGarrisoned:
+	GeneralsScreenTrueAttackGarrisoned:
 		PortOffsets: 304,152,1189, 304,-152,1189, -304,152,1189, -304,-152,1189
 		PortYaws: 0, 0, 512, 512
 		PortCones: 512, 512, 512, 512

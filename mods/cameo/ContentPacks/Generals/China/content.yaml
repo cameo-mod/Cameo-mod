@@ -18,6 +18,7 @@ Weapons:
 
 Sequences:
 	ContentPacks|Generals/China/yaml/sequences.yaml
+	ContentPacks|Generals/China/yaml/sequences_vehicle_headings_1226.yaml
 	ContentPacks|Generals/China/yaml/sequences_soft_units_1224.yaml
 	ContentPacks|Generals/China/yaml/sequences_helix_addons_1224.yaml
 	ContentPacks|Generals/China/yaml/sequences_fortbunker_1222.yaml
