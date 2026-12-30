@@ -1,0 +1,4 @@
+# The original's AutoAcquireEnemiesWhenIdle = No: these do not open fire on their own for a player; bots keep InitialStanceAI.
+china_infernocannon:
+	AutoTarget:
+		InitialStance: ReturnFire

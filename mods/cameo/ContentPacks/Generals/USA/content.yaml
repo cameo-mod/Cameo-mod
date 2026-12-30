@@ -29,6 +29,9 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_kell_bike_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_idle_stance.yaml
+	ContentPacks|Generals/USA/yaml/rules_search_destroy.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -52,6 +55,7 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_strategy_gun_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_kell_bike_1222.yaml
 
 
 Notifications:

@@ -1,0 +1,264 @@
+# The original's Search and Destroy: the Strategy Center detects (500) and sees twice as far, the army sees 1.2 times as far.
+
+usa_strategycenter:
+	DetectCloaked@searchndestroy:
+		Range: 17065
+		RequiresCondition: battleplan-search && !disabled
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 200
+		RequiresCondition: battleplan-search && !disabled
+
+china_aurora:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_avenger:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_battleship:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_colonelburton:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_kingraptor:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_leangranger:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_leangraptor:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_leangsentrydrone:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_paladintank:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_pathfinder:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_ranger:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+china_tomahawk:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_ambulance:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_aurora:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_auroraalpha:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_avenger:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_battledrone:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_battleship:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_biohazardtech:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_carrier:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_chinook:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_colonelburton:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_colonelburton_bot:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_comanche:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_crusadertank:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_halo_comingsoon:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_hellfiredrone:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_humvee:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_humvee_bot1:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_humvee_bot2:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_kingraptor:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_lasercrusader:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_lodestar_comingsoon:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_microwavetank:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_missiledefender:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_mobileconstructionvehicle:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_mobileconstructionvehicle_bot:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_paladintank:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_pathfinder:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_pilot:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_pilot_lvl2:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_pilot_lvl3:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_pilot_lvl4:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_rainmaker_comingsoon:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_ranger:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_raptor:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_scoutdrone:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_sentrydrone:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_stealthfighter:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_supportstealthfighter:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
+
+usa_tomahawk:
+	RevealsShroudMultiplier@searchndestroy:
+		Modifier: 120
+		RequiresCondition: usasearchndestroyc
