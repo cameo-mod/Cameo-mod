@@ -22,11 +22,11 @@ asianalliance_constructionyard:
 	damaged-idle-fans:
 		Filename: shared_sprites|invisibleitem.shp
 	crane-overlay:
-		Filename: ra2m_asianalliance_sprites|asianalliance_constructionyard_aa_cgcnst_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_constructionyard_upgraded_signal.shp
 		Length: 32
 		Tick: 150
 	damaged-crane-overlay:
-		Filename: ra2m_asianalliance_sprites|asianalliance_constructionyard_aa_cgcnst_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_constructionyard_upgraded_signal.shp
 		Length: 32
 		Tick: 150
 	icon:
@@ -75,11 +75,11 @@ asianalliance_barracks:
 		Start: 1
 		ShadowStart: 4
 	idle-flag:
-		Filename: ra2_allies_barracks_ggpile_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 16
 		Offset: -10,-16
 	damaged-idle-flag:
-		Filename: ra2_allies_barracks_ggpile_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Start: 16
 		Length: 16
 		ShadowStart: 48
@@ -110,10 +110,10 @@ asianalliance_orerefinery:
 		Filename: ra2m_asianalliance_sprites|asianalliance_orerefinery_upgraded_make.shp
 		Length: 20
 	idle-bib:
-		Filename: ra2m_asianalliance_sprites|asianalliance_orerefinery_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_orerefinery_upgraded_bib.shp
 		ZOffset: -512
 	damaged-idle-bib:
-		Filename: ra2m_asianalliance_sprites|asianalliance_orerefinery_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_orerefinery_upgraded_bib.shp
 		Start: 1
 		ShadowStart: 4
 		ZOffset: -512
@@ -139,60 +139,60 @@ asianalliance_warfactory:
 		ShadowStart: 4
 		ZOffset: -1024
 	build-ramp:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_1.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		ShadowStart: 2
 	damaged-build-ramp:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_1.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		Start: 1
 		ShadowStart: 3
 	build-top:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_2.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		ShadowStart: 2
 		ZOffset: 1024
 	damaged-build-top:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_2.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		Start: 1
 		ShadowStart: 3
 		ZOffset: 1024
 	build-door:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_1.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		ShadowStart: 2
 	damaged-build-door:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_1.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_ramp.shp
 		Start: 1
 		ShadowStart: 3
 	#TODO: ggweap_3 and ggweap_4 are used for producing flying actors
 	build-air-open:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_3.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		ShadowStart: 2
 	damaged-air-open:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_3.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Start: 1
 		ShadowStart: 3
 	build-air-inside:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_4.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		ShadowStart: 2
 	damaged-air-inside:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_4.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_top.shp
 		Start: 1
 		ShadowStart: 3
 	bib:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_bib.shp
 		ShadowStart: 2
 		ZOffset: -1024
 	damaged-bib:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_bib.shp
 		Start: 1
 		ShadowStart: 3
 		ZOffset: -1024
 	idle-flag:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_flag.shp
 		Length: 8
 	damaged-idle-flag:
-		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_aa_cgweap_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded_flag.shp
 		Length: 8
 	overlay-fan:
-		Filename: ra2_allies_warfactory_ggweap_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 5
 		ShadowStart: 6
 	make:
@@ -200,7 +200,7 @@ asianalliance_warfactory:
 		Length: 32
 		ShadowStart: 32
 	dead:
-		Filename: ra2_allies_warfactory_ggweap.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_warfactory_upgraded.shp
 		Start: 1
 		ZOffset: -1024
 	icon:
@@ -264,22 +264,22 @@ asianalliance_radar:
 		Filename: ra2m_asianalliance_sprites|asianalliance_radar_upgraded.shp
 		Start: 2
 	idle-dish:
-		Filename: ra2m_asianalliance_sprites|asianalliance_radar_aa_cgradr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_radar_upgraded_dish.shp
 		ShadowStart: 32
 		Length: 32
 		Tick: 150
 	damaged-idle-dish:
-		Filename: ra2m_asianalliance_sprites|asianalliance_radar_aa_cgradr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_radar_upgraded_dish.shp
 		ShadowStart: 32
 		Length: 32
 		Tick: 150
 	idle-flag:
-		Filename: ra2m_asianalliance_sprites|asianalliance_radar_aa_cgradr_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_radar_upgraded_flag.shp
 		ShadowStart: 20
 		Length: 20
 		Tick: 150
 	damaged-idle-flag:
-		Filename: ra2m_asianalliance_sprites|asianalliance_radar_aa_cgradr_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_radar_upgraded_flag.shp
 		ShadowStart: 20
 		Length: 20
 		Tick: 150
@@ -309,7 +309,7 @@ asianalliance_battlelab:
 		Length: 50
 		ShadowStart: 50
 	damaged-idle-ights:
-		Filename: ra2m_asianalliance_sprites|asianalliance_battlelab_aa_cgtech_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_battlelab_upgraded_lights.shp
 		Length: 50
 		ShadowStart: 50
 	make:
@@ -334,31 +334,31 @@ asianalliance_airforcecommand:
 		Start: 1
 		Length: 2
 	idlebottom:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_bottom.shp
 		Length: 1
 		ZOffset: -1c512
 	damage-idle-bottom:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_bib.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_bottom.shp
 		Start: 1
 		Length: 1
 		ZOffset: -1c512
 	idle-dish:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_cgairf_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_dish.shp
 		Length: 16
 		Tick: 120
 		ZOffset: -512
 	damaged-idle-dish:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_cgairf_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_dish.shp
 		Length: 16
 		Tick: 120
 		ZOffset: -512
 	idle-mid:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_cgairf_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_mid.shp
 		Length: 2
 		Tick: 120
 		ZOffset: -1c512
 	damage-idle-mid:
-		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_aa_cgairf_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_airforcecommand_upgraded_mid.shp
 		Length: 2
 		Tick: 120
 		ZOffset: -1c512
@@ -385,20 +385,20 @@ asianalliance_railtower:
 		Start: 1
 		ShadowStart: 4
 	idle-normal:
-		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_aa_cgrail_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 4
 		Tick: 100
 	damaged-idle-normal:
-		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_aa_cgrail_b.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 4
 		Tick: 100
 	active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_aa_cgrail_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_upgraded_charge.shp
 		Length: 9
 		Tick: 100
 		ShadowStart: 9
 	damaged-active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_aa_cgrail_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_railtower_upgraded_charge_heavy.shp
 		Length: 9
 		Tick: 100
 		ShadowStart: 9
@@ -458,11 +458,11 @@ asianalliance_pulsar:
 		Start: 1
 		ShadowStart: 4
 	active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_pulsar_aa_cgpuls_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 5
 		Tick: 100
 	damaged-active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_pulsar_aa_cgpuls_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 5
 		Tick: 100
 	make:
@@ -584,7 +584,7 @@ asianalliance_chaostower:
 		Start: 1
 		ShadowStart: 4
 	turret:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaostower_aa_cgchtur.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Facings: 32
 	make:
 		Filename: ra2m_asianalliance_sprites|asianalliance_chaostower_upgraded_make.shp
@@ -611,11 +611,11 @@ asianalliance_tankreactor:
 		ShadowStart: 3
 		Length: 1
 	idle-normal:
-		Filename: ra2m_asianalliance_sprites|asianalliance_tankreactor_aa_cgtnkr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 64
 		Tick: 120
 	damaged-idle-normal:
-		Filename: ra2m_asianalliance_sprites|asianalliance_tankreactor_aa_cgtnkr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 64
 		Tick: 120
 	make:
@@ -627,11 +627,11 @@ asianalliance_tankreactor:
 		Start: 1
 		Length: 1
 	grind:
-		Filename: ra2m_asianalliance_sprites|asianalliance_tankreactor_aa_cgtnkr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 64
 		Tick: 120
 	damaged-grind:
-		Filename: ra2m_asianalliance_sprites|asianalliance_tankreactor_aa_cgtnkr_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 64
 		Tick: 120
 	icon:
@@ -679,7 +679,7 @@ asianalliance_militaryacademy:
 		Filename: ra2m_asianalliance_sprites|asianalliance_militaryacademy_upgraded_lights.shp
 		Length: 10
 	damaged-idle-ights:
-		Filename: ra2m_asianalliance_sprites|asianalliance_militaryacademy_aa_cgmiac_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_militaryacademy_upgraded_lights.shp
 		Length: 10
 	make:
 		Filename: ra2m_asianalliance_sprites|asianalliance_militaryacademy_upgraded_make.shp
@@ -707,27 +707,27 @@ asianalliance_chaosstorminductor:
 		ShadowStart: 4
 		Tick: 150
 	charged:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	damaged-charged:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	damaged-active:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	deactive:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	damaged-deactive:
-		Filename: ra2m_asianalliance_sprites|asianalliance_chaosstorminductor_aa_cgchao_a.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 32
 		Tick: 50
 	make:
@@ -756,10 +756,10 @@ asianalliance_advancedcommunicationcenter:
 		Start: 1
 		ShadowStart: 4
 	idle-lights:
-		Filename: ra2m_asianalliance_sprites|asianalliance_advancedcommunicationcenter_aa_cgionc_aa.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 16
 	damaged-idle-ights:
-		Filename: ra2m_asianalliance_sprites|asianalliance_advancedcommunicationcenter_aa_cgionc_aa.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 16
 	make:
 		Filename: shared_sprites|invisibleitem.shp
@@ -821,11 +821,11 @@ asianalliance_cgyard:
 		ShadowStart: 30
 		Tick: 200
 	repair:
-		Filename: ra2m_asianalliance_sprites|aa_cgyard_d.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 43
 		ShadowStart: 43
 	damaged-repair:
-		Filename: ra2m_asianalliance_sprites|aa_cgyard_d.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_upgraded_clear.shp
 		Length: 43
 		ShadowStart: 43
 	make:
