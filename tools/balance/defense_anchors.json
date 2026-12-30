@@ -1,0 +1,140 @@
+{
+  "targets": {
+    "Flak": 20000,
+    "Heavy": 100000,
+    "Helicopter": 50000
+  },
+  "anchors": {
+    "td_gdi_guardtower": {
+      "role": "anti-infantry",
+      "cost": 500,
+      "hp": 60000,
+      "armor": "Concrete",
+      "power": -20,
+      "tier": 1.0,
+      "weapon": "td_gdi_guardtower_highv",
+      "range_wu": 6720,
+      "targets": {
+        "Flak": {
+          "flat_dps": 12857.14286,
+          "maxhp_pct_s": 0.33929
+        }
+      }
+    },
+    "td_nod_gunturret": {
+      "role": "ground",
+      "cost": 700,
+      "hp": 150000,
+      "armor": "Concrete",
+      "power": -35,
+      "tier": 1.0,
+      "weapon": "td_nod_gunturret_turretgun",
+      "range_wu": 7711,
+      "targets": {
+        "Flak": {
+          "flat_dps": 4516.39344,
+          "maxhp_pct_s": 0.25205
+        },
+        "Heavy": {
+          "flat_dps": 4555.32787,
+          "maxhp_pct_s": 0.30738
+        }
+      }
+    },
+    "td_nod_samsite": {
+      "role": "air",
+      "cost": 800,
+      "hp": 100000,
+      "armor": "Concrete",
+      "power": -40,
+      "tier": 1.0,
+      "weapon": "td_nod_samsite_dragon",
+      "range_wu": 12193,
+      "targets": {
+        "Helicopter": {
+          "flat_dps": 9840.0,
+          "maxhp_pct_s": 0.72
+        }
+      }
+    },
+    "scrin_plasma_missile_battery": {
+      "role": "air",
+      "cost": 1000,
+      "hp": 120000,
+      "armor": "Wood",
+      "power": -40,
+      "tier": 1.0,
+      "weapon": "ScrinDefenseHeavyBeam",
+      "range_wu": 9216,
+      "targets": {
+        "Helicopter": {
+          "flat_dps": 10417.5,
+          "maxhp_pct_s": 0.0
+        }
+      }
+    },
+    "scrin_photon_cannon": {
+      "role": "anti-vehicle",
+      "cost": 1000,
+      "hp": 105000,
+      "armor": "Concrete",
+      "power": -25,
+      "tier": 1.0,
+      "weapon": "ScrinPhotonCannonBeam",
+      "range_wu": 7168,
+      "targets": {
+        "Heavy": {
+          "flat_dps": 17788.46154,
+          "maxhp_pct_s": 0.0
+        }
+      }
+    },
+    "td_gdi_advancedguardtower": {
+      "role": "dual",
+      "cost": 1600,
+      "hp": 140000,
+      "armor": "Steel",
+      "power": -80,
+      "tier": 1.0,
+      "weapon": "td_gdi_advancedguardtower_towermissile",
+      "range_wu": 8772,
+      "targets": {
+        "Heavy": {
+          "flat_dps": 22680.0,
+          "maxhp_pct_s": 0.53
+        },
+        "Helicopter": {
+          "flat_dps": 17280.0,
+          "maxhp_pct_s": 0.46
+        }
+      }
+    },
+    "scrin_storm_column": {
+      "role": "dual",
+      "cost": 2500,
+      "hp": 240000,
+      "armor": "Steel",
+      "power": -75,
+      "tier": 0.8376,
+      "weapon": "ScrinStormColumnBeam",
+      "range_wu": 10240,
+      "targets": {
+        "Heavy": {
+          "flat_dps": 32500.0,
+          "maxhp_pct_s": 0.0
+        },
+        "Helicopter": {
+          "flat_dps": 25000.0,
+          "maxhp_pct_s": 0.0
+        }
+      }
+    }
+  },
+  "primary": {
+    "anti-infantry": "td_gdi_guardtower",
+    "ground": "td_nod_gunturret",
+    "air": "td_nod_samsite",
+    "anti-vehicle": "scrin_photon_cannon",
+    "dual": "td_gdi_advancedguardtower"
+  }
+}

@@ -135,6 +135,10 @@ def collect(tier_map):
 
 
 def main() -> int:
+    if "--defenses" in sys.argv[1:]:
+        from defense_report import main as defense_main
+        return defense_main("check_band")
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--class", dest="cls")
     ap.add_argument("--faction", action="append", default=[],

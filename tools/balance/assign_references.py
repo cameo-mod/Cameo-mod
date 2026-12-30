@@ -1476,6 +1476,10 @@ def write_review(klass):
 
 
 def main():
+    if "--defenses" in sys.argv[1:]:
+        from defense_report import main as defense_main
+        return defense_main("assign_references")
+
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--class", dest="cls", help="restrict to one class and print its review table")
     ap.add_argument("--write", action="store_true", help="save the assignment as JSON")

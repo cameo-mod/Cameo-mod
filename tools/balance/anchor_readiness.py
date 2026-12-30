@@ -584,6 +584,10 @@ def print_anchor_vs_spec(spec_rows, fit_evidence=None):
 
 
 def main():
+    if "--defenses" in sys.argv[1:]:
+        from defense_report import main as defense_main
+        return defense_main("anchor_readiness")
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", help="write the readiness table here")
     ap.add_argument("--propose-anchors", action="store_true",
