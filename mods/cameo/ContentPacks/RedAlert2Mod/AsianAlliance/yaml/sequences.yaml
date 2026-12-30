@@ -841,7 +841,7 @@ asianalliance_cgyard:
 
 asianalliance_concretebarrier:
 	Defaults:
-		Filename: ra2m_asianalliance_sprites|asianalliance_concretebarrier_upgraded.shp
+		Filename: ra2m_asianalliance_sprites|asianalliance_concretebarrier_aa_awall.shp
 	idle:
 		Length: 16
 	scratched-idle:
