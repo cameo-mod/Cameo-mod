@@ -1,0 +1,12 @@
+# The original's Demo Trap has two buttons, Manual Control and Proximity Fuse (ZeroHour DemoTrapUpdate, DefaultProximityMode = Yes).
+icon:
+	gla_trapmanual:
+		Filename: glmanualdetonateicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	gla_trapproximity:
+		Filename: glproximityicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
