@@ -967,6 +967,9 @@ gla_toxinrebel:
 		Filename: invisibleitem.shp
 		Tick: 1600
 		ZOffset: -511
+		Start: 0
+		Length: 1
+		Facings: 1
 	damaged-cheer:
 		Filename: gla_toxinrebel_cheer.png
 		Length: 4
