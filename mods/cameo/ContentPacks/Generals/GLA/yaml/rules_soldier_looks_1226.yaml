@@ -56,16 +56,24 @@ gla_angrymobgunman_slave:
 			RadiationDeath: 6
 
 gla_angrymobveteran_slave:
+	RenderSprites:
+		Image: gla_angrymob
+	Armament:
+		LocalOffset: 128,0,256
+	Armament@AK47:
+		LocalOffset: 128,0,256
+	Armament@Upgrade:
+		LocalOffset: 128,0,256
 	WithInfantryBody:
-		Palette: generals_gla_rebel
+		Palette: generals_gla_angrymob
 		IsPlayerPalette: true
 	WithInfantryBody@PARACHUTE:
-		Palette: generals_gla_rebel
+		Palette: generals_gla_angrymob
 		IsPlayerPalette: true
 	-WithFacingDeathAnimation:
-	WithFacingDeathAnimation@soldier_gla_rebel:
+	WithFacingDeathAnimation@soldier_gla_angrymob:
 		CrushedSequence: die-crushed
-		DeathSequencePalette: generals_gla_rebel
+		DeathSequencePalette: generals_gla_angrymob
 		DeathTypes:
 			DefaultDeath: 1
 			BruteMutate: 1
@@ -75,7 +83,7 @@ gla_angrymobveteran_slave:
 			ExplosionDeath: 4
 			ContaminatorMutate: 1
 			QuestionMutate: 1
-	WithFacingDeathAnimation@shared_gla_rebel:
+	WithFacingDeathAnimation@shared_gla_angrymob:
 		DeathSequencePalette: generals
 		DeathTypes:
 			PsychicDeath: 5
