@@ -149,6 +149,8 @@ gla_tunnelnetwork:
 
 gla_toxinnetwork:
 	Inherits: gla_tunnelnetwork
+	RangeMultiplier@Balance:
+		Modifier: 120
 	WithSpriteTurret:		# wire-sprite-turret
 	Valued:
 		Cost: 800

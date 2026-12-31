@@ -2421,7 +2421,9 @@ PLYMOUTH_GP_MICROWAVE:
 		Description: plymouth_gp_microwave.description
 	Building:
 	Health:
-		HP: 41000
+		HP: 60000
+	FirepowerMultiplier@Balance:
+		Modifier: 200
 	Armor:
 		Type: Heavy
 	RevealsShroud:
@@ -2515,7 +2517,11 @@ PLYMOUTH_GP_RPG:
 		Description: plymouth_gp_rpg.description
 	Building:
 	Health:
-		HP: 41000
+		HP: 60000
+	ReloadDelayMultiplier@Balance:
+		Modifier: 40
+	FirepowerMultiplier@Balance:
+		Modifier: 240
 	Armor:
 		Type: Heavy
 	RevealsShroud:
