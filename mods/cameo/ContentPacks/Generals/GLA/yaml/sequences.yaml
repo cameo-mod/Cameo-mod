@@ -7223,7 +7223,7 @@ generals_flaminginfantry:
 		Tick: 100
 		BlendMode: Additive
 	die:
-		Filename: generals_flaminginfantry_die.png
+		Filename: generals_burndeath.png
 		Facings: 8
 		Offset: 0.00,-7.35
 		Scale: 1
@@ -8182,7 +8182,7 @@ gla_terrorist:
 
 gla_toxinrebel:
 	icon:
-		Filename: gle1toxinicon_icon.png
+		Filename: gle1icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
