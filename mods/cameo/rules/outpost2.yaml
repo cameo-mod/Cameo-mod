@@ -1209,7 +1209,7 @@ EDEN_STORAGE_COMMON:
 
 EDEN_GP_LASER:
 	Inherits: ^Defense
-	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@AUTOTARGET: ^AutoTargetAll
 	Inherits@STATUS: ^OP2Building
 	Selectable:
 		Bounds: 1024,1024
