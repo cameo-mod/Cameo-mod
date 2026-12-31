@@ -599,7 +599,7 @@ latinsyndicate_latinsentrygun:
 	Inherits: ^RA2Defense
 	Inherits@Template: ^BasicDefenseTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
-	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@AUTOTARGET: ^AutoTargetAll
 	Inherits@sell: ^SyndicateSpawnActorsOnSell
 	Inherits@EMP: ^DefenseTurretedEMP
 	Inherits@gat: ^GatlingSpinUpTurretBehavior

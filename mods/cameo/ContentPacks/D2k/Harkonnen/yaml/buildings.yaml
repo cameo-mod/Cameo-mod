@@ -405,6 +405,8 @@ harkonnen_flameturret:
 		IconPalette: d2kunit
 	Health:
 		HP: 125000
+	ReloadDelayMultiplier@SiteTiming:
+		Modifier: 132
 	BodyOrientation:
 		QuantizedFacings: 16
 	WithSpriteBody:

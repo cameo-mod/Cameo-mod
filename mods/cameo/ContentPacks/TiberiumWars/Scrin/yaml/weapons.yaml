@@ -1347,6 +1347,8 @@ ScrinLightningSpikeBeam:
 	Inherits: ScrinDefenseBeam
 	# KW: 0.5 s firing duration plus mean 1.25 s reload.
 	ReloadDelay: 44
+	Warhead@1Dam:
+		Damage: 6760
 	-Projectile:
 	Projectile: LightningZap
 		CoreWidth: 16

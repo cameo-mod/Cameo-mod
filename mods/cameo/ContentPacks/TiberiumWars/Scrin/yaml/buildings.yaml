@@ -1055,6 +1055,8 @@ scrin_lightning_spike:
 	Inherits: ^ScrinDefense
 	Health:
 		HP: 100000
+	ReloadDelayMultiplier@Balance:
+		Modifier: 50
 	Voiced:
 		VoiceSet: ScrinLightningSpikeVoice
 	Inherits@buildup: ^ScrinAuthenticBuildup

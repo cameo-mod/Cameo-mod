@@ -246,6 +246,8 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 	ReplacedInQueue:
 		Actors: usa_lazrpatriotdefensesystem, usa_emppatriot
 	Inherits: a77base_patriotdefensesystem
+	ReloadDelayMultiplier@Balance:
+		Modifier: 50
 	Valued:
 		Cost: 1000
 	Buildable:
@@ -269,8 +271,10 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 		Chance: 100
 		ValidDamageStates: Heavy
 	Armament@AA:
+		Weapon: usa_patriotmissaa_balance
 		MuzzleSequence: muzzle
 	Armament@NORMAL:
+		Weapon: usa_patriotmissag_balance
 		MuzzleSequence: muzzle
 	Armament@assista:
 		Name: assist
@@ -360,6 +364,8 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 
 usa_lazrpatriotdefensesystem:	# lazr i: the Laser General's own Patriot Battery (retail Lazr_AmericaPatriotBattery, LaserGeneral.ini 16526 to 17005); draws usa_patriotdefensesystem until the team's art tool sets Image, Turreted Offset and the fire point
 	Inherits: a77base_patriotdefensesystem
+	ReloadDelayMultiplier@Balance:
+		Modifier: 60
 	Valued:
 		Cost: 1000
 	Tooltip:

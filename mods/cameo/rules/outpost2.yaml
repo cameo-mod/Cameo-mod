@@ -1209,7 +1209,7 @@ EDEN_STORAGE_COMMON:
 
 EDEN_GP_LASER:
 	Inherits: ^Defense
-	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@AUTOTARGET: ^AutoTargetAll
 	Inherits@STATUS: ^OP2Building
 	Selectable:
 		Bounds: 1024,1024
@@ -2421,7 +2421,7 @@ PLYMOUTH_GP_MICROWAVE:
 		Description: plymouth_gp_microwave.description
 	Building:
 	Health:
-		HP: 41000
+		HP: 60000
 	Armor:
 		Type: Heavy
 	RevealsShroud:
@@ -2515,7 +2515,9 @@ PLYMOUTH_GP_RPG:
 		Description: plymouth_gp_rpg.description
 	Building:
 	Health:
-		HP: 41000
+		HP: 60000
+	ReloadDelayMultiplier@Balance:
+		Modifier: 40
 	Armor:
 		Type: Heavy
 	RevealsShroud:

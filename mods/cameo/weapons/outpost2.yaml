@@ -3649,7 +3649,7 @@ plymouthMobileDefenceMicrowave:
 		ZOffset: 2047
 	Warhead@1Dam: SpreadDamage
 		Spread: 42
-		Damage: 3500
+		Damage: 7000
 		Versus:
 			Wood: 50
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath
@@ -3783,7 +3783,7 @@ plymouthDefenceRPG:
 	ValidTargets: Ground, Air
 	Warhead@1Dam: SpreadDamage
 		Spread: 128
-		Damage: 4500
+		Damage: 10800
 		ValidTargets: Ground, Air
 		Versus:
 			None: 28
