@@ -1,0 +1,413 @@
+# fix-soldiers-1226: every soldier's colors come from his own sheets' table (tools/fix-soldiers-1226.py)
+
+
+gla_rpgtrooper:
+	WithInfantryBody:
+		Palette: generals_gla_rpgtrooper
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_rpgtrooper
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_rpgtrooper:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_rpgtrooper
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_rpgtrooper:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_angrymobgunman_slave:
+	WithInfantryBody:
+		Palette: generals_gla_angrymob
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_angrymob
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_angrymob:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_angrymob
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_angrymob:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_angrymobveteran_slave:
+	WithInfantryBody:
+		Palette: generals_gla_rebel
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_rebel
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_rebel:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_rebel
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_rebel:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_terrorist:
+	WithInfantryBody:
+		Palette: generals_gla_terrorist
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_terrorist
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_terrorist:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_terrorist
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_terrorist:
+		DeathSequencePalette: generals
+		DeathTypes:
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_rebel:
+	WithInfantryBody:
+		Palette: generals_gla_rebel
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_rebel
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_rebel:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_rebel
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_rebel:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_saboteur:
+	WithInfantryBody:
+		Palette: generals_gla_saboteur
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_saboteur
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_saboteur:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_saboteur
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_saboteur:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ElectricityDeath: 6
+			Tesla: 6
+
+gla_worker:
+	WithInfantryBody:
+		Palette: generals_yrslav
+		IsPlayerPalette: true
+	WithSpriteBody:
+		Palette: generals_yrslav
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_yrslav:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_yrslav
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			RippedApartDeath: 2
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_yrslav:
+		DeathSequencePalette: generals
+		DeathTypes:
+			RadiationDeath: 4
+			TiberiumDeath: 4
+	WithDeathAnimation@effect:
+		DeathTypes:
+			-RadiationDeath:
+			-PsychicDeath:
+			-TiberiumDeath:
+
+gla_hijacker:
+	WithInfantryBody:
+		Palette: generals_gla_hijacker
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_hijacker
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_hijacker:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_hijacker
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_hijacker:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_jarmenkell:
+	WithInfantryBody:
+		Palette: generals_gla_jarmenkell
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_jarmenkell
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_jarmenkell:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_jarmenkell
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_jarmenkell:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_toxinrebel:
+	WithInfantryBody:
+		Palette: generals_gla_toxinrebel
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_toxinrebel
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation@soldier_gla_rebel:
+	-WithFacingDeathAnimation@shared_gla_rebel:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_toxinrebel:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_toxinrebel
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_toxinrebel:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_miasma_comingsoon:
+	-WithFacingDeathAnimation@soldier_gla_jarmenkell:
+	-WithFacingDeathAnimation@shared_gla_jarmenkell:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_jarmenkell:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_jarmenkell
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_jarmenkell:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_mirage_comingsoon:
+	-WithFacingDeathAnimation@soldier_gla_jarmenkell:
+	-WithFacingDeathAnimation@shared_gla_jarmenkell:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_jarmenkell:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_jarmenkell
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_jarmenkell:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_tinker_comingsoon:
+	-WithFacingDeathAnimation@soldier_gla_jarmenkell:
+	-WithFacingDeathAnimation@shared_gla_jarmenkell:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_jarmenkell:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_jarmenkell
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_jarmenkell:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_angrymobmolotov_slave:
+	RenderSprites:
+		Image: gla_angrymobmolotov
+		PlayerPalette: generals
+	WithInfantryBody:
+		Palette: generals_gla_angrymobmolotov
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_angrymobmolotov
+		IsPlayerPalette: true
+	-WithDeathAnimation:
+	-WithDeathAnimation@generals-electricity:
+	-WithDeathAnimation@generals-palette-0-ra2effect:
+	-WithDeathAnimation@generals-palette-0-ra2infantry:
+	WithDeathAnimation@effect:
+		DeathTypes:
+			Tesla: 7
+	WithFacingDeathAnimation@soldier_gla_angrymobmolotov:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_angrymobmolotov
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_angrymobmolotov:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+gla_stingersite_soldier:
+	RenderSprites:
+		Image: gla_stingersoldier
+		PlayerPalette: generals
+	WithInfantryBody:
+		Palette: generals_gla_stingersoldier
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_gla_stingersoldier
+		IsPlayerPalette: true
+	-WithDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_stingersoldier:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_stingersoldier
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_stingersoldier:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6

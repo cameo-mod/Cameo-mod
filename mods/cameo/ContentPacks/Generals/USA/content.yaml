@@ -49,6 +49,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_demomarauder_1225.yaml
 	ContentPacks|Generals/USA/yaml/rules_truck_skid_1222.yaml
 	ContentPacks|Generals/USA/yaml/rules_firestorm_hum_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_soldier_looks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml

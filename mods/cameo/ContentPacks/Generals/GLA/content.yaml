@@ -13,6 +13,7 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/rules_soft_units_1224.yaml
 	ContentPacks|Generals/GLA/yaml/rules_truck_skid_1222.yaml
 	ContentPacks|Generals/GLA/yaml/rules_radarscan_once.yaml
+	ContentPacks|Generals/GLA/yaml/rules_soldier_looks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml
@@ -22,6 +23,7 @@ Sequences:
 	ContentPacks|Generals/GLA/yaml/sequences_bombtruck_disguise.yaml
 	ContentPacks|Generals/GLA/yaml/sequences_marauder_damaged_1226.yaml
 	ContentPacks|Generals/GLA/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/GLA/yaml/sequences_soldier_looks_1226.yaml
 
 
 Voices:

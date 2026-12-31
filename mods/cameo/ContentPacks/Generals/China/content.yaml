@@ -13,6 +13,7 @@ Rules:
 	ContentPacks|Generals/China/yaml/rules_overlord_guns_1224.yaml
 	ContentPacks|Generals/China/yaml/rules_helix_addons_1224.yaml
 	ContentPacks|Generals/China/yaml/rules_fortbunker_1222.yaml
+	ContentPacks|Generals/China/yaml/rules_soldier_looks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/China/yaml/weapons.yaml
