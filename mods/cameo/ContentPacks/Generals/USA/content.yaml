@@ -50,6 +50,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_truck_skid_1222.yaml
 	ContentPacks|Generals/USA/yaml/rules_firestorm_hum_1226.yaml
 	ContentPacks|Generals/USA/yaml/rules_soldier_looks_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -67,6 +68,7 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/weapons_quiet_booms_1225.yaml
 	ContentPacks|Generals/USA/yaml/weapons_charge_sounds_1226.yaml
 	ContentPacks|Generals/USA/yaml/weapons_subweapon_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_emp_sparks_1226.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
@@ -89,6 +91,7 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_fortpalace_1225.yaml
 	ContentPacks|Generals/USA/yaml/sequences_demomarauder_1225.yaml
 	ContentPacks|Generals/USA/yaml/sequences_nuke_overlord_heading_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_emp_sparks_1226.yaml
 
 
 Notifications:

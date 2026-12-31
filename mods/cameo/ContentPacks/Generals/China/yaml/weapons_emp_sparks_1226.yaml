@@ -1,0 +1,8 @@
+# fix-emp-sparks-1226: the EMP weapons also call for sparks
+
+china_emp_bomb:
+	Warhead@empsparks: GrantExternalCondition
+		Condition: empsparks
+		Duration: 250
+		Range: 6144
+		ValidTargets: Ground, Air, Water

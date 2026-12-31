@@ -18,6 +18,11 @@ Rules:
 Weapons:
 	ContentPacks|Generals/China/yaml/weapons.yaml
 	ContentPacks|Generals/China/yaml/weapons_firestorm_hum_1226.yaml
+	ContentPacks|Generals/China/yaml/rules_emp_sparks_1226.yaml
+
+Weapons:
+	ContentPacks|Generals/China/yaml/weapons.yaml
+	ContentPacks|Generals/China/yaml/weapons_emp_sparks_1226.yaml
 
 Sequences:
 	ContentPacks|Generals/China/yaml/sequences.yaml

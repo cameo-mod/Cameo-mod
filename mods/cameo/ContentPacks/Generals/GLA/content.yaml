@@ -14,6 +14,7 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/rules_truck_skid_1222.yaml
 	ContentPacks|Generals/GLA/yaml/rules_radarscan_once.yaml
 	ContentPacks|Generals/GLA/yaml/rules_soldier_looks_1226.yaml
+	ContentPacks|Generals/GLA/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml
