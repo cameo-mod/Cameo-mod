@@ -1,0 +1,216 @@
+{
+ "sequences": {
+  "stand": {
+   "conditions": [
+    []
+   ],
+   "clip": 0,
+   "frames": 1
+  },
+  "run": {
+   "conditions": [
+    [
+     "MOVING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 6
+  },
+  "shoot": {
+   "conditions": [
+    [
+     "USING_WEAPON_A"
+    ],
+    [
+     "FIRING_A"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  },
+  "die1": {
+   "conditions": [
+    [
+     "DYING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 8
+  },
+  "cheer": {
+   "conditions": [
+    [
+     "SPECIAL_CHEERING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  },
+  "stand2": {
+   "conditions": [
+    [
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 0,
+   "frames": 1
+  },
+  "idle1": {
+   "conditions": [
+    []
+   ],
+   "clip": 1,
+   "frames": 12
+  },
+  "idle2": {
+   "conditions": [
+    []
+   ],
+   "clip": 2,
+   "frames": 12
+  },
+  "idle3": {
+   "conditions": [
+    [
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 1,
+   "frames": 12
+  },
+  "idle4": {
+   "conditions": [
+    [
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 2,
+   "frames": 12
+  },
+  "die2": {
+   "conditions": [
+    [
+     "DYING"
+    ]
+   ],
+   "clip": 1,
+   "frames": 8
+  },
+  "parachute": {
+   "conditions": [
+    [
+     "PARACHUTING"
+    ],
+    [
+     "FREEFALL"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  },
+  "stand-injured": {
+   "conditions": [
+    [
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 0,
+   "frames": 1
+  },
+  "run-injured": {
+   "conditions": [
+    [
+     "MOVING",
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 0,
+   "frames": 6
+  },
+  "shoot-injured": {
+   "conditions": [
+    [
+     "USING_WEAPON_A",
+     "REALLYDAMAGED"
+    ],
+    [
+     "FIRING_A",
+     "REALLYDAMAGED"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  },
+  "die": {
+   "conditions": [
+    [
+     "DYING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 8
+  },
+  "stand-full": {
+   "conditions": [
+    [
+     "CARRYING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 1
+  },
+  "run-full": {
+   "conditions": [
+    [
+     "MOVING",
+     "CARRYING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 6
+  },
+  "deployed": {
+   "conditions": [
+    [
+     "FIRING_A"
+    ],
+    [
+     "USING_WEAPON_A"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  },
+  "sitdown": {
+   "conditions": [
+    [
+     "UNPACKING"
+    ]
+   ],
+   "clip": 0,
+   "frames": 4
+  }
+ },
+ "order": [
+  "stand",
+  "run",
+  "shoot",
+  "die1",
+  "cheer",
+  "stand2",
+  "idle1",
+  "idle2",
+  "idle3",
+  "idle4",
+  "die2",
+  "parachute",
+  "stand-injured",
+  "run-injured",
+  "shoot-injured",
+  "die",
+  "stand-full",
+  "run-full",
+  "deployed",
+  "sitdown"
+ ]
+}

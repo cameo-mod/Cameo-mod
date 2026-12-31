@@ -1,0 +1,442 @@
+﻿object,english_name,side,general,kind,price,build_time_seconds,health,armor,speed_distance_units_per_second,speed_when_damaged,vision_range_distance_units,shroud_clearing_range_distance_units,locomotor,prerequisites,source_file
+ChinaInfantryAgent,Agent,China,,infantry,600,20.0,100.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,ChinaBarracks ChinaPropagandaCenter,Object/ChinaMiscUnit.ini
+ChinaInfantryBlackLotus,Black Lotus,China,,infantry,1500,20.0,200.0,HumanArmor,30,20,300,400,BlackLotusLocomotor,ChinaBarracks ChinaPropagandaCenter,Object/ChinaInfantry.ini
+ChinaInfantryHacker,Hacker,China,,infantry,625,20.0,100.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,ChinaBarracks ChinaPropagandaCenter,Object/ChinaInfantry.ini
+ChinaInfantryOfficer,Officer,China,,infantry,400,10.0,100.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,ChinaBarracks,Object/ChinaMiscUnit.ini
+ChinaInfantryParadeRedGuard,Red Guard,China,,infantry,225,10.0,90.0,HumanArmor,10,10,100,200,ParadeRedguardLocomotor,ChinaBarracks,Object/ChinaCINEUnit.ini
+ChinaInfantryRedguard,Red Guard,China,,infantry,300,10.0,120.0,HumanArmor,25,15,100,200,RedguardLocomotor,ChinaBarracks,Object/ChinaInfantry.ini
+ChinaInfantrySecretPolice,Secret Police,China,,infantry,100,3.0,50.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,ChinaBarracks,Object/ChinaMiscUnit.ini
+ChinaInfantryTankHunter,Tank Hunter,China,,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,ChinaBarracks,Object/ChinaInfantry.ini
+ChinaAirfield,Air Field,China,,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,ChinaSupplyCenter,Object/FactionBuilding.ini
+ChinaBarracks,Barracks,China,,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+ChinaBunker,Bunker,China,,structure,400,5.0,1000.0,StructureArmor,,,300.0,200,,ChinaBarracks,Object/FactionBuilding.ini
+ChinaCommandCenter,Command Center,China,,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/FactionBuilding.ini
+ChinaGattlingCannon,Gattling Cannon,China,,structure,1200,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,ChinaPowerPlant,Object/FactionBuilding.ini
+ChinaInternetCenter,Internet Center,China,,structure,2500,30.0,2500.0,StructureArmorInternetCenter,,,200.0,200,,ChinaWarFactory,Object/FactionBuilding.ini
+ChinaMoat,Moat,China,,structure,100,2.0,1000.0,StructureArmor,,,50.0,50,,,Object/FactionBuilding.ini
+ChinaNuclearMissileLauncher,Nuclear Missile,China,,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,ChinaPropagandaCenter,Object/FactionBuilding.ini
+ChinaPowerPlant,Nuclear Reactor,China,,structure,1000,10.0,1500.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+ChinaPropagandaCenter,Propaganda Center,China,,structure,2000,45.0,1000.0,StructureArmor,,,200.0,200,,ChinaWarFactory,Object/FactionBuilding.ini
+ChinaSpeakerTower,Speaker Tower,China,,structure,500,10.0,300.0,StructureArmor,,,200.0,200,,ChinaPropagandaCenter,Object/FactionBuilding.ini
+ChinaSupplyCenter,Supply Center,China,,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,ChinaPowerPlant,Object/FactionBuilding.ini
+ChinaWall,Concrete Wall,China,,structure,100,2.0,1000.0,StructureArmor,,,150.0,150,,,Object/FactionBuilding.ini
+ChinaWallHub,Wall,China,,structure,50,1.0,100.0,WallArmor,,,150.0,150,,ChinaBarracks,Object/FactionBuilding.ini
+ChinaWarFactory,War Factory,China,,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,ChinaSupplyCenter,Object/FactionBuilding.ini
+Tank_ChinaAirfield,Air Field,China,,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,Tank_ChinaSupplyCenter,Object/TankGeneral.ini
+ChinaJetMIG,MiG,China,,vehicle,1200,10,160.0,AirplaneArmor,160,160,200.0,300.0,MIGLocomotor,ChinaAirfield,Object/ChinaAir.ini
+ChinaJetMIG_CinematicVersion,MiG,China,,vehicle,1200,15,160.0,AirplaneArmor,160,160,300.0,300.0,MIGLocomotor,ChinaAirfield,Object/ChinaCINEUnit.ini
+ChinaTankBattleMaster,Battlemaster,China,,vehicle,800,10.0,400.0,TankArmor,25,25,150,300,BattleMasterLocomotor,ChinaWarFactory,Object/ChinaVehicle.ini
+ChinaTankDragon,Dragon Tank,China,,vehicle,800,10.0,280.0,DragonTankArmor,30,25,100,200,DragonLocomotor,ChinaWarFactory,Object/ChinaVehicle.ini
+ChinaTankECM,ECM Tank,China,,vehicle,800,10.0,300.0,TankArmor,40,40,150,360,GattlingTankLocomotor,ChinaWarFactory ChinaPropagandaCenter,Object/ChinaVehicle.ini
+ChinaTankGattling,Gattling Tank,China,,vehicle,800,10.0,300.0,AntiAirVehicle,40,40,150,360,GattlingTankLocomotor,ChinaWarFactory,Object/ChinaVehicle.ini
+ChinaTankOverlord,Overlord,China,,vehicle,2000,20.0,1100.0,TankArmor,20,20,150,200,OverlordLocomotor,ChinaWarFactory ChinaPropagandaCenter,Object/ChinaVehicle.ini
+ChinaVehicleDozer,Construction Dozer,China,,vehicle,1000,5.0,250.0,DozerArmor,30,25,150,300,ChinaVehicleDozerLocomotor,,Object/ChinaVehicle.ini
+ChinaVehicleHelix,Helix,China,,vehicle,1500,20.0,300.0,ChinookArmor,75,60,200.0,600,HelixLocomotor,ChinaAirfield,Object/ChinaAir.ini
+ChinaVehicleInfernoCannon,Inferno Cannon,China,,vehicle,900,15.0,120.0,TankArmor,30,20,180,300,InfernoLocomotor,ChinaWarFactory ChinaPropagandaCenter,Object/ChinaVehicle.ini
+ChinaVehicleListeningOutpost,Listening Outpost,China,,vehicle,800,15.0,240.0,TankArmor,40,30,250,500,ListeningOutpostLocomotor,ChinaWarFactory,Object/ChinaVehicle.ini
+ChinaVehicleNukeLauncher,Nuke Cannon,China,,vehicle,1600,20.0,240.0,TankArmor,20,18,180,350,ChinaNukeCannonLocomotor,ChinaWarFactory ChinaPropagandaCenter,Object/ChinaVehicle.ini
+ChinaVehicleSupplyTruck,Supply Truck,China,,vehicle,600,10.0,300.0,TruckArmor,40,20,150,300,SupplyTruckLocomotor,ChinaSupplyCenter,Object/ChinaVehicle.ini
+ChinaVehicleTroopCrawler,Troop Crawler,China,,vehicle,1400,15.0,240.0,TankArmor,40,30,175,400,TroopCrawlerLocomotor,ChinaWarFactory,Object/ChinaVehicle.ini
+ChinaVehicleTroopCrawlerEmpty,Troop Crawler,China,,vehicle,700,1.0,200.0,TankArmor,40,30,150,150,TroopCrawlerLocomotor,ChinaWarFactory,Object/ChinaMiscUnit.ini
+Infa_ChinaInfantryBlackLotus,Black Lotus,China,Infantry,infantry,1500,20.0,200.0,InfGen_HumanArmor,30,20,300,400,BlackLotusLocomotor,Infa_ChinaBarracks Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaInfantryHacker,Hacker,China,Infantry,infantry,625,20.0,100.0,InfGen_HumanArmor,20,10,150,300,BasicHumanLocomotor,Infa_ChinaBarracks Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaInfantryMiniGunner,Mini-Gunner,China,Infantry,infantry,350,10.0,120.0,InfGen_HumanArmor,25,15,100,200,RedguardLocomotor,Infa_ChinaBarracks,Object/InfantryGeneral.ini
+Infa_ChinaInfantryTankHunter,Tank Hunter,China,Infantry,infantry,300,5.0,100.0,InfGen_HumanArmor,20,10,150,400,MissileDefenderLocomotor,Infa_ChinaBarracks,Object/InfantryGeneral.ini
+Infa_ChinaAirfield,Air Field,China,Infantry,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,Infa_ChinaSupplyCenter,Object/InfantryGeneral.ini
+Infa_ChinaBarracks,Barracks,China,Infantry,structure,500,10.0,1200.0,StructureArmor,,,200.0,200,,,Object/InfantryGeneral.ini
+Infa_ChinaBunker,Fortified Bunker,China,Infantry,structure,700,8.0,1000.0,StructureArmorTough,,,300.0,200,,Infa_ChinaBarracks,Object/InfantryGeneral.ini
+Infa_ChinaCommandCenter,Command Center,China,Infantry,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/InfantryGeneral.ini
+Infa_ChinaGattlingCannon,Gattling Cannon,China,Infantry,structure,1200,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,Infa_ChinaPowerPlant,Object/InfantryGeneral.ini
+Infa_ChinaInternetCenter,Internet Center,China,Infantry,structure,2500,30.0,2500.0,StructureArmorInternetCenter,,,200.0,200,,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Infa_ChinaNuclearMissileLauncher,Nuclear Missile,China,Infantry,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaPowerPlant,Nuclear Reactor,China,Infantry,structure,1000,10.0,1500.0,StructureArmor,,,200.0,200,,,Object/InfantryGeneral.ini
+Infa_ChinaPropagandaCenter,Propaganda Center,China,Infantry,structure,2000,45.0,1000.0,StructureArmor,,,200.0,200,,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Infa_ChinaSpeakerTower,Speaker Tower,China,Infantry,structure,500,10.0,300.0,StructureArmor,,,200.0,200,,Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaSupplyCenter,Supply Center,China,Infantry,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,Infa_ChinaPowerPlant,Object/InfantryGeneral.ini
+Infa_ChinaWarFactory,War Factory,China,Infantry,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,Infa_ChinaSupplyCenter,Object/InfantryGeneral.ini
+Infa_ChinaJetMIG,MiG,China,Infantry,vehicle,1200,10,160.0,AirplaneArmor,160,160,200.0,300.0,MIGLocomotor,Infa_ChinaAirfield,Object/InfantryGeneral.ini
+Infa_ChinaTankDragon,Dragon Tank,China,Infantry,vehicle,900,10.0,280.0,DragonTankArmor,30,25,100,200,DragonLocomotor,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Infa_ChinaTankECM,ECM Tank,China,Infantry,vehicle,900,10.0,300.0,TankArmor,40,40,150,360,GattlingTankLocomotor,Infa_ChinaWarFactory Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaVehicleDozer,Construction Dozer,China,Infantry,vehicle,1000,5.0,250.0,DozerArmor,30,25,150,300,ChinaVehicleDozerLocomotor,,Object/InfantryGeneral.ini
+Infa_ChinaVehicleHelix,Assault Helix,China,Infantry,vehicle,1500,20.0,300.0,ChinookArmor,75,60,200.0,600,HelixLocomotor,Infa_ChinaAirfield,Object/InfantryGeneral.ini
+Infa_ChinaVehicleInfernoCannon,Inferno Cannon,China,Infantry,vehicle,1100,15.0,120.0,TankArmor,30,20,180,300,InfernoLocomotor,Infa_ChinaWarFactory Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaVehicleListeningOutpost,Attack Outpost,China,Infantry,vehicle,1000,15.0,300.0,TankArmor,40,30,250,500,ListeningOutpostLocomotor,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Infa_ChinaVehicleNukeLauncher,Nuke Cannon,China,Infantry,vehicle,1600,20.0,240.0,TankArmor,20,18,180,350,ChinaNukeCannonLocomotor,Infa_ChinaWarFactory Infa_ChinaPropagandaCenter,Object/InfantryGeneral.ini
+Infa_ChinaVehicleSupplyTruck,Supply Truck,China,Infantry,vehicle,600,10.0,300.0,TruckArmor,40,20,150,300,SupplyTruckLocomotor,Infa_ChinaSupplyCenter,Object/InfantryGeneral.ini
+Infa_ChinaVehicleTroopCrawler,Assault Troop Transport,China,Infantry,vehicle,2400,25.0,240.0,AssaultCrawlerArmor,40,30,175,400,TroopCrawlerLocomotor,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Nuke_ChinaInfantryBlackLotus,Black Lotus,China,Nuke,infantry,1600,20.0,200.0,HumanArmor,30,20,300,400,BlackLotusLocomotor,Nuke_ChinaBarracks Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaInfantryHacker,Hacker,China,Nuke,infantry,625,20.0,100.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,Nuke_ChinaBarracks Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaInfantryRedguard,Red Guard,China,Nuke,infantry,350,12.0,120.0,HumanArmor,25,15,100,200,RedguardLocomotor,Nuke_ChinaBarracks,Object/NukeGeneral.ini
+Nuke_ChinaInfantryTankHunter,Tank Hunter,China,Nuke,infantry,350,7.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,Nuke_ChinaBarracks,Object/NukeGeneral.ini
+Nuke_ChinaAirfield,Air Field,China,Nuke,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,Nuke_ChinaSupplyCenter,Object/NukeGeneral.ini
+Nuke_ChinaBarracks,Barracks,China,Nuke,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/NukeGeneral.ini
+Nuke_ChinaBunker,Bunker,China,Nuke,structure,400,5.0,1000.0,StructureArmor,,,300.0,200,,Nuke_ChinaBarracks,Object/NukeGeneral.ini
+Nuke_ChinaCommandCenter,Command Center,China,Nuke,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/NukeGeneral.ini
+Nuke_ChinaGattlingCannon,Gattling Cannon,China,Nuke,structure,1200,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,Nuke_ChinaPowerPlant,Object/NukeGeneral.ini
+Nuke_ChinaInternetCenter,Internet Center,China,Nuke,structure,2500,30.0,2500.0,StructureArmorInternetCenter,,,200.0,200,,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaNuclearMissileLauncher,Nuclear Missile,China,Nuke,structure,4500,60.0,4000.0,StructureArmorTough,,,200.0,200,,Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaPowerPlant,Advanced Nuclear Reactor,China,Nuke,structure,1200,10.0,1500.0,StructureArmor,,,200.0,200,,,Object/NukeGeneral.ini
+Nuke_ChinaPropagandaCenter,Propaganda Center,China,Nuke,structure,2000,45.0,1000.0,StructureArmor,,,200.0,200,,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaSpeakerTower,Speaker Tower,China,Nuke,structure,500,10.0,300.0,StructureArmor,,,200.0,200,,Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaSupplyCenter,Supply Center,China,Nuke,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,Nuke_ChinaPowerPlant,Object/NukeGeneral.ini
+Nuke_ChinaWarFactory,War Factory,China,Nuke,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,Nuke_ChinaSupplyCenter,Object/NukeGeneral.ini
+Nuke_ChinaJetMIG,MiG,China,Nuke,vehicle,1400,10,160.0,AirplaneArmor,160,160,200.0,300.0,MIGLocomotor,Nuke_ChinaAirfield,Object/NukeGeneral.ini
+Nuke_ChinaTankBattleMaster,Battlemaster,China,Nuke,vehicle,800,12.0,400.0,TankArmor,45,37,150,300,Nuke_FusionBattleMasterLocomotor,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaTankDragon,Dragon Tank,China,Nuke,vehicle,800,10.0,280.0,DragonTankArmor,30,25,100,200,DragonLocomotor,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaTankECM,ECM Tank,China,Nuke,vehicle,800,10.0,300.0,TankArmor,40,40,150,360,GattlingTankLocomotor,Nuke_ChinaWarFactory Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaTankGattling,Gattling Tank,China,Nuke,vehicle,800,10.0,300.0,AntiAirVehicle,40,40,150,360,GattlingTankLocomotor,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaTankOverlord,Overlord,China,Nuke,vehicle,2000,22.0,1100.0,TankArmor,40,40,150,200,Nuke_FusionOverlordLocomotor,Nuke_ChinaWarFactory Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaVehicleDozer,Construction Dozer,China,Nuke,vehicle,1000,5.0,250.0,DozerArmor,30,25,150,300,ChinaVehicleDozerLocomotor,,Object/NukeGeneral.ini
+Nuke_ChinaVehicleHelix,Helix,China,Nuke,vehicle,1750,20.0,300.0,ChinookArmor,75,60,200.0,600,HelixLocomotor,Nuke_ChinaAirfield,Object/NukeGeneral.ini
+Nuke_ChinaVehicleInfernoCannon,Inferno Cannon,China,Nuke,vehicle,900,15.0,120.0,TankArmor,30,20,180,300,InfernoLocomotor,Nuke_ChinaWarFactory Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaVehicleListeningOutpost,Listening Outpost,China,Nuke,vehicle,900,15.0,240.0,TankArmor,40,30,250,500,ListeningOutpostLocomotor,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Nuke_ChinaVehicleNukeLauncher,Nuke Cannon,China,Nuke,vehicle,1600,20.0,240.0,TankArmor,20,18,180,350,ChinaNukeCannonLocomotor,Nuke_ChinaWarFactory Nuke_ChinaPropagandaCenter,Object/NukeGeneral.ini
+Nuke_ChinaVehicleSupplyTruck,Supply Truck,China,Nuke,vehicle,600,10.0,300.0,TruckArmor,40,20,150,300,SupplyTruckLocomotor,Nuke_ChinaSupplyCenter,Object/NukeGeneral.ini
+Nuke_ChinaVehicleTroopCrawler,Troop Crawler,China,Nuke,vehicle,1400,15.0,240.0,TankArmor,40,30,175,400,TroopCrawlerLocomotor,Nuke_ChinaWarFactory,Object/NukeGeneral.ini
+Tank_ChinaInfantryBlackLotus,Black Lotus,China,Tank,infantry,1875,20.0,200.0,HumanArmor,30,20,300,400,BlackLotusLocomotor,Tank_ChinaBarracks Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaInfantryHacker,Hacker,China,Tank,infantry,780,20.0,100.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,Tank_ChinaBarracks Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaInfantryRedguard,Red Guard,China,Tank,infantry,375,12.0,120.0,HumanArmor,25,15,100,200,RedguardLocomotor,Tank_ChinaBarracks,Object/TankGeneral.ini
+Tank_ChinaInfantryTankHunter,Tank Hunter,China,Tank,infantry,375,7.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,Tank_ChinaBarracks,Object/TankGeneral.ini
+Tank_ChinaBarracks,Barracks,China,Tank,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/TankGeneral.ini
+Tank_ChinaBunker,Bunker,China,Tank,structure,400,5.0,1000.0,StructureArmor,,,300.0,200,,Tank_ChinaBarracks,Object/TankGeneral.ini
+Tank_ChinaCommandCenter,Command Center,China,Tank,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/TankGeneral.ini
+Tank_ChinaGattlingCannon,Gattling Cannon,China,Tank,structure,1200,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,Tank_ChinaPowerPlant,Object/TankGeneral.ini
+Tank_ChinaInternetCenter,Internet Center,China,Tank,structure,2500,30.0,2500.0,StructureArmorInternetCenter,,,200.0,200,,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaNuclearMissileLauncher,Nuclear Missile,China,Tank,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaPowerPlant,Nuclear Reactor,China,Tank,structure,1000,10.0,1500.0,StructureArmor,,,200.0,200,,,Object/TankGeneral.ini
+Tank_ChinaPropagandaCenter,Propaganda Center,China,Tank,structure,2000,45.0,1000.0,StructureArmor,,,200.0,200,,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaSpeakerTower,Speaker Tower,China,Tank,structure,500,10.0,300.0,StructureArmor,,,200.0,200,,Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaSupplyCenter,Supply Center,China,Tank,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,Tank_ChinaPowerPlant,Object/TankGeneral.ini
+Tank_ChinaWarFactory,War Factory,China,Tank,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,Tank_ChinaSupplyCenter,Object/TankGeneral.ini
+Infa_ChinaTankGattling,Gattling Tank,China,Tank,vehicle,800,10.0,300.0,AntiAirVehicle,40,40,150,360,GattlingTankLocomotor,Infa_ChinaWarFactory,Object/InfantryGeneral.ini
+Tank_ChinaJetMIG,MiG,China,Tank,vehicle,1600,12,160.0,AirplaneArmor,160,160,200.0,300.0,MIGLocomotor,Tank_ChinaAirfield,Object/TankGeneral.ini
+Tank_ChinaTankBattleMaster,Battlemaster,China,Tank,vehicle,700,12.0,400.0,TankArmor,25,25,150,300,BattleMasterLocomotor,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaTankDragon,Dragon Tank,China,Tank,vehicle,700,10.0,280.0,DragonTankArmor,30,25,100,200,DragonLocomotor,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaTankECM,ECM Tank,China,Tank,vehicle,800,10.0,300.0,TankArmor,40,40,150,360,GattlingTankLocomotor,Tank_ChinaWarFactory Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaTankEmperor,Emperor,China,Tank,vehicle,1900,20.0,1100.0,TankArmor,20,20,150,200,OverlordLocomotor,Tank_ChinaWarFactory Tank_ChinaPropagandaCenter,Object/TankGeneral.ini
+Tank_ChinaTankGattling,Gattling Tank,China,Tank,vehicle,700,10.0,300.0,AntiAirVehicle,40,40,150,360,GattlingTankLocomotor,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaVehicleDozer,Construction Dozer,China,Tank,vehicle,1000,5.0,250.0,DozerArmor,30,25,150,300,ChinaVehicleDozerLocomotor,,Object/TankGeneral.ini
+Tank_ChinaVehicleHelix,Helix,China,Tank,vehicle,2000,25.0,300.0,ChinookArmor,75,60,200.0,600,HelixLocomotor,Tank_ChinaAirfield,Object/TankGeneral.ini
+Tank_ChinaVehicleListeningOutpost,Listening Outpost,China,Tank,vehicle,950,15.0,240.0,TankArmor,40,30,250,500,ListeningOutpostLocomotor,Tank_ChinaWarFactory,Object/TankGeneral.ini
+Tank_ChinaVehicleSupplyTruck,Supply Truck,China,Tank,vehicle,600,10.0,300.0,TruckArmor,40,20,150,300,SupplyTruckLocomotor,Tank_ChinaSupplyCenter,Object/TankGeneral.ini
+Tank_ChinaVehicleTroopCrawler,Troop Crawler,China,Tank,vehicle,1400,15.0,240.0,TankArmor,40,30,175,400,TroopCrawlerLocomotor,Tank_ChinaWarFactory,Object/TankGeneral.ini
+GLAInfantryAngryMobMolotov02,Angry Mob,GLA,,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,GLABarracks,Object/GLAInfantry.ini
+GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,,infantry,800,15.0,99999.0,InvulnerableAllArmor,18,18,150,0,AngryMobNexusLocomotor,GLABarracks GLAPalace,Object/GLAInfantry.ini
+GLAInfantryAngryMobPistol01,Angry Mob,GLA,,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,GLABarracks,Object/GLAInfantry.ini
+GLAInfantryAngryMobRock02,Angry Mob,GLA,,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,GLABarracks,Object/GLAInfantry.ini
+GLAInfantryHijacker,Hijacker,GLA,,infantry,400,10.0,100.0,HumanArmor,30,20,100,200,JarmenKellLocomotor,GLABarracks GLAPalace,Object/GLAInfantry.ini
+GLAInfantryJarmenKell,Jarmen Kell,GLA,,infantry,1500,20.0,200.0,HumanArmor,30,20,200,400,JarmenKellLocomotor,GLABarracks GLAPalace,Object/GLAInfantry.ini
+GLAInfantryRebel,Rebel,GLA,,infantry,150,5.0,120.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,GLABarracks,Object/GLAInfantry.ini
+GLAInfantrySaboteur,Saboteur,GLA,,infantry,800,15.0,120.0,HumanArmor,30,20,150,300,SaboteurGroundLocomotor,GLAArmsDealer,Object/GLAInfantry.ini
+GLAInfantryTerrorist,Terrorist,GLA,,infantry,200,5.0,120.0,HumanArmor,25,15,150,200,FastHumanLocomotor,GLABarracks,Object/GLAInfantry.ini
+GLAInfantryTunnelDefender,RPG Trooper,GLA,,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,,Object/GLAInfantry.ini
+GLAInfantryWorker,Worker,GLA,,infantry,200,3.0,100.0,HumanArmor,25,15,100,200,FastHumanLocomotor,,Object/GLAInfantry.ini
+FakeGLAArmsDealer,Arms Dealer,GLA,,structure,625,10.0,500.0,StructureArmor,,,200.0,200,,GLASupplyStash,Object/FactionBuilding.ini
+FakeGLABarracks,Barracks,GLA,,structure,125,5.0,125.0,StructureArmor,,,200.0,200,,GLACommandCenter,Object/FactionBuilding.ini
+FakeGLABlackMarket,Black Market,GLA,,structure,625,20.0,125.0,StructureArmor,,,200.0,200,,GLAPalace,Object/FactionBuilding.ini
+FakeGLACommandCenter,Command Center,GLA,,structure,500,30.0,1250.0,StructureArmorTough,,,300.0,300,,GLACommandCenter,Object/FactionBuilding.ini
+FakeGLASupplyStash,Supply Stash,GLA,,structure,375,5.0,250.0,StructureArmor,,,200.0,200,,GLACommandCenter,Object/FactionBuilding.ini
+GLAArmsDealer,Arms Dealer,GLA,,structure,2500,15.0,2000.0,StructureArmor,,,200.0,200,,GLASupplyStash,Object/FactionBuilding.ini
+GLAArmsDealerNoHole,Arms Dealer,GLA,,structure,2500,25.0,2000.0,StructureArmor,,,200.0,200,,GLASupplyStash,Object/FactionBuilding.ini
+GLABarracks,Barracks,GLA,,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+GLABlackMarket,Black Market,GLA,,structure,2500,30.0,1000.0,StructureArmor,,,200.0,200,,GLAPalace,Object/FactionBuilding.ini
+GLABurningBarrier,Burning Barricade,GLA,,structure,50,2.0,1000.0,WallArmor,,,50.0,50,,GLABarracks,Object/FactionBuilding.ini
+GLACommandCenter,Command Center,GLA,,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/FactionBuilding.ini
+GLADemoTrap,Demo Trap,GLA,,structure,400,5.0,100.0,StructureArmor,,,150.0,150.0,,GLAArmsDealer,Object/FactionBuilding.ini
+GLAPalace,Palace,GLA,,structure,2500,45.0,3000.0,StructureArmor,,,300.0,300,,GLAArmsDealer,Object/FactionBuilding.ini
+GLAScudStorm,SCUD Storm,GLA,,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,GLAPalace,Object/FactionBuilding.ini
+GLASneakAttackTunnelNetwork,Tunnel Network,GLA,,structure,,,1000.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+GLAStingerSite,Stinger Site,GLA,,structure,900,15.0,1000.0,StingerSiteArmor,,,600.0,400,,GLABarracks,Object/FactionBuilding.ini
+GLAStingerSiteNoHole,Stinger Site,GLA,,structure,900,25.0,1000.0,StingerSiteArmor,,,600.0,400,,GLABarracks,Object/FactionBuilding.ini
+GLASupplyStash,Supply Stash,GLA,,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+GLATrap,Tank Trap,GLA,,structure,50,1.0,100.0,StructureArmor,,,150.0,150,,GLABarracks,Object/FactionBuilding.ini
+GLATunnelNetwork,Tunnel Network,GLA,,structure,800,15.0,1000.0,StructureArmor,,,200.0,200,,GLABarracks,Object/FactionBuilding.ini
+GLATunnelNetworkNoSpawn,Tunnel Network,GLA,,structure,800,5.0,1000.0,StructureArmor,,,200.0,200,,GLABarracks,Object/FactionBuilding.ini
+GLAWall,Burning Barricade,GLA,,structure,100,1.0,1000.0,StructureArmor,,,150.0,150,,,Object/FactionBuilding.ini
+GLAWallHub,Wall,GLA,,structure,50,1.0,100.0,StructureArmor,,,150.0,150,,GLABarracks,Object/FactionBuilding.ini
+GLALightTank,Scorpion,GLA,,vehicle,900,10.0,200.0,TruckArmor,30,25,200,200,BasicTankLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLATankMarauder,Marauder Tank,GLA,,vehicle,800,10.0,500.0,TankArmor,40,30,125,300,MarauderLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLATankScorpion,Scorpion,GLA,,vehicle,600,7.0,370.0,TankArmor,40,30,125,300,ScorpionLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLAVehicleBattleBus,Battle Bus,GLA,,vehicle,1000,15.0,400.0,BattleBusTruckArmor,70,50,150,200,BattleBusLocomotor,GLAArmsDealer GLAPalace,Object/GLAVehicle.ini
+GLAVehicleBattleBusHighDef,Battle Bus,GLA,,vehicle,1000,15.0,220.0,BattleBusTruckArmor,70,50,150,200,BattleBusLocomotor,GLAArmsDealer GLAPalace,Object/GLACINEUnit.ini
+GLAVehicleBombTruck,Bomb Truck,GLA,,vehicle,1200,15.0,220.0,TruckArmor,50,50,150,200,BombTruckLocomotor,GLAArmsDealer GLAPalace,Object/GLAVehicle.ini
+GLAVehicleCombatBike,Combat Cycle,GLA,,vehicle,500,4.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,vehicle,500,8.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,GLAArmsDealer GLAPalace,Object/GLAVehicle.ini
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,vehicle,500,8.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,,Object/GLAVehicle.ini
+GLAVehicleDozer,Construction Dozer,GLA,,vehicle,100,5.0,1000.0,TankArmor,30,25,150,300,BasicTankLocomotor,,Object/GLAVehicle.ini
+GLAVehicleQuadCannon,Quad Cannon,GLA,,vehicle,700,6.0,300.0,QuadCannonArmor,40,25,150,300,QuadCannonLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLAVehicleRadarVan,Radar Van,GLA,,vehicle,500,10.0,200,TruckArmor,40,30,200,500,RadarVanLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLAVehicleRocketBuggy,Rocket Buggy,GLA,,vehicle,900,10.0,120,TruckArmor,90,80,180,300,RocketBuggyLocomotor,GLAArmsDealer GLAPalace,Object/GLAVehicle.ini
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,vehicle,1200,15.0,180.0,TruckArmor,20,15,180,300,ScudLauncherLocomotor,GLAArmsDealer GLAPalace,Object/GLAVehicle.ini
+GLAVehicleTechnical,,GLA,,vehicle,500,5.0,,,,,,,,,Object/GLAVehicle.ini
+GLAVehicleTechnicalChassisOne,Technical,GLA,,vehicle,,,180,TruckArmor,90,80,150,300,TechnicalLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,vehicle,600,5.0,240.0,ToxinTruckArmor,30,20,100,200,ToxinTruckLocomotor,GLAArmsDealer,Object/GLAVehicle.ini
+Demo_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Demolition,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Demolition,infantry,800,15.0,99999.0,InvulnerableAllArmor,18,18,150,0,AngryMobNexusLocomotor,Demo_GLABarracks Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLAInfantryHijacker,Hijacker,GLA,Demolition,infantry,400,10.0,100.0,HumanArmor,30,20,100,200,JarmenKellLocomotor,Demo_GLABarracks Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAInfantryJarmenKell,Jarmen Kell,GLA,Demolition,infantry,1500,20.0,200.0,HumanArmor,30,20,200,400,JarmenKellLocomotor,Demo_GLABarracks Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAInfantryRebel,Rebel,GLA,Demolition,infantry,150,5.0,120.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLAInfantrySaboteur,Saboteur,GLA,Demolition,infantry,800,15.0,120.0,HumanArmor,30,20,150,300,SaboteurGroundLocomotor,Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAInfantryTerrorist,Terrorist,GLA,Demolition,infantry,200,5.0,120.0,DemoGenTerroristArmor,25,15,150,200,FastHumanLocomotor,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLAInfantryTunnelDefender,RPG Trooper,GLA,Demolition,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,Worker,GLA,Demolition,infantry,200,3.0,100.0,HumanArmor,25,15,100,200,FastHumanLocomotor,,Object/DemoGeneral.ini
+Demo_FakeGLAArmsDealer,Arms Dealer,GLA,Demolition,structure,625,10.0,500.0,StructureArmor,,,200.0,200,,Demo_GLASupplyStash,Object/DemoGeneral.ini
+Demo_FakeGLABarracks,Barracks,GLA,Demolition,structure,125,5.0,125.0,StructureArmor,,,200.0,200,,Demo_GLACommandCenter,Object/DemoGeneral.ini
+Demo_FakeGLABlackMarket,Black Market,GLA,Demolition,structure,625,20.0,125.0,StructureArmor,,,200.0,200,,Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_FakeGLACommandCenter,Command Center,GLA,Demolition,structure,500,30.0,1250.0,StructureArmorTough,,,300.0,300,,Demo_GLACommandCenter,Object/DemoGeneral.ini
+Demo_FakeGLASupplyStash,Supply Stash,GLA,Demolition,structure,375,5.0,250.0,StructureArmor,,,200.0,200,,Demo_GLACommandCenter,Object/DemoGeneral.ini
+Demo_GLAArmsDealer,Arms Dealer,GLA,Demolition,structure,2500,15.0,2000.0,StructureArmor,,,200.0,200,,Demo_GLASupplyStash,Object/DemoGeneral.ini
+Demo_GLABarracks,Barracks,GLA,Demolition,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/DemoGeneral.ini
+Demo_GLABlackMarket,Black Market,GLA,Demolition,structure,2500,30.0,1000.0,StructureArmor,,,200.0,200,,Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLACommandCenter,Command Center,GLA,Demolition,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/DemoGeneral.ini
+Demo_GLADemoTrap,Advanced Demo Trap,GLA,Demolition,structure,200,3.0,100.0,StructureArmor,,,150.0,150.0,,Demo_GLASupplyStash,Object/DemoGeneral.ini
+Demo_GLAPalace,Palace,GLA,Demolition,structure,2500,45.0,3000.0,StructureArmor,,,300.0,300,,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAScudStorm,SCUD Storm,GLA,Demolition,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Demolition,structure,,,1000.0,StructureArmor,,,200.0,200,,,Object/DemoGeneral.ini
+Demo_GLAStingerSite,Stinger Site,GLA,Demolition,structure,900,15.0,1000.0,StingerSiteArmor,,,600.0,400,,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLASupplyStash,Supply Stash,GLA,Demolition,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,,Object/DemoGeneral.ini
+Demo_GLATunnelNetwork,Tunnel Network,GLA,Demolition,structure,800,15.0,1000.0,StructureArmor,,,200.0,200,,Demo_GLABarracks,Object/DemoGeneral.ini
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,vehicle,900,10.0,500.0,TankArmor,40,30,125,300,MarauderLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,vehicle,650,7.0,370.0,TankArmor,40,30,125,300,ScorpionLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,vehicle,1200,15.0,400.0,BattleBusTruckArmor,70,50,150,200,BattleBusLocomotor,Demo_GLAArmsDealer Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAVehicleBombTruck,Bomb Truck,GLA,Demolition,vehicle,1000,15.0,220.0,TruckArmor,50,50,150,200,BombTruckLocomotor,Demo_GLAArmsDealer Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,vehicle,550,5.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,vehicle,750,6.0,300.0,QuadCannonArmor,40,25,150,300,QuadCannonLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAVehicleRadarVan,Radar Van,GLA,Demolition,vehicle,500,10.0,200,TruckArmor,40,30,200,500,RadarVanLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Demolition,vehicle,1000,10.0,120,TruckArmor,90,80,180,300,RocketBuggyLocomotor,Demo_GLAArmsDealer Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,vehicle,1200,15.0,180.0,TruckArmor,20,15,180,300,ScudLauncherLocomotor,Demo_GLAArmsDealer Demo_GLAPalace,Object/DemoGeneral.ini
+Demo_GLAVehicleTechnical,,GLA,Demolition,vehicle,600,5.0,,,,,,,,,Object/DemoGeneral.ini
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,vehicle,,,180,TruckArmor,90,80,150,300,TechnicalLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,vehicle,750,5.0,240.0,ToxinTruckArmor,30,20,100,200,ToxinTruckLocomotor,Demo_GLAArmsDealer,Object/DemoGeneral.ini
+Slth_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Stealth,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Stealth,infantry,800,15.0,99999.0,InvulnerableAllArmor,18,18,150,0,AngryMobNexusLocomotor,Slth_GLABarracks Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Stealth,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantryAngryMobRock02,Angry Mob,GLA,Stealth,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantryHijacker,Hijacker,GLA,Stealth,infantry,600,15.0,100.0,HumanArmor,30,20,100,200,JarmenKellLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantryJarmenKell,Jarmen Kell,GLA,Stealth,infantry,1500,20.0,200.0,HumanArmor,30,20,200,400,JarmenKellLocomotor,Slth_GLABarracks Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAInfantryRebel,Rebel,GLA,Stealth,infantry,200,5.0,120.0,HumanArmor,20,10,150,300,BasicHumanLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantrySaboteur,Saboteur,GLA,Stealth,infantry,800,15.0,120.0,HumanArmor,30,20,150,300,SaboteurGroundLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAInfantryTerrorist,Terrorist,GLA,Stealth,infantry,200,5.0,120.0,HumanArmor,25,15,150,200,FastHumanLocomotor,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLAInfantryTunnelDefender,RPG Trooper,GLA,Stealth,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,Worker,GLA,Stealth,infantry,200,3.0,100.0,HumanArmor,25,15,100,200,FastHumanLocomotor,,Object/StealthGeneral.ini
+Slth_FakeGLAArmsDealer,Arms Dealer,GLA,Stealth,structure,625,10.0,500.0,StructureArmor,,,200.0,200,,Slth_GLASupplyStash,Object/StealthGeneral.ini
+Slth_FakeGLABarracks,Barracks,GLA,Stealth,structure,125,5.0,125.0,StructureArmor,,,200.0,200,,Slth_GLACommandCenter,Object/StealthGeneral.ini
+Slth_FakeGLABlackMarket,Black Market,GLA,Stealth,structure,625,20.0,125.0,StructureArmor,,,200.0,200,,Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_FakeGLACommandCenter,Command Center,GLA,Stealth,structure,500,30.0,1250.0,StructureArmorTough,,,300.0,300,,Slth_GLACommandCenter,Object/StealthGeneral.ini
+Slth_FakeGLASupplyStash,Supply Stash,GLA,Stealth,structure,375,5.0,250.0,StructureArmor,,,200.0,200,,Slth_GLACommandCenter,Object/StealthGeneral.ini
+Slth_GLAArmsDealer,Arms Dealer,GLA,Stealth,structure,2500,15.0,2000.0,StructureArmor,,,200.0,200,,Slth_GLASupplyStash,Object/StealthGeneral.ini
+Slth_GLABarracks,Barracks,GLA,Stealth,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/StealthGeneral.ini
+Slth_GLABlackMarket,Black Market,GLA,Stealth,structure,2500,30.0,1000.0,StructureArmor,,,200.0,200,,Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLACommandCenter,Command Center,GLA,Stealth,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/StealthGeneral.ini
+Slth_GLADemoTrap,Demo Trap,GLA,Stealth,structure,400,5.0,100.0,StructureArmor,,,150.0,150.0,,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAPalace,Palace,GLA,Stealth,structure,2500,45.0,3000.0,StructureArmor,,,300.0,300,,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAScudStorm,SCUD Storm,GLA,Stealth,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Stealth,structure,,,1000.0,StructureArmor,,,200.0,200,,,Object/StealthGeneral.ini
+Slth_GLAStingerSite,Stinger Site,GLA,Stealth,structure,900,15.0,1000.0,StingerSiteArmor,,,600.0,400,,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLASupplyStash,Supply Stash,GLA,Stealth,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,,Object/StealthGeneral.ini
+Slth_GLATunnelNetwork,Tunnel Network,GLA,Stealth,structure,800,15.0,1000.0,StructureArmor,,,200.0,200,,Slth_GLABarracks,Object/StealthGeneral.ini
+Slth_GLATankMarauder,Marauder Tank,GLA,Stealth,vehicle,800,10.0,430.0,TankArmor,40,30,125,300,MarauderLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,vehicle,600,7.0,370.0,TankArmor,40,30,125,300,ScorpionLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAVehicleBattleBus,Battle Bus,GLA,Stealth,vehicle,1000,15.0,400.0,BattleBusTruckArmor,70,50,150,200,BattleBusLocomotor,Slth_GLAArmsDealer Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAVehicleBombTruck,Bomb Truck,GLA,Stealth,vehicle,1200,15.0,220.0,TruckArmor,50,50,150,200,BombTruckLocomotor,Slth_GLAArmsDealer Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,vehicle,550,4.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,vehicle,700,6.0,300.0,QuadCannonArmor,40,25,150,300,QuadCannonLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAVehicleRadarVan,Radar Van,GLA,Stealth,vehicle,500,10.0,200,TruckArmor,40,30,200,500,RadarVanLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Stealth,vehicle,900,10.0,120,TruckArmor,90,80,180,300,RocketBuggyLocomotor,Slth_GLAArmsDealer Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,vehicle,1200,15.0,180.0,TruckArmor,20,15,180,300,ScudLauncherLocomotor,Slth_GLAArmsDealer Slth_GLAPalace,Object/StealthGeneral.ini
+Slth_GLAVehicleTechnical,,GLA,Stealth,vehicle,500,5.0,,,,,,,,,Object/StealthGeneral.ini
+Slth_GLAVehicleTechnicalChassisOne,Technical,GLA,Stealth,vehicle,,,180,TruckArmor,90,80,150,300,TechnicalLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,vehicle,600,5.0,240.0,ToxinTruckArmor,30,20,100,200,ToxinTruckLocomotor,Slth_GLAArmsDealer,Object/StealthGeneral.ini
+Chem_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Toxin,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Toxin,infantry,800,15.0,99999.0,InvulnerableAllArmor,18,18,150,0,AngryMobNexusLocomotor,Chem_GLABarracks Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Toxin,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLAInfantryAngryMobRock02,Angry Mob,GLA,Toxin,infantry,100,0.0,50.0,HumanArmor,20,10,150,150,AngryMobNormalLocomotor,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLAInfantryJarmenKell,Jarmen Kell,GLA,Toxin,infantry,1500,20.0,200.0,HumanArmor,30,20,200,400,JarmenKellLocomotor,Chem_GLABarracks Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAInfantryRebel,Toxin Rebel,GLA,Toxin,infantry,200,5.0,120.0,ChemReb_HumanArmor,20,10,150,300,BasicHumanLocomotor,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLAInfantryTerrorist,Toxin Terrorist,GLA,Toxin,infantry,200,5.0,120.0,HumanArmor,25,15,150,200,FastHumanLocomotor,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLAInfantryTunnelDefender,RPG Trooper,GLA,Toxin,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,Worker,GLA,Toxin,infantry,200,3.0,100.0,HumanArmor,25,15,100,200,FastHumanLocomotor,,Object/ChemicalGeneral.ini
+Chem_FakeGLAArmsDealer,Arms Dealer,GLA,Toxin,structure,625,10.0,500.0,StructureArmor,,,200.0,200,,Chem_GLASupplyStash,Object/ChemicalGeneral.ini
+Chem_FakeGLABarracks,Barracks,GLA,Toxin,structure,125,5.0,125.0,StructureArmor,,,200.0,200,,Chem_GLACommandCenter,Object/ChemicalGeneral.ini
+Chem_FakeGLABlackMarket,Black Market,GLA,Toxin,structure,625,20.0,125.0,StructureArmor,,,200.0,200,,Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_FakeGLACommandCenter,Command Center,GLA,Toxin,structure,500,30.0,1250.0,StructureArmorTough,,,300.0,300,,Chem_GLACommandCenter,Object/ChemicalGeneral.ini
+Chem_FakeGLASupplyStash,Supply Stash,GLA,Toxin,structure,375,5.0,250.0,StructureArmor,,,200.0,200,,Chem_GLACommandCenter,Object/ChemicalGeneral.ini
+Chem_GLAArmsDealer,Arms Dealer,GLA,Toxin,structure,2500,15.0,2000.0,StructureArmor,,,200.0,200,,Chem_GLASupplyStash,Object/ChemicalGeneral.ini
+Chem_GLABarracks,Barracks,GLA,Toxin,structure,500,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/ChemicalGeneral.ini
+Chem_GLABlackMarket,Black Market,GLA,Toxin,structure,2500,30.0,1000.0,StructureArmor,,,200.0,200,,Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLACommandCenter,Command Center,GLA,Toxin,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/ChemicalGeneral.ini
+Chem_GLADemoTrap,Demo Trap,GLA,Toxin,structure,600,8.0,100.0,StructureArmor,,,150.0,150.0,,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAPalace,Palace,GLA,Toxin,structure,2500,45.0,3000.0,StructureArmor,,,300.0,300,,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAScudStorm,SCUD Storm,GLA,Toxin,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Toxin,structure,,,1000.0,StructureArmor,,,200.0,200,,,Object/ChemicalGeneral.ini
+Chem_GLAStingerSite,Stinger Site,GLA,Toxin,structure,900,15.0,1000.0,StingerSiteArmor,,,600.0,400,,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLASupplyStash,Supply Stash,GLA,Toxin,structure,1500,10.0,2000.0,StructureArmor,,,200.0,200,,,Object/ChemicalGeneral.ini
+Chem_GLATunnelNetwork,Toxin Network,GLA,Toxin,structure,800,15.0,1000.0,StructureArmor,,,200.0,200,,Chem_GLABarracks,Object/ChemicalGeneral.ini
+Chem_GLATankMarauder,Marauder Tank,GLA,Toxin,vehicle,900,10.0,500.0,TankArmor,40,30,125,300,MarauderLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,vehicle,650,7.0,370.0,TankArmor,40,30,125,300,ScorpionLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAVehicleBattleBus,Battle Bus,GLA,Toxin,vehicle,1100,15.0,400.0,BattleBusTruckArmor,70,50,150,200,BattleBusLocomotor,Chem_GLAArmsDealer Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAVehicleBombTruck,Bomb Truck,GLA,Toxin,vehicle,1200,15.0,220.0,TruckArmor,50,50,150,200,BombTruckLocomotor,Chem_GLAArmsDealer Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,vehicle,550,4.0,100,TruckArmor,120,90,180,300,CombatBikeGroundLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,vehicle,750,6.0,300.0,QuadCannonArmor,40,25,150,300,QuadCannonLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAVehicleRadarVan,Radar Van,GLA,Toxin,vehicle,550,10.0,200,TruckArmor,40,30,200,500,RadarVanLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Toxin,vehicle,1100,10.0,120,TruckArmor,90,80,180,300,RocketBuggyLocomotor,Chem_GLAArmsDealer Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,vehicle,1200,15.0,180.0,TruckArmor,20,15,180,300,ScudLauncherLocomotor,Chem_GLAArmsDealer Chem_GLAPalace,Object/ChemicalGeneral.ini
+Chem_GLAVehicleTechnical,,GLA,Toxin,vehicle,500,5.0,,,,,,,,,Object/ChemicalGeneral.ini
+Chem_GLAVehicleTechnicalChassisOne,Technical,GLA,Toxin,vehicle,,,180,TruckArmor,90,80,150,300,TechnicalLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,vehicle,650,5.0,240.0,ToxinTruckArmor,30,20,100,200,ToxinTruckLocomotor,Chem_GLAArmsDealer,Object/ChemicalGeneral.ini
+GLAVehicleScudLauncherHiDef,Scud Launcher,GLA,Toxin,vehicle,1200,20.0,180.0,TruckArmor,20,15,180,300,ScudLauncherLocomotor,Chem_GLAArmsDealer Chem_GLAPalace,Object/GLAVehicle.ini
+AmericaInfantryBiohazardTech,Bio-Hazard Technician,USA,,infantry,200,5.0,100.0,HazMatHumanArmor,25,20,100,400,HazMatHumanLocomotor,AmericaBarracks,Object/AmericaMiscUnit.ini
+AmericaInfantryCIAOfficer,Officer,USA,,infantry,400,10.0,100.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,,Object/AmericaMiscUnit.ini
+AmericaInfantryColonelBurton,Colonel Burton,USA,,infantry,1500,20.0,200.0,HumanArmor,30,20,150,500,ColonelBurtonGroundLocomotor,AmericaBarracks AmericaStrategyCenter,Object/AmericaInfantry.ini
+AmericaInfantryMissileDefender,Missile Defender,USA,,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,AmericaBarracks,Object/AmericaInfantry.ini
+AmericaInfantryOfficer,Officer,USA,,infantry,400,10.0,100.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,,Object/AmericaMiscUnit.ini
+AmericaInfantryPathfinder,Pathfinder,USA,,infantry,600,10.0,120.0,HumanArmor,30,20,200,400,ColonelBurtonGroundLocomotor,AmericaBarracks,Object/AmericaInfantry.ini
+AmericaInfantryRanger,Ranger,USA,,infantry,225,5.0,180.0,HumanArmor,20,10,100,400,BasicHumanLocomotor,AmericaBarracks,Object/AmericaInfantry.ini
+AmericaInfantrySecretService,Bio-Hazard Technician,USA,,infantry,100,1.0,50.0,HumanArmor,20,10,150,150,BasicHumanLocomotor,AmericaBarracks,Object/AmericaMiscUnit.ini
+AmericaAircraftCarrier,Aircraft Carrier,USA,,structure,0,30.0,1.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+AmericaAirfield,Air Field,USA,,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,AmericaSupplyCenter,Object/FactionBuilding.ini
+AmericaBarracks,Barracks,USA,,structure,600,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+AmericaCheckpoint,Checkpoint,USA,,structure,100,5.0,1000.0,WallArmor,,,100.0,100,,AmericaCommandCenter AmericaBarracks AmericaPowerPlant,Object/FactionBuilding.ini
+AmericaCommandCenter,Command Center,USA,,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/FactionBuilding.ini
+AmericaFireBase,Fire Base,USA,,structure,1000,25.0,1000.0,FireBaseArmor,,,360.0,360,,AmericaPowerPlant,Object/FactionBuilding.ini
+AmericaParticleCannonUplink,Particle Cannon,USA,,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,AmericaStrategyCenter,Object/FactionBuilding.ini
+AmericaPatriotBattery,Patriot Missile System,USA,,structure,1000,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,AmericaPowerPlant,Object/FactionBuilding.ini
+AmericaPowerPlant,Cold Fusion Reactor,USA,,structure,800,10.0,800.0,StructureArmor,,,200.0,200,,,Object/FactionBuilding.ini
+AmericaStrategyCenter,Strategy Center,USA,,structure,2500,60.0,1500.0,StructureArmor,,,400.0,400,,AmericaWarFactory AmericaAirfield,Object/FactionBuilding.ini
+AmericaSupplyCenter,Supply Center,USA,,structure,2000,10.0,2000.0,StructureArmor,,,200.0,200,,AmericaPowerPlant,Object/FactionBuilding.ini
+AmericaSupplyDropZone,Supply Drop Zone,USA,,structure,2500,45.0,1000.0,StructureArmor,,,,100,,AmericaStrategyCenter,Object/FactionBuilding.ini
+AmericaWall,Security Fence,USA,,structure,100,1.0,1000.0,WallArmor,,,150.0,150,,,Object/FactionBuilding.ini
+AmericaWallHub,Wall,USA,,structure,50,2.0,100.0,StructureArmor,,,150.0,150,,AmericaBarracks,Object/FactionBuilding.ini
+AmericaWarFactory,War Factory,USA,,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,AmericaSupplyCenter,Object/FactionBuilding.ini
+AFG_AmericaVehicleChinook,Chinook,USA,,vehicle,950,10.0,300.0,ChinookArmor,150,60,300.0,600,ChinookLocomotor,AirF_AmericaSupplyCenter,Object/AirforceGeneral.ini
+AmericaJetAurora,Aurora Bomber,USA,,vehicle,2500,30.0,80.0,AirplaneArmor,180,120,180.0,600,AuroraJetLocomotor,AmericaAirfield AmericaStrategyCenter,Object/AmericaAir.ini
+AmericaJetRaptor,Raptor,USA,,vehicle,1400,20,160.0,AirplaneArmor,175,120,200.0,400,RaptorJetLocomotor,AmericaAirfield,Object/AmericaAir.ini
+AmericaJetSpectreGunship,Spectre Gunship,USA,,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,AmericaAirfield,Object/AmericaAir.ini
+AmericaJetStealthFighter,Stealth Fighter,USA,,vehicle,1600,25.0,120.0,AirplaneArmor,175,120,180.0,300.0,StealthJetLocomotor,AmericaAirfield,Object/AmericaAir.ini
+AmericaTankAvenger,Avenger,USA,,vehicle,2000,10.0,300.0,AvengerArmor,30,20,150,300,AvengerLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaTankCrusader,Crusader,USA,,vehicle,900,10.0,480,TankArmor,30,25,150,300,CrusaderLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaTankMicrowave,Microwave Tank,USA,,vehicle,800,10.0,480,TankArmor,30,25,200,300,CrusaderLocomotor,AmericaWarFactory AmericaStrategyCenter,Object/AmericaVehicle.ini
+AmericaTankPaladin,Paladin,USA,,vehicle,1100,12.0,500.0,TankArmor,30,25,150,300,CrusaderLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaVehicleBattleDrone,Battle Drone,USA,,vehicle,200,5.0,100.0,TankArmor,40,20,150,150,BattleDroneLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaVehicleBattleShip,Battleship,USA,,vehicle,,,99999.0,InvulnerableArmor,,,300,300,,,Object/AmericaMiscUnit.ini
+AmericaVehicleBattleShipDemo,Battleship,USA,,vehicle,,,10000.0,InvulnerableArmor,,,300,300,,,Object/AmericaMiscUnit.ini
+AmericaVehicleBattleShipReal,Battleship,USA,,vehicle,,,10000.0,InvulnerableArmor,,,300,300,,,Object/AmericaMiscUnit.ini
+AmericaVehicleBattleShipUSSBender,Battleship,USA,,vehicle,,,10000.0,InvulnerableArmor,,,300,300,,,Object/AmericaMiscUnit.ini
+AmericaVehicleChinook,Chinook,USA,,vehicle,1200,10.0,300.0,ChinookArmor,150,60,300.0,600,ChinookLocomotor,AmericaSupplyCenter,Object/AmericaAir.ini
+AmericaVehicleComanche,Comanche,USA,,vehicle,1500,20,220.0,ComancheArmor,120,120,200.0,600,ComancheLocomotor,AmericaAirfield,Object/AmericaAir.ini
+AmericaVehicleDozer,Construction Dozer,USA,,vehicle,1000,5.0,250.0,DozerArmor,30,25,200,200,AmericaVehicleDozerLocomotor,,Object/AmericaVehicle.ini
+AmericaVehicleGuardianDrone,Guardian Drone,USA,,vehicle,700,8.0,300.0,TankArmor,30,25,150,150,BasicTankLocomotor,AmericaWarFactory,Object/AmericaMiscUnit.ini
+AmericaVehicleHellfireDrone,Hellfire Drone,USA,,vehicle,500,5.0,100.0,TankArmor,60,30,100,500,HellfireDroneLocomotor,,Object/AmericaVehicle.ini
+AmericaVehicleHumvee,Humvee,USA,,vehicle,700,10.0,240.0,HumveeArmor,60,30,150,320,HumveeLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaVehicleMedic,Ambulance,USA,,vehicle,600,10.0,240.0,ToxinTruckArmor,60,30,100,400,HumveeLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaVehicleRepairDrone,Repair Drone,USA,,vehicle,700,5.0,100.0,TankArmor,30,25,150,150,BasicTankLocomotor,AmericaWarFactory,Object/AmericaMiscUnit.ini
+AmericaVehicleScoutDrone,Scout Drone,USA,,vehicle,100,5.0,100.0,TankArmor,60,30,150,500,DroneLocomotor,,Object/AmericaVehicle.ini
+AmericaVehicleSentryDrone,Sentry Drone,USA,,vehicle,800,10.0,300.0,SentryDroneArmor,60,50,200,350,SentryLocomotor,AmericaWarFactory,Object/AmericaVehicle.ini
+AmericaVehicleTomahawk,Tomahawk,USA,,vehicle,1200,20.0,180.0,TruckArmor,30,25,180,200,TomahawkLocomotor,AmericaWarFactory AmericaStrategyCenter,Object/AmericaVehicle.ini
+MISSION_AmericaVehicleSentryDrone,Sentry Drone,USA,,vehicle,800,10.0,300.0,HumveeArmor,60,50,180,350,SentryLocomotor,AmericaWarFactory,Object/AmericaMiscUnit.ini
+AirF_AmericaInfantryColonelBurton,Colonel Burton,USA,Air Force,infantry,1500,20.0,200.0,HumanArmor,30,20,150,500,ColonelBurtonGroundLocomotor,AirF_AmericaBarracks AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaInfantryMissileDefender,Missile Defender,USA,Air Force,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,AirF_AmericaBarracks,Object/AirforceGeneral.ini
+AirF_AmericaInfantryPathfinder,Pathfinder,USA,Air Force,infantry,600,10.0,120.0,HumanArmor,30,20,200,400,ColonelBurtonGroundLocomotor,AirF_AmericaBarracks,Object/AirforceGeneral.ini
+AirF_AmericaInfantryRanger,Ranger,USA,Air Force,infantry,225,5.0,180.0,HumanArmor,20,10,100,400,BasicHumanLocomotor,AirF_AmericaBarracks,Object/AirforceGeneral.ini
+AirF_AmericaAirfield,Air Field,USA,Air Force,structure,800,30.0,2500.0,StructureArmor,,,200.0,200,,AirF_AmericaSupplyCenter,Object/AirforceGeneral.ini
+AirF_AmericaBarracks,Barracks,USA,Air Force,structure,600,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/AirforceGeneral.ini
+AirF_AmericaCommandCenter,Command Center,USA,Air Force,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/AirforceGeneral.ini
+AirF_AmericaFireBase,Fire Base,USA,Air Force,structure,1000,25.0,1000.0,FireBaseArmor,,,360.0,360,,AirF_AmericaPowerPlant,Object/AirforceGeneral.ini
+AirF_AmericaParticleCannonUplink,Particle Cannon,USA,Air Force,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaPatriotBattery,Patriot Missile System,USA,Air Force,structure,1000,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,AirF_AmericaPowerPlant,Object/AirforceGeneral.ini
+AirF_AmericaPowerPlant,Cold Fusion Reactor,USA,Air Force,structure,800,10.0,800.0,StructureArmor,,,200.0,200,,,Object/AirforceGeneral.ini
+AirF_AmericaStrategyCenter,Strategy Center,USA,Air Force,structure,2500,60.0,1500.0,StructureArmor,,,400.0,400,,AirF_AmericaWarFactory AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaSupplyCenter,Supply Center,USA,Air Force,structure,2000,10.0,2000.0,StructureArmor,,,200.0,200,,AirF_AmericaPowerPlant,Object/AirforceGeneral.ini
+AirF_AmericaSupplyDropZone,Supply Drop Zone,USA,Air Force,structure,2500,45.0,1000.0,StructureArmor,,,,100,,AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaWarFactory,War Factory,USA,Air Force,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,AirF_AmericaSupplyCenter,Object/AirforceGeneral.ini
+AirF_AmericaJetAurora,Aurora Bomber,USA,Air Force,vehicle,2000,30.0,120,AirplaneArmor,180,120,180.0,600,AuroraJetLocomotor,AirF_AmericaAirfield AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaJetRaptor,King Raptor,USA,Air Force,vehicle,1100,20,240.0,AirplaneArmor,175,120,200.0,400,RaptorJetLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaJetSpectreGunship1,Spectre Gunship,USA,Air Force,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaJetSpectreGunship2,Spectre Gunship,USA,Air Force,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaJetSpectreGunship3,Spectre Gunship,USA,Air Force,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaJetStealthFighter,Stealth Fighter,USA,Air Force,vehicle,1250,25.0,180.0,AirplaneArmor,175,120,180.0,300.0,StealthJetLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaTankAvenger,Avenger,USA,Air Force,vehicle,2000,10.0,300.0,AntiAirVehicle,30,20,150,300,AvengerLocomotor,AirF_AmericaWarFactory AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaTankMicrowave,Microwave Tank,USA,Air Force,vehicle,800,10.0,480,TankArmor,30,25,200,300,CrusaderLocomotor,AirF_AmericaWarFactory AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+AirF_AmericaVehicleBattleDrone,Battle Drone,USA,Air Force,vehicle,200,5.0,100.0,TankArmor,40,20,150,150,BattleDroneLocomotor,AirF_AmericaWarFactory,Object/AirforceGeneral.ini
+AirF_AmericaVehicleChinook,Combat Chinook,USA,Air Force,vehicle,1200,25.0,350.0,ChinookArmor,150,60,300.0,600,ChinookLocomotor,AirF_AmericaWarFactory,Object/AirforceGeneral.ini
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,vehicle,1200,20,220.0,AFG_ComancheArmor,120,120,200.0,600,ComancheLocomotor,AirF_AmericaAirfield,Object/AirforceGeneral.ini
+AirF_AmericaVehicleDozer,Construction Dozer,USA,Air Force,vehicle,1000,5.0,250.0,DozerArmor,30,25,200,200,AmericaVehicleDozerLocomotor,,Object/AirforceGeneral.ini
+AirF_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Air Force,vehicle,500,5.0,100.0,TankArmor,60,30,100,500,HellfireDroneLocomotor,,Object/AirforceGeneral.ini
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,vehicle,800,10.0,240.0,HumveeArmor,60,30,150,320,HumveeLocomotor,AirF_AmericaWarFactory,Object/AirforceGeneral.ini
+AirF_AmericaVehicleMedic,Ambulance,USA,Air Force,vehicle,700,10.0,240.0,ToxinTruckArmor,60,30,100,400,HumveeLocomotor,AirF_AmericaWarFactory,Object/AirforceGeneral.ini
+AirF_AmericaVehicleScoutDrone,Scout Drone,USA,Air Force,vehicle,100,5.0,100.0,TankArmor,60,30,150,500,DroneLocomotor,,Object/AirforceGeneral.ini
+AirF_AmericaVehicleSentryDrone,Sentry Drone,USA,Air Force,vehicle,850,10.0,300.0,SentryDroneArmor,60,50,200,350,SentryLocomotor,AirF_AmericaWarFactory,Object/AirforceGeneral.ini
+AirF_AmericaVehicleTomahawk,Tomahawk,USA,Air Force,vehicle,1300,20.0,180.0,TruckArmor,30,25,180,200,TomahawkLocomotor,AirF_AmericaWarFactory AirF_AmericaStrategyCenter,Object/AirforceGeneral.ini
+Lazr_AmericaInfantryColonelBurton,Colonel Burton,USA,Laser,infantry,1500,20.0,200.0,HumanArmor,30,20,150,500,ColonelBurtonGroundLocomotor,Lazr_AmericaBarracks Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+Lazr_AmericaInfantryMissileDefender,Missile Defender,USA,Laser,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,Lazr_AmericaBarracks,Object/LaserGeneral.ini
+Lazr_AmericaInfantryPathfinder,Pathfinder,USA,Laser,infantry,600,10.0,120.0,HumanArmor,30,20,200,400,ColonelBurtonGroundLocomotor,Lazr_AmericaBarracks,Object/LaserGeneral.ini
+Lazr_AmericaInfantryRanger,Ranger,USA,Laser,infantry,225,5.0,180.0,HumanArmor,20,10,100,400,BasicHumanLocomotor,Lazr_AmericaBarracks,Object/LaserGeneral.ini
+Lazr_AmericaAirfield,Air Field,USA,Laser,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,Lazr_AmericaSupplyCenter,Object/LaserGeneral.ini
+Lazr_AmericaBarracks,Barracks,USA,Laser,structure,600,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/LaserGeneral.ini
+Lazr_AmericaCommandCenter,Command Center,USA,Laser,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/LaserGeneral.ini
+Lazr_AmericaFireBase,Fire Base,USA,Laser,structure,1000,25.0,1000.0,FireBaseArmor,,,360.0,360,,Lazr_AmericaPowerPlant,Object/LaserGeneral.ini
+Lazr_AmericaLaserCannon,Laser Cannon,USA,Laser,structure,2000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaLaserCannonUplink,Particle Cannon,USA,Laser,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Lazr_AmericaStrategyCenter Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaParticleCannonUplink,Particle Cannon,USA,Laser,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+Lazr_AmericaPatriotBattery,Laser Defense Turret,USA,Laser,structure,1000,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,Lazr_AmericaPowerPlant,Object/LaserGeneral.ini
+Lazr_AmericaPowerPlant,Cold Fusion Reactor,USA,Laser,structure,700,10.0,800.0,StructureArmor,,,200.0,200,,,Object/LaserGeneral.ini
+Lazr_AmericaStrategyCenter,Strategy Center,USA,Laser,structure,2500,60.0,1500.0,StructureArmor,,,400.0,400,,Lazr_AmericaWarFactory Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaSupplyCenter,Supply Center,USA,Laser,structure,2000,10.0,2000.0,StructureArmor,,,200.0,200,,Lazr_AmericaPowerPlant,Object/LaserGeneral.ini
+Lazr_AmericaSupplyDropZone,Supply Drop Zone,USA,Laser,structure,2500,45.0,1000.0,StructureArmor,,,,100,,Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+Lazr_AmericaWarFactory,War Factory,USA,Laser,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,Lazr_AmericaSupplyCenter,Object/LaserGeneral.ini
+Lazr_AmericaJetAurora,Aurora Bomber,USA,Laser,vehicle,2500,30.0,80.0,AirplaneArmor,180,120,180.0,600,AuroraJetLocomotor,Lazr_AmericaAirfield Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+Lazr_AmericaJetRaptor,Raptor,USA,Laser,vehicle,1400,20,160.0,AirplaneArmor,175,120,200.0,400,RaptorJetLocomotor,Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaJetSpectreGunship,Spectre Gunship,USA,Laser,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaJetStealthFighter,Stealth Fighter,USA,Laser,vehicle,1600,25.0,120.0,AirplaneArmor,175,120,180.0,300.0,StealthJetLocomotor,Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaTankAvenger,Avenger,USA,Laser,vehicle,1500,10.0,300.0,AvengerArmor,30,20,150,300,AvengerLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaTankCrusader,Laser Tank,USA,Laser,vehicle,900,10.0,480,TankArmor,30,25,150,300,CrusaderLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaTankMicrowave,Microwave Tank,USA,Laser,vehicle,800,10.0,480,TankArmor,30,25,200,300,CrusaderLocomotor,Lazr_AmericaWarFactory Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+Lazr_AmericaTankPaladin,Paladin,USA,Laser,vehicle,1100,12.0,500.0,TankArmor,30,25,150,300,CrusaderLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaVehicleBattleDrone,Battle Drone,USA,Laser,vehicle,200,5.0,100.0,TankArmor,40,20,150,150,BattleDroneLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaVehicleChinook,Chinook,USA,Laser,vehicle,1200,10.0,300.0,ChinookArmor,150,60,300.0,600,ChinookLocomotor,Lazr_AmericaSupplyCenter,Object/LaserGeneral.ini
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,vehicle,1500,20,220.0,ComancheArmor,120,120,200.0,600,ComancheLocomotor,Lazr_AmericaAirfield,Object/LaserGeneral.ini
+Lazr_AmericaVehicleDozer,Construction Dozer,USA,Laser,vehicle,1000,5.0,250.0,DozerArmor,30,25,200,200,AmericaVehicleDozerLocomotor,,Object/LaserGeneral.ini
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,vehicle,700,10.0,240.0,HumveeArmor,60,30,150,320,HumveeLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaVehicleMedic,Ambulance,USA,Laser,vehicle,600,10.0,240.0,ToxinTruckArmor,60,30,100,400,HumveeLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaVehicleScoutDrone,Scout Drone,USA,Laser,vehicle,100,5.0,100.0,TankArmor,60,30,150,500,DroneLocomotor,,Object/LaserGeneral.ini
+Lazr_AmericaVehicleSentryDrone,Sentry Drone,USA,Laser,vehicle,800,10.0,300.0,SentryDroneArmor,60,50,200,350,SentryLocomotor,Lazr_AmericaWarFactory,Object/LaserGeneral.ini
+Lazr_AmericaVehicleTomahawk,Tomahawk,USA,Laser,vehicle,1200,20.0,180.0,TruckArmor,30,25,180,200,TomahawkLocomotor,Lazr_AmericaWarFactory Lazr_AmericaStrategyCenter,Object/LaserGeneral.ini
+SupW_AmericaInfantryColonelBurton,Colonel Burton,USA,Superweapon,infantry,1200,20.0,200.0,HumanArmor,30,20,150,500,ColonelBurtonGroundLocomotor,SupW_AmericaBarracks SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaInfantryMissileDefender,Missile Defender,USA,Superweapon,infantry,300,5.0,100.0,HumanArmor,20,10,150,400,MissileDefenderLocomotor,SupW_AmericaBarracks,Object/SuperWeaponGeneral.ini
+SupW_AmericaInfantryPathfinder,Pathfinder,USA,Superweapon,infantry,600,10.0,120.0,HumanArmor,30,20,200,400,ColonelBurtonGroundLocomotor,SupW_AmericaBarracks,Object/SuperWeaponGeneral.ini
+SupW_AmericaInfantryRanger,Ranger,USA,Superweapon,infantry,225,5.0,180.0,HumanArmor,20,10,100,400,BasicHumanLocomotor,SupW_AmericaBarracks,Object/SuperWeaponGeneral.ini
+SupW_AmericaAirfield,Air Field,USA,Superweapon,structure,1000,30.0,1500.0,StructureArmor,,,200.0,200,,SupW_AmericaSupplyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaBarracks,Barracks,USA,Superweapon,structure,600,10.0,1000.0,StructureArmor,,,200.0,200,,,Object/SuperWeaponGeneral.ini
+SupW_AmericaCommandCenter,Command Center,USA,Superweapon,structure,2000,45.0,5000.0,StructureArmorTough,,,300.0,300,,,Object/SuperWeaponGeneral.ini
+SupW_AmericaCruiseMissileLauncher,Cruise Missile,USA,Superweapon,structure,2000,60.0,4000.0,StructureArmorTough,,,200.0,200,,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaFireBase,Fire Base,USA,Superweapon,structure,1000,25.0,1000.0,FireBaseArmor,,,360.0,360,,SupW_AmericaPowerPlant,Object/SuperWeaponGeneral.ini
+SupW_AmericaNuclearMissileLauncher,Nuclear Missile,USA,Superweapon,structure,5000,60.0,4000.0,StructureArmorTough,,,200.0,200,,SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaParticleCannonUplink,Particle Cannon,USA,Superweapon,structure,2500,60.0,4000.0,StructureArmorTough,,,200.0,200,,SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaPatriotBattery,EMP Patriot System,USA,Superweapon,structure,900,25.0,1000.0,BaseDefenseArmor,,,360.0,360,,SupW_AmericaPowerPlant,Object/SuperWeaponGeneral.ini
+SupW_AmericaPowerPlant,Cold Fusion Reactor,USA,Superweapon,structure,900,10.0,800.0,StructureArmor,,,200.0,200,,,Object/SuperWeaponGeneral.ini
+SupW_AmericaStrategyCenter,Strategy Center,USA,Superweapon,structure,2500,60.0,1500.0,StructureArmor,,,400.0,400,,SupW_AmericaWarFactory SupW_AmericaAirfield,Object/SuperWeaponGeneral.ini
+SupW_AmericaSupplyCenter,Supply Center,USA,Superweapon,structure,2000,10.0,2000.0,StructureArmor,,,200.0,200,,SupW_AmericaPowerPlant,Object/SuperWeaponGeneral.ini
+SupW_AmericaSupplyDropZone,Supply Drop Zone,USA,Superweapon,structure,2500,45.0,1000.0,StructureArmor,,,,100,,SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaWarFactory,War Factory,USA,Superweapon,structure,2000,15.0,2000.0,StructureArmor,,,200.0,200,,SupW_AmericaSupplyCenter,Object/SuperWeaponGeneral.ini
+Lazr_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Superweapon,vehicle,600,5.0,100.0,TankArmor,60,30,100,500,HellfireDroneLocomotor,,Object/LaserGeneral.ini
+SupW_AmericaJetAurora,Aurora Alpha Bomber,USA,Superweapon,vehicle,2000,30.0,80.0,AirplaneArmor,180,120,180.0,600,AuroraJetLocomotor,SupW_AmericaAirfield SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaJetRaptor,Raptor,USA,Superweapon,vehicle,1400,20,160.0,AirplaneArmor,175,120,200.0,400,RaptorJetLocomotor,SupW_AmericaAirfield,Object/SuperWeaponGeneral.ini
+SupW_AmericaJetSpectreGunship,Spectre Gunship,USA,Superweapon,vehicle,,,600.0,SpectreGunshipArmor,120,90,300.0,300,SpectreGunshipOrbitLocomotor,SupW_AmericaAirfield,Object/SuperWeaponGeneral.ini
+SupW_AmericaJetStealthFighter,Stealth Fighter,USA,Superweapon,vehicle,1600,25.0,120.0,AirplaneArmor,175,120,180.0,300.0,StealthJetLocomotor,SupW_AmericaAirfield,Object/SuperWeaponGeneral.ini
+SupW_AmericaTankAvenger,Avenger,USA,Superweapon,vehicle,2000,10.0,300.0,AvengerArmor,30,20,150,300,AvengerLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaTankCrusader,Crusader,USA,Superweapon,vehicle,1100,10.0,480,TankArmor,30,25,150,300,CrusaderLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaTankMicrowave,Microwave Tank,USA,Superweapon,vehicle,800,10.0,480,TankArmor,30,25,200,300,CrusaderLocomotor,SupW_AmericaWarFactory SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaTankPaladin,Paladin,USA,Superweapon,vehicle,1300,12.0,500.0,TankArmor,30,25,150,300,CrusaderLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleBattleDrone,Battle Drone,USA,Superweapon,vehicle,200,5.0,100.0,TankArmor,40,20,150,150,BattleDroneLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleChinook,Chinook,USA,Superweapon,vehicle,1200,10.0,300.0,ChinookArmor,150,60,300.0,600,ChinookLocomotor,SupW_AmericaSupplyCenter,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,vehicle,1800,20,220.0,ComancheArmor,120,120,200.0,600,ComancheLocomotor,SupW_AmericaAirfield,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleDozer,Construction Dozer,USA,Superweapon,vehicle,1000,5.0,250.0,DozerArmor,30,25,200,200,AmericaVehicleDozerLocomotor,,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Superweapon,vehicle,500,5.0,100.0,TankArmor,60,30,100,500,HellfireDroneLocomotor,,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,vehicle,850,10.0,240.0,HumveeArmor,60,30,150,320,HumveeLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleMedic,Ambulance,USA,Superweapon,vehicle,700,10.0,240.0,ToxinTruckArmor,60,30,100,400,HumveeLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehiclePointDefenseDrone,Battle Drone,USA,Superweapon,vehicle,200,5.0,100.0,TankArmor,40,20,150,150,BattleDroneLocomotor,,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleScoutDrone,Scout Drone,USA,Superweapon,vehicle,100,5.0,100.0,TankArmor,60,30,150,500,DroneLocomotor,,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleSentryDrone,Sentry Drone,USA,Superweapon,vehicle,1000,10.0,300.0,SentryDroneArmor,60,50,200,350,SentryLocomotor,SupW_AmericaWarFactory,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleTomahawk,Tomahawk,USA,Superweapon,vehicle,1400,20.0,180.0,TruckArmor,30,25,180,200,TomahawkLocomotor,SupW_AmericaWarFactory SupW_AmericaStrategyCenter,Object/SuperWeaponGeneral.ini

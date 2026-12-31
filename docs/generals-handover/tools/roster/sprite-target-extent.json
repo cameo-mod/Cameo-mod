@@ -1,0 +1,2114 @@
+{
+ "images": {
+  "china_advancedgattlingtank": {
+   "category": "vehicle",
+   "shp": "chgtnk.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    35
+   ],
+   "targetExtent": [
+    26.0,
+    18.0
+   ]
+  },
+  "china_advancednuclearplant": {
+   "category": "structure",
+   "shp": "chpower2.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    58
+   ],
+   "targetExtent": [
+    66.2,
+    61.2
+   ]
+  },
+  "china_airfield": {
+   "category": "structure",
+   "shp": "chairport.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    100,
+    94
+   ],
+   "targetExtent": [
+    115.0,
+    110.0
+   ]
+  },
+  "china_apgattlingcannon": {
+   "category": "structure",
+   "shp": "chgattling.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    29
+   ],
+   "targetExtent": [
+    26.2,
+    21.2
+   ]
+  },
+  "china_assaulttroopcrawler": {
+   "category": "vehicle",
+   "shp": "chcrawl2.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    72,
+    60
+   ],
+   "targetExtent": [
+    56.0,
+    40.0
+   ]
+  },
+  "china_atomicsubmarine": {
+   "category": "naval",
+   "shp": "chasub.shp",
+   "cameoScale": 0.8,
+   "sequence": "idle",
+   "canvas": [
+    120,
+    120
+   ],
+   "targetExtent": [
+    80.0,
+    52.8
+   ]
+  },
+  "china_barracks": {
+   "category": "structure",
+   "shp": "chbarracks.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    68,
+    43
+   ],
+   "targetExtent": [
+    80.0,
+    51.2
+   ]
+  },
+  "china_battlemastertank": {
+   "category": "vehicle",
+   "shp": "chbattle.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    54,
+    38
+   ],
+   "targetExtent": [
+    30.0,
+    21.0
+   ]
+  },
+  "china_blacklotus": {
+   "category": "infantry",
+   "shp": "chlotus.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    50,
+    39
+   ],
+   "targetExtent": [
+    45.0,
+    33.0
+   ]
+  },
+  "china_bunker": {
+   "category": "structure",
+   "shp": "chbunker.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    42,
+    35
+   ],
+   "targetExtent": [
+    46.2,
+    36.2
+   ]
+  },
+  "china_coalpowerplant": {
+   "category": "structure",
+   "shp": "chpowercoal.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    58
+   ],
+   "targetExtent": [
+    66.2,
+    62.5
+   ]
+  },
+  "china_commandcenter": {
+   "category": "structure",
+   "shp": "chcommand.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    86,
+    81
+   ],
+   "targetExtent": [
+    105.0,
+    91.2
+   ]
+  },
+  "china_dragontank": {
+   "category": "vehicle",
+   "shp": "chdragon.shp",
+   "cameoScale": 1.1,
+   "sequence": "idle",
+   "canvas": [
+    54,
+    32
+   ],
+   "targetExtent": [
+    28.6,
+    23.1
+   ]
+  },
+  "china_ecmtank": {
+   "category": "vehicle",
+   "shp": "checm.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    55,
+    37
+   ],
+   "targetExtent": [
+    33.0,
+    25.0
+   ]
+  },
+  "china_emperoroverlord": {
+   "category": "vehicle",
+   "shp": "choverlord.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    63,
+    46
+   ],
+   "targetExtent": [
+    42.0,
+    29.0
+   ]
+  },
+  "china_flameboat": {
+   "category": "naval",
+   "shp": "chflameboat.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    90,
+    90
+   ],
+   "targetExtent": [
+    63.0,
+    44.0
+   ]
+  },
+  "china_gattlingcannon": {
+   "category": "structure",
+   "shp": "chgattling.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    29
+   ],
+   "targetExtent": [
+    26.2,
+    21.2
+   ]
+  },
+  "china_gattlingtank": {
+   "category": "vehicle",
+   "shp": "chgtnk.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    35
+   ],
+   "targetExtent": [
+    26.0,
+    18.0
+   ]
+  },
+  "china_hacker": {
+   "category": "infantry",
+   "shp": "CHHACKER.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    50,
+    39
+   ],
+   "targetExtent": [
+    45.0,
+    33.0
+   ]
+  },
+  "china_helix": {
+   "category": "aircraft",
+   "shp": "chhelix.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    81,
+    47
+   ],
+   "targetExtent": [
+    49.0,
+    34.0
+   ]
+  },
+  "china_infernocannon": {
+   "category": "vehicle",
+   "shp": "charty.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    55,
+    41
+   ],
+   "targetExtent": [
+    30.0,
+    27.0
+   ]
+  },
+  "china_internetcenter": {
+   "category": "structure",
+   "shp": "chinternetcenter.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    90,
+    69
+   ],
+   "targetExtent": [
+    110.0,
+    80.0
+   ]
+  },
+  "china_listeningoutpost": {
+   "category": "vehicle",
+   "shp": "choutpost.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    64,
+    58
+   ],
+   "targetExtent": [
+    44.0,
+    36.0
+   ]
+  },
+  "china_mig": {
+   "category": "aircraft",
+   "shp": "CHMIG.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    68,
+    45
+   ],
+   "targetExtent": [
+    52.0,
+    32.0
+   ]
+  },
+  "china_nuclearbattlemaster": {
+   "category": "vehicle",
+   "shp": "chbattle.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    54,
+    38
+   ],
+   "targetExtent": [
+    30.0,
+    21.0
+   ]
+  },
+  "china_nuclearoverlord": {
+   "category": "vehicle",
+   "shp": "choverlord.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    63,
+    46
+   ],
+   "targetExtent": [
+    42.0,
+    29.0
+   ]
+  },
+  "china_nuclearreactor": {
+   "category": "structure",
+   "shp": "chpower.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    58
+   ],
+   "targetExtent": [
+    66.2,
+    60.0
+   ]
+  },
+  "china_nuclearsilo": {
+   "category": "structure",
+   "shp": "chsilo.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    96,
+    59
+   ],
+   "targetExtent": [
+    100.0,
+    65.0
+   ]
+  },
+  "china_nukecannon": {
+   "category": "vehicle",
+   "shp": "chnukecann.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    63,
+    49
+   ],
+   "targetExtent": [
+    43.0,
+    31.0
+   ]
+  },
+  "china_overlordtank": {
+   "category": "vehicle",
+   "shp": "choverlord.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    63,
+    46
+   ],
+   "targetExtent": [
+    42.0,
+    29.0
+   ]
+  },
+  "china_propagandacenter": {
+   "category": "structure",
+   "shp": "chpropaganda.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    96,
+    59
+   ],
+   "targetExtent": [
+    112.5,
+    66.2
+   ]
+  },
+  "china_speakertower": {
+   "category": "structure",
+   "shp": "chpropagandatower.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    56
+   ],
+   "targetExtent": [
+    23.8,
+    55.0
+   ]
+  },
+  "china_supplycenter": {
+   "category": "structure",
+   "shp": "chsupply.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    69,
+    49
+   ],
+   "targetExtent": [
+    77.5,
+    60.0
+   ]
+  },
+  "china_supplytruck": {
+   "category": "vehicle",
+   "shp": "chharv.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    72,
+    56
+   ],
+   "targetExtent": [
+    36.0,
+    31.0
+   ]
+  },
+  "china_supportcrawler": {
+   "category": "vehicle",
+   "shp": "chcrawl.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    60,
+    51
+   ],
+   "targetExtent": [
+    45.0,
+    31.0
+   ]
+  },
+  "china_tankhunter": {
+   "category": "infantry",
+   "shp": "GLE3.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    50,
+    39
+   ],
+   "targetExtent": [
+    38.0,
+    26.0
+   ]
+  },
+  "china_troopcrawler": {
+   "category": "vehicle",
+   "shp": "chcrawl.shp",
+   "cameoScale": 0.89,
+   "sequence": "idle",
+   "canvas": [
+    60,
+    51
+   ],
+   "targetExtent": [
+    40.0,
+    27.6
+   ]
+  },
+  "china_weaponsfactory": {
+   "category": "structure",
+   "shp": "chweap.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    93,
+    66
+   ],
+   "targetExtent": [
+    107.5,
+    73.8
+   ]
+  },
+  "chmcv": {
+   "category": "vehicle",
+   "shp": "chmcv.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    65,
+    43
+   ],
+   "targetExtent": [
+    45.0,
+    32.0
+   ]
+  },
+  "gla_artillerycannontechnical": {
+   "category": "vehicle",
+   "shp": "glpickup.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    31
+   ],
+   "targetExtent": [
+    32.0,
+    23.0
+   ]
+  },
+  "gla_assassin": {
+   "category": "infantry",
+   "shp": "glassassin.shp",
+   "cameoScale": 0.8,
+   "sequence": "stand",
+   "canvas": [
+    64,
+    35
+   ],
+   "targetExtent": [
+    43.2,
+    24.0
+   ]
+  },
+  "gla_badgerifv": {
+   "category": "vehicle",
+   "shp": "glbadger.shp",
+   "cameoScale": 0.71,
+   "sequence": "idle",
+   "canvas": [
+    67,
+    56
+   ],
+   "targetExtent": [
+    31.9,
+    24.8
+   ]
+  },
+  "gla_balloon": {
+   "category": "aircraft",
+   "shp": "glballoon.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    73,
+    73
+   ],
+   "targetExtent": [
+    29.0,
+    45.0
+   ]
+  },
+  "gla_barracks": {
+   "category": "structure",
+   "shp": "glbarracks.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    70,
+    70
+   ],
+   "targetExtent": [
+    82.5,
+    51.2
+   ]
+  },
+  "gla_basilisk": {
+   "category": "vehicle",
+   "shp": "glbasilisk.shp",
+   "cameoScale": 0.85,
+   "sequence": "idle",
+   "canvas": [
+    90,
+    70
+   ],
+   "targetExtent": [
+    57.8,
+    42.5
+   ]
+  },
+  "gla_battlebus": {
+   "category": "vehicle",
+   "shp": "glbbus.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    54
+   ],
+   "targetExtent": [
+    41.4,
+    33.3
+   ]
+  },
+  "gla_biotruck": {
+   "category": "vehicle",
+   "shp": "sglbiotruck.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    80,
+    58
+   ],
+   "targetExtent": [
+    48.0,
+    42.0
+   ]
+  },
+  "gla_blackmarket": {
+   "category": "structure",
+   "shp": "glblackmarket.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    48
+   ],
+   "targetExtent": [
+    58.8,
+    57.5
+   ]
+  },
+  "gla_bombtruck": {
+   "category": "vehicle",
+   "shp": "glbombtruck.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    80,
+    62
+   ],
+   "targetExtent": [
+    45.0,
+    36.9
+   ]
+  },
+  "gla_camel": {
+   "category": "vehicle",
+   "shp": "glscamel.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    75,
+    53
+   ],
+   "targetExtent": [
+    33.3,
+    27.9
+   ]
+  },
+  "gla_cobratank": {
+   "category": "vehicle",
+   "shp": "glcobra.shp",
+   "cameoScale": 0.88,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    40
+   ],
+   "targetExtent": [
+    29.9,
+    22.0
+   ]
+  },
+  "gla_combatcycle": {
+   "category": "vehicle",
+   "shp": "glbiker.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    45,
+    30
+   ],
+   "targetExtent": [
+    27.0,
+    22.0
+   ]
+  },
+  "gla_commandcenter": {
+   "category": "structure",
+   "shp": "glcommand.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    90,
+    60
+   ],
+   "targetExtent": [
+    96.2,
+    73.8
+   ]
+  },
+  "gla_demolitionmaraudertank": {
+   "category": "vehicle",
+   "shp": "glmaura.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    100,
+    64
+   ],
+   "targetExtent": [
+    68.0,
+    53.0
+   ]
+  },
+  "gla_demolitionscudstorm": {
+   "category": "structure",
+   "shp": "sglstorm.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    105,
+    84
+   ],
+   "targetExtent": [
+    87.0,
+    47.0
+   ]
+  },
+  "gla_demotrap": {
+   "category": "structure",
+   "shp": "gldemotrap.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    13,
+    10
+   ],
+   "targetExtent": [
+    16.2,
+    12.5
+   ]
+  },
+  "gla_hijacker": {
+   "category": "infantry",
+   "shp": "glhijack.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    50,
+    39
+   ],
+   "targetExtent": [
+    37.0,
+    22.0
+   ]
+  },
+  "gla_hip": {
+   "category": "aircraft",
+   "shp": "glhip.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    87,
+    83
+   ],
+   "targetExtent": [
+    69.0,
+    47.0
+   ]
+  },
+  "gla_hornetnest": {
+   "category": "structure",
+   "shp": "glmgnest.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    60
+   ],
+   "targetExtent": [
+    76.6,
+    59.4
+   ]
+  },
+  "gla_junkfortification": {
+   "category": "structure",
+   "shp": "glscrappillbox.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    60
+   ],
+   "targetExtent": [
+    76.6,
+    59.4
+   ]
+  },
+  "gla_machinegunnest": {
+   "category": "structure",
+   "shp": "glmgnest.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    60
+   ],
+   "targetExtent": [
+    76.6,
+    59.4
+   ]
+  },
+  "gla_maraudertank": {
+   "category": "vehicle",
+   "shp": "glmaura.shp",
+   "cameoScale": 0.55,
+   "sequence": "idle",
+   "canvas": [
+    100,
+    64
+   ],
+   "targetExtent": [
+    37.4,
+    29.2
+   ]
+  },
+  "gla_moviledemotrap": {
+   "category": "vehicle",
+   "shp": "sglmoviledemo.shp",
+   "cameoScale": 0.83,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    28
+   ],
+   "targetExtent": [
+    11.6,
+    16.6
+   ]
+  },
+  "gla_nuclearsilo": {
+   "category": "structure",
+   "shp": "sglsilo.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    111,
+    122
+   ],
+   "targetExtent": [
+    140.6,
+    176.6
+   ]
+  },
+  "gla_palace": {
+   "category": "structure",
+   "shp": "glpalace.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    97,
+    62
+   ],
+   "targetExtent": [
+    107.5,
+    71.2
+   ]
+  },
+  "gla_patrolboat": {
+   "category": "naval",
+   "shp": "glgunboat.shp",
+   "cameoScale": 0.7,
+   "sequence": "idle",
+   "canvas": [
+    90,
+    72
+   ],
+   "targetExtent": [
+    42.0,
+    28.0
+   ]
+  },
+  "gla_quadcannon": {
+   "category": "vehicle",
+   "shp": "glquad.shp",
+   "cameoScale": 0.94,
+   "sequence": "idle",
+   "canvas": [
+    59,
+    39
+   ],
+   "targetExtent": [
+    46.1,
+    30.1
+   ]
+  },
+  "gla_quadcannontechnical": {
+   "category": "vehicle",
+   "shp": "glpickup.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    31
+   ],
+   "targetExtent": [
+    32.0,
+    23.0
+   ]
+  },
+  "gla_radarvan": {
+   "category": "vehicle",
+   "shp": "glradar.shp",
+   "cameoScale": 1.01,
+   "sequence": "idle",
+   "canvas": [
+    57,
+    44
+   ],
+   "targetExtent": [
+    33.3,
+    35.4
+   ]
+  },
+  "gla_rocketbuggy": {
+   "category": "vehicle",
+   "shp": "glbggy.shp",
+   "cameoScale": 0.85,
+   "sequence": "idle",
+   "canvas": [
+    56,
+    38
+   ],
+   "targetExtent": [
+    27.2,
+    23.8
+   ]
+  },
+  "gla_rockettechnical": {
+   "category": "vehicle",
+   "shp": "glpickup.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    31
+   ],
+   "targetExtent": [
+    32.0,
+    23.0
+   ]
+  },
+  "gla_sa2samsite": {
+   "category": "structure",
+   "shp": "glmgnest.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    60
+   ],
+   "targetExtent": [
+    61.2,
+    47.5
+   ]
+  },
+  "gla_scorpiontank": {
+   "category": "vehicle",
+   "shp": "glscorpion.shp",
+   "cameoScale": 0.5,
+   "sequence": "idle",
+   "canvas": [
+    81,
+    59
+   ],
+   "targetExtent": [
+    28.5,
+    23.0
+   ]
+  },
+  "gla_scrapcar": {
+   "category": "vehicle",
+   "shp": "glscrapcar.shp",
+   "cameoScale": 0.83,
+   "sequence": "idle",
+   "canvas": [
+    55,
+    38
+   ],
+   "targetExtent": [
+    29.9,
+    20.8
+   ]
+  },
+  "gla_scrapmaraudertank": {
+   "category": "vehicle",
+   "shp": "glmaura.shp",
+   "cameoScale": 0.55,
+   "sequence": "idle",
+   "canvas": [
+    100,
+    64
+   ],
+   "targetExtent": [
+    37.4,
+    29.2
+   ]
+  },
+  "gla_scrapyard": {
+   "category": "structure",
+   "shp": "sglscrapyard.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    66,
+    64
+   ],
+   "targetExtent": [
+    85.9,
+    79.7
+   ]
+  },
+  "gla_scudlauncher": {
+   "category": "vehicle",
+   "shp": "glscud2.shp",
+   "cameoScale": 1.06,
+   "sequence": "idle",
+   "canvas": [
+    54,
+    54
+   ],
+   "targetExtent": [
+    50.9,
+    36.0
+   ]
+  },
+  "gla_scudstorm": {
+   "category": "structure",
+   "shp": "glstorm.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    105,
+    84
+   ],
+   "targetExtent": [
+    120.0,
+    92.5
+   ]
+  },
+  "gla_stingersite": {
+   "category": "structure",
+   "shp": "glsite.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    60
+   ],
+   "targetExtent": [
+    61.2,
+    47.5
+   ]
+  },
+  "gla_supplystash": {
+   "category": "structure",
+   "shp": "glsupply.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    62,
+    52
+   ],
+   "targetExtent": [
+    73.8,
+    46.2
+   ]
+  },
+  "gla_tankcannontechnical": {
+   "category": "vehicle",
+   "shp": "glpickup.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    31
+   ],
+   "targetExtent": [
+    32.0,
+    23.0
+   ]
+  },
+  "gla_tarantulaapc": {
+   "category": "vehicle",
+   "shp": "gltarantula.shp",
+   "cameoScale": 0.88,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    49
+   ],
+   "targetExtent": [
+    28.2,
+    25.5
+   ]
+  },
+  "gla_technical": {
+   "category": "vehicle",
+   "shp": "glpickup.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    40,
+    31
+   ],
+   "targetExtent": [
+    32.0,
+    23.0
+   ]
+  },
+  "gla_technicalvan": {
+   "category": "vehicle",
+   "shp": "glvan.shp",
+   "cameoScale": 1.08,
+   "sequence": "idle",
+   "canvas": [
+    47,
+    31
+   ],
+   "targetExtent": [
+    31.3,
+    25.9
+   ]
+  },
+  "gla_topollauncher": {
+   "category": "vehicle",
+   "shp": "gltopol.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    150,
+    142
+   ],
+   "targetExtent": [
+    84.0,
+    111.0
+   ]
+  },
+  "gla_toxintractor": {
+   "category": "vehicle",
+   "shp": "gltractor.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    59,
+    47
+   ],
+   "targetExtent": [
+    20.7,
+    21.6
+   ]
+  },
+  "gla_tunnelnetwork": {
+   "category": "structure",
+   "shp": "gltunnel.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    48,
+    48
+   ],
+   "targetExtent": [
+    55.0,
+    38.8
+   ]
+  },
+  "gla_weaponsdealer": {
+   "category": "structure",
+   "shp": "glweap.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    86,
+    57
+   ],
+   "targetExtent": [
+    101.2,
+    55.0
+   ]
+  },
+  "glahumvee": {
+   "category": "vehicle",
+   "shp": "usajeep.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    45
+   ],
+   "targetExtent": [
+    30.0,
+    23.0
+   ]
+  },
+  "glmcv": {
+   "category": "vehicle",
+   "shp": "glmcv.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    48,
+    48
+   ],
+   "targetExtent": [
+    48.0,
+    37.0
+   ]
+  },
+  "sgljarmen": {
+   "category": "infantry",
+   "shp": "sgljarmen.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    36,
+    33
+   ],
+   "targetExtent": [
+    36.0,
+    29.0
+   ]
+  },
+  "sgltoxinrebelgrey": {
+   "category": "infantry",
+   "shp": "sglrebel.shp",
+   "cameoScale": 0.81,
+   "sequence": "idle",
+   "canvas": [
+    42,
+    43
+   ],
+   "targetExtent": [
+    28.4,
+    34.0
+   ]
+  },
+  "susapathfinder": {
+   "category": "infantry",
+   "shp": "usapathfinder.shp",
+   "cameoScale": 0.8,
+   "sequence": "stand",
+   "canvas": [
+    64,
+    35
+   ],
+   "targetExtent": [
+    43.2,
+    24.0
+   ]
+  },
+  "usa_advancedpatriotmissilesystem": {
+   "category": "structure",
+   "shp": "usapatriot.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    29
+   ],
+   "targetExtent": [
+    26.2,
+    21.2
+   ]
+  },
+  "usa_airfield": {
+   "category": "structure",
+   "shp": "usaairport.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    100,
+    94
+   ],
+   "targetExtent": [
+    115.0,
+    110.0
+   ]
+  },
+  "usa_ambulance": {
+   "category": "vehicle",
+   "shp": "usaambulan.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    47,
+    38
+   ],
+   "targetExtent": [
+    31.0,
+    26.0
+   ]
+  },
+  "usa_aurora": {
+   "category": "aircraft",
+   "shp": "usaaurora.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    84,
+    50
+   ],
+   "targetExtent": [
+    60.0,
+    38.0
+   ]
+  },
+  "usa_auroraalpha": {
+   "category": "aircraft",
+   "shp": "usaaurora2.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    84,
+    50
+   ],
+   "targetExtent": [
+    60.0,
+    38.0
+   ]
+  },
+  "usa_avenger": {
+   "category": "vehicle",
+   "shp": "usaavenger.shp",
+   "cameoScale": 0.88,
+   "sequence": "idle",
+   "canvas": [
+    64,
+    43
+   ],
+   "targetExtent": [
+    31.7,
+    23.8
+   ]
+  },
+  "usa_barracks": {
+   "category": "structure",
+   "shp": "usabarracks.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    68,
+    48
+   ],
+   "targetExtent": [
+    80.0,
+    55.0
+   ]
+  },
+  "usa_battleship": {
+   "category": "naval",
+   "shp": "usabattleship.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    107,
+    91
+   ],
+   "targetExtent": [
+    85.0,
+    54.0
+   ]
+  },
+  "usa_biohazardtech": {
+   "category": "infantry",
+   "shp": "usanbc.shp",
+   "cameoScale": 0.8,
+   "sequence": "stand",
+   "canvas": [
+    39,
+    28
+   ],
+   "targetExtent": [
+    29.6,
+    17.6
+   ]
+  },
+  "usa_carrier": {
+   "category": "naval",
+   "shp": "usacarrier.shp",
+   "cameoScale": 0.8,
+   "sequence": "idle",
+   "canvas": [
+    144,
+    144
+   ],
+   "targetExtent": [
+    110.4,
+    72.8
+   ]
+  },
+  "usa_chinook": {
+   "category": "aircraft",
+   "shp": "usachinook.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle-body",
+   "canvas": [
+    106,
+    111
+   ],
+   "targetExtent": [
+    53.0,
+    38.0
+   ]
+  },
+  "usa_coldfusionreactor": {
+   "category": "structure",
+   "shp": "usapower.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    62,
+    58
+   ],
+   "targetExtent": [
+    66.2,
+    62.5
+   ]
+  },
+  "usa_comanche": {
+   "category": "aircraft",
+   "shp": "usacomanche.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    62,
+    46
+   ],
+   "targetExtent": [
+    42.0,
+    31.0
+   ]
+  },
+  "usa_commandcenter": {
+   "category": "structure",
+   "shp": "usacommand.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    86,
+    81
+   ],
+   "targetExtent": [
+    105.0,
+    100.0
+   ]
+  },
+  "usa_crusadertank": {
+   "category": "vehicle",
+   "shp": "usacrusader.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    60,
+    40
+   ],
+   "targetExtent": [
+    36.0,
+    25.0
+   ]
+  },
+  "usa_exosuit": {
+   "category": "vehicle",
+   "shp": "usaexosuitlegs.shp",
+   "cameoScale": 0.78,
+   "sequence": "idle",
+   "canvas": [
+    105,
+    74
+   ],
+   "targetExtent": [
+    32.0,
+    30.4
+   ]
+  },
+  "usa_firebase": {
+   "category": "structure",
+   "shp": "usafirebase.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    42,
+    35
+   ],
+   "targetExtent": [
+    50.0,
+    41.2
+   ]
+  },
+  "usa_humvee": {
+   "category": "vehicle",
+   "shp": "usajeep.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    58,
+    45
+   ],
+   "targetExtent": [
+    30.0,
+    23.0
+   ]
+  },
+  "usa_javelinsoldier": {
+   "category": "infantry",
+   "shp": "usajavelinsoldier.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    25,
+    29
+   ],
+   "targetExtent": [
+    25.0,
+    22.0
+   ]
+  },
+  "usa_kingraptor": {
+   "category": "aircraft",
+   "shp": "usaraptor2.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    82,
+    70
+   ],
+   "targetExtent": [
+    70.0,
+    44.0
+   ]
+  },
+  "usa_lasercrusader": {
+   "category": "vehicle",
+   "shp": "usacrusader.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    60,
+    40
+   ],
+   "targetExtent": [
+    36.0,
+    25.0
+   ]
+  },
+  "usa_laserdefenseturret": {
+   "category": "structure",
+   "shp": "usapatriot.shp",
+   "cameoScale": 1.5625,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    29
+   ],
+   "targetExtent": [
+    32.8,
+    26.6
+   ]
+  },
+  "usa_laserdesignatorbase": {
+   "category": "structure",
+   "shp": "usafirebase.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    42,
+    35
+   ],
+   "targetExtent": [
+    50.0,
+    41.2
+   ]
+  },
+  "usa_marine": {
+   "category": "infantry",
+   "shp": "usamarine.shp",
+   "cameoScale": 0.8,
+   "sequence": "stand",
+   "canvas": [
+    39,
+    28
+   ],
+   "targetExtent": [
+    29.6,
+    17.6
+   ]
+  },
+  "usa_microwavetank": {
+   "category": "vehicle",
+   "shp": "usamicro.shp",
+   "cameoScale": 0.87,
+   "sequence": "idle",
+   "canvas": [
+    53,
+    45
+   ],
+   "targetExtent": [
+    37.4,
+    27.0
+   ]
+  },
+  "usa_missiledefender": {
+   "category": "infantry",
+   "shp": "USAE3.shp",
+   "cameoScale": 1.0,
+   "sequence": "stand",
+   "canvas": [
+    50,
+    39
+   ],
+   "targetExtent": [
+    38.0,
+    26.0
+   ]
+  },
+  "usa_mobileconstructionvehicle": {
+   "category": "vehicle",
+   "shp": "USAMCV.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    62,
+    48
+   ],
+   "targetExtent": [
+    48.0,
+    34.0
+   ]
+  },
+  "usa_paladintank": {
+   "category": "vehicle",
+   "shp": "usapala.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    55,
+    42
+   ],
+   "targetExtent": [
+    35.1,
+    25.2
+   ]
+  },
+  "usa_particlecannon": {
+   "category": "structure",
+   "shp": "usacannon.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    99,
+    56
+   ],
+   "targetExtent": [
+    110.0,
+    67.5
+   ]
+  },
+  "usa_pathfinder": {
+   "category": "infantry",
+   "shp": "usapath.shp",
+   "cameoScale": 0.85,
+   "sequence": "stand",
+   "canvas": [
+    80,
+    56
+   ],
+   "targetExtent": [
+    29.8,
+    23.8
+   ]
+  },
+  "usa_patriotdefensesystem": {
+   "category": "structure",
+   "shp": "usapatriot.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    24,
+    29
+   ],
+   "targetExtent": [
+    26.2,
+    21.2
+   ]
+  },
+  "usa_ranger": {
+   "category": "infantry",
+   "shp": "ra2_allies_gi.shp",
+   "cameoScale": 1.0,
+   "sequence": "run",
+   "canvas": [
+    78,
+    66
+   ],
+   "targetExtent": [
+    67.0,
+    41.0
+   ]
+  },
+  "usa_raptor": {
+   "category": "aircraft",
+   "shp": "usaraptor.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    64,
+    60
+   ],
+   "targetExtent": [
+    58.0,
+    35.0
+   ]
+  },
+  "usa_sentrydrone": {
+   "category": "vehicle",
+   "shp": "usasentry.shp",
+   "cameoScale": 0.88,
+   "sequence": "idle",
+   "canvas": [
+    46,
+    36
+   ],
+   "targetExtent": [
+    28.2,
+    21.1
+   ]
+  },
+  "usa_stealthfighter": {
+   "category": "aircraft",
+   "shp": "usastealth.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    98,
+    70
+   ],
+   "targetExtent": [
+    66.0,
+    44.0
+   ]
+  },
+  "usa_strategycenter": {
+   "category": "structure",
+   "shp": "usastrategy.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    96,
+    59
+   ],
+   "targetExtent": [
+    106.2,
+    67.5
+   ]
+  },
+  "usa_supplycenter": {
+   "category": "structure",
+   "shp": "usasupply.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    77,
+    69
+   ],
+   "targetExtent": [
+    86.2,
+    77.5
+   ]
+  },
+  "usa_supplydropzone": {
+   "category": "structure",
+   "shp": "usadropzone.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    50,
+    48
+   ],
+   "targetExtent": [
+    52.5,
+    47.5
+   ]
+  },
+  "usa_tomahawk": {
+   "category": "vehicle",
+   "shp": "usattnk.shp",
+   "cameoScale": 0.85,
+   "sequence": "idle",
+   "canvas": [
+    57,
+    48
+   ],
+   "targetExtent": [
+    36.5,
+    23.8
+   ]
+  },
+  "usa_uwusupplytruck": {
+   "category": "vehicle",
+   "shp": "usauwusupply.shp",
+   "cameoScale": 0.9,
+   "sequence": "idle",
+   "canvas": [
+    44,
+    41
+   ],
+   "targetExtent": [
+    36.0,
+    30.6
+   ]
+  },
+  "usa_warfactory": {
+   "category": "structure",
+   "shp": "usaweap.shp",
+   "cameoScale": 1.25,
+   "sequence": "idle",
+   "canvas": [
+    93,
+    66
+   ],
+   "targetExtent": [
+    107.5,
+    76.2
+   ]
+  },
+  "yrslav": {
+   "category": "infantry",
+   "shp": "naxis_slave_yr_slav.shp",
+   "cameoScale": 1.0,
+   "sequence": "idle",
+   "canvas": [
+    164,
+    86
+   ],
+   "targetExtent": [
+    116.0,
+    57.0
+   ]
+  },
+  "china_fortifiedgattlingcannon": {
+   "category": "structure",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    21.0,
+    17.0
+   ]
+  },
+  "china_redguard": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    26.0,
+    25.0
+   ]
+  },
+  "china_supplyhelicopter": {
+   "category": "aircraft",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    49.0,
+    34.0
+   ]
+  },
+  "china_tankhuntersquad": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    38.0,
+    26.0
+   ]
+  },
+  "gla_angrymob": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    23.5,
+    25.1
+   ]
+  },
+  "gla_frogssmlauncher": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    50.9,
+    36.0
+   ]
+  },
+  "gla_rpgtrooper": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    50.0,
+    38.0
+   ]
+  },
+  "gla_saboteur": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    37.0,
+    22.0
+   ]
+  },
+  "usa_decoydrone": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    15.7,
+    11.7
+   ]
+  },
+  "usa_enforcerdrone": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    15.7,
+    11.7
+   ]
+  },
+  "usa_laserpaladin": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    35.1,
+    25.2
+   ]
+  },
+  "usa_medicdrone": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    30.0,
+    23.0
+   ]
+  },
+  "usa_popuppatriotmissilesystem": {
+   "category": "structure",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    21.0,
+    17.0
+   ]
+  },
+  "usa_predatordrone": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    15.7,
+    11.7
+   ]
+  },
+  "usa_supplytruck": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    70.0,
+    60.0
+   ]
+  },
+  "usa_robottank": {
+   "category": "vehicle",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    43.1,
+    36.2
+   ]
+  },
+  "usa_laserstealthfighter": {
+   "category": "aircraft",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    57.0,
+    42.0
+   ]
+  },
+  "usa_supportstealthfighter": {
+   "category": "aircraft",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    57.0,
+    42.0
+   ]
+  },
+  "gla_rebel": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    41.11,
+    37.31
+   ]
+  },
+  "gla_toxinrebel": {
+   "category": "infantry",
+   "shp": null,
+   "cameoScale": 1.0,
+   "sequence": null,
+   "canvas": null,
+   "targetExtent": [
+    41.11,
+    37.31
+   ]
+  }
+ }
+}

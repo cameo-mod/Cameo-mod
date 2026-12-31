@@ -1,0 +1,861 @@
+{
+ "aliases": {
+  "china_advancedecm": "ChinaTankECM",
+  "china_advancednuclearplant": "ChinaPowerPlant",
+  "china_battleship": "AmericaVehicleBattleShip",
+  "china_emperoroverlord": "ChinaTankOverlord",
+  "china_kingraptor": "Boss_JetRaptor",
+  "china_leangnuclearsilo": "ChinaNuclearMissileLauncher",
+  "china_leangweaponsfactory": "ChinaWarFactory",
+  "china_listeningpost": "ChinaVehicleListeningOutpost",
+  "china_minigunnersquad": "Infa_ChinaInfantryMiniGunner",
+  "china_nuclearbattlemaster": "ChinaTankBattleMaster",
+  "china_nuclearoverlord": "ChinaTankOverlord",
+  "china_nuclearresearchplant": "ChinaPowerPlant",
+  "china_nuclearsilo": "ChinaNuclearMissileLauncher",
+  "china_nukecannon": "ChinaVehicleNukeLauncher",
+  "china_patriotdefensesystem": "AmericaPatriotBattery",
+  "china_promotion_nukecannon": "ChinaVehicleNukeLauncher",
+  "china_redguardsquad": "ChinaInfantryRedguard",
+  "china_supportcrawler": "ChinaVehicleTroopCrawler",
+  "china_supportcrawler_e1": "ChinaVehicleTroopCrawler",
+  "china_supportcrawler_e2": "ChinaVehicleTroopCrawler",
+  "china_supportcrawler_e3": "ChinaVehicleTroopCrawler",
+  "china_tankhuntersquad": "ChinaInfantryTankHunter",
+  "china_truck": "ChinaVehicleSupplyTruck",
+  "china_weaponsfactory": "ChinaWarFactory",
+  "gla_rpgtrooper": "GLAInfantryTunnelDefender",
+  "gla_stealedhumvee*": "AmericaVehicleHumvee",
+  "gla_toxinangrymob": "GLAInfantryAngryMobPistol01",
+  "gla_toxinrebel": "Chem_GLAInfantryRebel",
+  "gla_toxinsprayer_plug": "GLAInfantryRebel",
+  "gla_toxintractor": "GLAVehicleToxinTruck",
+  "gla_truck": "ChinaVehicleSupplyTruck",
+  "gla_weaponsdealer": "GLAArmsDealer",
+  "usa_ambulance": "AmericaVehicleMedic",
+  "usa_auroraalpha": "AmericaJetAurora",
+  "usa_battleship": "AmericaVehicleBattleShip",
+  "usa_bluearrowdefender": "AmericaInfantryMissileDefender",
+  "usa_carrier": "AmericaAircraftCarrier",
+  "usa_empmissiledefender": "AmericaInfantryMissileDefender",
+  "usa_emppatriot": "AmericaPatriotBattery",
+  "usa_kingraptor": "Boss_JetRaptor",
+  "usa_lasercrusader": "AmericaTankCrusader",
+  "usa_laserdesignatorbase": "AmericaFireBase",
+  "usa_laserdesignatorbase_e1": "AmericaFireBase",
+  "usa_laserdesignatorbase_e3": "AmericaFireBase",
+  "usa_lasermissiledefender": "AmericaInfantryMissileDefender",
+  "usa_laserpaladin": "AmericaTankPaladin",
+  "usa_laserstealthfighter": "AmericaJetStealthFighter",
+  "usa_missiledefender": "AmericaInfantryMissileDefender",
+  "usa_patriotdefensesystem": "AmericaPatriotBattery",
+  "usa_patriotmissilesystem": "AmericaPatriotBattery",
+  "usa_promotion_laserhowitzer": "AmericaTankPaladin",
+  "usa_supportstealthfighter": "AmericaJetStealthFighter"
+ },
+ "extraHideMeshes": {
+  "AmericaVehicleChinook": [
+   "PROPELLER01",
+   "PROPS01",
+   "PROPELLER02",
+   "PROPS02"
+  ],
+  "ChinaVehicleHelix": [
+   "PROPELLER01",
+   "NVHELIX_PROPS01",
+   "PROPELLER02",
+   "NVHELIX_PROPS02"
+  ],
+  "AmericaVehicleComanche": [
+   "PROPELLER01",
+   "PROPELLER02",
+   "AVCOMANCHE_PROP"
+  ]
+ },
+ "dropHideClauses": {
+  "ChinaVehicleTroopCrawler": [
+   "|^box\\d*$"
+  ],
+  "AmericaTankMicrowave": [
+   "|^box\\d*$"
+  ],
+  "DeadMicrowaveHulk": [
+   "|^box\\d*$"
+  ],
+  "DeadBattleBusHulk": [
+   "|^box\\d*$"
+  ],
+  "ChinaVehicleTroopCrawlerDeadHull": [
+   "|^box\\d*$"
+  ]
+ },
+ "extraTurretPasses": {
+  "gla_quadcannon": {
+   "turret2": "TURRETUP01",
+   "turret3": "TURRETUP02"
+  },
+  "gla_maraudertank": {
+   "turret2": "TURRETUP01",
+   "turret3": "TURRETUP02"
+  },
+  "usa_tomahawk": {
+   "turret-reload": {
+    "bone": "TURRET",
+    "hideBone": "MISSILE"
+   }
+  },
+  "usa_sentrydrone": {
+   "turretnone": {
+    "bone": "TURRET01",
+    "hideBone": "TURRETUP09"
+   }
+  },
+  "gla_sniperquadcannon": {
+   "turret2": "TURRETUP01",
+   "turret3": "TURRETUP02"
+  },
+  "gla_demolitionmaraudertank": {
+   "turret2": "TURRETUP01",
+   "turret3": "TURRETUP02"
+  },
+  "usa_chinook": {
+   "rotor": {
+    "bone": "PROPS01",
+    "frames": 4
+   },
+   "rotor2": {
+    "bone": "PROPS02",
+    "frames": 4
+   },
+   "slow-rotor": {
+    "bone": "PROPS01",
+    "frames": 4
+   },
+   "slow-rotor2": {
+    "bone": "PROPS02",
+    "frames": 4
+   }
+  },
+  "china_helix": {
+   "rotor": {
+    "bone": "PROPELLER01",
+    "frames": 4
+   },
+   "rotor2": {
+    "bone": "PROPELLER02",
+    "frames": 4
+   },
+   "slow-rotor": {
+    "bone": "PROPELLER01",
+    "frames": 4
+   },
+   "slow-rotor2": {
+    "bone": "PROPELLER02",
+    "frames": 4
+   }
+  }
+ },
+ "extraModelPasses": {
+  "china_advancednuclearplant": {
+   "critical": {
+    "model": "NBPwrPlant_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBPwrPlant_A4",
+    "frames": 20
+   }
+  },
+  "china_airfield": {
+   "critical": {
+    "model": "NBAirfield_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBAirfield_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "NBAirfield",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "NBAirfield_D",
+    "frames": 16
+   },
+   "idle-top": {
+    "model": "NBAirfield",
+    "cutBelow": 10
+   },
+   "damaged-idle-top": {
+    "model": "NBAirfield_D",
+    "cutBelow": 10
+   },
+   "door1": {
+    "model": "NBAirfield_A9",
+    "frames": 10,
+    "occluder": "NBAirfield"
+   },
+   "damaged-door1": {
+    "model": "NBAirfield_A9",
+    "frames": 10,
+    "occluder": "NBAirfield_D"
+   },
+   "door3": {
+    "model": "NBAirfield_A10",
+    "frames": 10,
+    "occluder": "NBAirfield"
+   },
+   "damaged-door3": {
+    "model": "NBAirfield_A10",
+    "frames": 10,
+    "occluder": "NBAirfield_D"
+   },
+   "door4": {
+    "model": "NBAirfield_A8",
+    "frames": 10,
+    "occluder": "NBAirfield"
+   },
+   "damaged-door4": {
+    "model": "NBAirfield_A8",
+    "frames": 10,
+    "occluder": "NBAirfield_D"
+   }
+  },
+  "china_barracks": {
+   "critical": {
+    "model": "NBBarracks_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBBarracks_A4",
+    "frames": 20
+   },
+   "idle-top": {
+    "model": "NBBarracks",
+    "cutBelow": 20.8
+   },
+   "damaged-idle-top": {
+    "model": "NBBarracks_D",
+    "cutBelow": 20.8
+   }
+  },
+  "china_bunker": {
+   "critical": {
+    "model": "NBBunker_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBBunker_A4",
+    "frames": 20
+   }
+  },
+  "china_commandcenter": {
+   "make": {
+    "model": "NBConYard_A4",
+    "frames": 20
+   },
+   "dead": {
+    "model": "NBConYard_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "idle-anim": {
+    "model": "NBConYard",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "NBConYard_D",
+    "frames": 16
+   }
+  },
+  "china_fortifiedgattlingcannon": {
+   "critical": {
+    "model": "NBGattling_E",
+    "frames": 1,
+    "hideBone": "TURRET",
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBGattling_A4",
+    "frames": 20
+   }
+  },
+  "china_gattlingcannon": {
+   "critical": {
+    "model": "NBGattling_E",
+    "frames": 1,
+    "hideBone": "TURRET",
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBGattling_A4",
+    "frames": 20
+   }
+  },
+  "china_internetcenter": {
+   "critical": {
+    "model": "NBINTCNT_E",
+    "frames": 1,
+    "borrowPivot": true
+   }
+  },
+  "china_nuclearreactor": {
+   "critical": {
+    "model": "NBPwrPlant_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBPwrPlant_A4",
+    "frames": 20
+   }
+  },
+  "china_nuclearresearchplant": {
+   "make": {
+    "model": "NBPwrPlant_A4",
+    "frames": 20
+   },
+   "dead": {
+    "model": "NBPwrPlant_E",
+    "frames": 1,
+    "borrowPivot": true
+   }
+  },
+  "china_nuclearsilo": {
+   "critical": {
+    "model": "NBNMissle_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBNMissle_A4",
+    "frames": 20
+   }
+  },
+  "china_overlordtank": {
+   "turretgat": {
+    "model": "NVOvrlrd_G",
+    "rotates": true
+   },
+   "turretbun": {
+    "model": "NVOvrlrd_B",
+    "rotates": true
+   },
+   "turretpro": {
+    "model": "NVOvrlrd_S",
+    "rotates": true
+   }
+  },
+  "china_propagandacenter": {
+   "critical": {
+    "model": "NBPCenter_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBPCenter_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "NBPCenter",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "NBPCenter_D",
+    "frames": 16
+   }
+  },
+  "china_speakertower": {
+   "critical": {
+    "model": "NBPTower_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBPTower_A4",
+    "frames": 20
+   }
+  },
+  "china_supplycenter": {
+   "critical": {
+    "model": "NBSupCent_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBSupCent_A4",
+    "frames": 20
+   }
+  },
+  "china_weaponsfactory": {
+   "critical": {
+    "model": "NBWarFact_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "NBWarFact_A4",
+    "frames": 20
+   },
+   "build-door": {
+    "model": "NBWarFact_A8",
+    "frames": 10,
+    "occluder": "NBWarFact"
+   },
+   "damaged-build-door": {
+    "model": "NBWarFact_A8D",
+    "frames": 10,
+    "occluder": "NBWarFact_D"
+   },
+   "idle-top": {
+    "model": "NBWarFact",
+    "cutBelow": 22.7
+   },
+   "damaged-idle-top": {
+    "model": "NBWarFact_D",
+    "cutBelow": 22.7
+   }
+  },
+  "gla_barracks": {
+   "critical": {
+    "model": "UBBarracks_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBBARRACKS_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "UBBARRACKS",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBBARRACKS_D",
+    "frames": 16
+   },
+   "idle-top": {
+    "model": "UBBARRACKS",
+    "cutBelow": 21.2
+   },
+   "damaged-idle-top": {
+    "model": "UBBARRACKS_D",
+    "cutBelow": 21.2
+   }
+  },
+  "gla_blackmarket": {
+   "critical": {
+    "model": "UBBlackMkt_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBBlackMkt_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "UBBlackMkt",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBBlackMkt_D",
+    "frames": 16
+   }
+  },
+  "gla_commandcenter": {
+   "make": {
+    "model": "UBCmdHQ_A4",
+    "frames": 20
+   },
+   "dead": {
+    "model": "UBCmdHQ_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "idle-anim": {
+    "model": "UBCmdHQ",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBCmdHQ_D",
+    "frames": 16
+   }
+  },
+  "gla_demolitionscudstorm": {
+   "critical": {
+    "model": "UBScudStrm_E",
+    "frames": 1,
+    "borrowPivot": true
+   }
+  },
+  "gla_palace": {
+   "critical": {
+    "model": "UBPalace_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBPalace_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "UBPalace",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBPalace_D",
+    "frames": 16
+   }
+  },
+  "gla_scudstorm": {
+   "critical": {
+    "model": "UBScudStrm_E",
+    "frames": 1,
+    "borrowPivot": true
+   }
+  },
+  "gla_stingersite": {
+   "critical": {
+    "model": "UBStingerS_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBStingerS_A4",
+    "frames": 20
+   }
+  },
+  "gla_supplystash": {
+   "critical": {
+    "model": "UBSupply_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBSupply_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "UBSupply",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBSupply_D",
+    "frames": 16
+   }
+  },
+  "gla_tunnelnetwork": {
+   "critical": {
+    "model": "UBUndTunn_E",
+    "frames": 1,
+    "hideBone": "Turret01",
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBUndTunn_A4",
+    "frames": 20
+   }
+  },
+  "gla_weaponsdealer": {
+   "critical": {
+    "model": "UBArmDeal_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "UBArmDeal_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "UBArmDeal",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "UBArmDeal_D",
+    "frames": 16
+   },
+   "build-door": {
+    "model": "UBArmDeal_A7",
+    "frames": 10,
+    "occluder": "UBArmDeal"
+   },
+   "damaged-build-door": {
+    "model": "UBArmDeal_A7D",
+    "frames": 10,
+    "occluder": "UBArmDeal_D"
+   },
+   "idle-top": {
+    "model": "UBArmDeal",
+    "cutBelow": 10
+   },
+   "damaged-idle-top": {
+    "model": "UBArmDeal_D",
+    "cutBelow": 10
+   }
+  },
+  "usa_airfield": {
+   "critical": {
+    "model": "ABArFrcCmd_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABArFrcCmd_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "ABArFrcCmd",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "ABArFrcCmd_D",
+    "frames": 16
+   },
+   "idle-top": {
+    "model": "ABArFrcCmd",
+    "cutBelow": 8
+   },
+   "damaged-idle-top": {
+    "model": "ABArFrcCmd_D",
+    "cutBelow": 8
+   },
+   "door1": {
+    "model": "ABArFrcCmd_A7",
+    "frames": 10,
+    "occluder": "ABArFrcCmd"
+   },
+   "damaged-door1": {
+    "model": "ABArFrcCmd_A7",
+    "frames": 10,
+    "occluder": "ABArFrcCmd_D"
+   },
+   "door2": {
+    "model": "ABArFrcCmd_A8",
+    "frames": 10,
+    "occluder": "ABArFrcCmd"
+   },
+   "damaged-door2": {
+    "model": "ABArFrcCmd_A8",
+    "frames": 10,
+    "occluder": "ABArFrcCmd_D"
+   },
+   "door3": {
+    "model": "ABArFrcCmd_A2",
+    "frames": 10,
+    "occluder": "ABArFrcCmd"
+   },
+   "damaged-door3": {
+    "model": "ABArFrcCmd_A2",
+    "frames": 10,
+    "occluder": "ABArFrcCmd_D"
+   },
+   "door4": {
+    "model": "ABArFrcCmd_A3",
+    "frames": 10,
+    "occluder": "ABArFrcCmd"
+   },
+   "damaged-door4": {
+    "model": "ABArFrcCmd_A3",
+    "frames": 10,
+    "occluder": "ABArFrcCmd_D"
+   }
+  },
+  "usa_barracks": {
+   "critical": {
+    "model": "ABBarracks_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABBARRACKS_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "ABBARRACKS",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "ABBARRACKS_D",
+    "frames": 16
+   },
+   "idle-top": {
+    "model": "ABBARRACKS",
+    "cutBelow": 12.5
+   },
+   "damaged-idle-top": {
+    "model": "ABBARRACKS_D",
+    "cutBelow": 12.5
+   }
+  },
+  "usa_coldfusionreactor": {
+   "critical": {
+    "model": "ABPWRPLANT_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "idle-rods": "ABPWRPLANT_A1",
+   "make": {
+    "model": "ABPWRPLANT_A4",
+    "frames": 20
+   }
+  },
+  "usa_commandcenter": {
+   "door-shut": {
+    "model": "ABBtCmdHQ_A7",
+    "frames": 10,
+    "bake": 0,
+    "occluder": "ABBtCmdHQ"
+   },
+   "door-shut-damaged": {
+    "model": "ABBtCmdHQ_A7E",
+    "frames": 10,
+    "bake": 0,
+    "bakeInto": "damaged",
+    "occluder": "ABBtCmdHQ"
+   },
+   "make": {
+    "model": "ABBtCmdHQ_A4",
+    "frames": 20
+   },
+   "dead": {
+    "model": "ABBtCmdHQ_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "idle-anim": {
+    "model": "ABBtCmdHQ",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "ABBtCmdHQ_D",
+    "frames": 16
+   }
+  },
+  "usa_firebase": {
+   "critical": {
+    "model": "ABFIREBASE_E",
+    "frames": 1,
+    "hideBone": "TURRET01",
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABSupDrop_A4",
+    "frames": 20
+   }
+  },
+  "usa_laserdesignatorbase": {
+   "critical": {
+    "model": "ABFIREBASE_E",
+    "frames": 1,
+    "hideBone": "TURRET01",
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABSupDrop_A4",
+    "frames": 20
+   }
+  },
+  "usa_particlecannon": {
+   "critical": {
+    "model": "ABSDILink_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABSDILink_A4",
+    "frames": 20
+   }
+  },
+  "usa_patriotdefensesystem": {
+   "make": {
+    "model": "ABPatriot_A4",
+    "frames": 20
+   }
+  },
+  "usa_strategycenter": {
+   "critical": {
+    "model": "ABStrategy_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "lid-shut": {
+    "model": "ABStrategy_A1",
+    "hide": "(?i)^(gun|housecolor0[23])",
+    "frames": 10,
+    "bake": 0,
+    "occluder": "ABStrategy"
+   },
+   "lid-shut-damaged": {
+    "model": "ABStrategy_A1",
+    "hide": "(?i)^(gun|housecolor0[23])",
+    "frames": 10,
+    "bake": 0,
+    "bakeInto": "damaged",
+    "occluder": "ABStrategy"
+   },
+   "make": {
+    "model": "ABStrategy_A4",
+    "frames": 20
+   }
+  },
+  "usa_supplycenter": {
+   "critical": {
+    "model": "ABSupplyCT_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABSupplyCT_A4",
+    "frames": 20
+   }
+  },
+  "usa_supplydropzone": {
+   "critical": {
+    "model": "ABSupDrop_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "make": {
+    "model": "ABSupDrop_A4",
+    "frames": 20
+   },
+   "idle-anim": {
+    "model": "ABSupDrop",
+    "frames": 16
+   },
+   "damaged-idle-anim": {
+    "model": "ABSupDrop_D",
+    "frames": 16
+   }
+  },
+  "usa_warfactory": {
+   "critical": {
+    "model": "ABWarFact_E",
+    "frames": 1,
+    "borrowPivot": true
+   },
+   "build-door": {
+    "model": "ABWarFact_A8",
+    "frames": 10,
+    "occluder": "ABWarFact"
+   },
+   "make": {
+    "model": "ABWarFact_A4",
+    "frames": 20
+   },
+   "idle-top": {
+    "model": "ABWarFact",
+    "cutBelow": 16
+   },
+   "damaged-idle-top": {
+    "model": "ABWarFact_D",
+    "cutBelow": 16
+   }
+  }
+ }
+}

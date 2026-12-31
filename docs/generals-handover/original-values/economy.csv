@@ -1,0 +1,118 @@
+﻿object,side,value,number,unit,source_file
+supply box,all,money per box (ValuePerSupplyBox),75,money,GameData.ini
+"SupplyDock, SupplyWarehouse, ToxinRepository",neutral,boxes at start (StartingBoxes),400,boxes,Object/CivilianBuilding.ini
+SupplyPile,neutral,boxes at start (StartingBoxes),150,boxes,Object/CivilianBuilding.ini
+SupplyPileSmall,neutral,boxes at start (StartingBoxes),50,boxes,Object/CivilianBuilding.ini
+AmericaVehicleChinook,USA,boxes per trip (MaxBoxes),8,boxes,Object/AmericaAir.ini
+AmericaVehicleChinook,USA,delay to load one box (SupplyWarehouseActionDelay),1200,milliseconds,Object/AmericaAir.ini
+AmericaVehicleChinook,USA,delay to unload the whole load (SupplyCenterActionDelay),2900,milliseconds,Object/AmericaAir.ini
+AmericaVehicleChinook,USA,speed (locomotor),150,distance units per second,Locomotor.ini
+AmericaVehicleChinook,USA,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/AmericaAir.ini
+AmericaVehicleChinook,USA,extra money per trip with Upgrade_AmericaSupplyLines (UpgradedSupplyBoost),60,money,Object/AmericaAir.ini
+AirF_AmericaVehicleChinook,USA Air Force,boxes per trip (MaxBoxes),8,boxes,Object/AirforceGeneral.ini
+AirF_AmericaVehicleChinook,USA Air Force,delay to load one box (SupplyWarehouseActionDelay),1250,milliseconds,Object/AirforceGeneral.ini
+AirF_AmericaVehicleChinook,USA Air Force,delay to unload the whole load (SupplyCenterActionDelay),3000,milliseconds,Object/AirforceGeneral.ini
+AirF_AmericaVehicleChinook,USA Air Force,speed (locomotor),150,distance units per second,Locomotor.ini
+AirF_AmericaVehicleChinook,USA Air Force,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/AirforceGeneral.ini
+AirF_AmericaVehicleChinook,USA Air Force,extra money per trip with Upgrade_AmericaSupplyLines (UpgradedSupplyBoost),60,money,Object/AirforceGeneral.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),boxes per trip (MaxBoxes),8,boxes,Object/AirforceGeneral.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),delay to load one box (SupplyWarehouseActionDelay),1200,milliseconds,Object/AirforceGeneral.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),delay to unload the whole load (SupplyCenterActionDelay),2900,milliseconds,Object/AirforceGeneral.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),speed (locomotor),150,distance units per second,Locomotor.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/AirforceGeneral.ini
+AFG_AmericaVehicleChinook,USA Air Force (combat Chinook),extra money per trip with Upgrade_AmericaSupplyLines (UpgradedSupplyBoost),60,money,Object/AirforceGeneral.ini
+Lazr_AmericaVehicleChinook,USA Laser,boxes per trip (MaxBoxes),8,boxes,Object/LaserGeneral.ini
+Lazr_AmericaVehicleChinook,USA Laser,delay to load one box (SupplyWarehouseActionDelay),1250,milliseconds,Object/LaserGeneral.ini
+Lazr_AmericaVehicleChinook,USA Laser,delay to unload the whole load (SupplyCenterActionDelay),3000,milliseconds,Object/LaserGeneral.ini
+Lazr_AmericaVehicleChinook,USA Laser,speed (locomotor),150,distance units per second,Locomotor.ini
+Lazr_AmericaVehicleChinook,USA Laser,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/LaserGeneral.ini
+Lazr_AmericaVehicleChinook,USA Laser,extra money per trip with Upgrade_AmericaSupplyLines (UpgradedSupplyBoost),60,money,Object/LaserGeneral.ini
+SupW_AmericaVehicleChinook,USA Superweapon,boxes per trip (MaxBoxes),8,boxes,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleChinook,USA Superweapon,delay to load one box (SupplyWarehouseActionDelay),1250,milliseconds,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleChinook,USA Superweapon,delay to unload the whole load (SupplyCenterActionDelay),3000,milliseconds,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleChinook,USA Superweapon,speed (locomotor),150,distance units per second,Locomotor.ini
+SupW_AmericaVehicleChinook,USA Superweapon,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/SuperWeaponGeneral.ini
+SupW_AmericaVehicleChinook,USA Superweapon,extra money per trip with Upgrade_AmericaSupplyLines (UpgradedSupplyBoost),60,money,Object/SuperWeaponGeneral.ini
+ChinaVehicleSupplyTruck,China,boxes per trip (MaxBoxes),4,boxes,Object/ChinaVehicle.ini
+ChinaVehicleSupplyTruck,China,delay to load one box (SupplyWarehouseActionDelay),1000,milliseconds,Object/ChinaVehicle.ini
+ChinaVehicleSupplyTruck,China,delay to unload the whole load (SupplyCenterActionDelay),400,milliseconds,Object/ChinaVehicle.ini
+ChinaVehicleSupplyTruck,China,speed (locomotor),40,distance units per second,Locomotor.ini
+ChinaVehicleSupplyTruck,China,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/ChinaVehicle.ini
+Infa_ChinaVehicleSupplyTruck,China Infantry,boxes per trip (MaxBoxes),4,boxes,Object/InfantryGeneral.ini
+Infa_ChinaVehicleSupplyTruck,China Infantry,delay to load one box (SupplyWarehouseActionDelay),1000,milliseconds,Object/InfantryGeneral.ini
+Infa_ChinaVehicleSupplyTruck,China Infantry,delay to unload the whole load (SupplyCenterActionDelay),400,milliseconds,Object/InfantryGeneral.ini
+Infa_ChinaVehicleSupplyTruck,China Infantry,speed (locomotor),40,distance units per second,Locomotor.ini
+Infa_ChinaVehicleSupplyTruck,China Infantry,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/InfantryGeneral.ini
+Nuke_ChinaVehicleSupplyTruck,China Nuke,boxes per trip (MaxBoxes),4,boxes,Object/NukeGeneral.ini
+Nuke_ChinaVehicleSupplyTruck,China Nuke,delay to load one box (SupplyWarehouseActionDelay),1000,milliseconds,Object/NukeGeneral.ini
+Nuke_ChinaVehicleSupplyTruck,China Nuke,delay to unload the whole load (SupplyCenterActionDelay),400,milliseconds,Object/NukeGeneral.ini
+Nuke_ChinaVehicleSupplyTruck,China Nuke,speed (locomotor),40,distance units per second,Locomotor.ini
+Nuke_ChinaVehicleSupplyTruck,China Nuke,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/NukeGeneral.ini
+Tank_ChinaVehicleSupplyTruck,China Tank,boxes per trip (MaxBoxes),4,boxes,Object/TankGeneral.ini
+Tank_ChinaVehicleSupplyTruck,China Tank,delay to load one box (SupplyWarehouseActionDelay),1000,milliseconds,Object/TankGeneral.ini
+Tank_ChinaVehicleSupplyTruck,China Tank,delay to unload the whole load (SupplyCenterActionDelay),400,milliseconds,Object/TankGeneral.ini
+Tank_ChinaVehicleSupplyTruck,China Tank,speed (locomotor),40,distance units per second,Locomotor.ini
+Tank_ChinaVehicleSupplyTruck,China Tank,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/TankGeneral.ini
+GLAInfantryWorker,GLA,boxes per trip (MaxBoxes),1,boxes,Object/GLAInfantry.ini
+GLAInfantryWorker,GLA,delay to load one box (SupplyWarehouseActionDelay),150,milliseconds,Object/GLAInfantry.ini
+GLAInfantryWorker,GLA,delay to unload the whole load (SupplyCenterActionDelay),150,milliseconds,Object/GLAInfantry.ini
+GLAInfantryWorker,GLA,speed (locomotor),25,distance units per second,Locomotor.ini
+GLAInfantryWorker,GLA,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/GLAInfantry.ini
+GLAInfantryWorker,GLA,extra money per trip with Upgrade_GLAWorkerShoes (UpgradedSupplyBoost),8,money,Object/GLAInfantry.ini
+GLAInfantryWorker,GLA,speed with Upgrade_GLAWorkerShoes,30,distance units per second,Locomotor.ini
+Chem_GLAInfantryWorker,GLA Toxin,boxes per trip (MaxBoxes),1,boxes,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,GLA Toxin,delay to load one box (SupplyWarehouseActionDelay),150,milliseconds,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,GLA Toxin,delay to unload the whole load (SupplyCenterActionDelay),150,milliseconds,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,GLA Toxin,speed (locomotor),25,distance units per second,Locomotor.ini
+Chem_GLAInfantryWorker,GLA Toxin,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,GLA Toxin,extra money per trip with Upgrade_GLAWorkerShoes (UpgradedSupplyBoost),8,money,Object/ChemicalGeneral.ini
+Chem_GLAInfantryWorker,GLA Toxin,speed with Upgrade_GLAWorkerShoes,30,distance units per second,Locomotor.ini
+Demo_GLAInfantryWorker,GLA Demolition,boxes per trip (MaxBoxes),1,boxes,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,GLA Demolition,delay to load one box (SupplyWarehouseActionDelay),150,milliseconds,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,GLA Demolition,delay to unload the whole load (SupplyCenterActionDelay),150,milliseconds,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,GLA Demolition,speed (locomotor),25,distance units per second,Locomotor.ini
+Demo_GLAInfantryWorker,GLA Demolition,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,GLA Demolition,extra money per trip with Upgrade_GLAWorkerShoes (UpgradedSupplyBoost),8,money,Object/DemoGeneral.ini
+Demo_GLAInfantryWorker,GLA Demolition,speed with Upgrade_GLAWorkerShoes,30,distance units per second,Locomotor.ini
+Slth_GLAInfantryWorker,GLA Stealth,boxes per trip (MaxBoxes),1,boxes,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,GLA Stealth,delay to load one box (SupplyWarehouseActionDelay),150,milliseconds,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,GLA Stealth,delay to unload the whole load (SupplyCenterActionDelay),150,milliseconds,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,GLA Stealth,speed (locomotor),25,distance units per second,Locomotor.ini
+Slth_GLAInfantryWorker,GLA Stealth,search radius for a supply (SupplyWarehouseScanDistance),700,distance units,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,GLA Stealth,extra money per trip with Upgrade_GLAWorkerShoes (UpgradedSupplyBoost),8,money,Object/StealthGeneral.ini
+Slth_GLAInfantryWorker,GLA Stealth,speed with Upgrade_GLAWorkerShoes,30,distance units per second,Locomotor.ini
+Upgrade_AmericaSupplyLines,USA,cost / research time,800 / 30,money / seconds,Upgrade.ini
+Upgrade_GLAWorkerShoes,GLA,cost / research time,1000 / 10,money / seconds,Upgrade.ini
+ChinaInfantryHacker,China,interval outside a building (CashUpdateDelay),2000,milliseconds,Object/ChinaInfantry.ini
+ChinaInfantryHacker,China,interval inside the Internet Center (CashUpdateDelayFast),1800,milliseconds,Object/ChinaInfantry.ini
+ChinaInfantryHacker,China,money per interval: regular / veteran / elite / heroic,5 / 6 / 8 / 10,money,Object/ChinaInfantry.ini
+ChinaInfantryHacker,China,time to set up / pack up (UnpackTime / PackTime),7300 / 5133,milliseconds,Object/ChinaInfantry.ini
+Infa_ChinaInfantryHacker,China Infantry,interval outside a building (CashUpdateDelay),2000,milliseconds,Object/InfantryGeneral.ini
+Infa_ChinaInfantryHacker,China Infantry,interval inside the Internet Center (CashUpdateDelayFast),1600,milliseconds,Object/InfantryGeneral.ini
+Infa_ChinaInfantryHacker,China Infantry,money per interval: regular / veteran / elite / heroic,5 / 6 / 8 / 10,money,Object/InfantryGeneral.ini
+Infa_ChinaInfantryHacker,China Infantry,time to set up / pack up (UnpackTime / PackTime),7300 / 5133,milliseconds,Object/InfantryGeneral.ini
+Nuke_ChinaInfantryHacker,China Nuke,interval outside a building (CashUpdateDelay),2000,milliseconds,Object/NukeGeneral.ini
+Nuke_ChinaInfantryHacker,China Nuke,interval inside the Internet Center (CashUpdateDelayFast),1800,milliseconds,Object/NukeGeneral.ini
+Nuke_ChinaInfantryHacker,China Nuke,money per interval: regular / veteran / elite / heroic,5 / 6 / 8 / 10,money,Object/NukeGeneral.ini
+Nuke_ChinaInfantryHacker,China Nuke,time to set up / pack up (UnpackTime / PackTime),7300 / 5133,milliseconds,Object/NukeGeneral.ini
+Tank_ChinaInfantryHacker,China Tank,interval outside a building (CashUpdateDelay),2000,milliseconds,Object/TankGeneral.ini
+Tank_ChinaInfantryHacker,China Tank,interval inside the Internet Center (CashUpdateDelayFast),1800,milliseconds,Object/TankGeneral.ini
+Tank_ChinaInfantryHacker,China Tank,money per interval: regular / veteran / elite / heroic,5 / 6 / 8 / 10,money,Object/TankGeneral.ini
+Tank_ChinaInfantryHacker,China Tank,time to set up / pack up (UnpackTime / PackTime),7300 / 5133,milliseconds,Object/TankGeneral.ini
+ChinaInternetCenter,China,hackers it takes (Slots),8,units,Object/FactionBuilding.ini
+GLABlackMarket,GLA,money per deposit (DepositAmount),20,money,Object/FactionBuilding.ini
+GLABlackMarket,GLA,time between deposits (DepositTiming),2000,milliseconds,Object/FactionBuilding.ini
+Chem_GLABlackMarket,GLA Toxin,money per deposit (DepositAmount),20,money,Object/ChemicalGeneral.ini
+Chem_GLABlackMarket,GLA Toxin,time between deposits (DepositTiming),2000,milliseconds,Object/ChemicalGeneral.ini
+Demo_GLABlackMarket,GLA Demolition,money per deposit (DepositAmount),20,money,Object/DemoGeneral.ini
+Demo_GLABlackMarket,GLA Demolition,time between deposits (DepositTiming),2000,milliseconds,Object/DemoGeneral.ini
+Slth_GLABlackMarket,GLA Stealth,money per deposit (DepositAmount),20,money,Object/StealthGeneral.ini
+Slth_GLABlackMarket,GLA Stealth,time between deposits (DepositTiming),2000,milliseconds,Object/StealthGeneral.ini
+AmericaSupplyDropZone,USA,time between drops (MinDelay = MaxDelay),120000,milliseconds,Object/FactionBuilding.ini and the three USA general files
+AmericaSupplyDropZone,USA,crates per drop,6,crates,ObjectCreationList.ini
+SupplyDropZoneCrate,USA,money per crate (MoneyProvided),250,money,Crate.ini
+SupplyDropZoneCrate,USA,extra per crate with Upgrade_AmericaSupplyLines (UpgradedBoost),25,money,Crate.ini
+TechOilDerrick,whoever holds it,money per deposit (DepositAmount),200,money,Object/CivilianBuilding.ini
+TechOilDerrick,whoever holds it,time between deposits (DepositTiming),12000,milliseconds,Object/CivilianBuilding.ini
+TechOilDerrick,whoever holds it,once on capture (InitialCaptureBonus),1000,money,Object/CivilianBuilding.ini
+TechOilDerrick,USA,extra per deposit with Upgrade_AmericaSupplyLines (UpgradedBoost),20,money,Object/CivilianBuilding.ini

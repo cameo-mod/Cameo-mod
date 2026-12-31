@@ -1,0 +1,661 @@
+﻿object,english_name,side,general,weapon_set_condition,slot,weapon,damage,damage_type,damage_radius_distance_units,secondary_damage,secondary_radius_distance_units,range_distance_units,minimum_range_distance_units,delay_between_shots_ms_min,delay_between_shots_ms_max,shots_per_magazine_0_means_no_magazine,magazine_reload_ms,reloads_magazine,pre_attack_delay_ms,weapon_bonus_lines
+ChinaInfantryAgent,Agent,China,,None,primary,RedguardMachineGun,15.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,,
+ChinaInfantryOfficer,Officer,China,,None,primary,ChinaOfficerMachineGun,10.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,1538,
+ChinaInfantryParadeRedGuard,Red Guard,China,,None,primary,RedguardMachineGun,15.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,,
+ChinaInfantryParadeRedGuard,Red Guard,China,,None,tertiary,RedguardBayonet,10000.0,MELEE,0.0,,,2.0,,1900,1900,0,0,,1400,
+ChinaInfantryRedguard,Red Guard,China,,None,primary,RedguardMachineGun,15.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,,
+ChinaInfantryTankHunter,Tank Hunter,China,,None,primary,ChinaInfantryTankHunterMissileLauncher,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,
+ChinaGattlingCannon,Gattling Cannon,China,,None,primary,GattlingBuildingGun,10.0,GATTLING,0.0,,,225.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+ChinaGattlingCannon,Gattling Cannon,China,,None,secondary,GattlingBuildingGunAir,5.0,SMALL_ARMS,0.0,,,400.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+ChinaJetMIG,MiG,China,,None,primary,NapalmMissileWeapon,75.0,JET_MISSILES,5.0,40.0,30.0,320.0,80.0,300,300,2,8000,RETURN_TO_BASE,,
+ChinaJetMIG,MiG,China,,PLAYER_UPGRADE,primary,BlackNapalmMissileWeapon,75.0,EXPLOSION,5.0,50.0,30.0,320.0,80.0,300,300,2,2000,RETURN_TO_BASE,,
+ChinaJetMIG_CinematicVersion,MiG,China,,None,primary,NapalmMissileWeapon,75.0,JET_MISSILES,5.0,40.0,30.0,320.0,80.0,300,300,2,8000,RETURN_TO_BASE,,
+ChinaJetMIG_CinematicVersion,MiG,China,,PLAYER_UPGRADE,primary,BlackNapalmMissileWeapon,75.0,EXPLOSION,5.0,50.0,30.0,320.0,80.0,300,300,2,2000,RETURN_TO_BASE,,
+ChinaTankBattleMaster,Battlemaster,China,,None,primary,BattleMasterTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+ChinaTankDragon,Dragon Tank,China,,None,primary,DragonTankFlameWeapon,10.0,FLAME,5.0,1.0,10.0,75.0,0,40,40,30,40,,,
+ChinaTankDragon,Dragon Tank,China,,None,secondary,DragonTankFireWallWeapon,10.0,FLAME,5.0,1.0,10.0,25.0,,40,40,0,0,,,
+ChinaTankDragon,Dragon Tank,China,,PLAYER_UPGRADE,primary,DragonTankFlameWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,75.0,10.0,40,40,0,0,,,
+ChinaTankDragon,Dragon Tank,China,,PLAYER_UPGRADE,secondary,DragonTankFireWallWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,25.0,,40,40,0,0,,,
+ChinaTankECM,ECM Tank,China,,None,primary,ECMTankVehicleDisabler,24.0,SUBDUAL_VEHICLE,0.0,,,200.0,,100,100,0,0,,,
+ChinaTankGattling,Gattling Tank,China,,None,primary,GattlingTankGun,15.0,GATTLING,0.0,,,150.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+ChinaTankGattling,Gattling Tank,China,,None,secondary,GattlingTankGunAir,12.0,SMALL_ARMS,0.0,,,350.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+ChinaTankOverlord,Overlord,China,,None,primary,OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+ChinaTankOverlord,Overlord,China,,PLAYER_UPGRADE,primary,OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+ChinaTankOverlord,Overlord,China,,PLAYER_UPGRADE,secondary,GattlingBuildingGunAirDummy,0.0001,SMALL_ARMS,0.0,,,400.0,,500,500,0,0,,,
+ChinaVehicleDozer,Construction Dozer,China,,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+ChinaVehicleHelix,Helix,China,,None,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+ChinaVehicleHelix,Helix,China,,PLAYER_UPGRADE,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+ChinaVehicleInfernoCannon,Inferno Cannon,China,,None,primary,InfernoCannonGun,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+ChinaVehicleInfernoCannon,Inferno Cannon,China,,PLAYER_UPGRADE,primary,InfernoCannonGunUpgraded,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+ChinaVehicleListeningOutpost,Listening Outpost,China,,PLAYER_UPGRADE,primary,ListeningOutpostUpgradedDummyWeapon,0.1,SMALL_ARMS,0.0,,,90.0,,1000,1000,0,0,,,
+ChinaVehicleNukeLauncher,Nuke Cannon,China,,None,primary,NukeCannonGun,400.0,EXPLOSION,50.0,20.0,60.0,350.0,150.0,10000,10000,0,0,,,
+ChinaVehicleNukeLauncher,Nuke Cannon,China,,None,secondary,NukeCannonNeutronWeapon,1.0,EXPLOSION,10.0,,,350.0,150.0,10000,10000,0,0,,,
+ChinaVehicleTroopCrawler,Troop Crawler,China,,None,primary,TroopCrawlerAssault,1e-05,DEPLOY,0.0,,,175.0,,1000,1000,0,0,,,
+ChinaVehicleTroopCrawlerEmpty,Troop Crawler,China,,None,primary,TroopCrawlerAssault,1e-05,DEPLOY,0.0,,,175.0,,1000,1000,0,0,,,
+Infa_ChinaInfantryMiniGunner,Mini-Gunner,China,Infantry,None,primary,Infa_MiniGunnerGun,10.0,GATTLING,0.0,,,125.0,,500,500,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaInfantryMiniGunner,Mini-Gunner,China,Infantry,None,secondary,Infa_MiniGunnerGunAir,10.0,SMALL_ARMS,0.0,,,350.0,,500,500,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaInfantryTankHunter,Tank Hunter,China,Infantry,None,primary,ChinaInfantryTankHunterMissileLauncher,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,
+Infa_ChinaGattlingCannon,Gattling Cannon,China,Infantry,None,primary,GattlingBuildingGun,10.0,GATTLING,0.0,,,225.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaGattlingCannon,Gattling Cannon,China,Infantry,None,secondary,GattlingBuildingGunAir,5.0,SMALL_ARMS,0.0,,,400.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaJetMIG,MiG,China,Infantry,None,primary,NapalmMissileWeapon,75.0,JET_MISSILES,5.0,40.0,30.0,320.0,80.0,300,300,2,8000,RETURN_TO_BASE,,
+Infa_ChinaJetMIG,MiG,China,Infantry,PLAYER_UPGRADE,primary,BlackNapalmMissileWeapon,75.0,EXPLOSION,5.0,50.0,30.0,320.0,80.0,300,300,2,2000,RETURN_TO_BASE,,
+Infa_ChinaTankDragon,Dragon Tank,China,Infantry,None,primary,DragonTankFlameWeapon,10.0,FLAME,5.0,1.0,10.0,75.0,0,40,40,30,40,,,
+Infa_ChinaTankDragon,Dragon Tank,China,Infantry,None,secondary,DragonTankFireWallWeapon,10.0,FLAME,5.0,1.0,10.0,25.0,,40,40,0,0,,,
+Infa_ChinaTankDragon,Dragon Tank,China,Infantry,PLAYER_UPGRADE,primary,DragonTankFlameWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,75.0,10.0,40,40,0,0,,,
+Infa_ChinaTankDragon,Dragon Tank,China,Infantry,PLAYER_UPGRADE,secondary,DragonTankFireWallWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,25.0,,40,40,0,0,,,
+Infa_ChinaTankECM,ECM Tank,China,Infantry,None,primary,ECMTankVehicleDisabler,24.0,SUBDUAL_VEHICLE,0.0,,,200.0,,100,100,0,0,,,
+Infa_ChinaVehicleDozer,Construction Dozer,China,Infantry,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+Infa_ChinaVehicleHelix,Assault Helix,China,Infantry,None,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Infa_ChinaVehicleHelix,Assault Helix,China,Infantry,PLAYER_UPGRADE,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Infa_ChinaVehicleInfernoCannon,Inferno Cannon,China,Infantry,None,primary,InfernoCannonGun,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+Infa_ChinaVehicleInfernoCannon,Inferno Cannon,China,Infantry,PLAYER_UPGRADE,primary,InfernoCannonGunUpgraded,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+Infa_ChinaVehicleListeningOutpost,Attack Outpost,China,Infantry,PLAYER_UPGRADE,primary,ListeningOutpostUpgradedDummyWeapon,0.1,SMALL_ARMS,0.0,,,90.0,,1000,1000,0,0,,,
+Infa_ChinaVehicleNukeLauncher,Nuke Cannon,China,Infantry,None,primary,NukeCannonGun,400.0,EXPLOSION,50.0,20.0,60.0,350.0,150.0,10000,10000,0,0,,,
+Infa_ChinaVehicleNukeLauncher,Nuke Cannon,China,Infantry,None,secondary,NukeCannonNeutronWeapon,1.0,EXPLOSION,10.0,,,350.0,150.0,10000,10000,0,0,,,
+Infa_ChinaVehicleTroopCrawler,Assault Troop Transport,China,Infantry,PLAYER_UPGRADE,primary,Infa_ChinaVehicleTroopCrawlerDummyWeapon,0.001,SMALL_ARMS,0.0,,,60.0,,10000,10000,0,0,,,
+Nuke_ChinaInfantryRedguard,Red Guard,China,Nuke,None,primary,RedguardMachineGun,15.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,,
+Nuke_ChinaInfantryTankHunter,Tank Hunter,China,Nuke,None,primary,ChinaInfantryTankHunterMissileLauncher,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,
+Nuke_ChinaGattlingCannon,Gattling Cannon,China,Nuke,None,primary,GattlingBuildingGun,10.0,GATTLING,0.0,,,225.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaGattlingCannon,Gattling Cannon,China,Nuke,None,secondary,GattlingBuildingGunAir,5.0,SMALL_ARMS,0.0,,,400.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaJetMIG,MiG,China,Nuke,None,primary,Nuke_MiGMissileWeapon,100.0,JET_MISSILES,5.0,40.0,30.0,320.0,80.0,300,300,2,8000,RETURN_TO_BASE,,
+Nuke_ChinaJetMIG,MiG,China,Nuke,PLAYER_UPGRADE,primary,Nuke_NukeMissileWeapon,150.0,EXPLOSION,50.0,50.0,60.0,320.0,80.0,300,300,2,2000,RETURN_TO_BASE,,
+Nuke_ChinaTankBattleMaster,Battlemaster,China,Nuke,None,primary,Nuke_BattleMasterTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaTankDragon,Dragon Tank,China,Nuke,None,primary,DragonTankFlameWeapon,10.0,FLAME,5.0,1.0,10.0,75.0,0,40,40,30,40,,,
+Nuke_ChinaTankDragon,Dragon Tank,China,Nuke,None,secondary,DragonTankFireWallWeapon,10.0,FLAME,5.0,1.0,10.0,25.0,,40,40,0,0,,,
+Nuke_ChinaTankDragon,Dragon Tank,China,Nuke,PLAYER_UPGRADE,primary,DragonTankFlameWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,75.0,10.0,40,40,0,0,,,
+Nuke_ChinaTankDragon,Dragon Tank,China,Nuke,PLAYER_UPGRADE,secondary,DragonTankFireWallWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,25.0,,40,40,0,0,,,
+Nuke_ChinaTankECM,ECM Tank,China,Nuke,None,primary,ECMTankVehicleDisabler,24.0,SUBDUAL_VEHICLE,0.0,,,200.0,,100,100,0,0,,,
+Nuke_ChinaTankGattling,Gattling Tank,China,Nuke,None,primary,GattlingTankGun,15.0,GATTLING,0.0,,,150.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaTankGattling,Gattling Tank,China,Nuke,None,secondary,GattlingTankGunAir,12.0,SMALL_ARMS,0.0,,,350.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaTankOverlord,Overlord,China,Nuke,None,primary,Nuke_OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaTankOverlord,Overlord,China,Nuke,PLAYER_UPGRADE,primary,Nuke_OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+Nuke_ChinaTankOverlord,Overlord,China,Nuke,PLAYER_UPGRADE,secondary,GattlingBuildingGunAirDummy,0.0001,SMALL_ARMS,0.0,,,400.0,,500,500,0,0,,,
+Nuke_ChinaVehicleDozer,Construction Dozer,China,Nuke,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+Nuke_ChinaVehicleHelix,Helix,China,Nuke,None,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Nuke_ChinaVehicleHelix,Helix,China,Nuke,PLAYER_UPGRADE,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Nuke_ChinaVehicleInfernoCannon,Inferno Cannon,China,Nuke,None,primary,InfernoCannonGun,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+Nuke_ChinaVehicleInfernoCannon,Inferno Cannon,China,Nuke,PLAYER_UPGRADE,primary,InfernoCannonGunUpgraded,30.0,EXPLOSION,15.0,,,300,50.0,4000,4000,0,0,,,
+Nuke_ChinaVehicleListeningOutpost,Listening Outpost,China,Nuke,None,primary,ListeningOutpostUpgradedDummyWeapon,0.1,SMALL_ARMS,0.0,,,90.0,,1000,1000,0,0,,,
+Nuke_ChinaVehicleNukeLauncher,Nuke Cannon,China,Nuke,None,primary,NukeCannonGun,400.0,EXPLOSION,50.0,20.0,60.0,350.0,150.0,10000,10000,0,0,,,
+Nuke_ChinaVehicleNukeLauncher,Nuke Cannon,China,Nuke,None,secondary,NukeCannonNeutronWeapon,1.0,EXPLOSION,10.0,,,350.0,150.0,10000,10000,0,0,,,
+Nuke_ChinaVehicleTroopCrawler,Troop Crawler,China,Nuke,None,primary,TroopCrawlerAssault,1e-05,DEPLOY,0.0,,,175.0,,1000,1000,0,0,,,
+Tank_ChinaInfantryRedguard,Red Guard,China,Tank,None,primary,RedguardMachineGun,15.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,,
+Tank_ChinaInfantryTankHunter,Tank Hunter,China,Tank,None,primary,ChinaInfantryTankHunterMissileLauncher,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,
+Tank_ChinaGattlingCannon,Gattling Cannon,China,Tank,None,primary,GattlingBuildingGun,10.0,GATTLING,0.0,,,225.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaGattlingCannon,Gattling Cannon,China,Tank,None,secondary,GattlingBuildingGunAir,5.0,SMALL_ARMS,0.0,,,400.0,,250,250,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaTankGattling,Gattling Tank,China,Tank,None,primary,GattlingTankGun,15.0,GATTLING,0.0,,,150.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Infa_ChinaTankGattling,Gattling Tank,China,Tank,None,secondary,GattlingTankGunAir,12.0,SMALL_ARMS,0.0,,,350.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaJetMIG,MiG,China,Tank,None,primary,NapalmMissileWeapon,75.0,JET_MISSILES,5.0,40.0,30.0,320.0,80.0,300,300,2,8000,RETURN_TO_BASE,,
+Tank_ChinaJetMIG,MiG,China,Tank,PLAYER_UPGRADE,primary,BlackNapalmMissileWeapon,75.0,EXPLOSION,5.0,50.0,30.0,320.0,80.0,300,300,2,2000,RETURN_TO_BASE,,
+Tank_ChinaTankBattleMaster,Battlemaster,China,Tank,None,primary,BattleMasterTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaTankBattleMaster,Battlemaster,China,Tank,PLAYER_UPGRADE,primary,Tank_BattleMasterTankGun,40.0,ARMOR_PIERCING,5.0,,,150.0,,500,500,3,2000,,,PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaTankDragon,Dragon Tank,China,Tank,None,primary,DragonTankFlameWeapon,10.0,FLAME,5.0,1.0,10.0,75.0,0,40,40,30,40,,,
+Tank_ChinaTankDragon,Dragon Tank,China,Tank,None,secondary,DragonTankFireWallWeapon,10.0,FLAME,5.0,1.0,10.0,25.0,,40,40,0,0,,,
+Tank_ChinaTankDragon,Dragon Tank,China,Tank,PLAYER_UPGRADE,primary,DragonTankFlameWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,75.0,10.0,40,40,0,0,,,
+Tank_ChinaTankDragon,Dragon Tank,China,Tank,PLAYER_UPGRADE,secondary,DragonTankFireWallWeaponUpgraded,12.5,FLAME,5.0,1.25,10.0,25.0,,40,40,0,0,,,
+Tank_ChinaTankECM,ECM Tank,China,Tank,None,primary,ECMTankVehicleDisabler,24.0,SUBDUAL_VEHICLE,0.0,,,200.0,,100,100,0,0,,,
+Tank_ChinaTankEmperor,Emperor,China,Tank,None,primary,OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaTankEmperor,Emperor,China,Tank,PLAYER_UPGRADE,primary,OverlordTankGun,80,ARMOR_PIERCING,5.0,20.0,10.0,175.0,,300,300,2,2000,,,PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaTankEmperor,Emperor,China,Tank,PLAYER_UPGRADE,secondary,GattlingBuildingGunAirDummy,0.0001,SMALL_ARMS,0.0,,,400.0,,500,500,0,0,,,
+Tank_ChinaTankGattling,Gattling Tank,China,Tank,None,primary,GattlingTankGun,15.0,GATTLING,0.0,,,150.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaTankGattling,Gattling Tank,China,Tank,None,secondary,GattlingTankGunAir,12.0,SMALL_ARMS,0.0,,,350.0,,400,400,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 200%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 300%; PLAYER_UPGRADE DAMAGE 125%
+Tank_ChinaVehicleDozer,Construction Dozer,China,Tank,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+Tank_ChinaVehicleHelix,Helix,China,Tank,None,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Tank_ChinaVehicleHelix,Helix,China,Tank,PLAYER_UPGRADE,primary,HelixMinigunWeapon,6.0,COMANCHE_VULCAN,0.0,,,115.0,,100,100,0,0,,,
+Tank_ChinaVehicleListeningOutpost,Listening Outpost,China,Tank,None,primary,ListeningOutpostUpgradedDummyWeapon,0.1,SMALL_ARMS,0.0,,,90.0,,1000,1000,0,0,,,
+Tank_ChinaVehicleTroopCrawler,Troop Crawler,China,Tank,None,primary,TroopCrawlerAssault,1e-05,DEPLOY,0.0,,,175.0,,1000,1000,0,0,,,
+GLAInfantryAngryMobMolotov02,Angry Mob,GLA,,None,primary,GLAAngryMobMolotovCocktailProjectileWeapon,40.0,MOLOTOV_COCKTAIL,11.0,,,100.0,12,500,500,0,0,,500,
+GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,,None,primary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,,None,secondary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,,None,tertiary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobPistol01,Angry Mob,GLA,,None,primary,GLAAngryMobPistolWeapon,10.0,MOLOTOV_COCKTAIL,0.0,,,100.0,,250,250,8,3000,Yes,,
+GLAInfantryAngryMobPistol01,Angry Mob,GLA,,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobPistol01,Angry Mob,GLA,,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobRock02,Angry Mob,GLA,,None,primary,GLAAngryMobRockProjectileWeapon,40.0,MOLOTOV_COCKTAIL,1.0,,,100.0,,500,500,0,0,,500,
+GLAInfantryAngryMobRock02,Angry Mob,GLA,,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryAngryMobRock02,Angry Mob,GLA,,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryJarmenKell,Jarmen Kell,GLA,,None,primary,GLAJarmenKellRifle,180.0,SNIPER,0.0,,,225.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryJarmenKell,Jarmen Kell,GLA,,None,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+GLAInfantryRebel,Rebel,GLA,,None,primary,GLARebelMachineGun,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryTerrorist,Terrorist,GLA,,None,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLAInfantryTunnelDefender,RPG Trooper,GLA,,None,primary,TunnelDefenderRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAInfantryWorker,Worker,GLA,,MINE_CLEARING_DETAIL,primary,WorkerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,1000,1000,0,0,,1000,
+FakeGLAArmsDealer,Arms Dealer,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+FakeGLABarracks,Barracks,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+FakeGLABlackMarket,Black Market,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+FakeGLACommandCenter,Command Center,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+FakeGLASupplyStash,Supply Stash,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLADemoTrap,Demo Trap,GLA,,None,primary,DummyWeapon,,,,,,,,,,,,,,
+GLADemoTrap,Demo Trap,GLA,,None,secondary,DummyWeapon,,,,,,,,,,,,,,
+GLADemoTrap,Demo Trap,GLA,,None,tertiary,DummyWeapon,,,,,,,,,,,,,,
+GLAScudStorm,SCUD Storm,GLA,,None,primary,ScudStormWeapon,0,EXPLOSION,0,,,999999,,100,1000,9,10000,Yes,3000,
+GLASneakAttackTunnelNetwork,Tunnel Network,GLA,,None,primary,TunnelNetworkGunDUMMY,0.01,SMALL_ARMS,0.0,,,175.0,,1000,1000,0,0,,,
+GLATunnelNetwork,Tunnel Network,GLA,,None,primary,TunnelNetworkGun,15.0,SMALL_ARMS,0.0,,,175.0,,250,250,0,0,,,
+GLATunnelNetworkNoSpawn,Tunnel Network,GLA,,None,primary,TunnelNetworkGun,15.0,SMALL_ARMS,0.0,,,175.0,,250,250,0,0,,,
+GLALightTank,Scorpion,GLA,,None,primary,CrusaderTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+GLATankMarauder,Marauder Tank,GLA,,None,primary,MarauderTankGun,60.0,ARMOR_PIERCING,5.0,,,170.0,,2000,2000,0,0,,,
+GLATankMarauder,Marauder Tank,GLA,,CRATEUPGRADE_ONE,primary,MarauderTankGunUpgradeOne,60.0,ARMOR_PIERCING,5.0,,,170.0,,1500,1500,0,0,,,
+GLATankMarauder,Marauder Tank,GLA,,CRATEUPGRADE_TWO,primary,MarauderTankGunUpgradeTwo,60.0,ARMOR_PIERCING,5.0,,,170.0,,750,750,2,100,,,
+GLATankScorpion,Scorpion,GLA,,None,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,PLAYER_UPGRADE,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,PLAYER_UPGRADE,secondary,ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_ONE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_TWO,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+GLATankScorpion,Scorpion,GLA,,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,ScorpionMissileWeaponPlusTwo,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,2,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleBattleBus,Battle Bus,GLA,,None,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+GLAVehicleBattleBus,Battle Bus,GLA,,PLAYER_UPGRADE,primary,BattleBusPassengerDummyWeapon,0.001,SMALL_ARMS,0.0,,,90.0,,10000,10000,0,0,,,
+GLAVehicleBattleBus,Battle Bus,GLA,,PLAYER_UPGRADE,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+GLAVehicleBombTruck,Bomb Truck,GLA,,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLAVehicleCombatBike,Combat Cycle,GLA,,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBike,Combat Cycle,GLA,,WEAPON_RIDER3,primary,TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBike,Combat Cycle,GLA,,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBike,Combat Cycle,GLA,,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+GLAVehicleCombatBike,Combat Cycle,GLA,,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,WEAPON_RIDER3,primary,TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+GLAVehicleCombatBikeRocket,Combat Cycle,GLA,,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,WEAPON_RIDER3,primary,TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+GLAVehicleCombatBikeTerrorist,Combat Cycle,GLA,,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+GLAVehicleQuadCannon,Quad Cannon,GLA,,None,primary,QuadCannonGun,10.0,SMALL_ARMS,0.0,,,150.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleQuadCannon,Quad Cannon,GLA,,None,secondary,QuadCannonGunAir,5.0,SMALL_ARMS,0.0,,,350.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleQuadCannon,Quad Cannon,GLA,,CRATEUPGRADE_ONE,primary,QuadCannonGunUpgradeOne,8.0,SMALL_ARMS,0.0,,,150.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleQuadCannon,Quad Cannon,GLA,,CRATEUPGRADE_ONE,secondary,QuadCannonGunUpgradeOneAir,5.0,SMALL_ARMS,0.0,,,350.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleQuadCannon,Quad Cannon,GLA,,CRATEUPGRADE_TWO,primary,QuadCannonGunUpgradeTwo,8.0,SMALL_ARMS,0.0,,,150.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleQuadCannon,Quad Cannon,GLA,,CRATEUPGRADE_TWO,secondary,QuadCannonGunUpgradeTwoAir,5.0,SMALL_ARMS,0.0,,,350.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleRocketBuggy,Rocket Buggy,GLA,,None,primary,BuggyRocketWeapon,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,6,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleRocketBuggy,Rocket Buggy,GLA,,PLAYER_UPGRADE,primary,BuggyRocketWeaponUpgraded,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,12,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,None,primary,SCUDLauncherGunExplosive,300.0,EXPLOSION,50.0,50.0,100.0,350.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,None,secondary,SCUDLauncherGunToxin,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE,primary,SCUDLauncherGunExplosive,300.0,EXPLOSION,50.0,50.0,100.0,350.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE,secondary,SCUDLauncherGunAnthrax,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,CRATEUPGRADE_ONE,primary,SCUDLauncherGunExplosivePlusOne,300.0,EXPLOSION,50.0,50.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,CRATEUPGRADE_ONE,secondary,SCUDLauncherGunToxinPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE CRATEUPGRADE_ONE,primary,SCUDLauncherGunExplosivePlusOne,300.0,EXPLOSION,50.0,50.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE CRATEUPGRADE_ONE,secondary,SCUDLauncherGunAnthraxPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,CRATEUPGRADE_TWO,primary,SCUDLauncherGunExplosivePlusTwo,400.0,EXPLOSION,50.0,75.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,CRATEUPGRADE_TWO,secondary,SCUDLauncherGunToxinPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE CRATEUPGRADE_TWO,primary,SCUDLauncherGunExplosivePlusTwo,400.0,EXPLOSION,50.0,75.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleScudLauncher,SCUD Launcher,GLA,,PLAYER_UPGRADE CRATEUPGRADE_TWO,secondary,SCUDLauncherGunAnthraxPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+GLAVehicleTechnicalChassisOne,Technical,GLA,,None,primary,TechnicalMachineGunWeapon,10.0,GATTLING,0.0,,,150.0,,200,200,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleTechnicalChassisOne,Technical,GLA,,CRATEUPGRADE_ONE,primary,TechnicalCannonWeapon,45.0,GATTLING,25.0,,,150.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleTechnicalChassisOne,Technical,GLA,,CRATEUPGRADE_TWO,primary,TechnicalRPGWeapon,50.0,EXPLOSION,5.0,,,150.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,None,primary,ToxinTruckGun,10.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,None,secondary,ToxinTruckSprayer,0,POISON,0.0,2.0,75.0,15.0,,200,200,0,0,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,PLAYER_UPGRADE,primary,ToxinTruckGunUpgraded,12.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgraded,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_ONE,primary,ToxinTruckGunPlusOne,12.5,POISON,10.0,,,100.0,0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_ONE,secondary,ToxinTruckSprayerPlusOne,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusOne,15.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusOne,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_TWO,primary,ToxinTruckGunPlusTwo,15.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_TWO,secondary,ToxinTruckSprayerPlusTwo,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusTwo,20.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+GLAVehicleToxinTruck,Toxin Tractor,GLA,,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusTwo,0,POISON,0.0,4.0,75.0,15.0,,200,200,0,0,,,
+Demo_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Demolition,None,primary,GLAAngryMobMolotovCocktailProjectileWeapon,40.0,MOLOTOV_COCKTAIL,11.0,,,100.0,12,500,500,0,0,,500,
+Demo_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Demolition,None,primary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Demolition,None,secondary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Demolition,None,tertiary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,None,primary,GLAAngryMobPistolWeapon,10.0,MOLOTOV_COCKTAIL,0.0,,,100.0,,250,250,8,3000,Yes,,
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,None,primary,GLAAngryMobRockProjectileWeapon,40.0,MOLOTOV_COCKTAIL,1.0,,,100.0,,500,500,0,0,,500,
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryAngryMobRock02,Angry Mob,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryHijacker,Hijacker,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryJarmenKell,Jarmen Kell,GLA,Demolition,None,primary,GLAJarmenKellRifle,180.0,SNIPER,0.0,,,225.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryJarmenKell,Jarmen Kell,GLA,Demolition,None,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Demo_GLAInfantryJarmenKell,Jarmen Kell,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryRebel,Rebel,GLA,Demolition,None,primary,GLARebelMachineGun,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryRebel,Rebel,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryTerrorist,Terrorist,GLA,Demolition,None,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_GLAInfantryTunnelDefender,RPG Trooper,GLA,Demolition,None,primary,DemoTunnelDefenderRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAInfantryTunnelDefender,RPG Trooper,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryWorker,Worker,GLA,Demolition,MINE_CLEARING_DETAIL,primary,WorkerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,1000,1000,0,0,,1000,
+Demo_GLAInfantryWorker,Worker,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAInfantryWorker,Worker,GLA,Demolition,PLAYER_UPGRADE MINE_CLEARING_DETAIL,primary,WorkerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,1000,1000,0,0,,1000,
+Demo_GLAInfantryWorker,Worker,GLA,Demolition,PLAYER_UPGRADE MINE_CLEARING_DETAIL,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_FakeGLAArmsDealer,Arms Dealer,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_FakeGLABarracks,Barracks,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_FakeGLABlackMarket,Black Market,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_FakeGLACommandCenter,Command Center,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_FakeGLASupplyStash,Supply Stash,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_GLADemoTrap,Advanced Demo Trap,GLA,Demolition,None,primary,DummyWeapon,,,,,,,,,,,,,,
+Demo_GLADemoTrap,Advanced Demo Trap,GLA,Demolition,None,secondary,DummyWeapon,,,,,,,,,,,,,,
+Demo_GLADemoTrap,Advanced Demo Trap,GLA,Demolition,None,tertiary,DummyWeapon,,,,,,,,,,,,,,
+Demo_GLAScudStorm,SCUD Storm,GLA,Demolition,None,primary,Demo_ScudStormWeapon,0,EXPLOSION,0,,,999999,,100,1000,9,10000,Yes,3000,
+Demo_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Demolition,None,primary,TunnelNetworkGunDUMMY,0.01,SMALL_ARMS,0.0,,,175.0,,1000,1000,0,0,,,
+Demo_GLAStingerSite,Stinger Site,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATunnelNetwork,Tunnel Network,GLA,Demolition,None,primary,TunnelNetworkGun,15.0,SMALL_ARMS,0.0,,,175.0,,250,250,0,0,,,
+Demo_GLATunnelNetwork,Tunnel Network,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,None,primary,REDMarauderTankGun,60.0,ARMOR_PIERCING,5.0,,,170.0,,2000,2000,0,0,,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,CRATEUPGRADE_ONE,primary,REDMarauderTankGunUpgradeOne,60.0,ARMOR_PIERCING,5.0,,,170.0,,1500,1500,0,0,,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,CRATEUPGRADE_TWO,primary,REDMarauderTankGunUpgradeTwo,60.0,ARMOR_PIERCING,5.0,,,170.0,,750,750,2,100,,,
+Demo_GLATankMarauder,Marauder Tank,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,None,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,PLAYER_UPGRADE,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,PLAYER_UPGRADE,secondary,REDScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_ONE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,REDScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_TWO,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,REDScorpionMissileWeaponPlusTwo,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,2,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLATankScorpion,Scorpion,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,None,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,PLAYER_UPGRADE,primary,BattleBusPassengerDummyWeapon,0.001,SMALL_ARMS,0.0,,,90.0,,10000,10000,0,0,,,
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,PLAYER_UPGRADE,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Demo_GLAVehicleBattleBus,Battle Bus,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleBombTruck,Bomb Truck,GLA,Demolition,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,WEAPON_RIDER3,primary,DEMO_TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Demo_GLAVehicleCombatBike,Combat Cycle,GLA,Demolition,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,None,primary,QuadCannonGun,10.0,SMALL_ARMS,0.0,,,150.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,None,secondary,QuadCannonGunAir,5.0,SMALL_ARMS,0.0,,,350.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_ONE,primary,QuadCannonGunUpgradeOne,8.0,SMALL_ARMS,0.0,,,150.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_ONE,secondary,QuadCannonGunUpgradeOneAir,5.0,SMALL_ARMS,0.0,,,350.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_TWO,primary,QuadCannonGunUpgradeTwo,8.0,SMALL_ARMS,0.0,,,150.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_TWO,secondary,QuadCannonGunUpgradeTwoAir,5.0,SMALL_ARMS,0.0,,,350.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleQuadCannon,Quad Cannon,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleRadarVan,Radar Van,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Demolition,None,primary,BuggyRocketREDWeapon,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,6,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Demolition,PLAYER_UPGRADE,primary,BuggyRocketWeaponUpgraded,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,12,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,None,primary,DEMO_SCUDLauncherGunExplosive,300.0,EXPLOSION,50.0,50.0,100.0,350.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,CRATEUPGRADE_ONE,primary,DEMO_SCUDLauncherGunExplosivePlusOne,300.0,EXPLOSION,50.0,50.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,CRATEUPGRADE_TWO,primary,DEMO_SCUDLauncherGunExplosivePlusTwo,400.0,EXPLOSION,50.0,75.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleScudLauncher,SCUD Launcher,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,None,primary,TechnicalMachineGunWeapon,10.0,GATTLING,0.0,,,150.0,,200,200,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,CRATEUPGRADE_ONE,primary,TechnicalCannonWeapon,45.0,GATTLING,25.0,,,150.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,CRATEUPGRADE_TWO,primary,TechnicalRPGWeapon,50.0,EXPLOSION,5.0,,,150.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Demo_GLAVehicleTechnicalChassisOne,Technical,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,None,primary,ToxinTruckGun,10.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,None,secondary,ToxinTruckSprayer,0,POISON,0.0,2.0,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,None,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,PLAYER_UPGRADE,primary,ToxinTruckGunUpgraded,12.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgraded,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE,primary,ToxinTruckGunPlusOne,12.5,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE,secondary,ToxinTruckSprayerPlusOne,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusOne,15.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusOne,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_ONE PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO,primary,ToxinTruckGunPlusTwo,15.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO,secondary,ToxinTruckSprayerPlusTwo,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusTwo,20.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusTwo,0,POISON,0.0,4.0,75.0,15.0,,200,200,0,0,,,
+Demo_GLAVehicleToxinTruck,Toxin Tractor,GLA,Demolition,CRATEUPGRADE_TWO PLAYER_UPGRADE,tertiary,TerroristSuicideNotARealWeapon,0.0,EXPLOSION,0.0,,,0.0,,0,0,1,0,No,,
+Slth_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Stealth,None,primary,GLAAngryMobMolotovCocktailProjectileWeapon,40.0,MOLOTOV_COCKTAIL,11.0,,,100.0,12,500,500,0,0,,500,
+Slth_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Stealth,None,primary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Stealth,None,secondary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Stealth,None,tertiary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Stealth,None,primary,GLAAngryMobPistolWeapon,10.0,MOLOTOV_COCKTAIL,0.0,,,100.0,,250,250,8,3000,Yes,,
+Slth_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Stealth,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Stealth,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobRock02,Angry Mob,GLA,Stealth,None,primary,GLAAngryMobRockProjectileWeapon,40.0,MOLOTOV_COCKTAIL,1.0,,,100.0,,500,500,0,0,,500,
+Slth_GLAInfantryAngryMobRock02,Angry Mob,GLA,Stealth,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryAngryMobRock02,Angry Mob,GLA,Stealth,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryJarmenKell,Jarmen Kell,GLA,Stealth,None,primary,GLAJarmenKellRifle,180.0,SNIPER,0.0,,,225.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryJarmenKell,Jarmen Kell,GLA,Stealth,None,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Slth_GLAInfantryRebel,Rebel,GLA,Stealth,None,primary,GLARebelMachineGun,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryTerrorist,Terrorist,GLA,Stealth,None,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_GLAInfantryTunnelDefender,RPG Trooper,GLA,Stealth,None,primary,TunnelDefenderRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAInfantryWorker,Worker,GLA,Stealth,MINE_CLEARING_DETAIL,primary,WorkerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,1000,1000,0,0,,1000,
+Slth_FakeGLAArmsDealer,Arms Dealer,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_FakeGLABarracks,Barracks,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_FakeGLABlackMarket,Black Market,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_FakeGLACommandCenter,Command Center,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_FakeGLASupplyStash,Supply Stash,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_GLADemoTrap,Demo Trap,GLA,Stealth,None,primary,DummyWeapon,,,,,,,,,,,,,,
+Slth_GLADemoTrap,Demo Trap,GLA,Stealth,None,secondary,DummyWeapon,,,,,,,,,,,,,,
+Slth_GLADemoTrap,Demo Trap,GLA,Stealth,None,tertiary,DummyWeapon,,,,,,,,,,,,,,
+Slth_GLAScudStorm,SCUD Storm,GLA,Stealth,None,primary,ScudStormWeapon,0,EXPLOSION,0,,,999999,,100,1000,9,10000,Yes,3000,
+Slth_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Stealth,None,primary,TunnelNetworkGunDUMMY,0.01,SMALL_ARMS,0.0,,,175.0,,1000,1000,0,0,,,
+Slth_GLATunnelNetwork,Tunnel Network,GLA,Stealth,None,primary,TunnelNetworkGun,15.0,SMALL_ARMS,0.0,,,175.0,,250,250,0,0,,,
+Slth_GLATankMarauder,Marauder Tank,GLA,Stealth,None,primary,MarauderTankGun,60.0,ARMOR_PIERCING,5.0,,,170.0,,2000,2000,0,0,,,
+Slth_GLATankMarauder,Marauder Tank,GLA,Stealth,CRATEUPGRADE_ONE,primary,MarauderTankGunUpgradeOne,60.0,ARMOR_PIERCING,5.0,,,170.0,,1500,1500,0,0,,,
+Slth_GLATankMarauder,Marauder Tank,GLA,Stealth,CRATEUPGRADE_TWO,primary,MarauderTankGunUpgradeTwo,60.0,ARMOR_PIERCING,5.0,,,170.0,,750,750,2,100,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,None,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,PLAYER_UPGRADE,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,PLAYER_UPGRADE,secondary,ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_ONE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_TWO,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Slth_GLATankScorpion,Scorpion,GLA,Stealth,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,ScorpionMissileWeaponPlusTwo,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,2,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleBattleBus,Battle Bus,GLA,Stealth,None,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Slth_GLAVehicleBattleBus,Battle Bus,GLA,Stealth,PLAYER_UPGRADE,primary,BattleBusPassengerDummyWeapon,0.001,SMALL_ARMS,0.0,,,90.0,,10000,10000,0,0,,,
+Slth_GLAVehicleBattleBus,Battle Bus,GLA,Stealth,PLAYER_UPGRADE,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Slth_GLAVehicleBombTruck,Bomb Truck,GLA,Stealth,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,WEAPON_RIDER3,primary,TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Slth_GLAVehicleCombatBike,Combat Cycle,GLA,Stealth,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,None,primary,QuadCannonGun,10.0,SMALL_ARMS,0.0,,,150.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,None,secondary,QuadCannonGunAir,5.0,SMALL_ARMS,0.0,,,350.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,CRATEUPGRADE_ONE,primary,QuadCannonGunUpgradeOne,8.0,SMALL_ARMS,0.0,,,150.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,CRATEUPGRADE_ONE,secondary,QuadCannonGunUpgradeOneAir,5.0,SMALL_ARMS,0.0,,,350.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,CRATEUPGRADE_TWO,primary,QuadCannonGunUpgradeTwo,8.0,SMALL_ARMS,0.0,,,150.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleQuadCannon,Quad Cannon,GLA,Stealth,CRATEUPGRADE_TWO,secondary,QuadCannonGunUpgradeTwoAir,5.0,SMALL_ARMS,0.0,,,350.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Stealth,None,primary,BuggyRocketWeapon,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,6,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Stealth,PLAYER_UPGRADE,primary,BuggyRocketWeaponUpgraded,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,12,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,None,primary,SCUDLauncherGunExplosive,300.0,EXPLOSION,50.0,50.0,100.0,350.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,None,secondary,SCUDLauncherGunToxin,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE,primary,SCUDLauncherGunExplosive,300.0,EXPLOSION,50.0,50.0,100.0,350.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE,secondary,SCUDLauncherGunAnthrax,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,CRATEUPGRADE_ONE,primary,SCUDLauncherGunExplosivePlusOne,300.0,EXPLOSION,50.0,50.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,CRATEUPGRADE_ONE,secondary,SCUDLauncherGunToxinPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE CRATEUPGRADE_ONE,primary,SCUDLauncherGunExplosivePlusOne,300.0,EXPLOSION,50.0,50.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE CRATEUPGRADE_ONE,secondary,SCUDLauncherGunAnthraxPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,CRATEUPGRADE_TWO,primary,SCUDLauncherGunExplosivePlusTwo,400.0,EXPLOSION,50.0,75.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,CRATEUPGRADE_TWO,secondary,SCUDLauncherGunToxinPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE CRATEUPGRADE_TWO,primary,SCUDLauncherGunExplosivePlusTwo,400.0,EXPLOSION,50.0,75.0,100.0,450.0,200.0,1,1,1,10000,,500,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleScudLauncher,SCUD Launcher,GLA,Stealth,PLAYER_UPGRADE CRATEUPGRADE_TWO,secondary,SCUDLauncherGunAnthraxPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Slth_GLAVehicleTechnicalChassisOne,Technical,GLA,Stealth,None,primary,TechnicalMachineGunWeapon,10.0,GATTLING,0.0,,,150.0,,200,200,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleTechnicalChassisOne,Technical,GLA,Stealth,CRATEUPGRADE_ONE,primary,TechnicalCannonWeapon,45.0,GATTLING,25.0,,,150.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleTechnicalChassisOne,Technical,GLA,Stealth,CRATEUPGRADE_TWO,primary,TechnicalRPGWeapon,50.0,EXPLOSION,5.0,,,150.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,None,primary,ToxinTruckGun,10.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,None,secondary,ToxinTruckSprayer,0,POISON,0.0,2.0,75.0,15.0,,200,200,0,0,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,PLAYER_UPGRADE,primary,ToxinTruckGunUpgraded,12.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgraded,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_ONE,primary,ToxinTruckGunPlusOne,12.5,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_ONE,secondary,ToxinTruckSprayerPlusOne,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusOne,15.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusOne,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_TWO,primary,ToxinTruckGunPlusTwo,15.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_TWO,secondary,ToxinTruckSprayerPlusTwo,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ToxinTruckGunUpgradedPlusTwo,20.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Slth_GLAVehicleToxinTruck,Toxin Tractor,GLA,Stealth,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,ToxinTruckSprayerUpgradedPlusTwo,0,POISON,0.0,4.0,75.0,15.0,,200,200,0,0,,,
+Chem_GLAInfantryAngryMobMolotov02,Angry Mob,GLA,Toxin,None,primary,GLAAngryMobMolotovCocktailProjectileWeapon,40.0,MOLOTOV_COCKTAIL,11.0,,,100.0,12,500,500,0,0,,500,
+Chem_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Toxin,None,primary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Toxin,None,secondary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobNexus,<<ANGRY M0B>>,GLA,Toxin,None,tertiary,GLAAngryMobNexusHarmlessWeapon,0.001,UNRESISTABLE,0.0,,,90.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Toxin,None,primary,GLAAngryMobPistolWeapon,10.0,MOLOTOV_COCKTAIL,0.0,,,100.0,,250,250,8,3000,Yes,,
+Chem_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Toxin,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobPistol01,Angry Mob,GLA,Toxin,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobRock02,Angry Mob,GLA,Toxin,None,primary,GLAAngryMobRockProjectileWeapon,40.0,MOLOTOV_COCKTAIL,1.0,,,100.0,,500,500,0,0,,500,
+Chem_GLAInfantryAngryMobRock02,Angry Mob,GLA,Toxin,PLAYER_UPGRADE,primary,GLAAngryMobAK47NoDamageWeapon,0.001,MOLOTOV_COCKTAIL,0.0,,,120.0,,99999,99999,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryAngryMobRock02,Angry Mob,GLA,Toxin,PLAYER_UPGRADE,secondary,GLAAngryMobAK47Weapon,20.0,MOLOTOV_COCKTAIL,0.0,,,120.0,,250,250,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryJarmenKell,Jarmen Kell,GLA,Toxin,None,primary,GLAJarmenKellRifle,180.0,SNIPER,0.0,,,225.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryJarmenKell,Jarmen Kell,GLA,Toxin,None,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Chem_GLAInfantryRebel,Toxin Rebel,GLA,Toxin,None,primary,GC_Chem_GLARebelGunBeta,8.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Chem_GLAInfantryRebel,Toxin Rebel,GLA,Toxin,PLAYER_UPGRADE,primary,GC_Chem_GLARebelGunGamma,10.0,POISON,10.0,,,100.0,0,40,40,30,40,,,
+Chem_GLAInfantryTerrorist,Toxin Terrorist,GLA,Toxin,None,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_GLAInfantryTunnelDefender,RPG Trooper,GLA,Toxin,None,primary,Chem_TunnelDefenderRocketWeaponBeta,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryTunnelDefender,RPG Trooper,GLA,Toxin,None,secondary,Chem_TunnelDefenderRocketWeaponBetaAir,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryTunnelDefender,RPG Trooper,GLA,Toxin,PLAYER_UPGRADE,primary,Chem_TunnelDefenderRocketWeaponGamma,52.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryTunnelDefender,RPG Trooper,GLA,Toxin,PLAYER_UPGRADE,secondary,Chem_TunnelDefenderRocketWeaponGammaAir,52.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAInfantryWorker,Worker,GLA,Toxin,MINE_CLEARING_DETAIL,primary,WorkerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,1000,1000,0,0,,1000,
+Chem_FakeGLAArmsDealer,Arms Dealer,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_FakeGLABarracks,Barracks,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_FakeGLABlackMarket,Black Market,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_FakeGLACommandCenter,Command Center,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_FakeGLASupplyStash,Supply Stash,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_GLADemoTrap,Demo Trap,GLA,Toxin,None,primary,DummyWeapon,,,,,,,,,,,,,,
+Chem_GLADemoTrap,Demo Trap,GLA,Toxin,None,secondary,DummyWeapon,,,,,,,,,,,,,,
+Chem_GLADemoTrap,Demo Trap,GLA,Toxin,None,tertiary,DummyWeapon,,,,,,,,,,,,,,
+Chem_GLAScudStorm,SCUD Storm,GLA,Toxin,None,primary,Chem_ScudStormWeapon,0,EXPLOSION,0,,,999999,,100,1000,9,10000,Yes,3000,
+Chem_GLASneakAttackTunnelNetwork,Tunnel Network,GLA,Toxin,None,primary,TunnelNetworkGunDUMMY,0.01,SMALL_ARMS,0.0,,,175.0,,1000,1000,0,0,,,
+Chem_GLATunnelNetwork,Toxin Network,GLA,Toxin,None,primary,Chem_TunnelNetworkGunBeta,10.0,POISON,10,,,160.0,0,40,40,30,40,,,
+Chem_GLATunnelNetwork,Toxin Network,GLA,Toxin,PLAYER_UPGRADE,primary,Chem_TunnelNetworkGunGamma,12.5,POISON,10.0,,,160.0,0,40,40,30,40,,,
+Chem_GLATankMarauder,Marauder Tank,GLA,Toxin,None,primary,MarauderTankGun,60.0,ARMOR_PIERCING,5.0,,,170.0,,2000,2000,0,0,,,
+Chem_GLATankMarauder,Marauder Tank,GLA,Toxin,CRATEUPGRADE_ONE,primary,MarauderTankGunUpgradeOne,60.0,ARMOR_PIERCING,5.0,,,170.0,,1500,1500,0,0,,,
+Chem_GLATankMarauder,Marauder Tank,GLA,Toxin,CRATEUPGRADE_TWO,primary,MarauderTankGunUpgradeTwo,60.0,ARMOR_PIERCING,5.0,,,170.0,,750,750,2,100,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,None,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,PLAYER_UPGRADE,primary,ScorpionTankGun,20.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,PLAYER_UPGRADE,secondary,Chem_ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_ONE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,Chem_ScorpionMissileWeapon,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,1,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_TWO,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,ScorpionTankGunPlusOne,25.0,ARMOR_PIERCING,5.0,,,150.0,,1000,1000,0,0,,,
+Chem_GLATankScorpion,Scorpion,GLA,Toxin,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,Chem_ScorpionMissileWeaponPlusTwo,100.0,EXPLOSION,5.0,80.0,25.0,150.0,40.0,200,200,2,15000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleBattleBus,Battle Bus,GLA,Toxin,None,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Chem_GLAVehicleBattleBus,Battle Bus,GLA,Toxin,PLAYER_UPGRADE,primary,BattleBusPassengerDummyWeapon,0.001,SMALL_ARMS,0.0,,,90.0,,10000,10000,0,0,,,
+Chem_GLAVehicleBattleBus,Battle Bus,GLA,Toxin,PLAYER_UPGRADE,secondary,BattleBusDummyWeapon,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Chem_GLAVehicleBombTruck,Bomb Truck,GLA,Toxin,None,primary,SuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER2,primary,GLARebelBikerMachineGun,8.0,SMALL_ARMS,0.0,,,150.0,,100,100,6,700,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER3,primary,Chem_TunnelDefenderBikerRocketWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER3 PLAYER_UPGRADE,primary,Chem_TunnelDefenderBikerRocketWeaponGamma,40.0,INFANTRY_MISSILE,5.0,,,175.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER4,primary,GLABikerKellSniperRifle,180.0,SNIPER,0.0,,,225.0,,750,750,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER4,secondary,GLAJarmenKellVehiclePilotSniperRifle,1.0,KILL_PILOT,0.0,,,225.0,,0,0,1,30000,Yes,,
+Chem_GLAVehicleCombatBike,Combat Cycle,GLA,Toxin,WEAPON_RIDER5,primary,TerroristSuicideWeapon,999999.0,EXPLOSION,1.0,,,1.0,,0,0,1,0,No,,
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,None,primary,QuadCannonGun,10.0,SMALL_ARMS,0.0,,,150.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,None,secondary,QuadCannonGunAir,5.0,SMALL_ARMS,0.0,,,350.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,CRATEUPGRADE_ONE,primary,QuadCannonGunUpgradeOne,8.0,SMALL_ARMS,0.0,,,150.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,CRATEUPGRADE_ONE,secondary,QuadCannonGunUpgradeOneAir,5.0,SMALL_ARMS,0.0,,,350.0,,50,50,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,CRATEUPGRADE_TWO,primary,QuadCannonGunUpgradeTwo,8.0,SMALL_ARMS,0.0,,,150.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleQuadCannon,Quad Cannon,GLA,Toxin,CRATEUPGRADE_TWO,secondary,QuadCannonGunUpgradeTwoAir,5.0,SMALL_ARMS,0.0,,,350.0,,25,25,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Toxin,None,primary,BuggyRocketWeapon,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,6,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleRocketBuggy,Rocket Buggy,GLA,Toxin,PLAYER_UPGRADE,primary,BuggyRocketWeaponUpgraded,20.0,EXPLOSION,0.0,5.0,10.0,300.0,50.0,200,200,12,6000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,None,primary,SCUDLauncherGunAnthrax,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,PLAYER_UPGRADE,primary,Chem_SCUDLauncherGunAnthraxGamma,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,CRATEUPGRADE_ONE,primary,SCUDLauncherGunAnthraxPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,PLAYER_UPGRADE CRATEUPGRADE_ONE,primary,Chem_SCUDLauncherGunAnthraxGammaPlusOne,200.0,EXPLOSION,30.0,25.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,CRATEUPGRADE_TWO,primary,SCUDLauncherGunAnthraxPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleScudLauncher,SCUD Launcher,GLA,Toxin,PLAYER_UPGRADE CRATEUPGRADE_TWO,primary,Chem_SCUDLauncherGunAnthraxGammaPlusTwo,250.0,EXPLOSION,30.0,50.0,60.0,450.0,200.0,1,1,1,10000,,500,
+Chem_GLAVehicleTechnicalChassisOne,Technical,GLA,Toxin,None,primary,TechnicalMachineGunWeapon,10.0,GATTLING,0.0,,,150.0,,200,200,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleTechnicalChassisOne,Technical,GLA,Toxin,CRATEUPGRADE_ONE,primary,TechnicalCannonWeapon,45.0,GATTLING,25.0,,,150.0,,1000,1000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleTechnicalChassisOne,Technical,GLA,Toxin,CRATEUPGRADE_TWO,primary,TechnicalRPGWeapon,50.0,EXPLOSION,5.0,,,150.0,5.0,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,None,primary,ToxinTruckGunUpgraded,12.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,None,secondary,ToxinTruckSprayerUpgraded,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,PLAYER_UPGRADE,primary,Chem_ToxinTruckGunGamma,20.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,PLAYER_UPGRADE,secondary,Chem_ToxinTruckSprayerGamma,0,POISON,0.0,2.5,75.0,15.0,,200,200,0,0,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_ONE,primary,ToxinTruckGunUpgradedPlusOne,15.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_ONE,secondary,ToxinTruckSprayerUpgradedPlusOne,0,POISON,0.0,3.0,75.0,15.0,,200,200,0,0,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_ONE PLAYER_UPGRADE,primary,Chem_ToxinTruckGunGammaPlusOne,24.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_ONE PLAYER_UPGRADE,secondary,Chem_ToxinTruckSprayerGammaPlusOne,0,POISON,0.0,3.5,75.0,15.0,,200,200,0,0,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_TWO,primary,ToxinTruckGunUpgradedPlusTwo,20.0,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_TWO,secondary,ToxinTruckSprayerUpgradedPlusTwo,0,POISON,0.0,4.0,75.0,15.0,,200,200,0,0,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_TWO PLAYER_UPGRADE,primary,Chem_ToxinTruckGunGammaPlusTwo,28.5,POISON,10.0,,,100.0,10.0,40,40,30,40,,,
+Chem_GLAVehicleToxinTruck,Toxin Tractor,GLA,Toxin,CRATEUPGRADE_TWO PLAYER_UPGRADE,secondary,Chem_ToxinTruckSprayerGammaPlusTwo,0,POISON,0.0,4.5,75.0,15.0,,200,200,0,0,,,
+GLAVehicleScudLauncherHiDef,Scud Launcher,GLA,Toxin,None,primary,SCUDLauncherGunAnthrax,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncherHiDef,Scud Launcher,GLA,Toxin,None,secondary,SCUDLauncherGunAnthrax,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncherHiDef,Scud Launcher,GLA,Toxin,PLAYER_UPGRADE,primary,Chem_SCUDLauncherGunAnthraxGamma,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+GLAVehicleScudLauncherHiDef,Scud Launcher,GLA,Toxin,PLAYER_UPGRADE,secondary,Chem_SCUDLauncherGunAnthraxGamma,200.0,EXPLOSION,30.0,25.0,60.0,350.0,200.0,1,1,1,10000,,500,
+AmericaInfantryBiohazardTech,Bio-Hazard Technician,USA,,None,primary,BioHazardTechCleanHazardWeapon,4.0,HAZARD_CLEANUP,25.0,,,100.0,10.0,40,40,30,40,,,
+AmericaInfantryCIAOfficer,Officer,USA,,None,primary,ColonelBurtonSniperRifleWeapon,40.0,SMALL_ARMS,0.0,,,125.0,,100,100,3,500,,,
+AmericaInfantryColonelBurton,Colonel Burton,USA,,None,primary,ColonelBurtonSniperRifleWeapon,40.0,SMALL_ARMS,0.0,,,125.0,,100,100,3,500,,,
+AmericaInfantryColonelBurton,Colonel Burton,USA,,None,secondary,ColonelBurtonKnifeWeapon,10000.0,MELEE,0.0,,,3.0,,0,0,1,1367,,833,
+AmericaInfantryMissileDefender,Missile Defender,USA,,None,primary,MissileDefenderMissileWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AmericaInfantryMissileDefender,Missile Defender,USA,,None,secondary,MissileDefenderLaserGuidedMissileWeapon,40.0,ARMOR_PIERCING,5.0,,,300.0,,500,500,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AmericaInfantryOfficer,Officer,USA,,None,primary,AmericaOfficerMachineGun,10.0,SMALL_ARMS,0.0,,,100.0,,1000,1000,0,0,,1538,
+AmericaInfantryPathfinder,Pathfinder,USA,,None,primary,USAPathfinderSniperRifle,100.0,SNIPER,0.0,,,300.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+AmericaInfantryRanger,Ranger,USA,,None,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+AmericaInfantryRanger,Ranger,USA,,PLAYER_UPGRADE,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+AmericaInfantryRanger,Ranger,USA,,PLAYER_UPGRADE,secondary,RangerFlashBangGrenadeWeapon,35.0,SURRENDER,10.0,10.0,40.0,175.0,20.0,0,0,1,2000,Yes,,
+AmericaAircraftCarrier,Aircraft Carrier,USA,,None,primary,AircraftCarrierOrderLaunch,1e-05,DEPLOY,0.0,,,1000000.0,,1000,1000,0,0,,,
+AmericaFireBase,Fire Base,USA,,None,primary,FireBaseHowitzerGun,75.0,EXPLOSION,10.0,,,275.0,50.0,2000,2000,0,0,,,
+AmericaPatriotBattery,Patriot Missile System,USA,,None,primary,PatriotMissileWeapon,30.0,EXPLOSION,5.0,,,225.0,,250,250,4,2000,Yes,,
+AmericaPatriotBattery,Patriot Missile System,USA,,None,secondary,PatriotMissileAssistWeapon,25.0,EXPLOSION,5.0,,,450.0,,250,250,4,1000,Yes,,
+AmericaPatriotBattery,Patriot Missile System,USA,,None,tertiary,PatriotMissileWeaponAir,25.0,EXPLOSION,5.0,,,350.0,,250,250,4,2000,Yes,,
+AmericaStrategyCenter,Strategy Center,USA,,None,primary,StrategyCenterGun,200.0,EXPLOSION,25.0,,,400.0,100.0,7000,7000,0,,,,PLAYER_UPGRADE DAMAGE 125%
+AmericaJetAurora,Aurora Bomber,USA,,None,primary,AuroraBombWeapon,400.0,AURORA_BOMB,20.0,,,300.0,,,,1,5000,RETURN_TO_BASE,,
+AmericaJetRaptor,Raptor,USA,,None,primary,RaptorJetMissileWeapon,100.0,JET_MISSILES,5.0,,,320,100.0,150,150,4,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+AmericaJetSpectreGunship,Spectre Gunship,USA,,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+AmericaJetStealthFighter,Stealth Fighter,USA,,None,primary,StealthJetMissileWeapon,100.0,STEALTHJET_MISSILES,5.0,,,220,60.0,200,200,2,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+AmericaTankAvenger,Avenger,USA,,None,primary,AvengerTargetDesignator,200.0,STATUS,0.0,,,200.0,,200,200,0,0,,,
+AmericaTankAvenger,Avenger,USA,,None,secondary,AvengerAirLaserDummy,0.0001,SMALL_ARMS,0.0,,,175.0,,200,200,0,0,,,
+AmericaTankCrusader,Crusader,USA,,None,primary,CrusaderTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+AmericaTankMicrowave,Microwave Tank,USA,,None,primary,MicrowaveTankBuildingDisabler,50.0,SUBDUAL_BUILDING,0.0,,,200.0,,100,100,0,0,,,
+AmericaTankMicrowave,Microwave Tank,USA,,None,secondary,MicrowaveTankBuildingClearer,1.0,KILL_GARRISONED,0.0,,,125.0,,100,100,0,0,,,
+AmericaTankPaladin,Paladin,USA,,None,primary,PaladinTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+AmericaVehicleBattleDrone,Battle Drone,USA,,None,primary,BattleDroneMachineGun,1,SMALL_ARMS,0.0,,,110.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+AmericaVehicleBattleShip,Battleship,USA,,None,primary,BattleshipBogusGun,1e-05,UNRESISTABLE,0.0,,,99999.0,,750,750,3,1500,,,
+AmericaVehicleBattleShip,Battleship,USA,,None,secondary,BattleshipBogusGun,1e-05,UNRESISTABLE,0.0,,,99999.0,,750,750,3,1500,,,
+AmericaVehicleBattleShipDemo,Battleship,USA,,None,primary,BattleshipDemoGun,200.0,EXPLOSION,15.0,,,99999.0,,750,750,3,,No,,
+AmericaVehicleBattleShipDemo,Battleship,USA,,None,secondary,BattleshipDemoGun,200.0,EXPLOSION,15.0,,,99999.0,,750,750,3,,No,,
+AmericaVehicleBattleShipReal,Battleship,USA,,None,primary,BattleShipGunReal,200.0,EXPLOSION,50.0,,,20000.0,50.0,250,250,3,25000,,,PLAYER_UPGRADE DAMAGE 125%
+AmericaVehicleBattleShipReal,Battleship,USA,,None,secondary,BattleShipGunReal,200.0,EXPLOSION,50.0,,,20000.0,50.0,250,250,3,25000,,,PLAYER_UPGRADE DAMAGE 125%
+AmericaVehicleBattleShipUSSBender,Battleship,USA,,None,primary,BattleshipUSSBenderGun,300.0,EXPLOSION,15.0,,,99999.0,,750,750,3,,No,,
+AmericaVehicleBattleShipUSSBender,Battleship,USA,,None,secondary,BattleshipUSSBenderGun,300.0,EXPLOSION,15.0,,,99999.0,,750,750,3,,No,,
+AmericaVehicleComanche,Comanche,USA,,None,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+AmericaVehicleComanche,Comanche,USA,,None,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+AmericaVehicleComanche,Comanche,USA,,PLAYER_UPGRADE,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+AmericaVehicleComanche,Comanche,USA,,PLAYER_UPGRADE,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+AmericaVehicleComanche,Comanche,USA,,PLAYER_UPGRADE,tertiary,ComancheRocketPodWeapon,30.0,EXPLOSION,5.0,10.0,40.0,200.0,0.0,200,200,20,30000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AmericaVehicleDozer,Construction Dozer,USA,,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+AmericaVehicleGuardianDrone,Guardian Drone,USA,,None,primary,CrusaderTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+AmericaVehicleHellfireDrone,Hellfire Drone,USA,,NONE,primary,HellfireMissileWeapon,40.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+AmericaVehicleHumvee,Humvee,USA,,None,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AmericaVehicleHumvee,Humvee,USA,,None,secondary,HumveeMissileWeaponAirDummy,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+AmericaVehicleHumvee,Humvee,USA,,PLAYER_UPGRADE,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AmericaVehicleHumvee,Humvee,USA,,PLAYER_UPGRADE,secondary,HumveeMissileWeapon,30.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+AmericaVehicleHumvee,Humvee,USA,,PLAYER_UPGRADE,tertiary,HumveeMissileWeaponAir,50.0,EXPLOSION,5.0,,,320.0,,1000,1000,1,2000,Yes,,
+AmericaVehicleMedic,Ambulance,USA,,None,primary,AmbulanceCleanHazardWeapon,100.0,HAZARD_CLEANUP,50.0,,,100.0,,40,40,30,40,,,
+AmericaVehicleRepairDrone,Repair Drone,USA,,None,primary,CrusaderTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+AmericaVehicleSentryDrone,Sentry Drone,USA,,PLAYER_UPGRADE,primary,SentryDroneGun,8.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AmericaVehicleTomahawk,Tomahawk,USA,,None,primary,TomahawkMissileWeapon,150.0,EXPLOSION,10.0,50.0,25.0,350.0,100.0,1,1,1,7000,,250,
+MISSION_AmericaVehicleSentryDrone,Sentry Drone,USA,,None,primary,SentryDroneGun,8.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AirF_AmericaInfantryColonelBurton,Colonel Burton,USA,Air Force,None,primary,ColonelBurtonSniperRifleWeapon,40.0,SMALL_ARMS,0.0,,,125.0,,100,100,3,500,,,
+AirF_AmericaInfantryColonelBurton,Colonel Burton,USA,Air Force,None,secondary,ColonelBurtonKnifeWeapon,10000.0,MELEE,0.0,,,3.0,,0,0,1,1367,,833,
+AirF_AmericaInfantryMissileDefender,Missile Defender,USA,Air Force,None,primary,MissileDefenderMissileWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaInfantryMissileDefender,Missile Defender,USA,Air Force,None,secondary,MissileDefenderLaserGuidedMissileWeapon,40.0,ARMOR_PIERCING,5.0,,,300.0,,500,500,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaInfantryPathfinder,Pathfinder,USA,Air Force,None,primary,USAPathfinderSniperRifle,100.0,SNIPER,0.0,,,300.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaInfantryRanger,Ranger,USA,Air Force,None,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+AirF_AmericaInfantryRanger,Ranger,USA,Air Force,PLAYER_UPGRADE,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+AirF_AmericaInfantryRanger,Ranger,USA,Air Force,PLAYER_UPGRADE,secondary,RangerFlashBangGrenadeWeapon,35.0,SURRENDER,10.0,10.0,40.0,175.0,20.0,0,0,1,2000,Yes,,
+AirF_AmericaFireBase,Fire Base,USA,Air Force,None,primary,FireBaseHowitzerGun,75.0,EXPLOSION,10.0,,,275.0,50.0,2000,2000,0,0,,,
+AirF_AmericaPatriotBattery,Patriot Missile System,USA,Air Force,None,primary,PatriotMissileWeapon,30.0,EXPLOSION,5.0,,,225.0,,250,250,4,2000,Yes,,
+AirF_AmericaPatriotBattery,Patriot Missile System,USA,Air Force,None,secondary,PatriotMissileAssistWeapon,25.0,EXPLOSION,5.0,,,450.0,,250,250,4,1000,Yes,,
+AirF_AmericaPatriotBattery,Patriot Missile System,USA,Air Force,None,tertiary,PatriotMissileWeaponAir,25.0,EXPLOSION,5.0,,,350.0,,250,250,4,2000,Yes,,
+AirF_AmericaStrategyCenter,Strategy Center,USA,Air Force,None,primary,StrategyCenterGun,200.0,EXPLOSION,25.0,,,400.0,100.0,7000,7000,0,,,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaJetAurora,Aurora Bomber,USA,Air Force,None,primary,AuroraBombWeapon,400.0,AURORA_BOMB,20.0,,,300.0,,,,1,5000,RETURN_TO_BASE,,
+AirF_AmericaJetRaptor,King Raptor,USA,Air Force,None,primary,AirF_RaptorJetMissileWeapon,125.0,JET_MISSILES,5.0,,,350.0,100.0,75,75,6,2000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 112%
+AirF_AmericaJetSpectreGunship1,Spectre Gunship,USA,Air Force,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+AirF_AmericaJetSpectreGunship2,Spectre Gunship,USA,Air Force,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+AirF_AmericaJetSpectreGunship3,Spectre Gunship,USA,Air Force,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+AirF_AmericaJetStealthFighter,Stealth Fighter,USA,Air Force,None,primary,StealthJetMissileWeapon,100.0,STEALTHJET_MISSILES,5.0,,,220,60.0,200,200,2,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaTankAvenger,Avenger,USA,Air Force,None,primary,AvengerTargetDesignator,200.0,STATUS,0.0,,,200.0,,200,200,0,0,,,
+AirF_AmericaTankAvenger,Avenger,USA,Air Force,None,secondary,AvengerAirLaserDummy,0.0001,SMALL_ARMS,0.0,,,175.0,,200,200,0,0,,,
+AirF_AmericaTankMicrowave,Microwave Tank,USA,Air Force,None,primary,MicrowaveTankBuildingDisabler,50.0,SUBDUAL_BUILDING,0.0,,,200.0,,100,100,0,0,,,
+AirF_AmericaTankMicrowave,Microwave Tank,USA,Air Force,None,secondary,MicrowaveTankBuildingClearer,1.0,KILL_GARRISONED,0.0,,,125.0,,100,100,0,0,,,
+AirF_AmericaVehicleBattleDrone,Battle Drone,USA,Air Force,None,primary,BattleDroneMachineGun,1,SMALL_ARMS,0.0,,,110.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaVehicleChinook,Combat Chinook,USA,Air Force,PLAYER_UPGRADE,primary,ListeningOutpostUpgradedDummyWeapon,0.1,SMALL_ARMS,0.0,,,90.0,,1000,1000,0,0,,,
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,None,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,None,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,PLAYER_UPGRADE,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,PLAYER_UPGRADE,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+AirF_AmericaVehicleComanche,Comanche,USA,Air Force,PLAYER_UPGRADE,tertiary,ComancheRocketPodWeapon,30.0,EXPLOSION,5.0,10.0,40.0,200.0,0.0,200,200,20,30000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+AirF_AmericaVehicleDozer,Construction Dozer,USA,Air Force,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+AirF_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Air Force,NONE,primary,HellfireMissileWeapon,40.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,None,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,None,secondary,HumveeMissileWeaponAirDummy,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,PLAYER_UPGRADE,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,PLAYER_UPGRADE,secondary,HumveeMissileWeapon,30.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+AirF_AmericaVehicleHumvee,Humvee,USA,Air Force,PLAYER_UPGRADE,tertiary,HumveeMissileWeaponAir,50.0,EXPLOSION,5.0,,,320.0,,1000,1000,1,2000,Yes,,
+AirF_AmericaVehicleMedic,Ambulance,USA,Air Force,None,primary,AmbulanceCleanHazardWeapon,100.0,HAZARD_CLEANUP,50.0,,,100.0,,40,40,30,40,,,
+AirF_AmericaVehicleSentryDrone,Sentry Drone,USA,Air Force,PLAYER_UPGRADE,primary,SentryDroneGun,8.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+AirF_AmericaVehicleTomahawk,Tomahawk,USA,Air Force,None,primary,TomahawkMissileWeapon,150.0,EXPLOSION,10.0,50.0,25.0,350.0,100.0,1,1,1,7000,,250,
+Lazr_AmericaInfantryColonelBurton,Colonel Burton,USA,Laser,None,primary,ColonelBurtonSniperRifleWeapon,40.0,SMALL_ARMS,0.0,,,125.0,,100,100,3,500,,,
+Lazr_AmericaInfantryColonelBurton,Colonel Burton,USA,Laser,None,secondary,ColonelBurtonKnifeWeapon,10000.0,MELEE,0.0,,,3.0,,0,0,1,1367,,833,
+Lazr_AmericaInfantryMissileDefender,Missile Defender,USA,Laser,None,primary,MissileDefenderMissileWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaInfantryMissileDefender,Missile Defender,USA,Laser,None,secondary,MissileDefenderLaserGuidedMissileWeapon,40.0,ARMOR_PIERCING,5.0,,,300.0,,500,500,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaInfantryPathfinder,Pathfinder,USA,Laser,None,primary,USAPathfinderSniperRifle,100.0,SNIPER,0.0,,,300.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaInfantryRanger,Ranger,USA,Laser,None,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+Lazr_AmericaInfantryRanger,Ranger,USA,Laser,PLAYER_UPGRADE,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+Lazr_AmericaInfantryRanger,Ranger,USA,Laser,PLAYER_UPGRADE,secondary,RangerFlashBangGrenadeWeapon,35.0,SURRENDER,10.0,10.0,40.0,175.0,20.0,0,0,1,2000,Yes,,
+Lazr_AmericaFireBase,Fire Base,USA,Laser,None,primary,FireBaseHowitzerGun,75.0,EXPLOSION,10.0,,,275.0,50.0,2000,2000,0,0,,,
+Lazr_AmericaPatriotBattery,Laser Defense Turret,USA,Laser,None,primary,Lazr_PatriotMissileWeapon,40.0,EXPLOSION,3.0,,,225.0,,250,250,3,2000,Yes,,
+Lazr_AmericaPatriotBattery,Laser Defense Turret,USA,Laser,None,secondary,Lazr_PatriotMissileAssistWeapon,35.0,EXPLOSION,3.0,,,450.0,,250,250,4,1000,Yes,,
+Lazr_AmericaPatriotBattery,Laser Defense Turret,USA,Laser,None,tertiary,Lazr_PatriotMissileWeaponAir,35.0,EXPLOSION,3.0,,,350.0,,250,250,4,2000,Yes,,
+Lazr_AmericaStrategyCenter,Strategy Center,USA,Laser,None,primary,StrategyCenterGun,200.0,EXPLOSION,25.0,,,400.0,100.0,7000,7000,0,,,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaJetAurora,Aurora Bomber,USA,Laser,None,primary,AuroraBombWeapon,400.0,AURORA_BOMB,20.0,,,300.0,,,,1,5000,RETURN_TO_BASE,,
+Lazr_AmericaJetRaptor,Raptor,USA,Laser,None,primary,RaptorJetMissileWeapon,100.0,JET_MISSILES,5.0,,,320,100.0,150,150,4,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaJetSpectreGunship,Spectre Gunship,USA,Laser,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+Lazr_AmericaJetStealthFighter,Stealth Fighter,USA,Laser,None,primary,StealthJetMissileWeapon,100.0,STEALTHJET_MISSILES,5.0,,,220,60.0,200,200,2,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaTankAvenger,Avenger,USA,Laser,None,primary,AvengerTargetDesignator,200.0,STATUS,0.0,,,200.0,,200,200,0,0,,,
+Lazr_AmericaTankAvenger,Avenger,USA,Laser,None,secondary,AvengerAirLaserDummy,0.0001,SMALL_ARMS,0.0,,,175.0,,200,200,0,0,,,
+Lazr_AmericaTankCrusader,Laser Tank,USA,Laser,None,primary,Lazr_CrusaderTankGun,80.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+Lazr_AmericaTankMicrowave,Microwave Tank,USA,Laser,None,primary,MicrowaveTankBuildingDisabler,50.0,SUBDUAL_BUILDING,0.0,,,200.0,,100,100,0,0,,,
+Lazr_AmericaTankMicrowave,Microwave Tank,USA,Laser,None,secondary,MicrowaveTankBuildingClearer,1.0,KILL_GARRISONED,0.0,,,125.0,,100,100,0,0,,,
+Lazr_AmericaTankPaladin,Paladin,USA,Laser,None,primary,Lazr_PaladinTankGun,70.0,ARMOR_PIERCING,3.0,,,150.0,,1000,1000,0,0,,,
+Lazr_AmericaVehicleBattleDrone,Battle Drone,USA,Laser,None,primary,BattleDroneMachineGun,1,SMALL_ARMS,0.0,,,110.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,None,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,None,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,PLAYER_UPGRADE,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,PLAYER_UPGRADE,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+Lazr_AmericaVehicleComanche,Comanche,USA,Laser,PLAYER_UPGRADE,tertiary,ComancheRocketPodWeapon,30.0,EXPLOSION,5.0,10.0,40.0,200.0,0.0,200,200,20,30000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaVehicleDozer,Construction Dozer,USA,Laser,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,None,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,None,secondary,HumveeMissileWeaponAirDummy,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,PLAYER_UPGRADE,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,PLAYER_UPGRADE,secondary,HumveeMissileWeapon,30.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+Lazr_AmericaVehicleHumvee,Humvee,USA,Laser,PLAYER_UPGRADE,tertiary,HumveeMissileWeaponAir,50.0,EXPLOSION,5.0,,,320.0,,1000,1000,1,2000,Yes,,
+Lazr_AmericaVehicleMedic,Ambulance,USA,Laser,None,primary,AmbulanceCleanHazardWeapon,100.0,HAZARD_CLEANUP,50.0,,,100.0,,40,40,30,40,,,
+Lazr_AmericaVehicleSentryDrone,Sentry Drone,USA,Laser,PLAYER_UPGRADE,primary,SentryDroneGun,8.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+Lazr_AmericaVehicleTomahawk,Tomahawk,USA,Laser,None,primary,TomahawkMissileWeapon,150.0,EXPLOSION,10.0,50.0,25.0,350.0,100.0,1,1,1,7000,,250,
+SupW_AmericaInfantryColonelBurton,Colonel Burton,USA,Superweapon,None,primary,ColonelBurtonSniperRifleWeapon,40.0,SMALL_ARMS,0.0,,,125.0,,100,100,3,500,,,
+SupW_AmericaInfantryColonelBurton,Colonel Burton,USA,Superweapon,None,secondary,ColonelBurtonKnifeWeapon,10000.0,MELEE,0.0,,,3.0,,0,0,1,1367,,833,
+SupW_AmericaInfantryMissileDefender,Missile Defender,USA,Superweapon,None,primary,MissileDefenderMissileWeapon,40.0,INFANTRY_MISSILE,5.0,,,175.0,,1000,1000,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaInfantryMissileDefender,Missile Defender,USA,Superweapon,None,secondary,MissileDefenderLaserGuidedMissileWeapon,40.0,ARMOR_PIERCING,5.0,,,300.0,,500,500,0,0,Yes,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaInfantryPathfinder,Pathfinder,USA,Superweapon,None,primary,USAPathfinderSniperRifle,100.0,SNIPER,0.0,,,300.0,,2000,2000,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaInfantryRanger,Ranger,USA,Superweapon,None,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+SupW_AmericaInfantryRanger,Ranger,USA,Superweapon,PLAYER_UPGRADE,primary,RangerAdvancedCombatRifle,5.0,SMALL_ARMS,0.0,,,100.0,,100,100,3,700,,,DRONE_SPOTTING RATE_OF_FIRE 200%; DRONE_SPOTTING RANGE        200%; DRONE_SPOTTING DAMAGE       200%
+SupW_AmericaInfantryRanger,Ranger,USA,Superweapon,PLAYER_UPGRADE,secondary,RangerFlashBangGrenadeWeapon,35.0,SURRENDER,10.0,10.0,40.0,175.0,20.0,0,0,1,2000,Yes,,
+SupW_AmericaFireBase,Fire Base,USA,Superweapon,None,primary,FireBaseHowitzerGun,75.0,EXPLOSION,10.0,,,275.0,50.0,2000,2000,0,0,,,
+SupW_AmericaPatriotBattery,EMP Patriot System,USA,Superweapon,None,primary,SupW_PatriotMissileWeapon,15.0,EXPLOSION,5.0,,,275.0,,100,100,4,2000,Yes,,
+SupW_AmericaPatriotBattery,EMP Patriot System,USA,Superweapon,None,secondary,SupW_PatriotMissileAssistWeapon,25.0,EXPLOSION,5.0,,,450.0,,250,250,4,1000,Yes,,
+SupW_AmericaPatriotBattery,EMP Patriot System,USA,Superweapon,None,tertiary,SupW_PatriotMissileWeaponAir,30.0,EXPLOSION,5.0,,,400.0,,100,100,4,2000,Yes,,
+SupW_AmericaStrategyCenter,Strategy Center,USA,Superweapon,None,primary,StrategyCenterGun,200.0,EXPLOSION,25.0,,,400.0,100.0,7000,7000,0,,,,PLAYER_UPGRADE DAMAGE 125%
+Lazr_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Superweapon,NONE,primary,HellfireMissileWeapon,40.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+SupW_AmericaJetAurora,Aurora Alpha Bomber,USA,Superweapon,None,primary,SupW_AuroraFuelBombWeapon,400.0,AURORA_BOMB,20.0,,,300.0,,,,1,5000,RETURN_TO_BASE,,
+SupW_AmericaJetRaptor,Raptor,USA,Superweapon,None,primary,RaptorJetMissileWeapon,100.0,JET_MISSILES,5.0,,,320,100.0,150,150,4,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaJetSpectreGunship,Spectre Gunship,USA,Superweapon,None,primary,SpectreHowitzerGun,80.0,EXPLOSION,25.0,,,2222.0,,777,777,0,0,,,CONTINUOUS_FIRE_MEAN RATE_OF_FIRE 150%; CONTINUOUS_FIRE_FAST RATE_OF_FIRE 200%
+SupW_AmericaJetStealthFighter,Stealth Fighter,USA,Superweapon,None,primary,StealthJetMissileWeapon,100.0,STEALTHJET_MISSILES,5.0,,,220,60.0,200,200,2,8000,RETURN_TO_BASE,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaTankAvenger,Avenger,USA,Superweapon,None,primary,AvengerTargetDesignator,200.0,STATUS,0.0,,,200.0,,200,200,0,0,,,
+SupW_AmericaTankAvenger,Avenger,USA,Superweapon,None,secondary,AvengerAirLaserDummy,0.0001,SMALL_ARMS,0.0,,,175.0,,200,200,0,0,,,
+SupW_AmericaTankCrusader,Crusader,USA,Superweapon,None,primary,CrusaderTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+SupW_AmericaTankMicrowave,Microwave Tank,USA,Superweapon,None,primary,MicrowaveTankBuildingDisabler,50.0,SUBDUAL_BUILDING,0.0,,,200.0,,100,100,0,0,,,
+SupW_AmericaTankMicrowave,Microwave Tank,USA,Superweapon,None,secondary,MicrowaveTankBuildingClearer,1.0,KILL_GARRISONED,0.0,,,125.0,,100,100,0,0,,,
+SupW_AmericaTankPaladin,Paladin,USA,Superweapon,None,primary,PaladinTankGun,60.0,ARMOR_PIERCING,5.0,,,150.0,,2000,2000,0,0,,,
+SupW_AmericaVehicleBattleDrone,Battle Drone,USA,Superweapon,None,primary,BattleDroneMachineGun,1,SMALL_ARMS,0.0,,,110.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,None,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,None,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,PLAYER_UPGRADE,primary,Comanche20mmCannonWeapon,6.0,COMANCHE_VULCAN,0.0,,,200.0,0.0,100,100,0,0,,,
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,PLAYER_UPGRADE,secondary,ComancheAntiTankMissileWeapon,50,JET_MISSILES,5.0,30.0,25.0,200.0,0.0,500,500,4,15000,Yes,,
+SupW_AmericaVehicleComanche,Comanche,USA,Superweapon,PLAYER_UPGRADE,tertiary,ComancheRocketPodWeapon,30.0,EXPLOSION,5.0,10.0,40.0,200.0,0.0,200,200,20,30000,Yes,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaVehicleDozer,Construction Dozer,USA,Superweapon,MINE_CLEARING_DETAIL,primary,DozerMineDisarmingWeapon,1.0,DISARM,,,,5.0,,0,0,1,4000,,1200,
+SupW_AmericaVehicleHellfireDrone,Hellfire Drone,USA,Superweapon,NONE,primary,HellfireMissileWeapon,40.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,None,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,None,secondary,HumveeMissileWeaponAirDummy,0.0001,EXPLOSION,0.0,,,320.0,,500,500,0,0,Yes,,
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,PLAYER_UPGRADE,primary,HumveeGun,10.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,PLAYER_UPGRADE,secondary,HumveeMissileWeapon,30.0,EXPLOSION,5.0,,,150.0,,1000,1000,1,2000,Yes,,
+SupW_AmericaVehicleHumvee,Humvee,USA,Superweapon,PLAYER_UPGRADE,tertiary,HumveeMissileWeaponAir,50.0,EXPLOSION,5.0,,,320.0,,1000,1000,1,2000,Yes,,
+SupW_AmericaVehicleMedic,Ambulance,USA,Superweapon,None,primary,AmbulanceCleanHazardWeapon,100.0,HAZARD_CLEANUP,50.0,,,100.0,,40,40,30,40,,,
+SupW_AmericaVehiclePointDefenseDrone,Battle Drone,USA,Superweapon,None,primary,BattleDroneMachineGun,1,SMALL_ARMS,0.0,,,110.0,,100,100,0,0,,,PLAYER_UPGRADE DAMAGE 125%
+SupW_AmericaVehicleSentryDrone,Sentry Drone,USA,Superweapon,PLAYER_UPGRADE,primary,SentryDroneGun,8.0,COMANCHE_VULCAN,0.0,,,150.0,,200,200,0,0,,,
+SupW_AmericaVehicleTomahawk,Tomahawk,USA,Superweapon,None,primary,TomahawkMissileWeapon,150.0,EXPLOSION,10.0,50.0,25.0,350.0,100.0,1,1,1,7000,,250,
