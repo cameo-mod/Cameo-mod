@@ -581,10 +581,12 @@ SCWRAITHDRONE:
 
 SCCOMMANDCENTERM:
 	Inherits: ^Helicopter
+	Inherits@selection: ^SelectableSupportUnit
 	Inherits@explode: ^HeliExplodeLarge
 	Tooltip:
 		Name: Command Center
 	Selectable:
+		Priority: 4
 		Bounds: 3072, 2048
 		DecorationBounds: 3300, 2448, 0, 0
 	Valued:
