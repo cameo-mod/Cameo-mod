@@ -22,6 +22,15 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_strategy_autofire_1229.yaml
 	ContentPacks|Generals/USA/yaml/rules_chinook_blades_1229.yaml
 	ContentPacks|Generals/USA/yaml/rules_chinook_sound_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_voice_lines.yaml
+	ContentPacks|Generals/USA/yaml/rules_pool_loops_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_cycle_rider_gun_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_power_arrive_sounds_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_purchase_lines_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_hole_sale_sound_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_overlord_bunker_sound_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_quiet_booms_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_subweapon_sounds_1226.yaml
 	ContentPacks|Generals/USA/yaml/rules_carriers_1229.yaml
 	ContentPacks|Generals/USA/yaml/rules_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_tank_guns_1224.yaml
@@ -46,6 +55,13 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/weapons_spectre_gun_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_cluster_mines_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_nuke_carpet_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_pool_loops_1222.yaml
+	ContentPacks|Generals/USA/yaml/weapons_blast_sounds_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_cycle_rider_gun_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_hit_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_quiet_booms_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_charge_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_subweapon_sounds_1226.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
@@ -71,9 +87,12 @@ Sequences:
 
 Notifications:
 	ContentPacks|Generals/USA/yaml/notifications.yaml
+	ContentPacks|Generals/USA/yaml/notifications_addon_press_1225.yaml
+	ContentPacks|Generals/USA/yaml/notifications_purchase_lines_1225.yaml
 
 Voices:
 	ContentPacks|Generals/USA/yaml/voices.yaml
+	ContentPacks|Generals/USA/yaml/voices_voice_lines.yaml
 
 # EVA-MOUNT begin
 FileSystem:

@@ -1,0 +1,55 @@
+# Every sale plays the original's money sound (MiscAudio.ini MoneyDepositSound).
+gla_barracks_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_blackmarket_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_commandcenter_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_palace_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_scudstorm_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_stingersite_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_supplystash_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_tunnelnetwork_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_weaponsdealer_hole:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_fakeglaarmsdealer:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_fakeglabarracks:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_fakeglablackmarket:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_fakeglacommandcenter:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_fakeglasupplystash:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_hole2x2:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_hole2x2defense:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_hole3x3:
+	Sellable:
+		SellSounds: ucredupa.wav
+gla_hole4x3:
+	Sellable:
+		SellSounds: ucredupa.wav

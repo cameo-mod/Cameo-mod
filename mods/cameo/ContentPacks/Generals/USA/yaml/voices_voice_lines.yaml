@@ -1,0 +1,20 @@
+# The Nuke MiG's own copy of the MiG set, with its second attack takes on the attack line.
+Generals_CHNukeMiGVoice:
+	Voices:
+		Attack: vmigata_rq, vmigatb_rq, vmigatc_rq, vmigatd_rq, vmigate_rq, vmiga2a_rq, vmiga2b_rq, vmiga2c_rq, vmiga2d_rq, vmiga2e_rq
+		AttackGround: vmiga2a_rq, vmiga2b_rq, vmiga2c_rq, vmiga2d_rq, vmiga2e_rq
+		AttackMove: vmigpaa_rq, vmigpab_rq, vmigpac_rq
+		Select: vmigsea_rq, vmigseb_rq, vmigsec_rq, vmigsed_rq, vmigsee_rq
+		Move: vmigmoa_rq, vmigmob_rq, vmigmoc_rq, vmigmod_rq, vmigmoe_rq
+		Action: vmigmoa_rq, vmigmob_rq, vmigmoc_rq, vmigmod_rq, vmigmoe_rq
+		Die: vmigfaa, vmigfab, vmigfac, vmigfad, vmigfae
+		Feedback: vmigfua_rq, vmigfub_rq, vmigfuc_rq
+		Build: vmigsef_rq
+		AttackAir: vmigata, vmigatb, vmigatc, vmigatd, vmigate
+		GenAttackSilent:
+		Guard: vmigpaa, vmigpab, vmigpac
+
+# Planting a timed charge: the plant lines and the original's two timed-charge lines.
+USABurtonVoice_gen:
+	Voices:
+		PlantTimedCharge: icola3a, icola3b, icola3c, icola3d, icola3e, icola3f, icolmta, icolmtb
