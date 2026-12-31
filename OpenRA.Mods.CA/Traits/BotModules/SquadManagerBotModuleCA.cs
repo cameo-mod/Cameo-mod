@@ -1226,7 +1226,30 @@ namespace OpenRA.Mods.CA.Traits
 		/// true for an enemy by its real owner, so asking it can only make a bot leave more alone.</summary>
 		public static bool DisguiseFools(Actor target, Actor viewer)
 		{
+			// while this computer player does not see it, what it last saw of it stands
+			if (target != null && LastSeenStands(target, viewer.Owner, out var fooled))
+				return fooled;
+
 			return target != null && viewer.Owner.RelationshipWith(target.Owner) == PlayerRelationship.Enemy && !target.AppearsHostileTo(viewer);
+		}
+
+		/// <summary>True when the bot's last look stands: an enemy that can wear a disguise and is out of its sight. Never seen: not fooled.</summary>
+		static bool LastSeenStands(Actor target, Player player, out bool fooled)
+		{
+			fooled = false;
+			if (target.EffectiveOwner == null || player.RelationshipWith(target.Owner) != PlayerRelationship.Enemy || target.CanBeViewedByPlayer(player))
+				return false;
+
+			foreach (var bot in player.PlayerActor.TraitsImplementing<IBotLastSeenDisguise>())
+			{
+				if (bot.Watching)
+				{
+					fooled = bot.LastSawFooled(target);
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		bool IsValidEnemyUnit(Actor a)

@@ -1837,6 +1837,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				? DangerIndexNow().CountIn(target.CenterPosition, Info.EnemyAvoidanceRadius.Length, (player, capturer), GuardCounts)
 				: world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
 					.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
+						&& !SquadManagerBotModuleCA.DisguiseFools(u, player.PlayerActor)
 						&& player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));
 
 		readonly List<(Actor Target, double Score, int Ordinal)> safetyRanks = new();
@@ -3370,6 +3371,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			else
 				foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
 					if (u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
+							&& !SquadManagerBotModuleCA.DisguiseFools(u, capturer.Owner.PlayerActor)
 							&& capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
 						sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
 
@@ -3595,6 +3597,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				capturer, new[] { capturer.Location }, loc => true, BlockedByActor.Stationary,
 				loc => world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius)
 					.Where(u => Judge(u, out var judged) && capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
+					.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, capturer.Owner.PlayerActor))
 					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length)));
 
 			return path.Count == 0 ? Target.Invalid : Target.FromActor(target);
@@ -3692,6 +3695,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// row on = an unseen defender counts only through its frozen record.
 		int DefenceValue(Actor target) =>
 			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
+				.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, player.PlayerActor))
 				.Where(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Read(u, out var judged)
 					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy)
 				.Sum(CostOf);

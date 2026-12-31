@@ -163,6 +163,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var visibleEnemies = world.FindActorsInCircle(entry.Position, WDist.FromCells(Info.EnemySearchRadiusCells))
 				.Where(a => !a.IsDead && a.IsInWorld && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
 					&& a.CanBeViewedByPlayer(player))
+				.Where(a => !SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
 				.ToList();
 
 			if (threat > 0 || visibleEnemies.Count > 0)

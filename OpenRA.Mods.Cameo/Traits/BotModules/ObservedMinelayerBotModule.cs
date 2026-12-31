@@ -451,6 +451,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
 				return false;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(actor, player.PlayerActor))
+				return false;
+
 			var targetTypes = actor.GetEnabledTargetTypes();
 			return ObservedMine.PreferredVisibleEnemy(true, true, actor.IsDead, actor.Info.HasTraitInfo<HuskInfo>(), targetTypes.IsEmpty, ignoredEnemyTargetTypes.Overlaps(targetTypes));
 		}
@@ -470,6 +473,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 				else if (relationship == PlayerRelationship.Enemy && actor.CanBeViewedByPlayer(player))
 				{
+					if (SquadManagerBotModuleCA.DisguiseFools(actor, player.PlayerActor))
+						continue;
+
 					hasEnemyActor = true;
 					var enemyTypes = actor.GetEnabledTargetTypes();
 					if (!enemyTypes.IsEmpty && awayFromEnemyTargetTypes.Overlaps(enemyTypes))

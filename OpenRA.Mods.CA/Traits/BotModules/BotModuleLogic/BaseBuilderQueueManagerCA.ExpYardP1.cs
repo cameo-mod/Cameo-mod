@@ -246,6 +246,9 @@ namespace OpenRA.Mods.CA.Traits
 					isAlly = relation == PlanCellOccupant.Relation.Ally;
 					isEnemy = relation == PlanCellOccupant.Relation.Enemy;
 				}
+				if (isEnemy && SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					continue;
+
 				switch (ExpYardP1RefineryCA.SideOf(isOwn, isAlly, isEnemy, isEnemy && a.CanBeViewedByPlayer(player)))
 				{
 					case ExpYardP1RefineryCA.Side.Friendly:

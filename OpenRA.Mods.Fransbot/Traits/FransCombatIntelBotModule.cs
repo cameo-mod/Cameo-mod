@@ -13,6 +13,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -309,6 +310,9 @@ namespace OpenRA.Mods.Common.Traits
 					!PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(actor.Owner)))
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(actor, player.PlayerActor))
+					continue;
+
 				// crash/death husks remain visible world actors but are not enemy contacts.
 				// This prevents them from entering any Commander fallback target list.
 				if (IsNonCombatHusk(actor))
@@ -449,6 +453,7 @@ namespace OpenRA.Mods.Common.Traits
 			resolvedVisibleEnemies = ResolveLiveActors(visibleEnemyActorIds,
 				a => a.Owner != null &&
 					PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(a.Owner)) &&
+					!SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor) &&
 					a.CanBeViewedByPlayer(player));
 			resolvedActorsWorldTick = world.WorldTick;
 		}

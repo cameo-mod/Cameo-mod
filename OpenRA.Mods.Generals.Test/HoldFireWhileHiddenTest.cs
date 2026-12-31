@@ -30,6 +30,14 @@ namespace OpenRA.Mods.Generals.Test
 			Assert.That(GeneralsHoldFireWhileHidden.HoldsFire(true, true, true, 0), Is.False);
 		}
 
+		[Test]
+		public void TheFirstHitOnAHiddenUnitIsHandedToAutoTargetOnceMore()
+		{
+			Assert.That(GeneralsHoldFireWhileHidden.HandsHitBack(0, 75), Is.True);
+			Assert.That(GeneralsHoldFireWhileHidden.HandsHitBack(40, 75), Is.False, "already provoked: AutoTarget was not held");
+			Assert.That(GeneralsHoldFireWhileHidden.HandsHitBack(0, 0), Is.False, "Sentry Drones stay quiet");
+		}
+
 		static MiniYamlNode[] Actor(string file, string actor)
 		{
 			var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "generals", file));

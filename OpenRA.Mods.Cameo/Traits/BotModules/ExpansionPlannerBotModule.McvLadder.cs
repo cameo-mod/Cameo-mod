@@ -341,6 +341,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					continue;
+
 				var range = McvWeaponRangeCells(a.Info);
 				if (range > 0)
 					mcvLadderZones.Add(new McvThreatZone(world.Map.CellContaining(a.CenterPosition), range, -1));

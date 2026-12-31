@@ -119,9 +119,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int dangerIndexTick = -1;
 
 		static readonly Func<(Actor Unit, OpenRA.Player Judged), Actor, bool> DangerCounts = (it, capturer) =>
+			!SquadManagerBotModuleCA.DisguiseFools(it.Unit, capturer.Owner.PlayerActor) &&
 			capturer.Owner.RelationshipWith(it.Judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(it.Unit);
 
 		static readonly Func<(Actor Unit, OpenRA.Player Judged), (OpenRA.Player Player, Actor Capturer), bool> GuardCounts = (it, a) =>
+			!SquadManagerBotModuleCA.DisguiseFools(it.Unit, a.Player.PlayerActor) &&
 			a.Player.RelationshipWith(it.Judged) == PlayerRelationship.Enemy && a.Capturer.IsTargetableBy(it.Unit);
 
 		/// <summary>Every armed actor the module may judge, with the owner it was judged as, built on the first use in a world tick. The actors come from the
@@ -177,6 +179,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var scan = 0L;
 			foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
 				if (u.Info.HasTraitInfo<AttackBaseInfo>() && JudgeCore(u, out var judged)
+						&& !SquadManagerBotModuleCA.DisguiseFools(u, capturer.Owner.PlayerActor)
 						&& capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
 					scan += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
 

@@ -34,6 +34,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Player IEffectiveOwner.Owner => As;
 		}
 
+		sealed class Seen : IDefaultVisibility
+		{
+			bool IDefaultVisibility.IsVisible(Actor self, Player byPlayer) => true;
+		}
+
 		sealed class Body : ITargetable
 		{
 			BitSet<TargetableType> ITargetable.TargetTypes => new("Ground");
@@ -152,6 +157,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Set(actor, "Owner", owner);
 			Set(actor, "IsInWorld", true);
 			Set(actor, "Targetables", new ITargetable[] { new Body() });
+			Set(actor, "defaultVisibility", new Seen());
 			return actor;
 		}
 

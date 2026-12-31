@@ -41,6 +41,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
@@ -233,6 +234,9 @@ namespace OpenRA.Mods.Generals.Traits
 			{
 				if (a.IsDead || !a.IsInWorld || a.Owner.NonCombatant || a.Owner.RelationshipWith(player) != PlayerRelationship.Enemy
 					|| !a.Info.HasTraitInfo<IHealthInfo>() || !a.CanBeViewedByPlayer(player))
+					continue;
+
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
 					continue;
 
 				known[a.ActorID] = new Sighting
