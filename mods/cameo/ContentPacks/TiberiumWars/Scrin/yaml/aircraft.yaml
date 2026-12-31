@@ -35,6 +35,7 @@
 
 scrin_drone_ship:
 	Inherits: ^Helicopter
+	Inherits@selection: ^SelectableSupportUnit
 	Inherits@shieldalignment: ^ScrinAircraftShieldAlignment
 	Inherits@materialization: ^ScrinFactoryMaterialization
 	WithActorMaterialization:
@@ -67,6 +68,7 @@ scrin_drone_ship:
 		RequiredForShortGame: true
 	BaseBuilding:
 	Selectable:
+		Priority: 4
 		Bounds: 2048, 2048, 0, -2048
 		DecorationBounds: 2304, 2560, 0, -2048
 	Aircraft:
