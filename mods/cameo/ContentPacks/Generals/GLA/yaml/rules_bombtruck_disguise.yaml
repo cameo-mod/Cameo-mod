@@ -31,6 +31,11 @@ gla_bombtruck:
 		Delay: 50
 		RequiresCondition: triggered
 		PauseOnCondition: disabled
+	# A person's attack order sets the bomb off on arrival, as in the original. Attack-move, guard and attacks the truck starts itself never do;
+	# a computer player's truck keeps its own rule below.
+	GeneralsDirectAttack:
+		Condition: triggered
+		RequiresCondition: !abilitybot && !disabled
 	KillsSelf:
 		RequiresCondition: (invulnerability || fuse-done) && !disabled
 	# A computer player's truck holds back while its own side stands in the blast (the warhead's 2218 edge); it keeps driving,
