@@ -237,6 +237,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// The engine module's candidate rule (FindAttackLocationToSupportPower), unchanged: nothing is a candidate here that is not one there.
 		bool Legal(Actor x, SupportPowerDecisionAS decision) =>
+			!SquadManagerBotModuleCA.DisguiseFools(x, player.PlayerActor) &&
 			x.IsInWorld && !x.IsDead &&
 			(decision.IgnoreVisibility || x.CanBeViewedByPlayer(player)) &&
 			decision.Against.HasRelationship(player.RelationshipWith(x.Owner)) &&

@@ -3557,6 +3557,7 @@ namespace OpenRA.Mods.Common.Traits
 				.Where(a => a != null && !a.Disposed && a.IsInWorld && !a.IsDead && a != mission.Target &&
 					a.Owner != null && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy &&
 					a.CanBeViewedByPlayer(player) && !a.Info.HasTraitInfo<BuildingInfo>() &&
+					!SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor) &&
 					a.TraitOrDefault<Mobile>() != null && a.Info.HasTraitInfo<AttackBaseInfo>() &&
 					IsActiveThreatAgainstEngineer(a, passenger))
 				.OrderBy(a => (a.Location - passenger.Location).LengthSquared)

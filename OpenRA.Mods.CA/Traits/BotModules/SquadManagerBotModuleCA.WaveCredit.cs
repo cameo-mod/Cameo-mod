@@ -186,6 +186,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		bool WaveEnemy(Actor actor) => actor != null && !actor.Disposed && actor.CanBeViewedByPlayer(Player) &&
+			!DisguiseFools(actor, Player.PlayerActor) &&
 			actor.Owner != null && Player.RelationshipWith(actor.Owner) == PlayerRelationship.Enemy;
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)

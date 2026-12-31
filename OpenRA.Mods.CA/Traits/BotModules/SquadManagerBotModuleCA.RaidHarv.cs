@@ -154,6 +154,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (!actor.IsInWorld || actor.IsDead || actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
 				return RaidSharedTargetStatus.Gone;
 
+			if (DisguiseFools(actor, Player.PlayerActor))
+				return RaidSharedTargetStatus.Gone;
+
 			visible = actor;
 			return RaidSharedTargetStatus.Visible;
 		}
@@ -258,6 +261,9 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				if (a.IsDead || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.Info.HasTraitInfo<AttackBaseInfo>())
+					continue;
+
+				if (DisguiseFools(a, Player.PlayerActor))
 					continue;
 
 				defence += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;

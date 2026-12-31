@@ -14,6 +14,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Traits;
 
@@ -4480,11 +4481,13 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 		bool IsEnemyActor(Actor target) => target?.Owner != null &&
+			!SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor) &&
 			PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(target.Owner));
 
 		bool IsVisibleEnemy(Actor target)
 		{
 			return target != null && target.IsInWorld && !target.IsDead && target.OccupiesSpace != null &&
+				!SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor) &&
 				target.CanBeViewedByPlayer(player) && PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(target.Owner));
 		}
 

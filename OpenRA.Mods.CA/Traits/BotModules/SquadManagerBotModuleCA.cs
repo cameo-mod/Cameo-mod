@@ -1222,9 +1222,19 @@ namespace OpenRA.Mods.CA.Traits
 			return owner == null ? candidates : BotTargetTags.PreferTagged(candidates, owner.PriorityTags, tagsOf);
 		}
 
+		/// <summary>An enemy that <paramref name="viewer"/> takes for someone else because of its disguise, by the rule AutoTarget uses. Only ever
+		/// true for an enemy by its real owner, so asking it can only make a bot leave more alone.</summary>
+		public static bool DisguiseFools(Actor target, Actor viewer)
+		{
+			return target != null && viewer.Owner.RelationshipWith(target.Owner) == PlayerRelationship.Enemy && !target.AppearsHostileTo(viewer);
+		}
+
 		bool IsValidEnemyUnit(Actor a)
 		{
 			if (a == null || a.IsDead || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || a.Info.HasTraitInfo<HuskInfo>() || a.Info.HasTraitInfo<CarrierSlaveInfo>())
+				return false;
+
+			if (DisguiseFools(a, Player.PlayerActor))
 				return false;
 
 			var targetTypes = a.GetEnabledTargetTypes();
@@ -3939,6 +3949,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (enemy == null || enemy.IsDead || !enemy.IsInWorld
 					|| !enemy.CanBeViewedByPlayer(Player) || Player.RelationshipWith(enemy.Owner) != PlayerRelationship.Enemy)
 					continue;
+
+				if (DisguiseFools(enemy, Player.PlayerActor))
+					continue;
 				var members = 0;
 				foreach (var unit in squad.Units)
 				{
@@ -5110,6 +5123,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (Info.AttackLivenessEnabled && self.Owner == Player && self.OccupiesSpace != null && e.Attacker != null
 				&& Player.RelationshipWith(e.Attacker.Owner) == PlayerRelationship.Enemy && e.Damage.Value > 0
+				&& !DisguiseFools(e.Attacker, self)
 				&& (self.Location - initialBaseCenter).LengthSquared <= (long)Info.MaxBaseRadius * Info.MaxBaseRadius)
 				M13StateOwner.m13State.NoteBaseDamage(World.WorldTick, Math.Max(1, Info.ProtectInterval));
 			if (!IsPreferredEnemyUnit(e.Attacker))

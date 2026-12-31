@@ -76,6 +76,7 @@ namespace OpenRA.Mods.CA.Traits
 			long others = 0;
 			foreach (var a in World.FindActorsInCircle(target, WDist.FromCells(System.Math.Clamp(Info.TeamLeadEngageScanCells, 2, 30))))
 				if (!a.IsDead && a.IsInWorld && a.CanBeViewedByPlayer(Player) && a.Owner != null && a.Owner != seat
+					&& !DisguiseFools(a, Player.PlayerActor)
 					&& Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && a.Info.HasTraitInfo<AttackBaseInfo>() && !SeenIsDefence(a))
 					others += a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 
