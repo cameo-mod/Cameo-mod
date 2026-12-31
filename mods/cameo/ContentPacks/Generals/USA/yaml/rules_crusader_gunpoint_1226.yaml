@@ -1,0 +1,6 @@
+# fix-crusader-gunpoint-1226: the plain Crusader's flash and shot leave the drawn barrel (the project owner 12-26, "Looks right", the page of game 5b)
+usa_crusadertank:
+	Armament@Normal:
+		LocalOffset: 1149,0,310
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary

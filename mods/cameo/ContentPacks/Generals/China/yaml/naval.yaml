@@ -121,8 +121,8 @@ china_battleship:
 		ExitVolume: 0.8
 	GeneralsTurretMoveLoop@turretloop:
 		Volume: 0.26
-	Turreted@PRIMARY:
+	GeneralsScreenTrueTurreted@PRIMARY:
 		PauseOnCondition: disabled
-	Turreted@SECONDARY:
+	GeneralsScreenTrueTurreted@SECONDARY:
 		PauseOnCondition: disabled
 	VehicleStolenNotice:
