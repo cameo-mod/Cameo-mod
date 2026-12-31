@@ -1,0 +1,6 @@
+# The original's radar van scan sounds once, at the spot (ZeroHour SpecialPowerRadarVanScan InitiateAtLocationSound). The scan's camera plays it.
+gla_radarvan:
+	SpawnActorPower@scan:
+		-DeploySound:
+		-LaunchSound:
+		-IncomingSound:

@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("One is picked and looped while the pool lasts.")]
 		public readonly ImmutableArray<string> LoopSounds = default;
 
+		[Desc("One is played once as a sounding loop reaches the end of its pool.")]
+		public readonly ImmutableArray<string> EndSounds = ImmutableArray<string>.Empty;
+
 		[Desc("Loops of this group at once (retail event Limit).")]
 		public readonly int Limit = 2;
 
@@ -150,6 +153,12 @@ namespace OpenRA.Mods.Generals.Traits
 				Game.Sound.Play(SoundType.World, info.StartSounds.Random(Game.CosmeticRandom), pos, info.Volume);
 		}
 
+		/// <summary>A closing clip is due for a loop that is sounding when its pool is over: no ticks left, or a sound that only follows its actor.</summary>
+		public static bool EndDue(bool playing, int remaining, int lifetime)
+		{
+			return playing && (lifetime <= 0 || remaining <= 0);
+		}
+
 		void Stop()
 		{
 			if (playing)
@@ -164,8 +173,13 @@ namespace OpenRA.Mods.Generals.Traits
 
 		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)
 		{
+			var ending = EndDue(playing, remaining, info.Lifetime);
 			GeneralsSoundLimit.Of(self.World).Release(info.Group, voice);
 			Stop();
+
+			// sound only: a loop can only be playing where this player sees the pool
+			if (ending && info.EndSounds.Length > 0)
+				Game.Sound.Play(SoundType.World, info.EndSounds.Random(Game.CosmeticRandom), self.CenterPosition, info.Volume);
 		}
 	}
 }

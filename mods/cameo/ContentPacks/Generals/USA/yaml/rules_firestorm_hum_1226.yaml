@@ -1,0 +1,12 @@
+# Retail's firestorm hum (FireStormLoop) on our firestorms. Sound only.
+gen_poolsound_firestorm:  # sound only: retail's firestorm, 6 seconds
+	Immobile:
+		OccupiesSpace: false
+	GeneralsPoolSound:
+		Group: firestorm
+		LoopSounds: gstolo1a.wav
+		EndSounds: gstolo3a.wav
+		Volume: 1
+		Limit: 3
+		Lifetime: 180
+		MergeRange: 2c0
