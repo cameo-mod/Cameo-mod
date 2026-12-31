@@ -5537,7 +5537,6 @@
      "src": "inherited",
      "v": "100"
     },
-    "name": "actor_gla_bombtruck.name",
     "prerequisites": [
      "gla_weaponsdealer",
      "gla_palace",
@@ -5569,11 +5568,11 @@
      "v": "4c0"
     },
     "speed": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Mobile.Speed",
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/rules_bombtruck_disguise.yaml#Mobile.Speed",
      "v": "118"
     },
     "turn_speed": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Mobile.TurnSpeed",
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/rules_bombtruck_disguise.yaml#Mobile.TurnSpeed",
      "v": "20"
     }
    },
