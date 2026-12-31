@@ -1235,7 +1235,7 @@ usa_lazrpatriotmissag:	# lazr i: retail Lazr_PatriotMissileWeapon (Weapon.ini 63
 		Color: FF0000
 		Duration: 6
 	Warhead@1Dam: SpreadDamage
-		Damage: 4800
+		Damage: 5520
 		Spread: 450
 	Report: bpatweaa.wav, bpatweab.wav, bpatweac.wav
 
@@ -1249,7 +1249,7 @@ usa_lazrpatriotmissaa:	# lazr i: retail Lazr_PatriotMissileWeaponAir (Weapon.ini
 		Color: FF0000
 		Duration: 6
 	Warhead@1Dam: SpreadDamage
-		Damage: 4200
+		Damage: 4830
 		Spread: 450
 	Report: bpatweaa.wav, bpatweab.wav, bpatweac.wav
 
@@ -10453,6 +10453,8 @@ USALazrPatriotAssistAG:
 USAPatriotAssistAA:
 	Inherits: usa_patriotmissaa
 	Range: 15360
+	Warhead@1Dam:
+		Damage: 3600
 	Warhead@3Eff: CreateEffect
 		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 	Warhead@4EffAir: CreateEffect
@@ -10461,6 +10463,8 @@ USAPatriotAssistAA:
 USAPatriotAssistAG:
 	Inherits: usa_patriotmissag
 	Range: 15360
+	Warhead@1Dam:
+		Damage: 4320
 	Warhead@3Eff: CreateEffect
 		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 	Warhead@4EffAir: CreateEffect
@@ -10515,3 +10519,14 @@ gla_rebel_toxin:
 		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
 	Warhead@Clear:
 		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
+
+
+usa_patriotmissag_balance:
+	Inherits: usa_patriotmissag
+	Warhead@1Dam:
+		Damage: 4320
+
+usa_patriotmissaa_balance:
+	Inherits: usa_patriotmissaa
+	Warhead@1Dam:
+		Damage: 3600

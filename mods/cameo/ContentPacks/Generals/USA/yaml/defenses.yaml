@@ -248,8 +248,6 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 	Inherits: a77base_patriotdefensesystem
 	ReloadDelayMultiplier@Balance:
 		Modifier: 50
-	FirepowerMultiplier@Balance:
-		Modifier: 120
 	Valued:
 		Cost: 1000
 	Buildable:
@@ -273,8 +271,10 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 		Chance: 100
 		ValidDamageStates: Heavy
 	Armament@AA:
+		Weapon: usa_patriotmissaa_balance
 		MuzzleSequence: muzzle
 	Armament@NORMAL:
+		Weapon: usa_patriotmissag_balance
 		MuzzleSequence: muzzle
 	Armament@assista:
 		Name: assist
@@ -366,8 +366,6 @@ usa_lazrpatriotdefensesystem:	# lazr i: the Laser General's own Patriot Battery 
 	Inherits: a77base_patriotdefensesystem
 	ReloadDelayMultiplier@Balance:
 		Modifier: 60
-	FirepowerMultiplier@Balance:
-		Modifier: 115
 	Valued:
 		Cost: 1000
 	Tooltip:
