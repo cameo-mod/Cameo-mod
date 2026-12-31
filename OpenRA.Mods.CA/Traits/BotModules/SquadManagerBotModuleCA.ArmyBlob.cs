@@ -339,6 +339,9 @@ namespace OpenRA.Mods.CA.Traits
 					|| !a.Info.HasTraitInfo<AttackBaseInfo>())
 					continue;
 
+				if (DisguiseFools(a, Player.PlayerActor))
+					continue;
+
 				var cost = a.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				seen += cost;
 				if (split)

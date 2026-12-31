@@ -261,6 +261,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (a.IsDead || !a.Info.HasTraitInfo<AttackBaseInfo>())
 				return false;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(target, a))
+				return false;
+
 			var targetTypes = target.GetEnabledTargetTypes();
 			if (targetTypes.IsEmpty)
 				return false;

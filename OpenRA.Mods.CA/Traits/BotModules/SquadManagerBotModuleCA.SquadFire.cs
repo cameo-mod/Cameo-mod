@@ -87,6 +87,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// SQUAD-FIRE-ENEMY-01: both hit paths (squad fire and the repair queue) ask this.
 		bool FireEnemyHit(AttackInfo hit) =>
+			!DisguiseFools(hit.Attacker, Player.PlayerActor) &&
 			SquadFireRulesCA.IsEnemyHit(hit.Attacker?.Owner is { } owner ? Player.RelationshipWith(owner) : null);
 
 		void RecordFireHit(Actor victim, AttackInfo hit)
@@ -253,6 +254,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		bool FireVisible(Actor attacker) => attacker != null && attacker.CanBeViewedByPlayer(Player)
+			&& !DisguiseFools(attacker, Player.PlayerActor)
 			&& attacker.IsInWorld && !attacker.IsDead && Player.RelationshipWith(attacker.Owner) == PlayerRelationship.Enemy;
 
 		static bool CanFireAt(Actor unit, Actor targetActor)
@@ -261,6 +263,9 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var target = Target.FromActor(targetActor);
+			if (DisguiseFools(targetActor, unit))
+				return false;
+
 			return target.IsValidFor(unit) && unit.TraitsImplementing<AttackBase>()
 				.Any(a => !a.IsTraitDisabled && !a.IsTraitPaused && a.HasAnyValidWeapons(target));
 		}

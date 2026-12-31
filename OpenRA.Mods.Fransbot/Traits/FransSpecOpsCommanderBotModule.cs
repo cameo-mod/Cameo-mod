@@ -14,6 +14,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.CA;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Primitives;
@@ -818,6 +819,9 @@ namespace OpenRA.Mods.Common.Traits
 				player.RelationshipWith(target.Owner) != PlayerRelationship.Enemy)
 				return false;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor))
+				return false;
+
 			var orderTarget = Target.FromActor(target);
 			foreach (var issueOrder in actor.TraitsImplementing<IIssueOrder>())
 			{
@@ -861,6 +865,7 @@ namespace OpenRA.Mods.Common.Traits
 		bool IsVisibleEnemyRaidTarget(Actor target)
 		{
 			return target != null && target.IsInWorld && !target.IsDead && target.Owner != player &&
+				!SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor) &&
 				player.RelationshipWith(target.Owner) == PlayerRelationship.Enemy && target.CanBeViewedByPlayer(player);
 		}
 

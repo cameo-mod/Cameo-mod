@@ -156,6 +156,9 @@ namespace OpenRA.Mods.CA.Traits
 					|| !(obs != null ? obs.IsVisibleTo(a, Player) : a.CanBeViewedByPlayer(Player)))
 					continue;
 
+				if (DisguiseFools(a, Player.PlayerActor))
+					continue;
+
 				var building = a.Info.HasTraitInfo<BuildingInfo>();
 				var armed = a.Info.HasTraitInfo<AttackBaseInfo>();
 				var ownerIndex = Array.IndexOf(World.Players, a.Owner);
@@ -790,6 +793,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (actor != null && !actor.IsDead && actor.IsInWorld && actor.CanBeViewedByPlayer(Player))
 			{
 				if (actor.Owner == null || Player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy)
+					return (false, false, raw, -1);
+
+				if (DisguiseFools(actor, Player.PlayerActor))
 					return (false, false, raw, -1);
 				return (true, false, World.Map.CellContaining(actor.CenterPosition), actor.TraitOrDefault<IHealth>()?.HP ?? -1);
 			}
