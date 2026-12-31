@@ -1217,7 +1217,7 @@ NaxiRifleT:
 		Width: 55
 	Warhead@Bullet_Light:
 		InvalidTargets: Air
-		Damage: 32000
+		Damage: 28000
 	Warhead@ShieldHit:
 		InvalidTargets: Air
 NaxiRifleCons:
