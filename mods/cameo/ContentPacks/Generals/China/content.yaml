@@ -6,6 +6,7 @@ Rules:
 	ContentPacks|Generals/China/yaml/vehicles.yaml
 	ContentPacks|Generals/China/yaml/aircraft.yaml
 	ContentPacks|Generals/China/yaml/naval.yaml
+	ContentPacks|Generals/China/yaml/rules_tunnel_room.yaml
 	ContentPacks|Generals/China/yaml/upgrades.yaml
 	ContentPacks|Generals/China/yaml/promotions.yaml
 	ContentPacks|Generals/China/yaml/husks.yaml
