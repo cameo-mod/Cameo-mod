@@ -1,4 +1,7 @@
 schwarzermond_constructionyard:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -29,6 +32,9 @@ schwarzermond_constructionyard:
 		Types: TechStealerInfiltrate
 
 schwarzermond_hydrogenplant:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -60,6 +66,9 @@ schwarzermond_hydrogenplant:
 	ProvidesPrerequisite@buildingname:
 
 schwarzermond_barracks:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -85,6 +94,9 @@ schwarzermond_barracks:
 		AreaTypes: building, cityi
 
 schwarzermond_orerefinery:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -119,6 +131,9 @@ schwarzermond_orerefinery:
 		AreaTypes: building, cityi
 
 schwarzermond_radar:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -148,6 +163,9 @@ schwarzermond_radar:
 		RequiresCondition: promoted-lunartiger && !(powerdown || infiltrated)
 
 schwarzermond_airfield:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Defense
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -281,7 +299,7 @@ schwarzermond_sturmcannon:
 	Inherits@muzzleglow: ^MuzzleGlowCannon
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAll
-	Inherits@sell: ^NaxisSpawnActorsOnSell
+	Inherits@sell: ^SpaceNaxisSpawnActorsOnSell
 	Inherits@EMP: ^DefenseTurretedEMP
 	Inherits@PUpgrade: ^NaxiVrilPoweredWeapons
 	-WithTurretSearchlight:
@@ -333,6 +351,9 @@ schwarzermond_sturmcannon:
 	ProvidesPrerequisite@buildingname:
 
 schwarzermond_techcenter:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -357,6 +378,9 @@ schwarzermond_techcenter:
 		RequiresCondition: promoted-haunebuiii && !(powerdown || infiltrated)
 
 schwarzermond_warfactory:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2DefaultWeap
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -383,6 +407,9 @@ schwarzermond_warfactory:
 		VoiceSet: PRCWarFactoryVoice
 
 schwarzermond_meteortractionray:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -516,6 +543,9 @@ schwarzermond_meteortractionray:
 # 		Amount: -200
 
 schwarzermond_gravitycore:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -598,6 +628,9 @@ schwarzermond_gravitycore:
 		RequiresCondition: !disabled
 
 schwarzermond_moondairyfarm:
+	WithBuildingBibCA:
+		Sequence: moondust-bib
+		Palette: ra2unit
 	Inherits: ^RA2Building
 	Inherits@Crypto: ^NaxiCryptofascism
 	Inherits@Alloys: ^NaxiLunarAlloys
@@ -605,7 +638,7 @@ schwarzermond_moondairyfarm:
 	Inherits@cashtrickler: ^CashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
 	Inherits@Bot: ^BotMicromanageable
-	Inherits@sell: ^NaxisSpawnActorsOnSell
+	Inherits@sell: ^SpaceNaxisSpawnActorsOnSell
 	Tooltip:
 		Name: Moon Dairy Farm
 	Buildable:

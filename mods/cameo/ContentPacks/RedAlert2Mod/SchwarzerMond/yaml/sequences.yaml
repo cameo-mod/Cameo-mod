@@ -22,31 +22,35 @@ schwarzermond_constructionyard:
 	Defaults:
 		Offset: -8,8
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Start: 32
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Length: 32
 	build:
 		Filename: shared_sprites|invisibleitem.shp
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Start: 63
 	idle-fans:
 		Filename: shared_sprites|invisibleitem.shp
 	damaged-idle-fans:
 		Filename: shared_sprites|invisibleitem.shp
 	crane-overlay:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Start: 32
 		Length: 30
 	damaged-crane-overlay:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Start: 63
 		Length: 30
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_nax2_conyard.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_constructionyard_upgraded.shp
 		Start: 63
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib4.shp
+		Length: 8
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_constructionyard_icon.png
 		Offset: 0,0
@@ -55,11 +59,11 @@ schwarzermond_warfactory:
 	Defaults:
 		Offset: -16,16
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded.shp
 		Length: 16
 		ZOffset: 1024
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded.shp
 		Length: 16
 		ZOffset: 1024
 	build-ramp:
@@ -67,11 +71,11 @@ schwarzermond_warfactory:
 	damaged-build-ramp:
 		Filename: shared_sprites|invisibleitem.shp
 	build-top:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded.shp
 		Length: 16
 		ZOffset: 1024
 	damaged-build-top:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded.shp
 		Length: 16
 		ZOffset: 1024
 	build-door:
@@ -88,10 +92,10 @@ schwarzermond_warfactory:
 	damaged-air-inside:
 		Filename: shared_sprites|invisibleitem.shp
 	bib:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap_bottom.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded_bottom.shp
 		ZOffset: -1024
 	damaged-bib:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap_bottom.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded_bottom.shp
 		ZOffset: -1024
 	idle-flag:
 		Filename: shared_sprites|invisibleitem.shp
@@ -100,10 +104,14 @@ schwarzermond_warfactory:
 	overlay-fan:
 		Filename: shared_sprites|invisibleitem.shp
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_nax2_weap_make.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_warfactory_upgraded_make.shp
 		Length: 56
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib5.shp
+		Length: 10
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_warfactory_icon.png
 		Offset: 0,0
@@ -112,17 +120,21 @@ schwarzermond_hydrogenplant:
 	Defaults:
 		Offset: 0,-2
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_nax2_powr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_upgraded.shp
 		Start: 33
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_nax2_powr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_upgraded.shp
 		Start: 33
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_nax2_powr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_upgraded.shp
 		Length: 32
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_nax2_powr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_hydrogenplant_upgraded.shp
 		Start: 33
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib3.shp
+		Length: 6
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_hydrogenplant_icon.png
 		Offset: 0,0
@@ -131,17 +143,21 @@ schwarzermond_barracks:
 	Defaults:
 		Offset: -16,20
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_nax2_barr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_upgraded.shp
 		Start: 33
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_nax2_barr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_upgraded.shp
 		Start: 33
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_nax2_barr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_upgraded.shp
 		Start: 33
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_nax2_barr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_barracks_upgraded.shp
 		Length: 32
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib3.shp
+		Length: 6
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_barracks_icon.png
 		Offset: 0,0
@@ -150,19 +166,23 @@ schwarzermond_orerefinery:
 	Defaults:
 		Offset: -1,-6
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_nax2_refin.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_upgraded.shp
 		Start: 33
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_nax2_refin.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_upgraded.shp
 		Start: 64
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_nax2_refin.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_upgraded.shp
 		Length: 32
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_nax2_refin.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_orerefinery_upgraded.shp
 		Start: 64
 	resources:
 		Filename: shared_sprites|invisibleitem.shp
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib4.shp
+		Length: 8
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_orerefinery_icon.png
 		Offset: 0,0
@@ -171,19 +191,25 @@ schwarzermond_radar:
 	Defaults:
 		Offset: 6,12
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_upgraded.shp
 		Start: 16
 		Length: 16
+		Tick: 160
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_upgraded.shp
 		Start: 32
 		Length: 16
+		Tick: 160
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_upgraded.shp
 		Length: 16
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_radar_upgraded.shp
 		Start: 32
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib4.shp
+		Length: 8
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_radar_icon.png
 		Offset: 0,0
@@ -192,19 +218,23 @@ schwarzermond_airfield:
 	Defaults:
 		Offset: 2, 8
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_upgraded.shp
 		Start: 16
 		Length: 16
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_upgraded.shp
 		Start: 32
 		Length: 16
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_upgraded.shp
 		Length: 16
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_nax2.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_airfield_upgraded.shp
 		Start: 32
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib4.shp
+		Length: 8
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_airfield_icon.png
 		Offset: 0,0
@@ -213,19 +243,23 @@ schwarzermond_techcenter:
 	Defaults:
 		Offset: 2, 6
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_nax2_tech.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_upgraded.shp
 		Start: 16
 		Length: 16
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_nax2_tech.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_upgraded.shp
 		Start: 32
 		Length: 16
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_nax2_tech.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_upgraded.shp
 		Length: 16
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_nax2_tech.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_techcenter_upgraded.shp
 		Start: 32
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib4.shp
+		Length: 8
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_techcenter_icon.png
 		Offset: 0,0
@@ -234,19 +268,23 @@ schwarzermond_gravitycore:
 	Defaults:
 		Offset: -8,16
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_nax2_gcore.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_upgraded.shp
 		Start: 32
 		Length: 32
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_nax2_gcore.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_upgraded.shp
 		Start: 32
 		Length: 32
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_nax2_gcore.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_upgraded.shp
 		Length: 32
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_nax2_gcore.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_gravitycore_upgraded.shp
 		Start: 32
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib2.shp
+		Length: 4
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_gravitycore_icon.png
 		Offset: 0,0
@@ -255,19 +293,23 @@ schwarzermond_moondairyfarm:
 	Defaults:
 		Offset: 0,-2
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_nax2_dairy.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_upgraded.shp
 		Start: 32
 		Length: 32
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_nax2_dairy.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_upgraded.shp
 		Start: 32
 		Length: 32
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_nax2_dairy.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_upgraded.shp
 		Length: 32
 	dead:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_nax2_dairy.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_moondairyfarm_upgraded.shp
 		Start: 33
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib3.shp
+		Length: 6
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_moondairyfarm_icon.png
 		Offset: 0,0
@@ -275,7 +317,7 @@ schwarzermond_moondairyfarm:
 schwarzermond_meteortractionray:
 	Defaults:
 		Offset: 0,-10
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_meteortractionray_nax2_meteorray.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_meteortractionray_upgraded.shp
 	idle:
 		Start: 52
 		Length: 14
@@ -297,6 +339,10 @@ schwarzermond_meteortractionray:
 		Length: 16
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
+	moondust-bib:
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_bib3.shp
+		Length: 6
+		Offset: 0,0
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_meteortractionray_icon.png
 		Offset: 0,0
@@ -306,19 +352,19 @@ schwarzermond_lasertower:
 	Defaults:
 		Offset: 0,2
 	idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_nax2_twr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_upgraded.shp
 		Length: 16
 		Start: 16
 	damaged-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_nax2_twr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_upgraded.shp
 		Length: 16
 		Start: 32
 	critical-idle:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_nax2_twr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_upgraded.shp
 		Length: 16
 		Start: 16
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_nax2_twr.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_lasertower_upgraded.shp
 		Length: 16
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
@@ -340,12 +386,12 @@ schwarzermond_sturmcannon:
 	critical-idle:
 		Filename: shared_sprites|invisibleitem.shp
 	make:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_sturmcannon_nax2_make.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_sturmcannon_upgraded_make.shp
 		Length: 64
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
 	turret:
-		Filename: ra2m_schwarzermond_sprites|schwarzermond_sturmcannon_nax2_sturmcann.shp
+		Filename: ra2m_schwarzermond_sprites|schwarzermond_sturmcannon_upgraded.shp
 		Facings: 64
 	icon:
 		Filename: ra2m_schwarzermond_icons|schwarzermond_sturmcannon_icon.png
