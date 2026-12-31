@@ -94,7 +94,6 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_nuke_overlord_heading_1225.yaml
 	ContentPacks|Generals/USA/yaml/sequences_emp_sparks_1226.yaml
 
-
 Notifications:
 	ContentPacks|Generals/USA/yaml/notifications.yaml
 	ContentPacks|Generals/USA/yaml/notifications_addon_press_1225.yaml
@@ -103,8 +102,8 @@ Notifications:
 Voices:
 	ContentPacks|Generals/USA/yaml/voices.yaml
 	ContentPacks|Generals/USA/yaml/voices_voice_lines.yaml
-
 # EVA-MOUNT begin
+
 FileSystem:
 	SystemPackages:
 		~cameo|bits/generals/eva: generals_eva

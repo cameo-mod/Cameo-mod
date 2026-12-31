@@ -15,14 +15,11 @@ Rules:
 	ContentPacks|Generals/China/yaml/rules_helix_addons_1224.yaml
 	ContentPacks|Generals/China/yaml/rules_fortbunker_1222.yaml
 	ContentPacks|Generals/China/yaml/rules_soldier_looks_1226.yaml
-
-Weapons:
-	ContentPacks|Generals/China/yaml/weapons.yaml
-	ContentPacks|Generals/China/yaml/weapons_firestorm_hum_1226.yaml
 	ContentPacks|Generals/China/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/China/yaml/weapons.yaml
+	ContentPacks|Generals/China/yaml/weapons_firestorm_hum_1226.yaml
 	ContentPacks|Generals/China/yaml/weapons_emp_sparks_1226.yaml
 
 Sequences:
@@ -31,7 +28,6 @@ Sequences:
 	ContentPacks|Generals/China/yaml/sequences_soft_units_1224.yaml
 	ContentPacks|Generals/China/yaml/sequences_helix_addons_1224.yaml
 	ContentPacks|Generals/China/yaml/sequences_fortbunker_1222.yaml
-
 
 Voices:
 	ContentPacks|Generals/China/yaml/voices.yaml
