@@ -1,0 +1,49 @@
+# Retail AutoAcquireEnemiesWhenIdle without STEALTHED (AIUpdate.cpp 4483-4540); the Rebel's camouflage against damage.
+
+china_colonelburton:
+	GeneralsHoldFireWhileHidden:
+
+china_jarmenkell:
+	GeneralsHoldFireWhileHidden:
+
+china_leangsentrydrone:
+	GeneralsHoldFireWhileHidden:
+		ProvokedTicks: 0
+
+gla_jarmenkell:
+	GeneralsHoldFireWhileHidden:
+
+usa_colonelburton:
+	GeneralsHoldFireWhileHidden:
+
+usa_colonelburton_bot:
+	GeneralsHoldFireWhileHidden:
+
+usa_comanche:
+	GeneralsHoldFireWhileHidden:
+
+usa_sentrydrone:
+	GeneralsHoldFireWhileHidden:
+		ProvokedTicks: 0
+
+gla_rebel:
+	GeneralsHoldFireWhileHidden:
+	GrantConditionOnPrerequisite@stealthcamo:
+		Condition: stealthgeneralcamo
+		Prerequisites: gla_stealthgeneral
+	Cloak:
+		UncloakOn: Attack, Unload, Infiltrate, Demolish
+		RequiresCondition: camoupgrade && !stealthgeneralcamo
+	Cloak@stealthgeneral:
+		InitialDelay: 75
+		CloakDelay: 75
+		UncloakOn: Attack, Unload, Infiltrate, Demolish, Damage
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		RequiresCondition: camoupgrade && stealthgeneralcamo
+		IsPlayerPalette: true
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+gla_toxinrebel:
+	-Cloak@stealthgeneral:
+	-GrantConditionOnPrerequisite@stealthcamo:
