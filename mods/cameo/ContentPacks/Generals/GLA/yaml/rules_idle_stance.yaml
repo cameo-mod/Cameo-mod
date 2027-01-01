@@ -1,0 +1,13 @@
+# The original's AutoAcquireEnemiesWhenIdle = No: these do not open fire on their own for a player; bots keep InitialStanceAI.
+gla_combatcycle:
+	AutoTarget:
+		InitialStance: ReturnFire
+gla_combatcycle_e3:
+	AutoTarget:
+		InitialStance: ReturnFire
+gla_combatcycle_terror:
+	AutoTarget:
+		InitialStance: ReturnFire
+gla_combatcycle_toxin:
+	AutoTarget:
+		InitialStance: ReturnFire

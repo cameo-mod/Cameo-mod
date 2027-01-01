@@ -5540,6 +5540,26 @@
       ],
       "weapon": "gla_rebelak47",
       "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "kellsnipe",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7679",
+      "reloaddelay": "750",
+      "requires": "rider-kell",
+      "slot": "Armament@KELLSNIPE",
+      "versus_templates": [
+       "gla_kellsnipervehicle"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Medium"
+      ],
+      "weapon": "GLKellSniperVehicleDeploy",
+      "weapon_class_source": "template"
      }
     ],
     "armor": {
@@ -5552,15 +5572,15 @@
     },
     "buildable": true,
     "cargo_capacity": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.MaxWeight",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_kell_bike_1222.yaml#Cargo.MaxWeight",
      "v": "2"
     },
     "cargo_pause": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.PauseOnCondition",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_kell_bike_1222.yaml#Cargo.PauseOnCondition",
      "v": "cycle-toppled"
     },
     "cargo_types": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.Types",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_kell_bike_1222.yaml#Cargo.Types",
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
@@ -5648,6 +5668,26 @@
        "^Warhead_Bullet_Light"
       ],
       "weapon": "gla_rebelak47",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "kellsnipe",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7679",
+      "reloaddelay": "750",
+      "requires": "rider-kell",
+      "slot": "Armament@KELLSNIPE",
+      "versus_templates": [
+       "gla_kellsnipervehicle"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Medium"
+      ],
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],
@@ -5759,6 +5799,26 @@
       ],
       "weapon": "gla_rebelak47",
       "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "kellsnipe",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7679",
+      "reloaddelay": "750",
+      "requires": "rider-kell",
+      "slot": "Armament@KELLSNIPE",
+      "versus_templates": [
+       "gla_kellsnipervehicle"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Medium"
+      ],
+      "weapon": "GLKellSniperVehicleDeploy",
+      "weapon_class_source": "template"
      }
     ],
     "armor": {
@@ -5867,6 +5927,26 @@
        "^Warhead_Bullet_Light"
       ],
       "weapon": "gla_rebelak47",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "kellsnipe",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7679",
+      "reloaddelay": "750",
+      "requires": "rider-kell",
+      "slot": "Armament@KELLSNIPE",
+      "versus_templates": [
+       "gla_kellsnipervehicle"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Medium"
+      ],
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],

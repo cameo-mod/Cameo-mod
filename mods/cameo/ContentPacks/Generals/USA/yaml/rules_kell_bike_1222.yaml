@@ -1,0 +1,33 @@
+# Retail GLAVehicleCombatBikeJarmenKellCommandSet: Kell on a bike keeps his vehicle pilot snipe.
+
+gla_combatcycle:
+	Cargo:
+		PassengerConditions:
+			gla_jarmenkell: rider-kell
+	Armament@KELLSNIPE:
+		Name: kellsnipe
+		Weapon: GLKellSniperVehicleDeploy
+		RequiresCondition: rider-kell
+	FireArmamentAtPositionPower@kellsnipe:
+		OrderName: kellbikesnipe
+		Armament: kellsnipe
+		TargetsActors: True
+		FiringCondition: kell-sniping
+		ChargeInterval: 750
+		StartFullyCharged: True
+		Cursor: ability
+		BlockedCursor: generic-blocked
+		Icons:
+			1: glakellbikesnipe
+		Names:
+			1: Snipe Vehicle Pilot
+		Descriptions:
+			1: Jarmen Kell shoots the driver of an enemy vehicle from his Combat Cycle.
+		RequiresCondition: rider-kell
+		Prerequisites:
+			1: ~gla_side
+
+china_leangcombatcycleterror:
+	FireArmamentAtPositionPower@kellsnipe:
+		Prerequisites:
+			1: ~leangselected

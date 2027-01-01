@@ -8546,6 +8546,26 @@
       ],
       "weapon": "gla_rebelak47",
       "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "kellsnipe",
+      "damage_warheads": [],
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
+      "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
+      "range": "7679",
+      "reloaddelay": "750",
+      "requires": "rider-kell",
+      "slot": "Armament@KELLSNIPE",
+      "versus_templates": [
+       "gla_kellsnipervehicle"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Medium"
+      ],
+      "weapon": "GLKellSniperVehicleDeploy",
+      "weapon_class_source": "template"
      }
     ],
     "armor": {

@@ -11,6 +11,7 @@ Rules:
 	ContentPacks|Generals/China/yaml/husks.yaml
 	ContentPacks|Generals/China/yaml/rules_overlord_guns_1224.yaml
 	ContentPacks|Generals/China/yaml/rules_helix_addons_1224.yaml
+	ContentPacks|Generals/China/yaml/rules_idle_stance.yaml
 
 Weapons:
 	ContentPacks|Generals/China/yaml/weapons.yaml
