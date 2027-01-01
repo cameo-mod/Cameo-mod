@@ -27,6 +27,22 @@ World:
 		BaseActor: scrin_drone_ship
 		SupportActors: scrin_buzzers,scrin_buzzers,scrin_disintegrator,scrin_assimilator,scrin_gun_walker,scrin_seeker,scrin_devourer_tank
 
+	# Mothership Catalyst Cannon chain reaction: bounded propagation, per-actor
+	# immunity cooldown, enemy/neutral-only blast and fuse overlays.
+	CatalystChain:
+		MaxChainDepth: 10
+		MaxChainTargets: 64
+		ImmuneDuration: 600
+		ChainRadius: 2c0
+		BlastWeapon: ScrinCatalystBlast
+		ValidTargets: Ground, Water, Air
+		InvalidTargets: wall, Husk, Creep
+		FuseOverlayImage: scrin_fx_catalyst_fuse
+		FuseOverlaySequence: idle
+		FuseOverlayPalette: scrin_projectiles
+		FuseOverlayTint: 66FFB8
+		FuseOverlayOffset: 0,0,0
+
 ^ScrinFactoryMaterialization:
 	WithActorMaterialization:
 		FadeTicks: 10

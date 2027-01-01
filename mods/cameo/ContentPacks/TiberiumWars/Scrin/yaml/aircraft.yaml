@@ -335,7 +335,7 @@ scrin_mothership:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Slow siege craft. Destroys buildings with heavy energy shots. Needs an escort against mobile attackers.
+		Description: Slow siege craft. Fires a Catalyst Cannon that starts a chain reaction through enemy units and structures. Needs an escort against mobile attackers.
 	Valued:
 		Cost: 7500
 	Health:
@@ -346,9 +346,9 @@ scrin_mothership:
 		TurnSpeed: 8
 		IdealSeparation: 3c0
 	Armament:
-		Weapon: ScrinMothershipDiscs
-		# No weapon bone in KW (AlienMothership defines none): the disc leaves
-		# the CENTER core bone, fit error 0.0 px over 32 facings.
+		Weapon: ScrinCatalystCannon
+		# No weapon bone in KW (AlienMothership defines none): the catalyst
+		# pulse leaves the CENTER core bone, fit error 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
 	AttackAircraft:
 		PauseOnCondition: disabled || blinded

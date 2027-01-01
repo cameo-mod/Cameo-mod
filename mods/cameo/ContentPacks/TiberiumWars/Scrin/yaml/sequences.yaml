@@ -1618,6 +1618,18 @@ scrin_fx_tiberium_splash:
 		Length: *
 		ZOffset: 2047
 
+# Cyan/emerald additive fuse overlay drawn on catalyzed actors by
+# CatalystChain (tinted again in CatalystFuseOverlay).
+scrin_fx_catalyst_fuse:
+	idle:
+		Filename: scrin_sprites|scrin_fx_tiberium_splash.shp
+		Length: *
+		Tick: 40
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Scale: 1.25
+
 scrin_buzzers:
 	stand:
 		Filename: scrin_sprites|scrin_buzzers.png
