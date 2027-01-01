@@ -35,8 +35,8 @@ World:
 		ImmuneDuration: 600
 		ChainRadius: 2c0
 		BlastWeapon: ScrinCatalystBlast
-		ValidTargets: Ground, Water, Air
-		InvalidTargets: wall, Husk, Creep
+		ValidTargets: Ground, Water
+		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
 		FuseOverlayImage: scrin_fx_catalyst_fuse
 		FuseOverlaySequence: idle
 		FuseOverlayPalette: scrin_projectiles

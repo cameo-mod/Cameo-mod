@@ -818,8 +818,9 @@ ScrinDevastatorDiscs:
 ScrinCatalystCannon:
 	ReloadDelay: 160
 	Range: 10c0
-	ValidTargets: Ground, Water, Air
-	InvalidTargets: wall, Husk, Creep
+	TargetActorCenter: true
+	ValidTargets: Ground, Water
+	InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
 	ValidRelationships: Enemy, Neutral
 	Report: weapon-mothership-1.aud
 	Projectile: Bullet
@@ -843,28 +844,51 @@ ScrinCatalystCannon:
 		Image: scrin_fx_tiberium_splash
 		Explosions: idle
 		ExplosionPalette: scrin_projectiles
-		ValidTargets: Ground, Water, Air
+		ValidTargets: Ground, Water
 		GlowScale: 1.5
 		GlowColor: 66FFCC
 		GlowFadeFrames: 30
 		GlowFadeInFrames: 6
 		ImpactSounds: weapon-mothership-1.aud
 
+# Finite, modifier-respecting Catalyst Blast. Damage is applied through
+# SpreadDamageWarhead -> InflictDamage(ignoreModifiers: false), so Shielded,
+# ArmorPlating, Iron Curtain, Force Shield and ordinary HP all apply.
 ScrinCatalystBlast:
 	Warhead@1Dam: SpreadDamage
 		Spread: 512
 		Falloff: 100, 85, 55, 25, 0
-		Damage: 35000
+		Damage: 75000
+		Versus:
+			None: 100
+			Wood: 110
+			Light: 115
+			Medium: 120
+			Heavy: 125
+			Concrete: 140
+			Steel: 130
+			CyborgLight: 110
+			AntiAirVehicle: 115
+			ShipLight: 105
+			ShipMedium: 110
+			AntiAirShip: 105
+			SubmarineLight: 115
+			Flak: 90
+			Plate: 120
+			Heroic: 75
+			Scout: 95
+			Superheavy: 135
+			Shield: 50
 		DamageTypes: Catalyst, DefaultDeath
 		UpdatesUnitStatistics: false
-		ValidTargets: Ground, Water, Air
-		InvalidTargets: wall, Husk, Creep
+		ValidTargets: Ground, Water
+		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
 		ValidRelationships: Enemy, Neutral
 	Warhead@2Eff: CreateEffect
 		Image: scrin_fx_tiberium_splash
 		Explosions: idle
 		ExplosionPalette: scrin_projectiles
-		ValidTargets: Ground, Water, Air
+		ValidTargets: Ground, Water
 		GlowScale: 1.8
 		GlowColor: 66FFCC
 		GlowFadeFrames: 30

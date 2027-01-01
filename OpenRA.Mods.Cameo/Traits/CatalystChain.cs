@@ -11,8 +11,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using OpenRA.GameRules;
 using OpenRA.Mods.Cameo.Effects;
+using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -37,32 +39,52 @@ namespace OpenRA.Mods.Cameo.Traits
 		public bool Active;
 	}
 
+	internal sealed class CatalystDetonation
+	{
+		public CatalystFuse Fuse;
+		public Actor Target;
+		public WPos Position;
+		public OpenRA.Player Owner;
+		public Actor Instigator;
+		public CatalystChainState Chain;
+		public int FuseTicks;
+		public int Depth;
+	}
+
+	internal sealed class CatalystSequenceCache
+	{
+		public readonly Dictionary<string, HashSet<string>> Sequences = new(StringComparer.OrdinalIgnoreCase);
+	}
+
 	[TraitLocation(SystemActors.World)]
 	[Desc("Manages the Scrin Catalyst Cannon chain reaction: timed fuses, bounded propagation,",
 		"per-actor immunity cooldown and detonation. Add to the world actor.")]
 	public class CatalystChainInfo : TraitInfo, IRulesetLoaded
 	{
+		static readonly ConditionalWeakTable<ModData, CatalystSequenceCache> SequenceCaches = new();
+
 		[Desc("Maximum propagation depth from the initial hit (initial hit is depth 0).")]
 		public readonly int MaxChainDepth = 10;
 
 		[Desc("Maximum number of actors catalyzed by a single chain reaction.")]
 		public readonly int MaxChainTargets = 64;
 
-		[Desc("Ticks an actor cannot be catalyzed again after detonating.")]
+		[Desc("Ticks an actor cannot be catalyzed again after detonating. Must be at least 1.")]
 		public readonly int ImmuneDuration = 600;
 
 		[Desc("Radius around a detonating actor in which further enemy or neutral actors are catalyzed.")]
 		public readonly WDist ChainRadius = WDist.FromCells(2);
 
 		[WeaponReference]
-		[Desc("Weapon applied at the detonation position for the Catalyst Blast damage and effects.")]
+		[Desc("Weapon applied at the detonation position for the Catalyst Blast damage and effects.",
+			"If absent, the catalyst trait is a safe no-op.")]
 		public readonly string BlastWeapon = null;
 
 		[Desc("Target types that can be catalyzed.")]
-		public readonly BitSet<TargetableType> ValidTargets = new("Ground", "Water", "Air");
+		public readonly BitSet<TargetableType> ValidTargets = new("Ground", "Water");
 
 		[Desc("Target types that cannot be catalyzed. Overrules ValidTargets.")]
-		public readonly BitSet<TargetableType> InvalidTargets = new("wall", "Husk", "Creep");
+		public readonly BitSet<TargetableType> InvalidTargets = new("wall", "Husk", "Creep", "Bridge", "BridgeHut");
 
 		[Desc("Image used for the catalyzed fuse overlay.")]
 		public readonly string FuseOverlayImage = "scrin_fx_catalyst_fuse";
@@ -87,14 +109,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public void RulesetLoaded(Ruleset rules, ActorInfo ai)
 		{
-			if (string.IsNullOrEmpty(BlastWeapon))
-				throw new YamlException("CatalystChain requires BlastWeapon.");
-
-			var weapon = BlastWeapon.ToLowerInvariant();
-			if (!rules.Weapons.TryGetValue(weapon, out var blastWeapon))
-				throw new YamlException($"Weapons Ruleset does not contain an entry '{weapon}'");
-
-			BlastWeaponInfo = blastWeapon;
+			BlastWeaponInfo = null;
+			if (!string.IsNullOrEmpty(BlastWeapon) && rules.Weapons.TryGetValue(BlastWeapon.ToLowerInvariant(), out var blastWeapon))
+				BlastWeaponInfo = blastWeapon;
 
 			if (MaxChainDepth < 0)
 				throw new YamlException("CatalystChain MaxChainDepth must not be negative.");
@@ -102,18 +119,49 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (MaxChainTargets < 1)
 				throw new YamlException("CatalystChain MaxChainTargets must be at least 1.");
 
-			if (ImmuneDuration < 0)
-				throw new YamlException("CatalystChain ImmuneDuration must not be negative.");
+			if (ImmuneDuration < 1)
+				throw new YamlException("CatalystChain ImmuneDuration must be at least 1.");
 
 			if (ChainRadius.Length <= 0)
 				throw new YamlException("CatalystChain ChainRadius must be positive.");
+
+			if (string.IsNullOrEmpty(FuseOverlayImage))
+				throw new YamlException("CatalystChain requires FuseOverlayImage.");
+
+			if (string.IsNullOrEmpty(FuseOverlaySequence))
+				throw new YamlException("CatalystChain requires FuseOverlaySequence.");
+
+			if (Game.ModData != null && !HasSequence(Game.ModData, FuseOverlayImage, FuseOverlaySequence))
+				throw new YamlException($"CatalystChain FuseOverlaySequence '{FuseOverlaySequence}' is not defined on image '{FuseOverlayImage}'.");
+		}
+
+		static bool HasSequence(ModData modData, string image, string sequence)
+		{
+			var cache = SequenceCaches.GetValue(modData, m =>
+			{
+				var result = new CatalystSequenceCache();
+				foreach (var node in MiniYaml.Load(m.DefaultFileSystem, m.Manifest.Sequences, null))
+				{
+					if (node.Key.StartsWith(ActorInfo.AbstractActorPrefix))
+						continue;
+
+					var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+					if (node.Value != null)
+						foreach (var sequenceNode in node.Value.Nodes)
+							names.Add(sequenceNode.Key);
+
+					result.Sequences[node.Key] = names;
+				}
+
+				return result;
+			});
+
+			return cache.Sequences.TryGetValue(image, out var sequences) && sequences.Contains(sequence);
 		}
 	}
 
 	public sealed class CatalystChain : ITick
 	{
-		static readonly BitSet<DamageType> CatalystDamageTypes = new("Catalyst", "DefaultDeath");
-
 		readonly World world;
 		readonly CatalystChainInfo info;
 		readonly List<CatalystFuse> fuses = [];
@@ -129,34 +177,53 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		public CatalystChainInfo Info => info;
 
-		/// <summary>Catalyzes a directly hit actor (if any) and every valid enemy or neutral actor around an impact position.</summary>
+		/// <summary>Catalyzes a directly hit actor (if within reach) and valid enemy or neutral actors around an impact position.</summary>
 		public void CatalyzeArea(WPos pos, WDist range, Actor firedBy, int fuseTicks, Actor directTarget = null)
 		{
+			// Graceful no-op when the blast weapon is absent from the active ruleset.
+			if (info.BlastWeaponInfo == null)
+				return;
+
 			if (firedBy == null || firedBy.Owner == null)
 				return;
 
 			var chain = new CatalystChainState();
 			var now = world.WorldTick;
 
-			// Directly hit large structures can have their center far from the impact
-			// point, so catalyze the projectile's target before the area scan.
-			if (directTarget != null)
+			if (directTarget != null && IsWithinCatalystRange(directTarget, pos, range))
 				TryCreateFuse(directTarget, firedBy.Owner, firedBy, fuseTicks, chain, 0, now);
 
+			foreach (var a in FindTargetsInRange(pos, range))
+				TryCreateFuse(a, firedBy.Owner, firedBy, fuseTicks, chain, 0, now);
+		}
+
+		public static bool IsWithinCatalystRange(Actor actor, WPos pos, WDist range)
+		{
+			if (actor == null || actor.IsDead || actor.Disposed || !actor.IsInWorld || actor.OccupiesSpace == null)
+				return false;
+
+			foreach (var targetPos in actor.EnabledTargetablePositions)
+				if (targetPos is HitShape shape && shape.DistanceFromEdge(actor, pos).Length <= range.Length)
+					return true;
+
+			return false;
+		}
+
+		List<Actor> FindTargetsInRange(WPos pos, WDist range)
+		{
 			var candidates = new List<Actor>();
-			foreach (var a in world.FindActorsInCircle(pos, range))
-				if (IsValidCatalystTarget(a))
+			// Broad phase, then exact edge-to-edge HitShape distance, matching SpreadDamageWarhead.
+			foreach (var a in world.FindActorsOnCircle(pos, range))
+				if (IsValidCatalystTarget(a) && IsWithinCatalystRange(a, pos, range))
 					candidates.Add(a);
 
 			candidates.Sort((a, b) => a.ActorID.CompareTo(b.ActorID));
-
-			foreach (var a in candidates)
-				TryCreateFuse(a, firedBy.Owner, firedBy, fuseTicks, chain, 0, now);
+			return candidates;
 		}
 
 		bool IsValidCatalystTarget(Actor actor)
 		{
-			if (actor == null || actor.IsDead || !actor.IsInWorld || actor.Owner == null)
+			if (actor == null || actor.IsDead || actor.Disposed || !actor.IsInWorld || actor.Owner == null || actor.OccupiesSpace == null)
 				return false;
 
 			if (!actor.Info.HasTraitInfo<IHealthInfo>())
@@ -178,8 +245,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			return relationship == PlayerRelationship.Enemy || relationship == PlayerRelationship.Neutral;
 		}
 
+		bool IsValidFuse(CatalystFuse fuse)
+		{
+			if (fuse == null || !fuse.Active || fuse.Owner == null || fuse.Chain == null)
+				return false;
+
+			var target = fuse.Target;
+			return IsValidCatalystTarget(target) && IsHostileOrNeutral(fuse.Owner, target.Owner);
+		}
+
 		bool TryCreateFuse(Actor target, OpenRA.Player owner, Actor instigator, int fuseTicks, CatalystChainState chain, int depth, int now)
 		{
+			if (info.BlastWeaponInfo == null)
+				return false;
+
 			if (!IsValidCatalystTarget(target))
 				return false;
 
@@ -227,14 +306,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (fuses.Count > 0)
 			{
-				List<CatalystFuse> due = null;
+				List<CatalystDetonation> detonations = null;
 				for (var i = fuses.Count - 1; i >= 0; i--)
 				{
 					var fuse = fuses[i];
-					var target = fuse.Target;
-
-					if (!fuse.Active || target == null || target.IsDead || !target.IsInWorld || target.Owner == null
-						|| !IsHostileOrNeutral(fuse.Owner, target.Owner))
+					if (!IsValidFuse(fuse))
 					{
 						fuses.RemoveAt(i);
 						RemoveActive(fuse);
@@ -242,19 +318,32 @@ namespace OpenRA.Mods.Cameo.Traits
 						continue;
 					}
 
-					if (now >= fuse.DetonateTick)
+					if (now < fuse.DetonateTick)
+						continue;
+
+					fuses.RemoveAt(i);
+					detonations ??= [];
+
+					// Snapshot before any sibling damage/blast so every co-due fuse still
+					// detonates from its own captured position even if killed this tick.
+					detonations.Add(new CatalystDetonation
 					{
-						fuses.RemoveAt(i);
-						due ??= [];
-						due.Add(fuse);
-					}
+						Fuse = fuse,
+						Target = fuse.Target,
+						Position = fuse.Target.CenterPosition,
+						Owner = fuse.Owner,
+						Instigator = fuse.Instigator,
+						Chain = fuse.Chain,
+						FuseTicks = fuse.FuseTicks,
+						Depth = fuse.Depth
+					});
 				}
 
-				if (due != null)
+				if (detonations != null)
 				{
-					due.Sort((a, b) => a.Target.ActorID.CompareTo(b.Target.ActorID));
-					foreach (var fuse in due)
-						Detonate(fuse);
+					detonations.Sort((a, b) => a.Target.ActorID.CompareTo(b.Target.ActorID));
+					foreach (var detonation in detonations)
+						Detonate(detonation, now);
 				}
 			}
 
@@ -291,57 +380,51 @@ namespace OpenRA.Mods.Cameo.Traits
 					immuneUntil.Remove(a);
 		}
 
-		void Detonate(CatalystFuse fuse)
+		void Detonate(CatalystDetonation detonation, int now)
 		{
+			var fuse = detonation.Fuse;
 			fuse.Active = false;
 			RemoveActive(fuse);
 
-			var target = fuse.Target;
-			if (target == null || target.IsDead || !target.IsInWorld || target.Owner == null)
+			if (detonation.Owner == null)
 				return;
 
-			var owner = fuse.Owner;
-			if (!IsHostileOrNeutral(owner, target.Owner))
-				return;
+			// Strict per-actor cooldown from this detonation onward, even if the target
+			// survives (shields, armor, etc.) or another co-due blast kills it first.
+			if (detonation.Target != null && detonation.Target.OccupiesSpace != null)
+				immuneUntil[detonation.Target] = now + info.ImmuneDuration;
 
-			var now = world.WorldTick;
-			var detonationPos = target.CenterPosition;
-
-			// Strict per-actor cooldown. Even if a catalyzed actor somehow survives its
-			// own detonation, it cannot be catalyzed again while this cooldown holds.
-			immuneUntil[target] = now + info.ImmuneDuration;
-
-			var attacker = ResolveAttacker(fuse);
-			target.Kill(attacker ?? target, CatalystDamageTypes);
-
-			if (attacker != null && info.BlastWeaponInfo != null)
-				info.BlastWeaponInfo.Impact(Target.FromPos(detonationPos), attacker);
-
-			Propagate(detonationPos, fuse, now);
-		}
-
-		Actor ResolveAttacker(CatalystFuse fuse)
-		{
-			// Projectile impacts and fuses keep their owner after the original shooter
-			// dies; warheads only require Owner and World from the source actor.
-			if (fuse.Instigator != null && fuse.Instigator.Owner == fuse.Owner)
-				return fuse.Instigator;
-
-			// Deterministic fallback when the original shooter is gone or changed owner.
-			Actor best = null;
-			foreach (var a in world.Actors)
+			var attacker = ResolveAttacker(detonation);
+			if (info.BlastWeaponInfo != null)
 			{
-				if (a == null || a == fuse.Target || a.Owner != fuse.Owner || a.IsDead || !a.IsInWorld || a.OccupiesSpace == null)
-					continue;
+				var blastTarget = Target.FromPos(detonation.Position);
+				var blastArgs = new WarheadArgs
+				{
+					Weapon = info.BlastWeaponInfo,
+					SourceActor = attacker,
+					Source = detonation.Position,
+					ImpactPosition = detonation.Position,
+					WeaponTarget = blastTarget,
+					ImpactOrientation = WRot.None
+				};
 
-				if (best == null || a.ActorID < best.ActorID)
-					best = a;
+				info.BlastWeaponInfo.Impact(blastTarget, blastArgs);
 			}
 
-			return best;
+			Propagate(detonation.Position, detonation, now);
 		}
 
-		void Propagate(WPos pos, CatalystFuse parent, int now)
+		Actor ResolveAttacker(CatalystDetonation detonation)
+		{
+			var instigator = detonation.Instigator;
+			if (instigator != null && !instigator.IsDead && !instigator.Disposed && instigator.IsInWorld
+				&& instigator.Owner == detonation.Owner)
+				return instigator;
+
+			return detonation.Owner.PlayerActor ?? world.WorldActor;
+		}
+
+		void Propagate(WPos pos, CatalystDetonation parent, int now)
 		{
 			if (parent.Owner == null || parent.Chain == null)
 				return;
@@ -349,13 +432,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (parent.Depth >= info.MaxChainDepth || parent.Chain.Catalyzed >= info.MaxChainTargets)
 				return;
 
-			var candidates = new List<Actor>();
-			foreach (var a in world.FindActorsInCircle(pos, info.ChainRadius))
+			foreach (var a in FindTargetsInRange(pos, info.ChainRadius))
 			{
-				if (a == null || a == parent.Target || !IsValidCatalystTarget(a))
+				if (a == parent.Target)
 					continue;
 
-				if (a.Owner == null || !IsHostileOrNeutral(parent.Owner, a.Owner))
+				if (!IsHostileOrNeutral(parent.Owner, a.Owner))
 					continue;
 
 				if (activeFuses.ContainsKey(a) || parent.Chain.Seen.Contains(a))
@@ -364,13 +446,6 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (immuneUntil.TryGetValue(a, out var immuneTick) && now < immuneTick)
 					continue;
 
-				candidates.Add(a);
-			}
-
-			candidates.Sort((a, b) => a.ActorID.CompareTo(b.ActorID));
-
-			foreach (var a in candidates)
-			{
 				if (parent.Chain.Catalyzed >= info.MaxChainTargets)
 					break;
 

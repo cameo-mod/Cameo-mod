@@ -11,13 +11,15 @@
 
 using OpenRA.GameRules;
 using OpenRA.Mods.Cameo.Traits;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Warheads;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Warheads
 {
 	[Desc("Marks enemy and neutral actors around the impact position with a timed Catalyst fuse.",
-		"The fuse and chain propagation are managed by the CatalystChain world trait.")]
+		"The fuse, chain propagation and target filtering are managed by the CatalystChain world trait;",
+		"the base Warhead ValidTargets/InvalidTargets/ValidRelationships fields are not consulted here.")]
 	public class CatalystWarhead : Warhead
 	{
 		[Desc("Radius around the impact position in which actors are catalyzed.")]
@@ -42,11 +44,28 @@ namespace OpenRA.Mods.Cameo.Warheads
 			if (chain == null)
 				return;
 
+			var pos = target.CenterPosition;
 			Actor directTarget = null;
 			if (args.WeaponTarget.Type == TargetType.Actor)
-				directTarget = args.WeaponTarget.Actor;
+			{
+				var candidate = args.WeaponTarget.Actor;
+				if (IsWithinImpactReach(candidate, pos, Range))
+					directTarget = candidate;
+			}
 
-			chain.CatalyzeArea(target.CenterPosition, Range, firedBy, Fuse, directTarget);
+			chain.CatalyzeArea(pos, Range, firedBy, Fuse, directTarget);
+		}
+
+		static bool IsWithinImpactReach(Actor actor, WPos pos, WDist range)
+		{
+			if (actor == null || actor.IsDead || actor.Disposed || !actor.IsInWorld || actor.OccupiesSpace == null)
+				return false;
+
+			foreach (var targetPos in actor.EnabledTargetablePositions)
+				if (targetPos is HitShape shape && shape.DistanceFromEdge(actor, pos).Length <= range.Length)
+					return true;
+
+			return false;
 		}
 	}
 }
