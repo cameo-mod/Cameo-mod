@@ -394,3 +394,43 @@ CorrinoSiegeHowitzer:
 			Medium: 70
 			Heavy: 50
 			Superheavy: 40
+
+# Spacing Guild unit weapons (EBFD audio reused from SFX/AUDIO.BAG)
+
+corrino_niab_tank_zap:
+	Inherits: ra1_soviets_teslatank_ttankzap
+	Report: d2k_corrino_sounds|niab_tank_fire_1.wav
+
+corrino_guild_maker_arc:
+	Inherits@wh: ^Warhead_Tesla_Heavy
+	Inherits@fx: ^Effect_Tesla_Heavy
+	ReloadDelay: 65
+	Range: 6c512
+	Burst: 5
+	BurstDelays: 3
+	TargetActorCenter: false
+	Report: d2k_corrino_sounds|guild_maker_attack_1.wav
+	Projectile: PlasmaBeam
+		Duration: 6
+		Colors: 96D8FFEE, 6EB4FFEE
+		Distortion: 256
+		DistortionAnimation: 128
+		SegmentLength: 512
+		Radius: 3
+		Inaccuracy: 2c0
+		InaccuracyType: Maximum
+		CenterBeam: true
+		CenterBeamWidth: 36
+		CenterBeamColor: FFFFFFFF
+		SecondaryCenterBeam: true
+		SecondaryCenterBeamWidth: 90
+		SecondaryCenterBeamColor: 6EB4FFCC
+		Blockable: false
+		TrackTarget: false
+		ZOffset: 2047
+	Warhead@Tesla_Heavy:
+		ValidRelationships: Enemy, Neutral
+		FriendlyFireDamage: 0
+		FriendlyFireSpread: 0
+		Spread: 384
+		Damage: 9000

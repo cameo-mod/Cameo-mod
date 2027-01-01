@@ -367,3 +367,35 @@ corrino_rocketturret:
 		TurnSpeed: 80
 	WithSpriteTurret:
 
+corrino_guild_palace:
+	BotFragile:
+	Inherits: ^D2KBuilding
+	Inherits@shape: ^3x3Shape
+	Inherits@td_gdi_weaponsfactory: ^IsWeaponFactory
+	-WithDeathAnimation:
+	Buildable:
+		Prerequisites: ~hightech.corrino, ~research_centre
+		Description: actor_corrino_guild_palace.description
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
+	Tooltip:
+		Name: actor_corrino_guild_palace.name
+	Building:
+		Footprint: xxx xxx xxx
+		Dimensions: 3,3
+		LocalCenterOffset: 0,0,0
+	RallyPoint:
+	Exit@1:
+		SpawnOffset: 0,1536,0
+		ExitCell: 1,3
+	Exit@2:
+		SpawnOffset: -1024,1536,0
+		ExitCell: 0,3
+	Exit@3:
+		SpawnOffset: 1024,1536,0
+		ExitCell: 2,3
+	RenderSprites:
+		Image: corrino_guild_palace
+		PlayerPalette: player_rgba
+	ProvidesPrerequisite@guild_palace:
+		Prerequisite: corrino_guild_palace

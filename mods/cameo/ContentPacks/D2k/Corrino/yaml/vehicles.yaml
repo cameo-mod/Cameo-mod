@@ -360,3 +360,97 @@ corrino_siege_tank_husk:
 		Image: siege_tank
 		PlayerPalette: playerd2k
 
+corrino_niab_tank:
+	Inherits@D2KT: ^D2KTank
+	Inherits@Template: ^HighTechTankTemplate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@EMP: ^FrontalEMP
+	Inherits@AntiVeh: ^PrioritizeVehicle
+	Inherits@AntiTank: ^PrioritizeTank
+	Buildable:
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 190
+		Prerequisites: ~corrino_guild_palace
+		Description: actor_corrino_niab_tank.description
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_corrino_niab_tank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 375000
+	Repairable:
+		HpPerStep: 18750
+	ChangesHealth@SelfHealing:
+		Step: 150
+	Mobile:
+		Speed: 64
+		TurnSpeed: 20
+	Armament:
+		Weapon: corrino_niab_tank_zap
+		LocalOffset: 256,0,213
+	AttackFrontal:
+		FacingTolerance: 0
+	PortableChronoCA:
+		ChargeDelay: 750
+		HasDistanceLimit: false
+		FlashScreen: true
+		ChronoshiftSound: d2k_corrino_sounds|niab_action_1.wav
+	Selectable:
+		DecorationBounds: 1280, 1280
+	FireWarheadsOnDeath:
+		Weapon: D2KUnitExplodeLarge
+		EmptyWeapon: D2KUnitExplodeLarge
+	Voiced:
+		VoiceSet: D2KVehicle
+	RenderSprites:
+		Image: corrino_niab_tank
+		PlayerPalette: player_rgba
+
+corrino_guild_maker:
+	Inherits@D2KT: ^D2KTank
+	Inherits@Template: ^FireSupportTemplate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@EMP: ^FrontalEMP
+	Inherits@AntiInf: ^PrioritizeInfantry
+	Inherits@AntiVeh: ^PrioritizeVehicle
+	Buildable:
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 185
+		Prerequisites: ~corrino_guild_palace
+		Description: actor_corrino_guild_maker.description
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
+	Valued:
+		Cost: 1400
+	Tooltip:
+		Name: actor_corrino_guild_maker.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 140000
+	Repairable:
+		HpPerStep: 7000
+	ChangesHealth@SelfHealing:
+		Step: 56
+	Mobile:
+		Speed: 82
+		TurnSpeed: 24
+	Armament:
+		Weapon: corrino_guild_maker_arc
+		LocalOffset: 256,0,213
+	AttackFrontal:
+		FacingTolerance: 64
+	Selectable:
+		DecorationBounds: 1152, 1152
+	FireWarheadsOnDeath:
+		Weapon: D2KUnitExplodeMed
+		EmptyWeapon: D2KUnitExplodeMed
+	Voiced:
+		VoiceSet: D2KVehicle
+	RenderSprites:
+		Image: corrino_guild_maker
+		PlayerPalette: player_rgba

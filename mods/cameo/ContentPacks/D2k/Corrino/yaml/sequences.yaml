@@ -386,3 +386,60 @@ saudakar_laser:
 		Length: 1
 
 # D2k-local sequence templates (renamed copies; Corrino infantry must not inherit RA2 pack defs).
+
+corrino_guild_palace:
+	Defaults:
+	idle:
+		Filename: d2k_corrino_sprites|corrino_guild_palace_idle.png
+		Start: 0
+		Length: 8
+		Scale: 1.5
+		Tick: 180
+	damaged-idle:
+		Filename: d2k_corrino_sprites|corrino_guild_palace_damaged.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+	make:
+		Filename: d2k_corrino_sprites|corrino_guild_palace_make.png
+		Start: 0
+		Length: 8
+		Scale: 1.5
+		Tick: 100
+	icon:
+		Filename: d2k_corrino_icons|corrino_guild_palace_icon.png
+		Start: 0
+		Length: 1
+		Offset: 0,0
+
+corrino_niab_tank:
+	Defaults:
+	idle:
+		Filename: d2k_corrino_sprites|corrino_niab_tank.png
+		Facings: -32
+		Scale: 1.5
+	move:
+		Filename: d2k_corrino_sprites|corrino_niab_tank.png
+		Facings: -32
+		Scale: 1.5
+	icon:
+		Filename: d2k_corrino_icons|corrino_niab_tank_icon.png
+		Start: 0
+		Length: 1
+		Offset: 0,0
+
+corrino_guild_maker:
+	Defaults:
+	idle:
+		Filename: d2k_corrino_sprites|corrino_guild_maker.png
+		Facings: -32
+		Scale: 1.5
+	move:
+		Filename: d2k_corrino_sprites|corrino_guild_maker.png
+		Facings: -32
+		Scale: 1.5
+	icon:
+		Filename: d2k_corrino_icons|corrino_guild_maker_icon.png
+		Start: 0
+		Length: 1
+		Offset: 0,0
