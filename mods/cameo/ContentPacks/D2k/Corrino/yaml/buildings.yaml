@@ -27,7 +27,7 @@ corrino_barracks:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_windtrap
 		Description: Trains infantry units.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Sardaukar Barracks
@@ -376,7 +376,7 @@ corrino_guild_palace:
 	Buildable:
 		Prerequisites: ~hightech.corrino, ~research_centre
 		Description: actor_corrino_guild_palace.description
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: actor_corrino_guild_palace.name

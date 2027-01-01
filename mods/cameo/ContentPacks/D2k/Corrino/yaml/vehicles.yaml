@@ -372,7 +372,7 @@ corrino_niab_tank:
 		BuildPaletteOrder: 190
 		Prerequisites: ~corrino_guild_palace
 		Description: actor_corrino_niab_tank.description
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 2000
@@ -422,7 +422,7 @@ corrino_guild_maker:
 		BuildPaletteOrder: 185
 		Prerequisites: ~corrino_guild_palace
 		Description: actor_corrino_guild_maker.description
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 1400
