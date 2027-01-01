@@ -309,6 +309,9 @@ scrin_invader_fighter:
 
 scrin_mothership:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@Template: ^SpaceshipTemplate
+	Inherits@Epic: ^EpicAirUnitTemplate
+	Inherits@shield: ^HasShieldGenerator
 	Inherits@EXPERIENCE: ^GainsExperienceAircraft
 	Inherits@ScrinRanks: ^ScrinRanks
 	Inherits@PreferDefence: ^PrioritizeDefence
@@ -339,7 +342,17 @@ scrin_mothership:
 	Valued:
 		Cost: 7500
 	Health:
-		HP: 700000
+		HP: 1500000
+	ChangesHealth@SelfHealing:
+		Step: 600
+	Shielded:
+		MaxPercentageStrength: 100
+		DamageRegenDelay: 125
+		RegenAmount: 1200
+		RegenInterval: 1
+		ShieldsUpCondition: shielded
+		RequiresCondition: !disabled
+		SelectionBarColor: 8888FFFF
 	Aircraft:
 		CruiseAltitude: 2180
 		Speed: 30
