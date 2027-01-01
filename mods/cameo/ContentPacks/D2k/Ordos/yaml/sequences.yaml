@@ -1948,6 +1948,8 @@ ordos_livingturret:
 		Scale: 1.5
 		Remap: 54F94B
 		Start: 38
+	idle:
+		Filename: shared_sprites|invisibleitem.shp
 	turret:
 		Filename: d2k_ordos_sprites|ordos_livingturret_idle.png
 		Facings: -16

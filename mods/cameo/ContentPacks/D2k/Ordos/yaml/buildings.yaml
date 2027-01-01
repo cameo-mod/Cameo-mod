@@ -846,6 +846,7 @@ ordos_livingturret:
 	WithSpriteBody:
 		Name: make
 		Sequence: invisible
+	-WithWallSpriteBody:
 	WithMakeAnimation:
 		Condition: build-incomplete
 		BodyNames: make
