@@ -801,12 +801,14 @@ ordos_livingturret:
 	Inherits@exp: ^D2KGainsExperienceRABuilding
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@Template: ^AdvancedDefenseTemplate
-	Inherits@detect: ^GenericGroundDetector
-	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@detect: ^GenericAllDetector
+	Inherits@AUTOTARGET: ^AutoTargetAll
 	Inherits@EMP: ^DefenseTurretedEMP
 	Inherits@shape: ^1x1Shape
+	Inherits@AntiAir: ^PrioritizeAir
 	Inherits@AntiInf: ^PrioritizeInfantry
 	Inherits@AntiVeh: ^PrioritizeVehicle
+	Inherits@AntiTankPriority: ^PrioritizeTank
 	Inherits@BiologicalWarfareUpgradeOrdos: ^BiologicalWarfareUpgradeOrdos
 	Inherits@ContrabandUpgradeOrdos: ^ContrabandUpgradeOrdos
 	Armor:
@@ -814,7 +816,7 @@ ordos_livingturret:
 	Tooltip:
 		Name: actor_ordos_livingturret.name
 	Valued:
-		Cost: 850
+		Cost: 1600
 	Buildable:
 		Factions: ordos
 		Queue: Defence, RADefence
@@ -824,7 +826,7 @@ ordos_livingturret:
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: false
 	Health:
-		HP: 65000
+		HP: 140000
 	ChangesHealth@SelfHealing:
 		Step: 250
 		Delay: 25
@@ -854,11 +856,11 @@ ordos_livingturret:
 		Image: ordos_livingturret
 		PlayerPalette: player_rgba
 	Power:
-		Amount: -25
+		Amount: -80
 	RevealsShroud:
-		Range: 8000
+		Range: 9649
 	DetectCloaked:
-		Range: 4000
+		Range: 4825
 	-WithDeathAnimation:
 	ActorStatValues:
 		Upgrades: ordos_upgrade_biologicalwarfare, ordos_upgrade_contraband
