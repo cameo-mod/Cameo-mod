@@ -4782,6 +4782,39 @@ ordos_chemturret:
 		PercentageScale: 0
 		DamageTypes: Prone75Percent, TriggerProne, ToxicDeath
 
+ordos_livingturret:
+	Inherits@wh: ^Warhead_Toxic_AntiInfantryDefense
+	Inherits@proj: ^Projectile_Shell_Light
+	ReloadDelay: 42
+	Range: 7500
+	Report: d2k_ordos_sounds|ChemTurretAttack.wav
+	ValidTargets: Ground, Water
+	TargetActorCenter: true
+	Projectile: Bullet
+		Speed: 420
+		Inaccuracy: 45
+		LaunchAngle: 35
+		ContrailLength: 14
+		ContrailStartWidth: 42
+		ContrailEndWidth: 10
+		ContrailStartColor: 99FF44CC
+		ContrailEndColor: 22661100
+		Image: d2k_155mm
+		Palette: effect
+	Warhead@Toxic_Light: AreaDamage
+		ValidTargets: Ground, Water
+		InvalidTargets: wall, Mine, ToxinImmune
+		Spread: 640
+		Damage: 14000
+		PercentageScale: 0
+		Versus:
+			None: 130
+			Light: 105
+			Medium: 90
+			Heavy: 75
+			Concrete: 45
+		DamageTypes: Prone75Percent, TriggerProne, ToxicDeath
+
 # Migrated from legacy mods/cameo/weapons/d2k.yaml (Ruling 9)
 # These weapons are only used by Ordos actors.
 

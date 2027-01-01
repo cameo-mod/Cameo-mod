@@ -796,6 +796,122 @@ ordos_chemturret:
 	ActorStatValues:
 		Upgrades: ordos_upgrade_contraband
 
+ordos_livingturret:
+	Inherits: ^D2KDefense
+	Inherits@exp: ^D2KGainsExperienceRABuilding
+	Inherits@decoration: ^DuneRankDecoration
+	Inherits@Template: ^AdvancedDefenseTemplate
+	Inherits@detect: ^GenericGroundDetector
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@EMP: ^DefenseTurretedEMP
+	Inherits@shape: ^1x1Shape
+	Inherits@AntiInf: ^PrioritizeInfantry
+	Inherits@AntiVeh: ^PrioritizeVehicle
+	Inherits@BiologicalWarfareUpgradeOrdos: ^BiologicalWarfareUpgradeOrdos
+	Inherits@ContrabandUpgradeOrdos: ^ContrabandUpgradeOrdos
+	Armor:
+		Type: Medium
+	Tooltip:
+		Name: actor_ordos_livingturret.name
+	Valued:
+		Cost: 850
+	Buildable:
+		Factions: ordos
+		Queue: Defence, RADefence
+		Prerequisites: ~ordos_constructionyard, ordos_barracks, ~ordos_promotion_tleilaxustructures
+		BuildPaletteOrder: 535
+		Description: actor_ordos_livingturret.description
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
+	Health:
+		HP: 65000
+	ChangesHealth@SelfHealing:
+		Step: 250
+		Delay: 25
+		StartIfBelow: 100
+		DamageCooldown: 75
+	Armament:
+		Weapon: ordos_livingturret
+		LocalOffset: 176,0,522
+	WithSpriteTurret:
+		Palette: player_rgba
+		IsPlayerPalette: True
+		RequiresCondition: !build-incomplete
+	AttackTurreted:
+		RequiresCondition: !build-incomplete
+	BodyOrientation:
+		QuantizedFacings: 16
+	WithSpriteBody:
+		Name: make
+		Sequence: invisible
+	WithMakeAnimation:
+		Condition: build-incomplete
+		BodyNames: make
+	Turreted:
+		TurnSpeed: 20
+		InitialFacing: 2048
+	RenderSprites:
+		Image: ordos_livingturret
+		PlayerPalette: player_rgba
+	Power:
+		Amount: -25
+	RevealsShroud:
+		Range: 8000
+	DetectCloaked:
+		Range: 4000
+	-WithDeathAnimation:
+	ActorStatValues:
+		Upgrades: ordos_upgrade_biologicalwarfare, ordos_upgrade_contraband
+
+ordos_fleshvat:
+	Inherits: ^D2KBuilding
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@shape: ^3x3Shape
+	Inherits@BiologicalWarfareUpgradeOrdos: ^BiologicalWarfareUpgradeOrdos
+	Buildable:
+		Factions: ordos
+		Queue: Building, RABuilding
+		BuildPaletteOrder: 165
+		Prerequisites: ~ordos_constructionyard, ordos_palace, ~ordos_promotion_tleilaxustructures
+		Description: actor_ordos_fleshvat.description
+		BuildLimit: 1
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 120000
+	ChangesHealth@SelfHealing:
+		Step: 200
+		Delay: 25
+		StartIfBelow: 100
+		DamageCooldown: 75
+	Power:
+		Amount: -50
+	Building:
+		Footprint: xxx xxx xxx
+		Dimensions: 3,3
+	Tooltip:
+		Name: actor_ordos_fleshvat.name
+	ProvidesPrerequisite@buildingname:
+	Production:
+		Produces: Clone.Ordos
+	ClonesProducedUnits:
+		CloneableTypes: NormalInfantry
+		ProductionType: Clone.Ordos
+	Exit:
+		ExitCell: -1, 0
+	Exit@2:
+		ExitCell: 1, 0
+	RallyPoint:
+		Path: 3,3
+	RenderSprites:
+		Image: ordos_fleshvat
+		PlayerPalette: player_rgba
+	-WithDeathAnimation:
+	ActorStatValues:
+		Upgrades: ordos_upgrade_biologicalwarfare
+
 # flame_turret:
 # 	Inherits: ixian_gunturret
 # 	Inherits@AntiInf: ^PrioritizeInfantry

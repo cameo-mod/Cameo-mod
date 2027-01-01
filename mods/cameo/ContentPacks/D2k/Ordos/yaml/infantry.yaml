@@ -801,7 +801,7 @@ ordos_leech:
 		Factions: ordos
 		Queue: Infantry, RAInfantry
 		BuildPaletteOrder: 130
-		Prerequisites: ~ordos_barracks, ~ordos_promotion_leecher
+		Prerequisites: ~ordos_barracks, ~ordos_promotion_contaminator
 		Description: actor_ordos_leech.description
 		IconPalette: player
 	Selectable:
