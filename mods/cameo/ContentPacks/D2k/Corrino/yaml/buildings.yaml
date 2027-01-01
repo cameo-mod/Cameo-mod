@@ -373,6 +373,7 @@ corrino_guild_palace:
 	Inherits@shape: ^3x3Shape
 	Inherits@td_gdi_weaponsfactory: ^IsWeaponFactory
 	-WithDeathAnimation:
+	-WithCrumbleOverlay:
 	Buildable:
 		Prerequisites: ~hightech.corrino, ~research_centre
 		Description: actor_corrino_guild_palace.description
