@@ -366,8 +366,9 @@ scrin_mothership:
 		# charge glow and orbital beam leave the CENTER core bone, fit error
 		# 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
-	# Flies directly overhead (weapon Range 0c384), stops/hovers in place and
-	# charges for 200 ticks (8 s @ 25 TPS) before the beam fires.
+	# Flies into range (weapon Range 0c384), stops/hovers in place and charges for
+	# 200 ticks (8 s @ 25 TPS) before the beam fires at any ground unit/structure
+	# or a force-fired ground point.
 	-AttackAircraft:
 	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
@@ -377,22 +378,19 @@ scrin_mothership:
 		# Do not carry an ordered target into opportunity targeting after Move/Stop.
 		PersistentTargeting: false
 		ChargeTicks: 200
-		# Charge is bound to one target identity and tolerates small drift while tracking.
-		ChargeLockRange: 1c0
+		# Charge is bound to one target identity; generous tracking leash lets a
+		# moving target stay locked while the aircraft closes to firing Range 0c384.
+		ChargeLockRange: 1c512
 		ChargingCondition: catalyst-charging
+		# Played directly by AttackAircraftCharged when charging starts.
+		ChargeSound: yamatocharge.wav
 		ChargeGlowImage: scrin_fx_catalyst_charge
 		ChargeGlowSequence: idle
 		ChargeGlowPalette: scrin_projectiles
 		ChargeGlowOffset: 0,0,979
 		ChargeGlowTint: 66FFCC
 		ChargeGlowMinAlpha: 0.2
-	# Audible charge-up during the 8 s buildup (catalyst-charging granted by
-	# AttackAircraftCharged). yamatocharge.wav is 4 s, looped twice.
-	AmbientSoundCA:
-		RequiresCondition: catalyst-charging
-		SoundFiles: yamatocharge.wav
-		VolumeMultiplier: 1.0
-	# Slow-descent crash husk replaces the removed generic aircraft death spawn.
+	# Crash husk replaces the removed generic aircraft death spawn.
 	SpawnActorOnDeath:
 		RequiresCondition: airborne
 		Actor: scrin_mothership.husk
@@ -401,12 +399,12 @@ scrin_mothership:
 	RenderSprites:
 		PlayerPalette: scrin_mothership_player
 
-# Slow-descending burning Mothership wreck. SpawnActorOnDeath copies the
-# Mothership's CenterPosition (CruiseAltitude 2180 on the parent) into the husk;
-# CruiseAltitude 2180 is mirrored here for completeness. FallsToEarth Velocity 8
-# descends ~2180 units in ~273 ticks (~10.9 s). The wreck burns, trails smoke and
-# fire, spins/tumbles down, then detonates on ground impact via CrashExplosionOnDeath
-# (ScrinMothershipCrashExplosion, which carries a proper ImpactPosition).
+# Burning Mothership wreck. SpawnActorOnDeath copies the Mothership's CenterPosition
+# (CruiseAltitude 2180 on the parent) into the husk; CruiseAltitude 2180 is mirrored
+# here for completeness. FallsToEarth Velocity 43 matches the Empress Station wreck
+# (steel_inspect_husk), descending ~2180 units in ~51 ticks (~2 s). The wreck burns,
+# trails smoke and fire, spins/tumbles down, then detonates on ground impact via
+# CrashExplosionOnDeath (ScrinMothershipCrashExplosion, with a proper ImpactPosition).
 scrin_mothership.husk:
 	Inherits: ^PlaneHusk
 	Tooltip:
@@ -479,7 +477,8 @@ scrin_mothership.husk:
 	FallsToEarth:
 		MaximumSpinSpeed: 8
 		Moves: false
-		Velocity: 8
+		# Matches Empress Station wreck (steel_inspect_husk) descent speed.
+		Velocity: 43
 		# Explosion is driven by CrashExplosionOnDeath so WarheadArgs carries the real
 		# ImpactPosition; FallsToEarth only invokes a no-op weapon instead of the blast.
 		Explosion: ScrinMothershipCrashNoOp

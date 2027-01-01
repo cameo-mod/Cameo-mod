@@ -32,6 +32,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			"Allows small drift/tracking while the aircraft closes to firing range.")]
 		public readonly WDist ChargeLockRange = new(1024);
 
+		[Desc("One-shot charge-up sound played at the aircraft when charging starts. Leave empty to disable.")]
+		public readonly string ChargeSound = null;
+
 		[GrantedConditionReference]
 		[Desc("Condition granted while the charge level is greater than zero.")]
 		public readonly string ChargingCondition = null;
@@ -177,6 +180,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				chargeSerial++;
 				SpawnChargeGlow(self);
+				if (!string.IsNullOrEmpty(info.ChargeSound))
+					Game.Sound.Play(SoundType.World, info.ChargeSound, self.CenterPosition);
 			}
 
 			charging = true;
@@ -228,6 +233,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				case TargetType.FrozenActor:
 					return a.FrozenActor == b.FrozenActor;
 				case TargetType.Terrain:
+					// Force-fire ground targets have no actor identity; their ground point
+					// (cell/sub-cell center) is the stable identity across Recalculate ticks.
 					return a.CenterPosition == b.CenterPosition;
 				default:
 					return false;

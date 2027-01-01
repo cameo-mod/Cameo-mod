@@ -812,21 +812,20 @@ ScrinDevastatorDiscs:
 		ValidRelationships: Enemy, Neutral
 		InvalidTargets: Vehicle, Air
 
-# C&C3-style Catalyst Cannon: the Mothership flies directly overhead (0c384)
-# and charges in place (AttackAircraftCharged, 200 ticks) before firing an
+# C&C3-style Catalyst Cannon: the Mothership flies into range (0c384) and
+# charges in place (AttackAircraftCharged, 200 ticks) before firing an
 # emerald-cyan beam from its core (0,0,979) onto the target at its true terrain
 # Z. The beam catalyzes the target; after Fuse ticks it detonates and spreads
 # the Catalyst Blast (CatalystChain world trait).
 #
-# Direct targeting is intentionally structure-only: moving ground units
-# (Vehicle/Infantry/Ship target types) are excluded explicitly rather than
-# letting an 8 s stationary charge chase/reset forever on a moving target.
-# Mobile units still participate fully in Catalyst chain propagation.
+# Direct targeting accepts any ground unit or structure (Ground/Water target
+# types) and force-fire onto a ground point (TargetType.Terrain); the charge
+# lock has a generous 1c512 tracking leash while firing Range stays 0c384.
 ScrinCatalystCannon:
 	ReloadDelay: 160
 	Range: 0c384
 	TargetActorCenter: true
-	ValidTargets: Structure
+	ValidTargets: Ground, Water
 	InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
 	ValidRelationships: Enemy, Neutral
 	Report: weapon-mothership-1.aud
@@ -912,19 +911,19 @@ ScrinMothershipCrashNoOp:
 	Projectile: InstantExplode
 	Warhead@1Dum: Dummy
 
-# Massive ground-impact detonation when the falling Mothership crash husk
-# reaches the ground (CrashExplosionOnDeath, with the real ImpactPosition;
-# FallsToEarth.Explosion points at ScrinMothershipCrashNoOp). Default ValidRelationships
+# Ground-impact detonation when the falling Mothership crash husk reaches the
+# ground (CrashExplosionOnDeath, with the real ImpactPosition; FallsToEarth.Explosion
+# points at ScrinMothershipCrashNoOp). Toned to Empress Station / KirovExplode scale:
+# 60,000 damage with Spread 1536 (down from 500,000 / 3072). Default ValidRelationships
 # (Ally|Neutral|Enemy) means the crash damages everyone at ground level, and
-# 500,000 x Versus 1.10-1.40 (up to 700k) reaches heavy superheavies and
-# 500k structures. CatalystBlast keeps active Shielded shields clean.
+# CatalystBlast keeps active Shielded shields clean.
 ScrinMothershipCrashExplosion:
 	ValidTargets: Ground, Water
 	Projectile: InstantExplode
 	Warhead@1Dam: CatalystBlast
-		Spread: 3072
+		Spread: 1536
 		Falloff: 100, 75, 50, 25, 0
-		Damage: 500000
+		Damage: 60000
 		Versus:
 			None: 110
 			Wood: 120
