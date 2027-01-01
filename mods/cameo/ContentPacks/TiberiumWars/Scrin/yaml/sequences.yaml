@@ -1630,6 +1630,18 @@ scrin_fx_catalyst_fuse:
 		IgnoreWorldTint: true
 		Scale: 1.25
 
+# Emerald-cyan additive charge-up glow drawn under the Mothership central core
+# by AttackAircraftCharged / CatalystChargeGlow while charging the Catalyst Cannon.
+scrin_fx_catalyst_charge:
+	idle:
+		Filename: scrin_sprites|scrin_fx_plasma_disc_large.shp
+		Length: *
+		Tick: 50
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Scale: 2.0
+
 scrin_buzzers:
 	stand:
 		Filename: scrin_sprites|scrin_buzzers.png

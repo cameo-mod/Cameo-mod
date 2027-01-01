@@ -348,14 +348,90 @@ scrin_mothership:
 	Armament:
 		Weapon: ScrinCatalystCannon
 		# No weapon bone in KW (AlienMothership defines none): the catalyst
-		# pulse leaves the CENTER core bone, fit error 0.0 px over 32 facings.
+		# charge glow and orbital beam leave the CENTER core bone, fit error
+		# 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
-	AttackAircraft:
+	# Flies directly overhead (weapon Range 1c512), stops/hovers in place and
+	# charges for 200 ticks (8 s @ 25 TPS) before the vertical beam fires.
+	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
 		AttackType: Hover
 		Voice: Attack
+		ChargeTicks: 200
+		ChargingCondition: catalyst-charging
+		ChargeGlowImage: scrin_fx_catalyst_charge
+		ChargeGlowSequence: idle
+		ChargeGlowPalette: scrin_projectiles
+		ChargeGlowOffset: 0,0,979
+		ChargeGlowTint: 66FFCC
+		ChargeGlowMinAlpha: 0.2
+	# Audible charge-up during the 8 s buildup (catalyst-charging granted by
+	# AttackAircraftCharged). yamatocharge.wav is 4 s, looped twice.
+	AmbientSoundCA:
+		RequiresCondition: catalyst-charging
+		SoundFiles: yamatocharge.wav
+		VolumeMultiplier: 1.0
+	# Slow-descent crash husk replaces the removed generic aircraft death spawn.
+	SpawnActorOnDeath:
+		RequiresCondition: airborne
+		Actor: scrin_mothership.husk
 	Selectable:
 		Bounds: 3072, 3072, 0, -1280
 	RenderSprites:
+		PlayerPalette: scrin_mothership_player
+
+# Slow-descending Mothership wreck (CruiseAltitude 2180 / Velocity 8 = ~11 s
+# fall). Trails smoke and fire the whole way down, then detonates with
+# ScrinMothershipCrashExplosion and screen shake on ground impact.
+scrin_mothership.husk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: Destroyed Mothership
+		GenericName: Destroyed Mothership
+	Armor:
+		Type: Heavy
+	Aircraft:
+		TurnSpeed: 8
+		Speed: 30
+		CanHover: true
+		VTOL: true
+		CanSlide: true
+	LeavesTrails@SmokeLeft:
+		Image: smokey
+		Offsets: 0,-700,0
+		MovingInterval: 2
+		StationaryInterval: 2
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	LeavesTrails@SmokeRight:
+		Image: smokey
+		Offsets: 0,700,0
+		MovingInterval: 2
+		StationaryInterval: 2
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	LeavesTrails@Fire:
+		Image: fire
+		Sequences: 1
+		Palette: effect
+		Offsets: 0,0,-300
+		MovingInterval: 4
+		StationaryInterval: 4
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	FallsToEarth:
+		MaximumSpinSpeed: 0
+		Moves: false
+		Velocity: 8
+		Explosion: ScrinMothershipCrashExplosion
+	ShakeOnDeath:
+		Duration: 30
+		Intensity: 8
+	-WithShadow:
+	RenderSprites:
+		Image: scrin_mothership
 		PlayerPalette: scrin_mothership_player
