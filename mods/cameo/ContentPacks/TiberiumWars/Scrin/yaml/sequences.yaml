@@ -1591,15 +1591,6 @@ scrin_fx_plasma_torpedo_small:
 		BlendMode: Additive
 		IgnoreWorldTint: true
 
-scrin_fx_plasma_torpedo_large:
-	idle:
-		Filename: scrin_sprites|scrin_fx_plasma_torpedo_large.shp
-		Length: *
-		Tick: 50
-		ZOffset: 2047
-		BlendMode: Additive
-		IgnoreWorldTint: true
-
 scrin_fx_tiberium_spew_trail:
 	idle:
 		Filename: scrin_sprites|scrin_fx_tiberium_spew_trail.shp

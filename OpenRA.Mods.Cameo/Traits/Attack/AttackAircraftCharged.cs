@@ -12,19 +12,25 @@
 using System;
 using OpenRA.GameRules;
 using OpenRA.Mods.Cameo.Effects;
+using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
-	[Desc("Aircraft attack that must hover stationary over its target and charge before firing.",
-		"Charge progress is deterministic and tick-based; moving, losing the target, or becoming",
-		"disabled resets the charge.")]
+	[Desc("Aircraft attack that must hover near a locked target and charge before firing.",
+		"Charge progress is deterministic and tick-based. It is bound to one target identity,",
+		"continues while tracking within ChargeLockRange, and is reset by explicit Move/Land/",
+		"ReturnToBase orders, Stop, disabling, target loss or target switching.")]
 	public class AttackAircraftChargedInfo : AttackAircraftInfo
 	{
-		[Desc("Number of ticks of stationary charging required before firing.")]
+		[Desc("Number of ticks of charging required before firing.")]
 		public readonly int ChargeTicks = 200;
+
+		[Desc("Horizontal lock radius around the locked target within which charging continues.",
+			"Allows small drift/tracking while the aircraft closes to firing range.")]
+		public readonly WDist ChargeLockRange = new(1024);
 
 		[GrantedConditionReference]
 		[Desc("Condition granted while the charge level is greater than zero.")]
@@ -74,7 +80,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		int chargeSerial;
 		int chargingToken = Actor.InvalidConditionToken;
 		bool charging;
-		WPos lastPosition;
+		Target lockedTarget;
+		bool lockedTargetWasRequested;
 
 		public int ChargeLevel => chargeLevel;
 		public int ChargeSerial => chargeSerial;
@@ -84,63 +91,107 @@ namespace OpenRA.Mods.Cameo.Traits
 			: base(self, info)
 		{
 			this.info = info;
-			lastPosition = self.CenterPosition;
 		}
 
 		protected override void Tick(Actor self)
 		{
-			if (IsTraitDisabled || IsTraitPaused)
-			{
-				ResetCharge(self);
-				lastPosition = self.CenterPosition;
-				base.Tick(self);
-				return;
-			}
-
-			var currentPosition = self.CenterPosition;
-			var moved = currentPosition != lastPosition;
-			lastPosition = currentPosition;
-
-			var reloading = false;
-			foreach (var armament in Armaments)
-			{
-				if (!armament.IsTraitDisabled && armament.IsReloading)
-				{
-					reloading = true;
-					break;
-				}
-			}
-
-			var hadCharge = charging && chargeLevel > 0;
-			var hasTarget = RequestedTarget.IsValidFor(self) || OpportunityTarget.IsValidFor(self);
-			charging = !moved && !reloading && hasTarget && IsAiming;
-
-			if (charging)
-			{
-				if (!hadCharge)
-				{
-					chargeSerial++;
-					SpawnChargeGlow(self);
-				}
-
-				chargeLevel = Math.Min(info.ChargeTicks, chargeLevel + 1);
-			}
-			else
-				chargeLevel = 0;
-
-			UpdateChargingCondition(self);
+			UpdateCharge(self);
 			base.Tick(self);
 		}
 
 		protected override bool CanAttack(Actor self, in Target target)
 		{
-			return chargeLevel >= info.ChargeTicks && base.CanAttack(self, target);
+			return chargeLevel >= info.ChargeTicks
+				&& SameTarget(lockedTarget, target)
+				&& base.CanAttack(self, target);
+		}
+
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			lockedTarget = Target.Invalid;
+		}
+
+		public override void OnStopOrder(Actor self)
+		{
+			ResetCharge(self);
+			base.OnStopOrder(self);
+		}
+
+		void UpdateCharge(Actor self)
+		{
+			if (IsTraitDisabled || IsTraitPaused || self.IsDead || !self.IsInWorld)
+			{
+				ResetCharge(self);
+				return;
+			}
+
+			// Explicit Move/Land/ReturnToBase orders replace the attack activity and cancel the charge.
+			var activity = self.CurrentActivity;
+			if (activity is Fly || activity is Land || activity is ReturnToBase)
+			{
+				ResetCharge(self);
+				return;
+			}
+
+			var target = Target.Invalid;
+			var isRequested = false;
+			if (RequestedTarget.IsValidFor(self))
+			{
+				target = RequestedTarget;
+				isRequested = true;
+			}
+			else if (OpportunityTarget.IsValidFor(self))
+				target = OpportunityTarget;
+
+			if (!target.IsValidFor(self))
+			{
+				ResetCharge(self);
+				return;
+			}
+
+			if (!SameTarget(lockedTarget, target))
+			{
+				ResetCharge(self);
+				lockedTarget = target;
+				lockedTargetWasRequested = isRequested;
+			}
+			else if (lockedTargetWasRequested && !isRequested)
+			{
+				// Ordered attack was cancelled; do not silently restart it as an opportunity target.
+				ResetCharge(self);
+				return;
+			}
+
+			var lockValid = HasAnyValidWeapons(target)
+				&& target.IsInRange(self.CenterPosition, info.ChargeLockRange)
+				&& TargetInFiringArc(self, target, info.FacingTolerance);
+
+			if (!lockValid)
+			{
+				ResetCharge(self);
+				return;
+			}
+
+			if (!charging || chargeLevel == 0)
+			{
+				chargeSerial++;
+				SpawnChargeGlow(self);
+			}
+
+			charging = true;
+			if (chargeLevel < info.ChargeTicks)
+				chargeLevel++;
+
+			UpdateChargingCondition(self);
 		}
 
 		void ResetCharge(Actor self)
 		{
 			charging = false;
 			chargeLevel = 0;
+			lockedTarget = Target.Invalid;
+			lockedTargetWasRequested = false;
 			UpdateChargingCondition(self);
 		}
 
@@ -162,6 +213,25 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var glow = new CatalystChargeGlow(self.World, self, this, info, chargeSerial);
 			self.World.AddFrameEndTask(w => w.Add(glow));
+		}
+
+		static bool SameTarget(in Target a, in Target b)
+		{
+			var type = a.Type;
+			if (type != b.Type)
+				return false;
+
+			switch (type)
+			{
+				case TargetType.Actor:
+					return a.Actor == b.Actor;
+				case TargetType.FrozenActor:
+					return a.FrozenActor == b.FrozenActor;
+				case TargetType.Terrain:
+					return a.CenterPosition == b.CenterPosition;
+				default:
+					return false;
+			}
 		}
 
 		void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel)

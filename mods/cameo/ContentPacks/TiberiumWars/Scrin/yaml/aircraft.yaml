@@ -344,21 +344,27 @@ scrin_mothership:
 		CruiseAltitude: 2180
 		Speed: 30
 		TurnSpeed: 8
-		IdealSeparation: 3c0
+		# The charge anchor must never be shoved by friendly/enemy aircraft
+		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
+		Repulsable: false
 	Armament:
 		Weapon: ScrinCatalystCannon
 		# No weapon bone in KW (AlienMothership defines none): the catalyst
 		# charge glow and orbital beam leave the CENTER core bone, fit error
 		# 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
-	# Flies directly overhead (weapon Range 1c512), stops/hovers in place and
-	# charges for 200 ticks (8 s @ 25 TPS) before the vertical beam fires.
+	# Flies directly overhead (weapon Range 0c384), stops/hovers in place and
+	# charges for 200 ticks (8 s @ 25 TPS) before the beam fires.
 	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
 		AttackType: Hover
 		Voice: Attack
+		# Do not carry an ordered target into opportunity targeting after Move/Stop.
+		PersistentTargeting: false
 		ChargeTicks: 200
+		# Charge is bound to one target identity and tolerates small drift while tracking.
+		ChargeLockRange: 1c0
 		ChargingCondition: catalyst-charging
 		ChargeGlowImage: scrin_fx_catalyst_charge
 		ChargeGlowSequence: idle
@@ -381,22 +387,55 @@ scrin_mothership:
 	RenderSprites:
 		PlayerPalette: scrin_mothership_player
 
-# Slow-descending Mothership wreck (CruiseAltitude 2180 / Velocity 8 = ~11 s
-# fall). Trails smoke and fire the whole way down, then detonates with
-# ScrinMothershipCrashExplosion and screen shake on ground impact.
+# Slow-descending burning Mothership wreck. SpawnActorOnDeath copies the
+# Mothership's CenterPosition (CruiseAltitude 2180 on the parent) into the husk;
+# CruiseAltitude 2180 is mirrored here for completeness. FallsToEarth Velocity 8
+# descends ~2180 units in ~273 ticks (~10.9 s). The wreck burns, trails smoke and
+# fire, spins/tumbles down, then detonates on ground impact via CrashExplosionOnDeath
+# (ScrinMothershipCrashExplosion, which carries a proper ImpactPosition).
 scrin_mothership.husk:
 	Inherits: ^PlaneHusk
 	Tooltip:
-		Name: Destroyed Mothership
-		GenericName: Destroyed Mothership
+		Name: actor_scrin_mothership_husk.name
+		GenericName: actor_scrin_mothership_husk.name
 	Armor:
 		Type: Heavy
 	Aircraft:
+		CruiseAltitude: 2180
 		TurnSpeed: 8
 		Speed: 30
 		CanHover: true
 		VTOL: true
 		CanSlide: true
+		Repulsable: false
+	# Charred wreck tint + persistent fire/energy overlays (no dedicated crash art exists).
+	WithColoredOverlay@CrashChar:
+		Color: 3C2A20B4
+		Multiply: true
+	WithIdleOverlay@CrashFire1:
+		Image: fire
+		Sequence: 1
+		Palette: effect
+		Offset: -500,200,0
+		IsDecoration: true
+	WithIdleOverlay@CrashFire2:
+		Image: fire
+		Sequence: 2
+		Palette: effect
+		Offset: 450,-250,100
+		IsDecoration: true
+	WithIdleOverlay@CrashFire3:
+		Image: fire
+		Sequence: 3
+		Palette: effect
+		Offset: 0,0,-200
+		IsDecoration: true
+	WithIdleOverlay@CrashEnergy:
+		Image: scrin_fx_tiberium_splash
+		Sequence: idle
+		Palette: scrin_projectiles
+		Offset: 0,0,120
+		IsDecoration: true
 	LeavesTrails@SmokeLeft:
 		Image: smokey
 		Offsets: 0,-700,0
@@ -424,9 +463,13 @@ scrin_mothership.husk:
 		TrailWhileStationary: true
 		Type: CenterPosition
 	FallsToEarth:
-		MaximumSpinSpeed: 0
+		MaximumSpinSpeed: 8
 		Moves: false
 		Velocity: 8
+		# Explosion is driven by CrashExplosionOnDeath so WarheadArgs carries the real
+		# ImpactPosition; FallsToEarth only invokes a no-op weapon instead of the blast.
+		Explosion: ScrinMothershipCrashNoOp
+	CrashExplosionOnDeath:
 		Explosion: ScrinMothershipCrashExplosion
 	ShakeOnDeath:
 		Duration: 30
