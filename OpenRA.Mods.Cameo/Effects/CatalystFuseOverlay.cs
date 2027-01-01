@@ -77,8 +77,8 @@ namespace OpenRA.Mods.Cameo.Effects
 		IEnumerable<IRenderable> IEffect.Render(WorldRenderer wr)
 		{
 			if (removed || !initialized || !fuse.Active || target == null || target.IsDead || target.Disposed
-				|| !target.IsInWorld || target.OccupiesSpace == null || !target.CanBeViewedByPlayer(world.RenderPlayer)
-				|| world.FogObscures(pos))
+				|| !target.IsInWorld || target.OccupiesSpace == null
+				|| world.FogObscures(target) || world.FogObscures(pos))
 				return SpriteRenderable.None;
 
 			return anim.Render(pos, wr.Palette(palette))

@@ -44,6 +44,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		public CatalystFuse Fuse;
 		public Actor Target;
 		public WPos Position;
+		public WPos[] SourcePoints;
+		public WDist SourceOuterRadius;
 		public OpenRA.Player Owner;
 		public Actor Instigator;
 		public CatalystChainState Chain;
@@ -162,6 +164,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 	public sealed class CatalystChain : ITick
 	{
+		const int HalfCell = 512;
+
 		readonly World world;
 		readonly CatalystChainInfo info;
 		readonly List<CatalystFuse> fuses = [];
@@ -215,6 +219,55 @@ namespace OpenRA.Mods.Cameo.Traits
 			// Broad phase, then exact edge-to-edge HitShape distance, matching SpreadDamageWarhead.
 			foreach (var a in world.FindActorsOnCircle(pos, range))
 				if (IsValidCatalystTarget(a) && IsWithinCatalystRange(a, pos, range))
+					candidates.Add(a);
+
+			candidates.Sort((a, b) => a.ActorID.CompareTo(b.ActorID));
+			return candidates;
+		}
+
+		void CaptureSourceGeometry(CatalystDetonation detonation)
+		{
+			var sourcePoints = new List<WPos>();
+			if (detonation.Target != null && detonation.Target.OccupiesSpace != null)
+				foreach (var (cell, _) in detonation.Target.OccupiesSpace.OccupiedCells())
+					sourcePoints.Add(world.Map.CenterOfCell(cell));
+
+			if (sourcePoints.Count == 0)
+				sourcePoints.Add(detonation.Position);
+
+			var maxDistance = 0;
+			foreach (var sourcePoint in sourcePoints)
+			{
+				var distance = (sourcePoint - detonation.Position).HorizontalLength;
+				if (distance > maxDistance)
+					maxDistance = distance;
+			}
+
+			detonation.SourcePoints = sourcePoints.ToArray();
+			detonation.SourceOuterRadius = new WDist(maxDistance + HalfCell);
+		}
+
+		bool IsWithinCatalystSourceRange(Actor candidate, WPos[] sourcePoints, WDist range)
+		{
+			if (candidate == null || candidate.IsDead || candidate.Disposed || !candidate.IsInWorld
+				|| candidate.OccupiesSpace == null || sourcePoints == null || sourcePoints.Length == 0)
+				return false;
+
+			var limit = range.Length + HalfCell;
+			foreach (var sourcePoint in sourcePoints)
+				foreach (var targetPos in candidate.EnabledTargetablePositions)
+					if (targetPos is HitShape shape && shape.DistanceFromEdge(candidate, sourcePoint).Length <= limit)
+						return true;
+
+			return false;
+		}
+
+		List<Actor> FindTargetsInSourceRange(CatalystDetonation parent)
+		{
+			var candidates = new List<Actor>();
+			var searchRange = info.ChainRadius + parent.SourceOuterRadius;
+			foreach (var a in world.FindActorsOnCircle(parent.Position, searchRange))
+				if (IsValidCatalystTarget(a) && IsWithinCatalystSourceRange(a, parent.SourcePoints, info.ChainRadius))
 					candidates.Add(a);
 
 			candidates.Sort((a, b) => a.ActorID.CompareTo(b.ActorID));
@@ -325,8 +378,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					detonations ??= [];
 
 					// Snapshot before any sibling damage/blast so every co-due fuse still
-					// detonates from its own captured position even if killed this tick.
-					detonations.Add(new CatalystDetonation
+					// detonates from its own captured position/geometry even if killed this tick.
+					var detonation = new CatalystDetonation
 					{
 						Fuse = fuse,
 						Target = fuse.Target,
@@ -336,7 +389,10 @@ namespace OpenRA.Mods.Cameo.Traits
 						Chain = fuse.Chain,
 						FuseTicks = fuse.FuseTicks,
 						Depth = fuse.Depth
-					});
+					};
+
+					CaptureSourceGeometry(detonation);
+					detonations.Add(detonation);
 				}
 
 				if (detonations != null)
@@ -411,7 +467,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				info.BlastWeaponInfo.Impact(blastTarget, blastArgs);
 			}
 
-			Propagate(detonation.Position, detonation, now);
+			Propagate(detonation, now);
 		}
 
 		Actor ResolveAttacker(CatalystDetonation detonation)
@@ -424,7 +480,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			return detonation.Owner.PlayerActor ?? world.WorldActor;
 		}
 
-		void Propagate(WPos pos, CatalystDetonation parent, int now)
+		void Propagate(CatalystDetonation parent, int now)
 		{
 			if (parent.Owner == null || parent.Chain == null)
 				return;
@@ -432,7 +488,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (parent.Depth >= info.MaxChainDepth || parent.Chain.Catalyzed >= info.MaxChainTargets)
 				return;
 
-			foreach (var a in FindTargetsInRange(pos, info.ChainRadius))
+			foreach (var a in FindTargetsInSourceRange(parent))
 			{
 				if (a == parent.Target)
 					continue;
