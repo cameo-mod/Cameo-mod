@@ -1736,11 +1736,22 @@ corrino_barracks:
 		Length: 8
 		Offset: -32,64
 		Tick: 100
+	crumble-overlay:
+		Filename: DATA.R16
+		Scale: 1.5
+		Remap: 54F94B
+		Start: 4485
+		Length: 9
+		Offset: -32,64
+		Tick: 100
 	idle:
-		Filename: d2k_shared_sprites|d2k_barracks_corrino.shp
+		Filename: d2k_corrino_sprites|corrino_barracks.png
+		Scale: 1.5
+		Offset: 0,-3
 	damaged-idle:
-		Filename: d2k_shared_sprites|d2k_barracks_corrino.shp
-		Start: 1
+		Filename: d2k_corrino_sprites|corrino_barracks_damaged.png
+		Scale: 1.5
+		Offset: 0,-3
 	bib:
 		Filename: BLOXBASE.R8
 		Frames: 617, 618, 637, 638
@@ -1752,7 +1763,8 @@ corrino_barracks:
 		Length: 4
 		Offset: -16,-16
 	icon:
-		Filename: d2k_shared_icons|d2k_barracks_corrino_icon.shp
+		Filename: d2k_corrino_icons|corrino_barracks_icon.png
+		Offset: 0,0
 
 d2k_flesh_vat:
 	idle:

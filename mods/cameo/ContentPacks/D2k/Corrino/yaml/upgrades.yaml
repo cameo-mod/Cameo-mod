@@ -22,11 +22,12 @@ corrino_upgrade_barracks:
 		BuildPaletteOrder: 20
 		Prerequisites: ~disabled
 		Description: Upgrades barracks for elite infantry training.
-		IconPalette: d2kunit
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 200
 	RenderSprites:
-		Image: harkonnen_barracks
+		Image: corrino_barracks
 
 corrino_upgrade_light:
 	Inherits: ^UpgradeTemplate
