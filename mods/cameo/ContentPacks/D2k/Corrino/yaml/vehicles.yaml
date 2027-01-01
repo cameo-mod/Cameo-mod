@@ -405,7 +405,7 @@ corrino_niab_tank:
 		Weapon: D2KUnitExplodeLarge
 		EmptyWeapon: D2KUnitExplodeLarge
 	Voiced:
-		VoiceSet: D2KVehicle
+		VoiceSet: D2KVehicleVoice
 	RenderSprites:
 		Image: corrino_niab_tank
 		PlayerPalette: player_rgba
@@ -450,7 +450,7 @@ corrino_guild_maker:
 		Weapon: D2KUnitExplodeMed
 		EmptyWeapon: D2KUnitExplodeMed
 	Voiced:
-		VoiceSet: D2KVehicle
+		VoiceSet: D2KVehicleVoice
 	RenderSprites:
 		Image: corrino_guild_maker
 		PlayerPalette: player_rgba
