@@ -823,7 +823,7 @@ ordos_livingturret:
 		Prerequisites: ~ordos_constructionyard, ordos_barracks, ~ordos_promotion_tleilaxustructures
 		BuildPaletteOrder: 535
 		Description: actor_ordos_livingturret.description
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Health:
 		HP: 140000
@@ -878,7 +878,7 @@ ordos_fleshvat:
 		Prerequisites: ~ordos_constructionyard, ordos_palace, ~ordos_promotion_tleilaxustructures
 		Description: actor_ordos_fleshvat.description
 		BuildLimit: 1
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 2500

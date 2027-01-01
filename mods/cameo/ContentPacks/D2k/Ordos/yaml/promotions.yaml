@@ -36,7 +36,7 @@ ordos_promotion_tleilaxustructures:
 		Factions: ordos
 		BuildPaletteOrder: 115
 		Queue: Promotions
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 		Description: Enables construction of the Tleilaxu Living Turret (requires Barracks) and Flesh Vat (requires Palace).
 		Prerequisites: ~ordos_constructionyard, !ordos_promotion_tleilaxustructures, ordos_promotion_contaminator, rank1
