@@ -94,10 +94,10 @@ naxis_naval:
 	Defaults:
 		Offset: 0,-12
 	idle:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Start: 33
 	damaged-idle:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Start: 33
 	idle-waves:
 		Filename: ra2_ngyard_c.shp
@@ -111,18 +111,18 @@ naxis_naval:
 		ShadowStart: 30
 		Tick: 200
 	repair:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Length: 15
 		Start: 33
 	damaged-repair:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Length: 15
 		Start: 33
 	make:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Length: 32
 	dead:
-		Filename: ra2m_naxis_sprites|nax_naval.shp
+		Filename: ra2m_naxis_sprites|naxis_naval.shp
 		Start: 33
 	icon:
 		Filename: ra2m_naxis_icons|naxis_navy_yard_icon.png
@@ -345,17 +345,19 @@ naxis_rifletower:
 	Defaults:
 		Offset: 0,2
 	idle:
-		Filename: ra2m_naxis_sprites|naxis_rifletower_twr.shp
-		Length: 16
+		Filename: ra2m_naxis_sprites|naxis_rifletower.shp
+		Length: 8
 		Start: 16
+		Tick: 160
 	damaged-idle:
-		Filename: ra2m_naxis_sprites|naxis_rifletower_twr.shp
-		Length: 16
-		Start: 32
+		Filename: ra2m_naxis_sprites|naxis_rifletower.shp
+		Length: 8
+		Start: 24
+		Tick: 160
 	critical-idle:
 		Filename: shared_sprites|invisibleitem.shp
 	make:
-		Filename: ra2m_naxis_sprites|naxis_rifletower_twr.shp
+		Filename: ra2m_naxis_sprites|naxis_rifletower.shp
 		Length: 16
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
@@ -378,12 +380,13 @@ naxis_flak88:
 		Filename: shared_sprites|invisibleitem.shp
 	make:
 		Filename: ra2m_naxis_sprites|naxis_flak88_make.shp
-		Length: 64
+		Length: 16
+		Tick: 80
 	dead:
 		Filename: shared_sprites|invisibleitem.shp
 	turret:
 		Filename: ra2m_naxis_sprites|naxis_flak88.shp
-		Facings: 64
+		Facings: 32
 	icon:
 		Filename: ra2m_naxis_icons|naxis_flak88_icon.png
 		Offset: 0,0
@@ -392,40 +395,45 @@ naxis_naxibunker:
 	Defaults:
 		Offset: 0, 0
 	idle:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon.shp
+		Filename: ra2m_naxis_sprites|naxis_naxibunker.shp
 		Start: 16
-		Length: 16
+		Length: 8
+		Tick: 160
 	damaged-idle:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon.shp
+		Filename: ra2m_naxis_sprites|naxis_naxibunker.shp
 		Start: 16
-		Length: 16
+		Length: 8
+		Tick: 160
 	idle-bunkered:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon_nax_bunk_b.shp
-		Start: 16
-		Length: 16
+		Filename: ra2m_naxis_sprites|naxis_naxibunker_loaded.shp
+		Start: 0
+		Length: 8
+		Tick: 160
 	damaged-idle-bunkered:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon_nax_bunk_b.shp
-		Start: 16
-		Length: 16
+		Filename: ra2m_naxis_sprites|naxis_naxibunker_loaded.shp
+		Start: 0
+		Length: 8
+		Tick: 160
 	make:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon.shp
+		Filename: ra2m_naxis_sprites|naxis_naxibunker.shp
 		Length: 16
 	dead:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon.shp
+		Filename: ra2m_naxis_sprites|naxis_naxibunker.shp
 		Start: 16
-		Length: 16
+		Length: 8
+		Tick: 80
 	icon:
 		Filename: ra2m_naxis_icons|naxis_mortarbunkeraddon_icon.png
 		Offset: 0,0
 	turret-mort:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon_nax_bunk_mort.shp
-		Facings: 64
+		Filename: ra2m_naxis_sprites|naxis_naxibunker_mortar.shp
+		Facings: 32
 	turret-aa:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon_aa.shp
-		Facings: 64
+		Filename: ra2m_naxis_sprites|naxis_naxibunker_miniflak.shp
+		Facings: 32
 	turret-mg:
-		Filename: ra2m_naxis_sprites|naxis_mortarbunkeraddon_mg.shp
-		Facings: 64
+		Filename: ra2m_naxis_sprites|naxis_naxibunker_mg.shp
+		Facings: 32
 
 naxis_naxiriflesoldier:
 	Inherits: ^RA2ArmedInfantry
