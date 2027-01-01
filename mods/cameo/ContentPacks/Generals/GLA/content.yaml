@@ -6,6 +6,7 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/vehicles.yaml
 	ContentPacks|Generals/GLA/yaml/aircraft.yaml
 	ContentPacks|Generals/GLA/yaml/upgrades.yaml
+	ContentPacks|Generals/GLA/yaml/rules_stash_stealth.yaml
 	ContentPacks|Generals/GLA/yaml/promotions.yaml
 	ContentPacks|Generals/GLA/yaml/husks.yaml
 	ContentPacks|Generals/GLA/yaml/misc.yaml

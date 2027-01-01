@@ -1,0 +1,16 @@
+# The original hides a Stealth General's Worker for 20 s when a camouflaged Supply Stash makes it or takes its cash (ZeroHour GrantTemporaryStealth 20000).
+gla_worker:
+	GrantConditionOnPrerequisite@stashstealth:
+		Condition: stash-stealth-general
+		Prerequisites: gla_stealthgeneral
+	GeneralsTemporaryStealth@stash:
+		RequiresCondition: stash-stealth-general
+		Condition: stash-stealth
+		Duration: 600
+	Cloak@stashcamo:
+		RequiresCondition: stashcamo || stash-stealth
+
+gla_supplystash:
+	GeneralsTemporaryStealthSource:
+	# The original hides only the Stash, not the workers standing beside it.
+	-ProximityExternalCondition@stashcamo:
