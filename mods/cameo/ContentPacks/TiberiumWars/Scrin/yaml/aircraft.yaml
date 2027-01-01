@@ -368,6 +368,7 @@ scrin_mothership:
 		LocalOffset: 0,0,979
 	# Flies directly overhead (weapon Range 0c384), stops/hovers in place and
 	# charges for 200 ticks (8 s @ 25 TPS) before the beam fires.
+	-AttackAircraft:
 	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
