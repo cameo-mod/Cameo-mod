@@ -10,7 +10,7 @@ corrino_constructionyard:
 		Image: corrino_constructionyard
 		PlayerPalette: player_rgba
 	Buildable:
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	WithBuildingPlacedOverlay:
 		RequiresCondition: !build-incomplete
@@ -25,7 +25,7 @@ corrino_windtrap:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard
 		Description: Provides power to the base.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	RenderSprites:
 		Image: corrino_windtrap
@@ -39,7 +39,7 @@ corrino_barracks:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_windtrap
 		Description: Trains infantry units.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Sardaukar Barracks
@@ -85,7 +85,7 @@ corrino_refinery:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_windtrap
 		Description: Processes spice into credits.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	FreeActor:
 		Actor: corrino_spiceharvester
@@ -105,7 +105,7 @@ corrino_storagesilo:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_refinery
 		Description: Stores excess spice.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	RenderSprites:
 		Image: corrino_storagesilo
@@ -121,7 +121,7 @@ corrino_heavyfactory:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_refinery
 		Description: Produces heavy vehicles.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	ProvidesPrerequisite@vehicle_production:
 		Prerequisite: corrino_vehicle_production
@@ -142,7 +142,7 @@ corrino_lightfactory:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_refinery
 		Description: Produces light vehicles.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino Light Factory
@@ -184,7 +184,7 @@ corrino_repairpad:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_heavyfactory
 		Description: Repairs vehicles.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino Repair Pad
@@ -210,7 +210,7 @@ corrino_outpost:
 	Buildable:
 		Prerequisites: ~corrino_constructionyard, corrino_refinery, corrino_barracks
 		Description: Provides radar, detects cloaked units and enables upgrades.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino Outpost
@@ -250,7 +250,7 @@ corrino_hightechfactory:
 	Buildable:
 		Prerequisites: ~corrino_heavyfactory
 		Description: Produces aircraft and provides tech upgrades.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino High Tech Factory
@@ -299,7 +299,7 @@ corrino_ixresearchcenter:
 		Queue: Building, RABuilding
 		Prerequisites: ~corrino_heavyfactory
 		Description: Unlocks advanced technology.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino Research Centre
@@ -328,7 +328,7 @@ corrino_starport:
 	Buildable:
 		Prerequisites: ~hightech.corrino, ~research_centre
 		Description: Orders units from orbit.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Corrino Starport
