@@ -4792,7 +4792,6 @@ ordos_livingturret:
 	Report: d2k_ordos_sounds|ChemTurretAttack.wav
 	-Projectile:
 	Projectile: Bullet
-		-Image:
 		Speed: 1800
 		Blockable: false
 		ProjectileStreakLength: 840
