@@ -1,0 +1,32 @@
+# The original's Demo Trap has two buttons, Manual Control and Proximity Fuse (ZeroHour DemoTrapUpdate, DefaultProximityMode = Yes).
+gla_demotrap:
+	Armament@PRIMARY:
+		RequiresCondition: !trap-manual
+	GeneralsDemoTrapMode:
+		ManualCondition: trap-manual
+	GeneralsDemoTrapModePower@manual:
+		OrderName: trapmanual
+		Manual: true
+		Icons:
+			1: gla_trapmanual
+		Names:
+			1: Manual Control
+		Descriptions:
+			1: Explode on your command.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Prerequisites:
+			1: ~gla_side
+	GeneralsDemoTrapModePower@nearness:
+		OrderName: trapnearness
+		Manual: false
+		Icons:
+			1: gla_trapproximity
+		Names:
+			1: Proximity Fuse
+		Descriptions:
+			1: Explode when enemy gets near.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Prerequisites:
+			1: ~gla_side

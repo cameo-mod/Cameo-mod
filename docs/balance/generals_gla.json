@@ -1350,6 +1350,7 @@
       "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "1365",
+      "requires": "!trap-manual",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "SuicideBomberTargeting"
