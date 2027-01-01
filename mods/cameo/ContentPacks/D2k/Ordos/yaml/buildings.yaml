@@ -868,6 +868,7 @@ ordos_livingturret:
 
 ordos_fleshvat:
 	Inherits: ^D2KBuilding
+	-WithCrumbleOverlay:
 	Inherits@CPQWP: ^CPQConditionWithPrimary
 	Inherits@shape: ^3x3Shape
 	Inherits@BiologicalWarfareUpgradeOrdos: ^BiologicalWarfareUpgradeOrdos
