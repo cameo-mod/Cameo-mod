@@ -85,6 +85,8 @@ corrino_combattank:
 	Buildable:
 		Prerequisites: ~heavy.corrino_combat
 		Description: actor_corrino_combattank.description
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Armament:
 		Weapon: corrino_cannon
 	RenderSprites:
@@ -107,7 +109,8 @@ corrino_buggy:
 		Prerequisites: ~corrino_light_vehicle_production
 		BuildPaletteOrder: 20
 		Description: actor_corrino_buggy.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -166,7 +169,8 @@ corrino_bmp:
 		Prerequisites: ~corrino_light_vehicle_production, corrino_upgrade_light
 		BuildPaletteOrder: 30
 		Description: actor_corrino_bmp.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 400
 	Tooltip:

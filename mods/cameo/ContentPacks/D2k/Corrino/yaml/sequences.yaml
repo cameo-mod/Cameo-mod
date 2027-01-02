@@ -54,9 +54,10 @@ saudakar_bazooka:
 		Facings: -32
 		BlendMode: Additive
 	icon:
-		Scale: 1
+		Filename: d2k_corrino_icons|corrino_sardaukar_bazooka_icon.png
 		Start: 0
 		Length: 1
+		Offset: 0,0
 
 corrino_buggy:
 	Defaults:
@@ -79,9 +80,10 @@ corrino_buggy:
 		Facings: 64
 		Length: 1
 	icon:
+		Filename: d2k_corrino_icons|corrino_buggy_icon.png
 		Start: 0
 		Length: 1
-		Facings: 1
+		Offset: 0,0
 
 corrino_bmp:
 	Defaults:
@@ -104,9 +106,10 @@ corrino_bmp:
 		Facings: 64
 		Length: 1
 	icon:
+		Filename: d2k_corrino_icons|corrino_bmp_icon.png
 		Start: 0
 		Length: 1
-		Facings: 1
+		Offset: 0,0
 
 corrino_tank:
 	Defaults:
@@ -127,9 +130,10 @@ corrino_tank:
 		Tick: 60
 		BlendMode: Additive
 	icon:
+		Filename: d2k_corrino_icons|corrino_combattank_icon.png
 		Start: 0
 		Length: 1
-		Facings: 1
+		Offset: 0,0
 
 corrino_apc:
 	Defaults:
@@ -201,9 +205,10 @@ saudakar_berserker:
 		Facings: -32
 		BlendMode: Additive
 	icon:
-		Scale: 1
+		Filename: d2k_corrino_icons|corrino_sardaukar_berserker_icon.png
 		Start: 0
 		Length: 1
+		Offset: 0,0
 
 saudakar_sword:
 	Inherits: ^D2KRA2ArmedInfantry
@@ -261,9 +266,10 @@ saudakar_sword:
 		Facings: -32
 		BlendMode: Additive
 	icon:
-		Scale: 1
+		Filename: d2k_corrino_icons|corrino_sardaukar_sword_icon.png
 		Start: 0
 		Length: 1
+		Offset: 0,0
 
 saudakar_javelin:
 	Inherits: ^D2KRA2ArmedInfantry
@@ -321,9 +327,10 @@ saudakar_javelin:
 		Facings: -32
 		BlendMode: Additive
 	icon:
-		Scale: 1
+		Filename: d2k_corrino_icons|corrino_sardaukar_javelin_icon.png
 		Start: 0
 		Length: 1
+		Offset: 0,0
 
 saudakar_laser:
 	Inherits: ^D2KRA2ArmedInfantry
@@ -381,9 +388,10 @@ saudakar_laser:
 		Facings: -32
 		BlendMode: Additive
 	icon:
-		Scale: 1
+		Filename: d2k_corrino_icons|corrino_sardaukar_laser_icon.png
 		Start: 0
 		Length: 1
+		Offset: 0,0
 
 # D2k-local sequence templates (renamed copies; Corrino infantry must not inherit RA2 pack defs).
 

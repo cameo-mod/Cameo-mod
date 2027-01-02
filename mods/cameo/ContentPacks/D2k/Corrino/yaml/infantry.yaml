@@ -18,7 +18,8 @@ corrino_sardaukar_bazooka:
 		BuildPaletteOrder: 40
 		Queue: Infantry, RAInfantry
 		Description: actor_corrino_sardaukar_bazooka.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 		Prerequisites: ~corrino_barracks
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -187,7 +188,8 @@ corrino_sardaukar_berserker:
 		BuildPaletteOrder: 50
 		Queue: Infantry, RAInfantry
 		Description: actor_corrino_sardaukar_berserker.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 		Prerequisites: ~corrino_barracks
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -226,7 +228,8 @@ corrino_sardaukar_sword:
 		BuildPaletteOrder: 60
 		Queue: Infantry, RAInfantry
 		Description: actor_corrino_sardaukar_sword.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 		Prerequisites: ~corrino_barracks
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -269,7 +272,8 @@ corrino_sardaukar_javelin:
 		BuildPaletteOrder: 70
 		Queue: Infantry, RAInfantry
 		Description: actor_corrino_sardaukar_javelin.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 		Prerequisites: ~corrino_barracks
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -317,7 +321,8 @@ corrino_sardaukar_laser:
 		BuildPaletteOrder: 80
 		Queue: Infantry, RAInfantry
 		Description: actor_corrino_sardaukar_laser.description
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 		Prerequisites: ~corrino_barracks
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
