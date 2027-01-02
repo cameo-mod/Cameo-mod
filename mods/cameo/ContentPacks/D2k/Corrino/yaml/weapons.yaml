@@ -428,3 +428,28 @@ corrino_guild_maker_arc:
 		FriendlyFireSpread: 0
 		Spread: 384
 		Damage: 9000
+
+corrino_guild_arcspire_bolt:
+	Inherits@wh: ^Warhead_Tesla_Heavy
+	Inherits@proj: ^Projectile_Lightning_Heavy
+	Inherits@fx: ^Effect_Tesla_Heavy
+	ReloadDelay: 45
+	Range: 9c0
+	ValidTargets: Ground, Water, Air
+	Report: d2k_corrino_sounds|guild_maker_attack_1.wav
+	Projectile: LightningZap
+		CoreWidth: 16
+		GlowWidth: 32
+		GlowAlpha: 90
+		GlowScale: 0
+		Branches: 1
+		NodeRadius: 96
+		Duration: 6
+		TrackTarget: true
+	Warhead@Tesla_Heavy:
+		ValidTargets: Ground, Water, Air
+		ValidRelationships: Enemy, Neutral
+		FriendlyFireDamage: 0
+		FriendlyFireSpread: 0
+		Spread: 256
+		Damage: 24000

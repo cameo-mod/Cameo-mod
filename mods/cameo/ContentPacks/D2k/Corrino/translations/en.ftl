@@ -114,6 +114,12 @@ actor_corrino_guild_palace =
    .description = Spacing Guild vehicle factory.
       Produces Guild NIAB Tanks and Guild Makers.
 
+actor_corrino_guild_arcspire =
+   .name = Guild Arc Spire
+   .description = Advanced Spacing Guild defensive spire.
+      Detects cloaked units
+      Strong vs Infantry, Vehicles, Aircraft
+
 actor_corrino_niab_tank =
    .name = Guild NIAB Tank
    .description = Heavy Spacing Guild hover tank with foldspace teleport and lightning cannon.
