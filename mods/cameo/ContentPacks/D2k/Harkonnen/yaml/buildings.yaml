@@ -525,13 +525,10 @@ harkonnen_devastatorturret:
 	Inherits@EMP: ^DefenseTurretedEMP
 	Inherits@D2KSprite: ^D2KPaletteRender
 	Inherits@AntiBuil: ^PrioritizeBuilding
-	Inherits@shape: ^2x2Shape
+	Inherits@shape: ^1x1Shape
 	Inherits@Armor: ^D2K_GeneralPurposeArmor
 	Armor:
 		Type: Concrete
-	Building:
-		Footprint: xx xx
-		Dimensions: 2,2
 	Buildable:
 		Queue: Defence, RADefence
 		Prerequisites: ~harkonnen_constructionyard, harkonnen_ixresearchcenter
