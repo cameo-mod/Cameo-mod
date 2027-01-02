@@ -7,11 +7,12 @@ corrino_upgrade_conyard:
 		BuildPaletteOrder: 10
 		Prerequisites: ~disabled
 		Description: Allows construction of larger buildings.
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 200
 	RenderSprites:
-		Image: harkonnen_conyard
+		Image: corrino_constructionyard
 
 corrino_upgrade_barracks:
 	Inherits: ^UpgradeTemplate
@@ -22,7 +23,7 @@ corrino_upgrade_barracks:
 		BuildPaletteOrder: 20
 		Prerequisites: ~disabled
 		Description: Upgrades barracks for elite infantry training.
-		IconPalette: player_rgba
+		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 200
@@ -38,11 +39,12 @@ corrino_upgrade_light:
 		BuildPaletteOrder: 30
 		Prerequisites: ~corrino_lightfactory, !corrino_upgrade_light
 		Description: Unlocks the BMP at the Light Factory.
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 200
 	RenderSprites:
-		Image: harkonnen_light
+		Image: corrino_lightfactory
 
 corrino_upgrade_heavy:
 	Inherits: ^UpgradeTemplate
@@ -53,11 +55,12 @@ corrino_upgrade_heavy:
 		BuildPaletteOrder: 40
 		Prerequisites: ~corrino_heavyfactory, !corrino_upgrade_heavy
 		Description: Unlocks the Siege Tank at the Heavy Factory.
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 400
 	RenderSprites:
-		Image: harkonnen_heavy
+		Image: corrino_heavyfactory
 
 corrino_upgrade_radar:
 	Inherits: ^UpgradeTemplate
@@ -68,8 +71,9 @@ corrino_upgrade_radar:
 		BuildPaletteOrder: 50
 		Prerequisites: ~corrino_outpost, !corrino_upgrade_radar
 		Description: Increases powered Outpost sight and detection range by 10%.
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 300
 	RenderSprites:
-		Image: harkonnen_outpost
+		Image: corrino_outpost
