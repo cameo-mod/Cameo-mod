@@ -903,7 +903,7 @@ ScrinCatalystBlast:
 		UpdatesUnitStatistics: false
 		ValidTargets: Ground, Water
 		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
-		ValidRelationships: Enemy, Neutral
+		ValidRelationships: Ally, Neutral, Enemy
 	Warhead@2Eff: CreateEffect
 		Image: scrin_fx_tiberium_splash
 		Explosions: idle
