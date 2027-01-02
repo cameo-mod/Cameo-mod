@@ -76,7 +76,6 @@ harkonnen_devastatorturret:
 		Tick: 100
 	turret:
 		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_turret.png
-		Scale: 1
 		Start: 0
 		Facings: 64
 	icon:
