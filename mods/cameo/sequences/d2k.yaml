@@ -5183,8 +5183,8 @@ corrino_outpost:
 		Filename: d2k_corrino_sprites|corrino_outpost_dish.png
 		Start: 0
 		Length: 30
-		Scale: 1.5
-		Offset: -48,64
+		Scale: 1
+		Offset: 21,-2
 	bib:
 		Filename: BLOXBASE.R8
 		Frames: 611, 612, 613, 631, 632, 633
