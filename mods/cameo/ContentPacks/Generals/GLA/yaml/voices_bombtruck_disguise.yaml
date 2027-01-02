@@ -1,0 +1,5 @@
+# The original's Bomb Truck copies a ground vehicle (ZeroHour SpecialAbilityDisguiseAsVehicle; StealthUpdate DisguisesAsTeam).
+GLBombTruckVoice:
+	Voices:
+		Disguise: vbomdsa, vbomdsb, vbomdsc
+		ModeDisguise: vbommda, vbommdb
