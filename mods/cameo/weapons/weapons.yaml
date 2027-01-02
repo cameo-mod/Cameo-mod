@@ -1006,7 +1006,7 @@
 		ValidTargets: Ground, Water
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ImpactActors: false
 		ValidTargets: Air
 	Warhead@ShieldHit: GrantExternalCondition
@@ -17129,7 +17129,7 @@ DefuseKit:
 		ValidTargets: Ground, Water
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ImpactActors: false
 		ValidTargets: Air
 	Warhead@ShieldHit: GrantExternalCondition
@@ -17958,7 +17958,7 @@ DefuseKit:
 		ValidTargets: Ground, Water
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ImpactActors: false
 		ValidTargets: Air
 	Warhead@ShieldHit: GrantExternalCondition

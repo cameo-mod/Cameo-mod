@@ -2389,11 +2389,11 @@ FutureJavelinRockets:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ValidTargets: Air
 		ImpactActors: false
 	Warhead@EffectWater: CreateEffect
@@ -2451,11 +2451,11 @@ FutureJavelinRockets_elite:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ValidTargets: Air
 		ImpactActors: false
 	Warhead@EffectWater: CreateEffect
@@ -2515,11 +2515,11 @@ FutureJavelinRocketsDeployed:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ValidTargets: Air
 		ImpactActors: false
 	Warhead@EffectWater: CreateEffect
@@ -2577,11 +2577,11 @@ FutureJavelinRocketsDeployed_elite:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: xplobig4.aud
 		ValidTargets: Air
 		ImpactActors: false
 	Warhead@EffectWater: CreateEffect

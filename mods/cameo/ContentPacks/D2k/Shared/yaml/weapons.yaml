@@ -58,11 +58,11 @@
 		SmudgeType: SandCrater, RockCrater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect: CreateEffect
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@Concrete: DamagesConcrete
 		Damage: 750
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ## D2K per-game EFFECT templates for the AP missile/rocket family (legacy ^D2KRocket/^D2KMissile remain AP).
 
@@ -77,11 +77,11 @@
 		SmudgeType: SandCrater, RockCrater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect: CreateEffect
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@Concrete: DamagesConcrete
 		Damage: 750
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ^Effect_MissileAP_Heavy_D2K_Rocket:
 	Inherits: ^Effect_MissileAP_Heavy
@@ -97,11 +97,11 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@Concrete: DamagesConcrete
 		Damage: 240
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ## D2K per-game EFFECT templates for weapons that use the larger d2k_rocket_explosion
 ## while keeping the D2K AP rocket/missile smudge and concrete.
@@ -120,9 +120,9 @@
 		ImpactSounds: EXPLSML2.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML2.WAV
 
 ## D2K per-game PROJECTILE templates for the cannon/shell family.
 
@@ -214,7 +214,7 @@
 	Range: 5000
 	Report: ROCKET1.WAV
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 	Warhead@Effect:
 		ImpactSounds: EXPLSML1.WAV
 
@@ -227,7 +227,7 @@
 	MinRange: 1100
 	Report: ROCKET1.WAV
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ## D2K old full-stack ^ORocket and ^OMissile 3-way split templates.
 ## These preserve the old SpreadDamage warheads, projectiles, and effect stacks
@@ -312,11 +312,11 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@Concrete: DamagesConcrete
 		Damage: 720
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ## D2K per-game PROJECTILE and EFFECT templates for the debris/grenade family.
 
@@ -445,11 +445,11 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Air
+		ValidTargets: Ground, Water
 	Warhead@Concrete: DamagesConcrete
 		Damage: 240
 	Warhead@EffectAir:
-		ImpactSounds: EXPLLG2.WAV
+		ImpactSounds: EXPLSML1.WAV
 
 ## Shared D2k turret weapons — moved from Ixian/yaml/weapons.yaml.
 ## These are used by Atreides, Corrino, Harkonnen, and Ixian turrets/infantry.
