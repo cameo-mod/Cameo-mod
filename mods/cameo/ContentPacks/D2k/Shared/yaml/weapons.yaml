@@ -608,7 +608,9 @@ Debris:
 	Inherits@fx: ^Effect_Demolition_Light_D2K
 	ReloadDelay: 60
 	Range: 2816
-	Report: d2khc.wav
+	-Report:
+	Warhead@Effect:
+		-ImpactSounds:
 	Warhead@Demolition_Light:
 		Damage: 16000
 		DamageCalculationType: ClosestTargetablePosition
@@ -633,14 +635,14 @@ Debris:
 		Damage: 16000
 	Warhead@Effect: CreateEffect
 		Explosions: d2k_small_napalm
-		ImpactSounds: EXPLSML2.WAV
+		-ImpactSounds:
 		ExplosionPalette: effect75alpha
 	Warhead@Concrete: DamagesConcrete
 		Damage: 2250
 
 	ReloadDelay: 60  # W7MAT order-pin
 	Range: 2816  # W7MAT order-pin
-	Report: d2khc.wav  # W7MAT order-pin
+	-Report:
 Debris2:
 	Inherits@finalmain: ^Warhead_Demolition_Light_Flat
 	Inherits@w81: ^Warhead_Flame_Light  # W7MAT covering-edge
@@ -653,12 +655,12 @@ Debris2:
 		TrailPalette: effect75alpha
 		TrailInterval: 1
 		Image: shrapnel2
-	Report: d2khc.wav  # W7MAT w8-repin
+	-Report:
 	ReloadDelay: 60  # W7MAT w8-repin
 	Range: 2816  # W7MAT w8-repin
 	Warhead@Effect:
 		Explosions: d2k_small_napalm
-		ImpactSounds: EXPLSML2.WAV
+		-ImpactSounds:
 	Warhead@Concrete:  # W7MAT w8-repin
 		Damage: 2250
 	-Warhead@Flame_Light:
@@ -675,6 +677,10 @@ Debris3:
 	Projectile: Bullet
 		Image: shrapnel3
 		TrailImage: small_trail2
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
 	Warhead@Demolition_Light_Flat:
 		ValidTargets: Ground, Water
 		Damage: 16000
