@@ -889,7 +889,7 @@ light_inf_lmg:
 	TargetActorCenter: true
 	Inherits@proj: ^Projectile_Bullet_Light
 	Inherits@fx: ^Effect_Bullet_Light
-	Report: gun11.aud
+	Report: MGUN2.WAV
 	Warhead@Bullet_Light_Flat:
 		ValidTargets: Ground, Water, Air
 		Damage: 4000
@@ -904,7 +904,7 @@ light_inf_lmg_upgrade:
 	Inherits@4: ^Projectile_Shell_Heavy
 	Inherits@5: ^Effect_CannonHE_Heavy
 	Inherits@6: ^HeavyMachineGunProjectile
-	Report: gun11.aud
+	Report: MGUN2.WAV
 	Warhead@Bullet_Medium_Flat:
 		ValidTargets: Ground, Water, Air
 		Damage: 6000
