@@ -79,8 +79,6 @@
 		ExplosionPalette: ra2effect
 		ImpactSounds: gexp14a.wav
 		ValidTargets: Ground, Ship
-	Warhead@EffectAir:
-		ImpactSounds: gexp14a.wav
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
 		ExplosionPalette: ra2effect
