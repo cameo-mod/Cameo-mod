@@ -1,0 +1,77 @@
+# own-files set-generals-tunnels-rel-1226 c1c79d64b6fdf0db0fc17c4287d4dd7e08145781
+# The original's Tunnel Network (ZeroHour TunnelContain): units stay inside, the room is shared over all of the player's tunnels
+# (GameData.ini MaxTunnelCapacity = 10) and they come out at any tunnel. The jump tunnel stays for other armies' units.
+usa_biohazardtech:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_colonelburton:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_colonelburton_bot:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_missiledefender:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_pathfinder:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_pilot:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_pilot_lvl2:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_pilot_lvl3:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_pilot_lvl4:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_ranger:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_ambulance:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_avenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_crusadertank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_humvee:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_humvee_bot1:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_humvee_bot2:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_lasercrusader:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_microwavetank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_mobileconstructionvehicle:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_mobileconstructionvehicle_bot:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_paladintank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_sentrydrone:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+usa_tomahawk:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel

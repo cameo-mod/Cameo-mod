@@ -1,0 +1,9 @@
+# own-files set-generals-tunnels-rel-1226 e97f8044b5065c1796ffb55feca9e85b34281f76
+# The original's Tunnel Network (ZeroHour TunnelContain): units stay inside, the room is shared over all of the player's tunnels
+# (GameData.ini MaxTunnelCapacity = 10) and they come out at any tunnel. The jump tunnel stays for other armies' units.
+icon:
+	gla_tunnelevacuate:
+		Filename: glevacicon-icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
