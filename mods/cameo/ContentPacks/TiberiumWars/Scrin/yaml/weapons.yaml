@@ -816,16 +816,14 @@ ScrinDevastatorDiscs:
 # target.CenterPosition (FlyOverAttack, gated by ChargeCenterRange 0c256) and
 # charges in place (AttackAircraftCharged, 200 ticks) before firing an
 # emerald-cyan vertical beam from its visual core at actor center (0,0,0) straight down to
-# the true terrain height directly below the Mothership. The beam catalyzes the
-# target; depth-0 targets detonate after InitialFuse ticks (5) and chain hops
-# after Fuse ticks (40), then spread the Catalyst Blast (CatalystChain world trait).
+# the terrain directly below the Mothership. The beam sets 5-tick fuses on
+# eligible enemy and neutral targets within 2c0 of impact. A target killed by
+# the blast passes the chain on with 40-tick fuses (CatalystChain world trait).
 #
-# Direct targeting accepts any ground unit or structure (Ground/Water target
-# types) and force-fire onto a ground point (TargetType.Terrain); the charge
-# lock has a generous 1c512 tracking leash, and firing Range is 1c0 so
-# Armament.CanFire succeeds when hovering over target.CenterPosition even when
-# HitShape TargetableOffsets are eccentric, matching the 1c0 Catalyst catch
-# radius around the beam impact point directly below the Mothership.
+# The cannon can target eligible enemy and neutral units and structures
+# (Ground/Water) or force-fire at a ground point. The charge tracks within
+# 1c512. CatalystArmament allows an overhead shot even when the target's
+# HitShape offsets lie outside the 1c0 firing range.
 ScrinCatalystCannon:
 	ReloadDelay: 160
 	Range: 1c0
@@ -866,7 +864,8 @@ ScrinCatalystCannon:
 		FadeFrames: 45
 		FadeInFrames: 0
 
-# Finite, modifier-respecting Catalyst Blast. Unshielded damage is applied through
+# The chain blast damages only enemy and neutral targets, even on force-fire.
+# For unshielded targets, the blast applies damage through
 # CatalystBlastWarhead -> InflictDamage(ignoreModifiers: false), so ArmorPlating,
 # Iron Curtain, Force Shield and invulnerability all apply. An active Shielded
 # energy shield absorbs the hit cleanly up to its remaining strength; if the hit
@@ -904,7 +903,7 @@ ScrinCatalystBlast:
 		UpdatesUnitStatistics: false
 		ValidTargets: Ground, Water
 		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
-		ValidRelationships: Ally, Neutral, Enemy
+		ValidRelationships: Neutral, Enemy
 	Warhead@2Eff: CreateEffect
 		Image: scrin_fx_tiberium_splash
 		Explosions: idle
