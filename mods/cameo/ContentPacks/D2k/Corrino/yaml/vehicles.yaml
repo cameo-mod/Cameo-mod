@@ -89,6 +89,7 @@ corrino_combattank:
 		Weapon: corrino_cannon
 	RenderSprites:
 		Image: corrino_tank
+		PlayerPalette: player_rgba
 
 corrino_buggy:
 	Inherits@D2KT: ^D2KTank

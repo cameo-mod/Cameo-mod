@@ -111,20 +111,19 @@ corrino_bmp:
 corrino_tank:
 	Defaults:
 		Filename: d2k_corrino_sprites|corrino_tank.png
-		Scale: 1
+		Scale: 1.5
 	idle:
 		Start: 0
 		Facings: 32
 	turret:
 		Start: 32
-		Length: 7
 		Facings: 32
-		Tick: 60
 	muzzle:
-		Start: 32
-		Length: 7
-		Facings: 32
+		Filename: DATA.R16
+		Remap: 54F94B
+		Start: 4028
 		Tick: 60
+		Facings: -32
 		BlendMode: Additive
 	icon:
 		Start: 0
