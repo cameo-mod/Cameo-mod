@@ -393,8 +393,6 @@
 		ExplosionPalette: ra2effect
 		ImpactSounds: gexp14a.wav
 		ValidTargets: Ground, Ship
-	Warhead@EffectAir:
-		ImpactSounds: gexp14a.wav
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
 		ExplosionPalette: ra2effect
@@ -530,8 +528,6 @@
 		ExplosionPalette: ra2effect
 		ImpactSounds: gexp14a.wav
 		ValidTargets: Ground, Ship
-	Warhead@EffectAir:
-		ImpactSounds: gexp14a.wav
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
 		ExplosionPalette: ra2effect
@@ -892,6 +888,8 @@ RA2GIRocketsG:
 		ContrailEndWidth: 1
 	Warhead@MissileAP_Light:
 		Damage: 24000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2GIRocketsG_elite:
 	Inherits@xRA2GIRocketsG0: ^Warhead_MissileAP_Light
 	Inherits@xRA2GIRocketsG1: ^Projectile_Missile_Light
@@ -912,6 +910,8 @@ RA2GIRocketsG_elite:
 		ContrailStartWidth: 25
 		ContrailEndWidth: 1
 		Shadow: true
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 		TrailImage: red_smokey
 		ContrailColor: E60000
 		ContrailStartColor: E60000
