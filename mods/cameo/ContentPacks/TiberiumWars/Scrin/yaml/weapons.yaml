@@ -852,14 +852,13 @@ ScrinCatalystCannon:
 		Range: 2c0
 		Fuse: 45
 	Warhead@2Eff: CreateEffect
-		Image: scrin_fx_catalyst_impact
-		Explosions: idle
+		Explosions: pulse_explosion
 		ExplosionPalette: effect
 		ValidTargets: Ground, Water
 		GlowColor: 32E8FF
-		GlowScale: 6.0
-		GlowFadeFrames: 45
-		GlowFadeInFrames: 4
+		GlowScale: 9.0
+		GlowFadeFrames: 210
+		GlowFadeInFrames: 6
 		ImpactSounds: weapon-mothership-1.aud
 	Warhead@3Shock: Shockwave
 		Scale: 1.0

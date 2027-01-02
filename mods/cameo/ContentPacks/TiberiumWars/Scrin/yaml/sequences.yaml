@@ -1621,16 +1621,6 @@ scrin_fx_catalyst_fuse:
 		IgnoreWorldTint: true
 		Scale: 1.25
 
-# Small blue nuke-style impact flash for the Catalyst Cannon beam, reusing the
-# D2k Ixian pulse weapon effect at a smaller scale.
-scrin_fx_catalyst_impact:
-	idle:
-		Filename: pulseweaponeffect.shp
-		Length: *
-		ZOffset: 2047
-		IgnoreWorldTint: true
-		Scale: 0.55
-
 # Emerald-cyan additive charge-up glow drawn on the Mothership visual core by
 # AttackAircraftCharged / CatalystChargeGlow while charging the Catalyst Cannon.
 # Scale 3.8 (up from 2.0) matches the ~32 px scaled width of the central pod.

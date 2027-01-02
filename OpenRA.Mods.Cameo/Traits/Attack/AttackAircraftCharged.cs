@@ -32,6 +32,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("Number of ticks of charging required before firing.")]
 		public readonly int ChargeTicks = 200;
 
+		[Desc("Minimum number of ticks after firing before charging can begin again.")]
+		public readonly int PostFireDelay = 0;
+
 		[Desc("Horizontal lock radius around the locked target within which charging continues.",
 			"Allows small drift/tracking while the aircraft closes to firing range.")]
 		public readonly WDist ChargeLockRange = new(1024);
@@ -80,6 +83,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (ChargeTicks <= 0)
 				throw new YamlException("AttackAircraftCharged ChargeTicks must be positive.");
 
+			if (PostFireDelay < 0)
+				throw new YamlException("AttackAircraftCharged PostFireDelay must not be negative.");
+
 			if (ChargeGlowMinAlpha < 0f || ChargeGlowMinAlpha > 1f)
 				throw new YamlException("AttackAircraftCharged ChargeGlowMinAlpha must be between 0 and 1.");
 
@@ -91,12 +97,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 	}
 
-	public class AttackAircraftCharged : AttackAircraft, INotifyAttack
+	public class AttackAircraftCharged : AttackAircraft, INotifyAttack, INotifyKilled, INotifyRemovedFromWorld
 	{
 		readonly AttackAircraftChargedInfo info;
 
 		[VerifySync]
 		int chargeLevel;
+
+		[VerifySync]
+		int postFireCooldown;
+
+		// Client-local playback handle for the one-shot charge-up WAV; never synced.
+		ISound chargeSound;
 
 		int chargeSerial;
 		int chargingToken = Actor.InvalidConditionToken;
@@ -116,6 +128,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		protected override void Tick(Actor self)
 		{
+			if (postFireCooldown > 0)
+				postFireCooldown--;
+
 			UpdateCharge(self);
 			base.Tick(self);
 		}
@@ -202,6 +217,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			}
 
+			// Post-fire delay blocks a new charge (and its sound/glow) while the catalyst
+			// fuse resolves. ResetCharge never clears postFireCooldown and Tick decrements
+			// it unconditionally, so cancels cannot bypass or freeze the delay.
+			if (postFireCooldown > 0)
+			{
+				ResetCharge(self);
+				return;
+			}
+
 			var target = Target.Invalid;
 			var isRequested = false;
 			if (RequestedTarget.IsValidFor(self))
@@ -244,6 +268,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (!charging || chargeLevel == 0)
 			{
+				StopChargeSound();
 				chargeSerial++;
 				SpawnChargeGlow(self);
 				if (!string.IsNullOrEmpty(info.ChargeSound) && info.ChargeSoundVolume > 0f)
@@ -252,7 +277,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					// matching the working Terran Battlecruiser yamatocharge.wav usage (Volume 5).
 					var center = self.CenterPosition;
 					var groundZ = center.Z - self.World.Map.DistanceAboveTerrain(center).Length;
-					Game.Sound.Play(SoundType.World, info.ChargeSound, new WPos(center.X, center.Y, groundZ), info.ChargeSoundVolume);
+					chargeSound = Game.Sound.Play(SoundType.World, info.ChargeSound, new WPos(center.X, center.Y, groundZ), info.ChargeSoundVolume);
 				}
 			}
 
@@ -265,11 +290,21 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void ResetCharge(Actor self)
 		{
+			StopChargeSound();
 			charging = false;
 			chargeLevel = 0;
 			lockedTarget = Target.Invalid;
 			lockedTargetWasRequested = false;
 			UpdateChargingCondition(self);
+		}
+
+		void StopChargeSound()
+		{
+			if (chargeSound == null)
+				return;
+
+			Game.Sound.StopSound(chargeSound);
+			chargeSound = null;
 		}
 
 		void UpdateChargingCondition(Actor self)
@@ -315,9 +350,20 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel)
 		{
+			postFireCooldown = info.PostFireDelay;
 			ResetCharge(self);
 		}
 
 		void INotifyAttack.PreparingAttack(Actor self, in Target target, Armament a, Barrel barrel) { }
+
+		void INotifyKilled.Killed(Actor self, AttackInfo e)
+		{
+			StopChargeSound();
+		}
+
+		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)
+		{
+			StopChargeSound();
+		}
 	}
 }

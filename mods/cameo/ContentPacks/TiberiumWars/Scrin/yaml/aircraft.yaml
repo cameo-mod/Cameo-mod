@@ -357,9 +357,9 @@ scrin_mothership:
 	Valued:
 		Cost: 7500
 	Health:
-		HP: 1500000
+		HP: 2000000
 	ChangesHealth@SelfHealing:
-		Step: 600
+		Step: 300
 	Shielded:
 		MaxPercentageStrength: 100
 		DamageRegenDelay: 125
@@ -394,6 +394,10 @@ scrin_mothership:
 		# Do not carry an ordered target into opportunity targeting after Move/Stop.
 		PersistentTargeting: false
 		ChargeTicks: 200
+		# Minimum delay after firing before a new charge may begin; 75 ticks = 3.0 s at
+		# 25 TPS, covering the 45-tick Catalyst fuse so a doomed target cannot start a
+		# second ghost charge/sound.
+		PostFireDelay: 75
 		# Charge is bound to one target identity; generous tracking leash lets a
 		# moving target stay locked while the aircraft closes to the overhead
 		# firing position (weapon Range 1c0, center gate 0c256).
