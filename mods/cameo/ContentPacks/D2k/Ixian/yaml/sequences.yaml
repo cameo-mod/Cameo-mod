@@ -273,6 +273,270 @@ ixian_munitionssilo:
 		Scale: 1
 		Offset: 0,0
 
+ixian_outpost:
+	Defaults:
+	idle:
+		Filename: d2k_ixian_sprites|ixian_outpost.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 1,-6
+	make:
+		Filename: d2k_ixian_sprites|ixian_outpost_make.png
+		Start: 0
+		Length: 9
+		Scale: 1.5
+		Offset: -48,64
+		Tick: 100
+	crumble-overlay:
+		Filename: d2k_ixian_sprites|ixian_outpost_crumble.png
+		Start: 0
+		Length: 10
+		Scale: 1.5
+		Offset: -48,64
+		Tick: 100
+		ZOffset: 1024
+	damaged-idle:
+		Filename: d2k_ixian_sprites|ixian_outpost_damaged.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 1,-5
+	idle-dish:
+		Filename: d2k_ixian_sprites|ixian_outpost_dish.png
+		Start: 0
+		Length: 30
+		Scale: 1
+		Offset: 15,-4
+	bib:
+		Filename: BLOXBASE.R8
+		Frames: 611, 612, 613, 631, 632, 633
+		Length: 6
+		Offset: -16,-16
+		Scale: 1.5
+	bib-Concrete:
+		Filename: BLOXBASE.R8
+		Frames: 643, 644, 645, 663, 664, 665
+		Length: 6
+		Offset: -16,-16
+		Scale: 1.5
+	icon:
+		Filename: d2k_ixian_icons|ixian_outpost_icon.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,0
+
+ixian_hightechfactory:
+	Defaults:
+	idle:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 2,-3
+	make:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory_make.png
+		Start: 0
+		Length: 10
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 100
+	crumble-overlay:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory_crumble.png
+		Start: 0
+		Length: 10
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 100
+	damaged-idle:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory_damaged.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 4,-5
+	production-welding:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory_welding.png
+		Start: 0
+		Length: 10
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: 1024
+	damaged-production-welding:
+		Filename: d2k_ixian_sprites|ixian_hightechfactory_welding.png
+		Start: 0
+		Frames: 0, 1, 2, 3, 4, 6, 7, 8, 9
+		Length: 9
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: 1024
+	bib:
+		Filename: BLOXBASE.R8
+		Frames: 611, 612, 613, 631, 632, 633
+		Length: 6
+		Offset: -16,-16
+	bib-Concrete:
+		Filename: BLOXBASE.R8
+		Frames: 643, 644, 645, 663, 664, 665
+		Length: 6
+		Offset: -16,-16
+	icon:
+		Filename: d2k_ixian_icons|ixian_hightechfactory_icon.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,0
+	active:
+		Filename: invisibleitem.shp
+		Offset: -48,80
+
+ixian_advancedheavyfactory:
+	Defaults:
+	idle:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 0,15
+	make:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_make.png
+		Start: 0
+		Length: 9
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 100
+	crumble-overlay:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_crumble.png
+		Start: 0
+		Length: 9
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 100
+	damaged-idle:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 0,15
+	idle-top:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_top.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 5,-12
+		ZOffset: 896
+	damaged-idle-top:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_damaged_top.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 5,-12
+		ZOffset: 896
+	production-welding:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_welding.png
+		Start: 0
+		Length: 8
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: 1024
+	damaged-production-welding:
+		Filename: d2k_ixian_sprites|ixian_advancedheavyfactory_welding.png
+		Start: 0
+		Frames: 0, 2, 4, 5, 6, 7, 8
+		Length: 7
+		Scale: 1.5
+		Offset: -48,80
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: 1024
+	bib:
+		Filename: BLOXBASE.R8
+		Frames: 611, 612, 613, 631, 632, 633
+		Length: 6
+		Offset: -16,-16
+	bib-Concrete:
+		Filename: BLOXBASE.R8
+		Frames: 643, 644, 645, 663, 664, 665
+		Length: 6
+		Offset: -16,-16
+	icon:
+		Filename: d2k_ixian_icons|ixian_advancedheavyfactory_icon.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,0
+
+ixian_starport:
+	Defaults:
+	idle:
+		Filename: d2k_ixian_sprites|ixian_starport.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 0,0
+		ZOffset: -1c511
+	make:
+		Filename: d2k_ixian_sprites|ixian_starport_make.png
+		Start: 0
+		Length: 11
+		Scale: 1.5
+		Offset: -48,48
+		Tick: 100
+	crumble-overlay:
+		Filename: d2k_ixian_sprites|ixian_starport_crumble.png
+		Start: 0
+		Length: 11
+		Scale: 1.5
+		Offset: -48,48
+		Tick: 100
+	damaged-idle:
+		Filename: d2k_ixian_sprites|ixian_starport_damaged.png
+		Start: 0
+		Length: 1
+		Scale: 1.5
+		Offset: 0,0
+		ZOffset: -1c511
+	active:
+		Filename: d2k_ixian_sprites|ixian_starport_active.png
+		Start: 0
+		Length: 7
+		Scale: 1.5
+		Offset: -48,48
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: -1c511
+	damaged-active:
+		Filename: d2k_ixian_sprites|ixian_starport_active.png
+		Start: 0
+		Length: 7
+		Scale: 1.5
+		Offset: -48,48
+		Tick: 200
+		BlendMode: Additive
+		ZOffset: -1c511
+	bib:
+		Filename: BLOXBASE.R8
+		Frames: 611, 612, 613, 631, 632, 633
+		Length: 6
+		Offset: -16,-16
+	bib-Concrete:
+		Filename: BLOXBASE.R8
+		Frames: 643, 644, 645, 663, 664, 665
+		Length: 6
+		Offset: -16,-16
+	icon:
+		Filename: d2k_ixian_icons|ixian_starport_icon.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		Offset: 0,0
+
 ixian_machinegunturret:
 	Defaults:
 		Scale: 1.5

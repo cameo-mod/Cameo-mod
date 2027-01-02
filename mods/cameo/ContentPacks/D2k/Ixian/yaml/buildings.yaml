@@ -283,11 +283,13 @@ ixian_advancedheavyfactory:
 	DamageMultiplier@ixian:
 		Modifier: 75
 	RenderSprites:
-		Image: heavy.mercenary
+		Image: ixian_advancedheavyfactory
+		PlayerPalette: player_rgba
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_refineryixian
 		Description: template_factory.description
-		IconPalette: player
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	ProductionQueue@VEHICLE:
 		BuildDurationModifier: 75
 	ProvidesPrerequisite@vehicle_production:
@@ -347,7 +349,8 @@ ixian_outpost:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_refineryixian
 		Description: Expands buildable area and provides radar.
-		IconPalette: d2kunit
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Tooltip:
 		Name: Ixian Outpost
 	Building:
@@ -355,7 +358,8 @@ ixian_outpost:
 		Dimensions: 3,3
 		LocalCenterOffset: 0,-512,0
 	RenderSprites:
-		Image: atreides_outpost
+		Image: ixian_outpost
+		PlayerPalette: player_rgba
 	WithIdleOverlay@DISH:
 		RequiresCondition: !build-incomplete && !severe-damaged
 		Sequence: idle-dish
@@ -443,8 +447,11 @@ ixian_hightechfactory:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_ixresearchcenter
 		Description: Produces advanced vehicles.
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	RenderSprites:
-		Image: atreides_hightech
+		Image: ixian_hightechfactory
+		PlayerPalette: player_rgba
 
 # Generic starport. Common traits here; each faction actor sets its build
 # prerequisite and sprite image.
@@ -454,12 +461,15 @@ ixian_starport:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_ixresearchcenter, derricklimit
 		Description: Purchase units from off-world suppliers.
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	ProvidesPrerequisite@vehicle_production:
 		Prerequisite: ixian_vehicle_production
 	ProvidesPrerequisite@mcv_production:
 		Prerequisite: ixian_mcv_production
 	RenderSprites:
-		Image: smuggler_starport
+		Image: ixian_starport
+		PlayerPalette: player_rgba
 
 ixian_supercomputer:
 	Inherits: ^D2KBuilding
