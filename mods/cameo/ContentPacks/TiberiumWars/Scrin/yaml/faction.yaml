@@ -30,10 +30,10 @@ World:
 	# Mothership Catalyst Cannon chain reaction: bounded propagation, per-actor
 	# immunity cooldown, enemy/neutral-only blast and fuse overlays.
 	CatalystChain:
-		MaxChainDepth: 10
+		MaxChainDepth: 5
 		MaxChainTargets: 64
 		ImmuneDuration: 600
-		ChainRadius: 2c512
+		ChainRadius: 2c256
 		BlastWeapon: ScrinCatalystBlast
 		ValidTargets: Ground, Water
 		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
