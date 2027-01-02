@@ -342,20 +342,20 @@ scrin_mothership:
 	Valued:
 		Cost: 7500
 	Health:
-		HP: 1500000
+		HP: 2250000
 	ChangesHealth@SelfHealing:
-		Step: 600
+		Step: 900
 	Shielded:
 		MaxPercentageStrength: 100
 		DamageRegenDelay: 125
-		RegenAmount: 1200
+		RegenAmount: 1800
 		RegenInterval: 1
 		ShieldsUpCondition: shielded
 		RequiresCondition: !disabled
 		SelectionBarColor: 8888FFFF
 	Aircraft:
 		CruiseAltitude: 2180
-		Speed: 30
+		Speed: 24
 		TurnSpeed: 8
 		# The charge anchor must never be shoved by friendly/enemy aircraft
 		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
@@ -363,12 +363,13 @@ scrin_mothership:
 	Armament:
 		Weapon: ScrinCatalystCannon
 		# No weapon bone in KW (AlienMothership defines none): the catalyst
-		# charge glow and orbital beam leave the CENTER core bone, fit error
-		# 0.0 px over 32 facings.
-		LocalOffset: 0,0,979
-	# Flies into range (weapon Range 0c384), stops/hovers in place and charges for
-	# 200 ticks (8 s @ 25 TPS) before the beam fires at any ground unit/structure
-	# or a force-fired ground point.
+		# charge glow and orbital beam leave the CENTER core bone. The sprite's
+		# central pod centre sits ~65 px (0.85 scale) above the actor origin,
+		# which is 1387 world units up (65 * 1024 / 48) at the Cameo 48 px tile.
+		LocalOffset: 0,0,1387
+	# Flies directly over the target (weapon Range 0c128), stops/hovers in place
+	# and charges for 200 ticks (8 s @ 25 TPS) before the vertical beam fires at
+	# any ground unit/structure or a force-fired ground point.
 	-AttackAircraft:
 	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
@@ -379,15 +380,18 @@ scrin_mothership:
 		PersistentTargeting: false
 		ChargeTicks: 200
 		# Charge is bound to one target identity; generous tracking leash lets a
-		# moving target stay locked while the aircraft closes to firing Range 0c384.
+		# moving target stay locked while the aircraft closes to firing Range 0c128.
 		ChargeLockRange: 1c512
 		ChargingCondition: catalyst-charging
-		# Played directly by AttackAircraftCharged when charging starts.
+		# Played directly by AttackAircraftCharged when charging starts, from ground
+		# level at the Terran Battlecruiser yamatocharge.wav working volume (5).
 		ChargeSound: yamatocharge.wav
+		ChargeSoundVolume: 5
 		ChargeGlowImage: scrin_fx_catalyst_charge
 		ChargeGlowSequence: idle
 		ChargeGlowPalette: scrin_projectiles
-		ChargeGlowOffset: 0,0,979
+		# Matches Armament LocalOffset so the glow is centred on the visual core.
+		ChargeGlowOffset: 0,0,1387
 		ChargeGlowTint: 66FFCC
 		ChargeGlowMinAlpha: 0.2
 	# Crash husk replaces the removed generic aircraft death spawn.

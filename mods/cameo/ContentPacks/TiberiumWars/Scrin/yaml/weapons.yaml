@@ -812,24 +812,27 @@ ScrinDevastatorDiscs:
 		ValidRelationships: Enemy, Neutral
 		InvalidTargets: Vehicle, Air
 
-# C&C3-style Catalyst Cannon: the Mothership flies into range (0c384) and
-# charges in place (AttackAircraftCharged, 200 ticks) before firing an
-# emerald-cyan beam from its core (0,0,979) onto the target at its true terrain
-# Z. The beam catalyzes the target; after Fuse ticks it detonates and spreads
-# the Catalyst Blast (CatalystChain world trait).
+# C&C3-style Catalyst Cannon: the Mothership flies directly over the target
+# (Range 0c128) and charges in place (AttackAircraftCharged, 200 ticks) before
+# firing an emerald-cyan vertical beam from its visual core (0,0,1387) straight
+# down to the true terrain height directly below the Mothership. The beam
+# catalyzes the target; after Fuse ticks it detonates and spreads the Catalyst
+# Blast (CatalystChain world trait).
 #
 # Direct targeting accepts any ground unit or structure (Ground/Water target
 # types) and force-fire onto a ground point (TargetType.Terrain); the charge
-# lock has a generous 1c512 tracking leash while firing Range stays 0c384.
+# lock has a generous 1c512 tracking leash while firing Range is 0c128 so the
+# vertical beam lands within 128 units of the target and the 1c0 Catalyst catch
+# radius always includes the intended target.
 ScrinCatalystCannon:
 	ReloadDelay: 160
-	Range: 0c384
+	Range: 0c128
 	TargetActorCenter: true
 	ValidTargets: Ground, Water
 	InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
 	ValidRelationships: Enemy, Neutral
 	Report: weapon-mothership-1.aud
-	Projectile: PlasmaBeam
+	Projectile: CatalystVerticalBeam
 		Duration: 22
 		CenterBeam: true
 		CenterBeamWidth: 180

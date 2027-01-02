@@ -35,6 +35,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("One-shot charge-up sound played at the aircraft when charging starts. Leave empty to disable.")]
 		public readonly string ChargeSound = null;
 
+		[Desc("Volume modifier for the charge-up sound, relative to the game sound volume.")]
+		public readonly float ChargeSoundVolume = 1f;
+
 		[GrantedConditionReference]
 		[Desc("Condition granted while the charge level is greater than zero.")]
 		public readonly string ChargingCondition = null;
@@ -70,6 +73,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (ChargeGlowMinAlpha < 0f || ChargeGlowMinAlpha > 1f)
 				throw new YamlException("AttackAircraftCharged ChargeGlowMinAlpha must be between 0 and 1.");
+
+			if (ChargeSoundVolume < 0f)
+				throw new YamlException("AttackAircraftCharged ChargeSoundVolume must not be negative.");
 		}
 	}
 
@@ -180,8 +186,14 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				chargeSerial++;
 				SpawnChargeGlow(self);
-				if (!string.IsNullOrEmpty(info.ChargeSound))
-					Game.Sound.Play(SoundType.World, info.ChargeSound, self.CenterPosition);
+				if (!string.IsNullOrEmpty(info.ChargeSound) && info.ChargeSoundVolume > 0f)
+				{
+					// Play from ground level directly under the aircraft at an explicit volume,
+					// matching the working Terran Battlecruiser yamatocharge.wav usage (Volume 5).
+					var center = self.CenterPosition;
+					var groundZ = center.Z - self.World.Map.DistanceAboveTerrain(center).Length;
+					Game.Sound.Play(SoundType.World, info.ChargeSound, new WPos(center.X, center.Y, groundZ), info.ChargeSoundVolume);
+				}
 			}
 
 			charging = true;
