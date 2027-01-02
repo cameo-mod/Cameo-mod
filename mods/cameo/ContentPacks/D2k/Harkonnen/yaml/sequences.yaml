@@ -60,7 +60,7 @@ harkonnen_combat_tank_husk:
 harkonnen_devastatorturret:
 	Defaults:
 		Scale: 1
-		Offset: 0,0
+		Offset: 0,-8
 	idle:
 		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_base.png
 		Start: 0
@@ -78,7 +78,6 @@ harkonnen_devastatorturret:
 		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_turret.png
 		Start: 0
 		Facings: 64
-		Offset: 0,0
 	icon:
 		Filename: d2k_harkonnen_icons|harkonnen_devastatorturret_build_icon.png
 		Start: 0
