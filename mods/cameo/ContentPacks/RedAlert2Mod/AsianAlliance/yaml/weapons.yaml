@@ -421,6 +421,8 @@ AsianTankKillerRocket:
 		ContrailEndWidth: 1
 	Warhead@MissileAP_Light:
 		Damage: 34000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 AsianTankKillerRocket_upgrade:
 	Inherits@xAsianTankKillerRocket0: ^Warhead_MissileAP_Light
 	Inherits@xAsianTankKillerRocket1: ^Projectile_Missile_Light
@@ -451,6 +453,8 @@ AsianTankKillerRocket_upgrade:
 		Amount: 4
 		AimChance: 50
 		AimTargetStances: Enemy, Neutral
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 
 AsianTankKillerRocket_elite:
 	Inherits@xAsianTankKillerRocket0: ^Warhead_MissileAP_Light
@@ -479,6 +483,8 @@ AsianTankKillerRocket_elite:
 
 	Warhead@MissileAP_Light:
 		Damage: 68000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 AsianTankKillerRocket_upgrade_elite:
 	Inherits@xAsianTankKillerRocket0: ^Warhead_MissileAP_Light
 	Inherits@xAsianTankKillerRocket1: ^Projectile_Missile_Light
@@ -512,6 +518,8 @@ AsianTankKillerRocket_upgrade_elite:
 		Amount: 8
 		AimChance: 50
 		AimTargetStances: Enemy, Neutral
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 
 AsianTankKillerRocketShrapnel:
 	Inherits@wh: ^Warhead_Flame_Light

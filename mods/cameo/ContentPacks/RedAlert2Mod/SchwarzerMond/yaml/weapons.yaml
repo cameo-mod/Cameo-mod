@@ -3036,6 +3036,8 @@ NaxCorrosionRocket:
 		ExplosionPalette: ra2effect
 		ImpactSounds: gexp14a.wav
 		ValidTargets: Ground, Ship
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 	Warhead@Condition: GrantExternalCondition
 		Range: 2000
 		Condition: corroded

@@ -230,6 +230,8 @@ LatinTankKillerRocket:
 		ContrailEndWidth: 1
 	Warhead@MissileAP_Light:
 		Damage: 26000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 LatinTankKillerRocket_elite:
 	Inherits@xLatinTankKillerRocket0: ^Warhead_MissileAP_Light
 	Inherits@xLatinTankKillerRocket1: ^Projectile_Missile_Light
@@ -256,6 +258,8 @@ LatinTankKillerRocket_elite:
 
 	Warhead@MissileAP_Light:
 		Damage: 52000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2NarcoPistol:
 	Inherits@wh: ^Warhead_Sniper_Light
 	Inherits@proj: ^Projectile_Sniper_Light
@@ -1126,6 +1130,8 @@ RA2FreedomRocket:
 		UpdatesUnitStatistics: false
 	Warhead@Effect:
 		ImpactActors: false
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2FreedomRocket_elite:
 	Inherits: RA2FreedomRocket
 	Range: 8130
