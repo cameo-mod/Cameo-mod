@@ -2389,7 +2389,7 @@ FutureJavelinRockets:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Water
+		ValidTargets: Ground, Ship
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
@@ -2451,7 +2451,7 @@ FutureJavelinRockets_elite:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Water
+		ValidTargets: Ground, Ship
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
@@ -2515,7 +2515,7 @@ FutureJavelinRocketsDeployed:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Water
+		ValidTargets: Ground, Ship
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
@@ -2577,7 +2577,7 @@ FutureJavelinRocketsDeployed_elite:
 		Explosions: d2k_tiny_explosion
 		ImpactSounds: xplobig4.aud
 		ExplosionPalette: effect75alpha
-		ValidTargets: Ground, Water
+		ValidTargets: Ground, Ship
 		ImpactActors: false
 	Warhead@EffectAir: CreateEffect
 		Explosions: big_explosion_air
