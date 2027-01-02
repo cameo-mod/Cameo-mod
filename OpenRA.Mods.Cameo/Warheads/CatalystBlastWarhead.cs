@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Linq;
 using OpenRA.GameRules;
 using OpenRA.Mods.AS.Traits;
@@ -81,29 +82,39 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return;
 			}
 
-			// The blast exceeds the shield. Drain the shield cleanly to zero (no 1%
-			// passthrough step), then inflict the exact remaining effective damage on the
-			// hull as a single shield-overflow hit. Effective already includes falloff,
-			// versus, UnifiedBalance and every non-Shielded damage modifier, so the
-			// overflow bypasses IDamageModifier (no double modifiers) and carries the
+			// The blast exceeds the shield. Snapshot the shield strength, then let the
+			// normal capped shield-absorbing hit run so Shielded.Damaged sets its
+			// DamageRegenDelay, fires shield-hit visuals and restores the 1% passthrough
+			// with zero hull loss. Flooring the raw hit guarantees Shielded.Damaged's
+			// excessDamage stays <= 0 (no bubble overflow). Clear any sub-100 rounding
+			// remainder, then inflict the exact remaining effective damage on the hull as
+			// a single shield-overflow hit. Effective already includes falloff, versus,
+			// UnifiedBalance and every non-Shielded damage modifier, so the overflow
+			// bypasses IDamageModifier (no double modifiers) and carries the
 			// ShieldOverflow record so ArmorPlating absorbs it point for point before
 			// Health. Iron Curtain/Force Shield/invulnerability zeroed effective above
 			// and returned before touching the shield.
 			var shieldStrength = shield.Strength;
+			var cappedDamage = factor > 0m
+				? (int)Math.Min(int.MaxValue, Math.Floor(shieldStrength / factor))
+				: 0;
+			if (cappedDamage > 0)
+				victim.InflictDamage(firedBy, new Damage(cappedDamage, DamageTypes, GetProjectileType(args)));
+
+			if (!victim.Disposed && shield.Strength > 0)
+				shield.Regenerate(victim, -shield.Strength);
+
 			var overflow = effective - shieldStrength;
-			if (shieldStrength > 0)
-				shield.Regenerate(victim, -shieldStrength);
-
-			if (overflow <= 0 || shield.Info.BlockExcessDamage || victim.Disposed || victim.IsDead)
-				return;
-
-			var health = victim.TraitOrDefault<IHealth>();
-			if (health == null)
-				return;
-
-			var overflowRecord = new DamageRecord(null, true);
-			health.InflictDamage(victim, firedBy,
-				new Damage(overflow, DamageTypes, GetProjectileType(args), overflowRecord), true);
+			if (!victim.Disposed && !victim.IsDead && overflow > 0 && !shield.Info.BlockExcessDamage)
+			{
+				var health = victim.TraitOrDefault<IHealth>();
+				if (health != null)
+				{
+					var overflowRecord = new DamageRecord(null, true);
+					health.InflictDamage(victim, firedBy,
+						new Damage(overflow, DamageTypes, GetProjectileType(args), overflowRecord), true);
+				}
+			}
 		}
 	}
 }
