@@ -155,10 +155,11 @@
 		InvalidTargets: Vehicle, Structure
 	Warhead@Effect: CreateEffect
 		ValidTargets: Ground, Ship
+		-ImpactSounds:
 	Warhead@Concrete: DamagesConcrete
 		Damage: 1000
 	Warhead@EffectAir:
-		ImpactSounds: EXPLMD2.WAV
+		-ImpactSounds:
 
 ## D2K heavy Devastator/Plasma cannon family.
 
