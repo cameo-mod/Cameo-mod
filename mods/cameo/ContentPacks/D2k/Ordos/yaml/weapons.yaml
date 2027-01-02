@@ -6669,3 +6669,8 @@ OrdosCartridgePortAir:
 	Inherits: light_inf_lmg
 	ValidTargets: Air
 	InvalidTargets: Ground, Water
+
+OrdosChaosSuperweapon:
+	Inherits: AsianChaosSuperweapon
+	Warhead@3: GrantExternalCondition
+		Duration: 625

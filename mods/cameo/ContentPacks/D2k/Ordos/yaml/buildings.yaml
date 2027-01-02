@@ -1000,7 +1000,7 @@ ordos_palace:
 		Names:
 			1: power_chaos.name
 		Weapons:
-			1: AsianChaosSuperweapon
+			1: OrdosChaosSuperweapon
 		Descriptions:
 			1: power_chaos.description
 		BeginChargeSpeechNotification: IonCannonCharging
