@@ -1,0 +1,7 @@
+gla_palace:
+	WithSpriteBody@fortified:
+		RequiresCondition: fortupgrade && !loaded
+	WithSpriteBody@FORTIFIEDGARRISONED:
+		Name: fortified-garrisoned
+		Sequence: fortified-idle-garrisoned
+		RequiresCondition: fortupgrade && loaded

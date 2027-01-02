@@ -1047,25 +1047,25 @@ gla_hole2:
 		Filename: glhole2.shp
 		Offset: 6,12
 	idle:
-		Filename: glhole2.png
+		Filename: glhole.png
 		Start: 0
 		Length: 1
 		Offset: 9,3
 		Scale: 1
 	damaged-idle:
-		Filename: glhole2.png
+		Filename: glhole.png
 		Start: 1
 		Length: 1
 		Offset: 9,3
 		Scale: 1
 	critical-idle:
-		Filename: glhole2.png
+		Filename: glhole.png
 		Start: 2
 		Length: 1
 		Offset: 9,3
 		Scale: 1
 	dead:
-		Filename: glhole2.png
+		Filename: glhole.png
 		Start: 2
 		Length: 1
 		Offset: 9,3
@@ -1293,7 +1293,7 @@ gla_demotrap:
 		Scale: 1.25
 		Filename: gldemotrap.shp
 	dead:
-		Filename: gla_demotrap_damaged_idle.png
+		Filename: gla_demotrap.png
 		Offset: 0,-27.25
 		Scale: 1.5625
 		Length: 1
@@ -2743,7 +2743,7 @@ gla_demolitionmaraudertank:
 
 gla_demotrap:
 	damaged-idle:
-		Filename: gla_demotrap_damaged_idle.png
+		Filename: gla_demotrap.png
 		Offset: 0,-27.25
 		Scale: 1.5625
 		Length: 1
@@ -7223,7 +7223,7 @@ generals_flaminginfantry:
 		Tick: 100
 		BlendMode: Additive
 	die:
-		Filename: generals_flaminginfantry_die.png
+		Filename: generals_burndeath.png
 		Facings: 8
 		Offset: 0.00,-7.35
 		Scale: 1
@@ -7511,7 +7511,7 @@ gla_tunnelnetwork:
 
 gla_demotrap:
 	idle:
-		Filename: gla_demotrap_a84_idle.png
+		Filename: gla_demotrap_a84_dead.png
 		Offset: -0.50,-6.49
 		Scale: 1
 		Length: 1
@@ -7520,7 +7520,7 @@ gla_demotrap:
 		Stride: 1
 		ShadowStart: -1
 	damaged-idle:
-		Filename: gla_demotrap_a84_damaged.png
+		Filename: gla_demotrap_a84_dead.png
 		Offset: -0.50,-6.49
 		Scale: 1
 		Length: 1
@@ -8182,7 +8182,7 @@ gla_terrorist:
 
 gla_toxinrebel:
 	icon:
-		Filename: gle1toxinicon_icon.png
+		Filename: gle1icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1

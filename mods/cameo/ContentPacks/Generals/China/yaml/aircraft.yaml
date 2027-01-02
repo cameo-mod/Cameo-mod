@@ -95,7 +95,10 @@ china_mig:
 			400: rank-veteran
 			800: rank-veteran
 		LevelUpNotification: LevelUpRA2
-			WithAmmoPipsDecoration:
+	WithAmmoPipsDecoration:  # bottom left when selected, one pip for each pair of missiles
+		Position: BottomLeft
+		RequiresSelection: True
+		PipCount: 4
 	GrantConditionOnDamageState@SmokeTrail:
 		Condition: enable-smoke
 	RenderSprites:

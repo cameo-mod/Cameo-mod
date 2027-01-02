@@ -1,0 +1,28 @@
+# Variant-specific menu pictures only. Battlefield sprites are unchanged.
+china_assaulttroopcrawler:
+	icon:
+		Filename: generals_variant_snaslttroop.png
+usa_lasercrusader:
+	icon:
+		Filename: generals_variant_salsrtank.png
+usa_auroraalpha:
+	icon:
+		Filename: generals_variant_safularaurora.png
+usa_lazrpatriotdefensesystem:
+	icon:
+		Filename: generals_variant_salaserpatr.png
+gla_toxinrebel:
+	icon:
+		Filename: generals_variant_sutoxinrebel.png
+usa_controlrod2_icon:
+	icon:
+		Filename: generals_variant_sacntrlrds.png
+china_bunker:
+	generals_variant_china_fortifiedbunker_snsuperbunk:
+		Filename: generals_variant_snsuperbunk.png
+usa_patriotdefensesystem:
+	generals_variant_usa_emppatriot_samicropat:
+		Filename: generals_variant_samicropat.png
+icon:
+	generals_variant_gla_commandcenter_sutoxambsh1:
+		Filename: generals_variant_sutoxambsh1.png

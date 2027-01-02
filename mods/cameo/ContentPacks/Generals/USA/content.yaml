@@ -29,6 +29,12 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_variant_overlays_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_variant_icons_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_building_shadows_p8_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_occupied_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_fortpalace_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_demomarauder_1225.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -52,6 +58,14 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_strategy_gun_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_variant_overlays_1222.yaml
+	ContentPacks|Generals/USA/yaml/sequences_variant_icons_1222.yaml
+	ContentPacks|Generals/USA/yaml/sequences_building_shadows_p8_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_damage_jumps_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_occupied_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_fortpalace_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_demomarauder_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_nuke_overlord_heading_1225.yaml
 
 
 Notifications:
