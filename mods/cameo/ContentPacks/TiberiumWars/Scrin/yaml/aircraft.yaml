@@ -370,7 +370,7 @@ scrin_mothership:
 		SelectionBarColor: 8888FFFF
 	Aircraft:
 		CruiseAltitude: 2180
-		Speed: 18
+		Speed: 25
 		TurnSpeed: 8
 		# The charge anchor must never be shoved by friendly/enemy aircraft
 		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
