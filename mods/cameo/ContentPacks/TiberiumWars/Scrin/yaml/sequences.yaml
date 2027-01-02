@@ -1546,7 +1546,10 @@ scrin_mothership:
 		Facings: 32
 		ShadowStart: 32
 		ShadowZOffset: -5
-		Offset: 4.000,-32.000
+		# Frame-0 central pod continuous alpha centroid is (200.041,131.347) in
+		# the 408x352 frame. With Scale 0.85 and integer half-size truncation
+		# (173,149), this offset renders the pod core at actor.CenterPosition.
+		Offset: 3.488,43.947
 		Scale: 0.85
 	icon:
 		Filename: scrin_sprites|scrin_mothership_icon.png
@@ -1591,15 +1594,6 @@ scrin_fx_plasma_torpedo_small:
 		BlendMode: Additive
 		IgnoreWorldTint: true
 
-scrin_fx_plasma_torpedo_large:
-	idle:
-		Filename: scrin_sprites|scrin_fx_plasma_torpedo_large.shp
-		Length: *
-		Tick: 50
-		ZOffset: 2047
-		BlendMode: Additive
-		IgnoreWorldTint: true
-
 scrin_fx_tiberium_spew_trail:
 	idle:
 		Filename: scrin_sprites|scrin_fx_tiberium_spew_trail.shp
@@ -1617,6 +1611,31 @@ scrin_fx_tiberium_splash:
 		Filename: scrin_sprites|scrin_fx_tiberium_splash.shp
 		Length: *
 		ZOffset: 2047
+
+# Cyan/emerald additive fuse overlay drawn on catalyzed actors by
+# CatalystChain (tinted again in CatalystFuseOverlay).
+scrin_fx_catalyst_fuse:
+	idle:
+		Filename: scrin_sprites|scrin_fx_tiberium_splash.shp
+		Length: *
+		Tick: 40
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Scale: 1.25
+
+# Emerald-cyan additive charge-up glow drawn on the Mothership visual core by
+# AttackAircraftCharged / CatalystChargeGlow while charging the Catalyst Cannon.
+# Scale 3.8 (up from 2.0) matches the ~32 px scaled width of the central pod.
+scrin_fx_catalyst_charge:
+	idle:
+		Filename: scrin_sprites|scrin_fx_plasma_disc_large.shp
+		Length: *
+		Tick: 50
+		ZOffset: 2047
+		BlendMode: Additive
+		IgnoreWorldTint: true
+		Scale: 3.8
 
 scrin_buzzers:
 	stand:

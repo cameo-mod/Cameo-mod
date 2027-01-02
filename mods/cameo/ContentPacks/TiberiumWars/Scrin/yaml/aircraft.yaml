@@ -309,19 +309,34 @@ scrin_invader_fighter:
 
 scrin_mothership:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@Template: ^SpaceshipTemplate
+	Inherits@Epic: ^EpicAirUnitTemplate
+	Inherits@shield: ^HasShieldGenerator
 	Inherits@EXPERIENCE: ^GainsExperienceAircraft
 	Inherits@ScrinRanks: ^ScrinRanks
 	Inherits@PreferDefence: ^PrioritizeDefence
 	Inherits@PreferBuilding: ^PrioritizeBuilding
+	# The idle sequence Offset puts the measured central pod core at
+	# actor.CenterPosition, so the targetable HitShape, shield overlays,
+	# CatalystArmament LocalOffset and ChargeGlowOffset all share that same
+	# zero-offset center instead of stacking a vertical core offset.
+	HitShape:
+		TargetableOffsets: 0,0,0
+		Type: Circle
+			Radius: 512
+			VerticalTopOffset: 0
+			VerticalBottomOffset: 0
 	Voiced:
 		VoiceSet: ScrinMothershipVoice
 	WithIdleOverlay@shield1:
 		Sequence: capital-mobile-standard
 		StartSequence: capital-mobile-standard
-		Offset: 0,0,853
+		FollowBodySpriteOffset: false
+		Offset: 0,0,0
 	WithIdleOverlay@shield_damage:
 		Sequence: capital-mobile-standard
-		Offset: 0,0,853
+		FollowBodySpriteOffset: false
+		Offset: 0,0,0
 	RevealsShroud:
 		Range: 10c0
 	Tooltip:
@@ -335,27 +350,165 @@ scrin_mothership:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Slow siege craft. Destroys buildings with heavy energy shots. Needs an escort against mobile attackers.
+		Description: Slow siege craft. Fires a Catalyst Cannon that starts a chain reaction through enemy units and structures. Needs an escort against mobile attackers.
 	Valued:
 		Cost: 7500
 	Health:
-		HP: 700000
+		HP: 2000000
+	ChangesHealth@SelfHealing:
+		Step: 200
+	Shielded:
+		MaxPercentageStrength: 100
+		DamageRegenDelay: 125
+		RegenAmount: 800
+		RegenInterval: 1
+		ShieldsUpCondition: shielded
+		RequiresCondition: !disabled
+		SelectionBarColor: 8888FFFF
 	Aircraft:
 		CruiseAltitude: 2180
-		Speed: 30
+		Speed: 25
 		TurnSpeed: 8
-		IdealSeparation: 3c0
-	Armament:
-		Weapon: ScrinMothershipDiscs
-		# No weapon bone in KW (AlienMothership defines none): the disc leaves
-		# the CENTER core bone, fit error 0.0 px over 32 facings.
-		LocalOffset: 0,0,979
-	AttackAircraft:
+		# The charge anchor must never be shoved by friendly/enemy aircraft
+		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
+		Repulsable: false
+	CatalystArmament:
+		Weapon: ScrinCatalystCannon
+		# No weapon bone in KW (AlienMothership defines none): the catalyst
+		# charge glow and orbital beam leave actor.CenterPosition, which the
+		# idle sequence Offset aligns with the measured visual core.
+		LocalOffset: 0,0,0
+	# Flies directly over target.CenterPosition (FlyOverAttack), stops/hovers in
+	# place and charges for 200 ticks (8 s @ 25 TPS) before the vertical beam
+	# fires at any ground unit/structure or a force-fired ground point.
+	-AttackAircraft:
+	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
 		AttackType: Hover
 		Voice: Attack
+		# Do not carry an ordered target into opportunity targeting after Move/Stop.
+		PersistentTargeting: false
+		ChargeTicks: 200
+		# Minimum delay after firing before a new charge may begin; 75 ticks = 3.0 s at
+		# 25 TPS, covering the 40-tick Catalyst fuse so a doomed target cannot start a
+		# second ghost charge/sound.
+		PostFireDelay: 75
+		# Charge is bound to one target identity; generous tracking leash lets a
+		# moving target stay locked while the aircraft closes to the overhead
+		# firing position (weapon Range 1c0, center gate 0c256).
+		ChargeLockRange: 1c512
+		ChargeCenterRange: 0c256
+		ChargingCondition: catalyst-charging
+		# Original C&C3 Scrin Mothership charge-up SFX (AUMothe_weaPowerupa, 7.0 s),
+		# played from ground level when charging starts.
+		ChargeSound: weapon-mothership-charge.wav
+		ChargeSoundVolume: 5
+		ChargeGlowImage: scrin_fx_catalyst_charge
+		ChargeGlowSequence: idle
+		ChargeGlowPalette: scrin_projectiles
+		# Matches CatalystArmament LocalOffset so the glow is centred on the visual core.
+		ChargeGlowOffset: 0,0,0
+		ChargeGlowTint: 66FFCC
+		ChargeGlowMinAlpha: 0.2
+	# Crash husk replaces the removed generic aircraft death spawn.
+	SpawnActorOnDeath:
+		RequiresCondition: airborne
+		Actor: scrin_mothership.husk
 	Selectable:
-		Bounds: 3072, 3072, 0, -1280
+		Bounds: 3072, 3072, 0, 0
 	RenderSprites:
+		PlayerPalette: scrin_mothership_player
+
+# Burning Mothership wreck. SpawnActorOnDeath copies the Mothership's CenterPosition
+# (CruiseAltitude 2180 on the parent) into the husk; CruiseAltitude 2180 is mirrored
+# here for completeness. FallsToEarth Velocity 43 matches the Empress Station wreck
+# (steel_inspect_husk), descending ~2180 units in ~51 ticks (~2 s). The wreck burns,
+# trails smoke and fire, spins/tumbles down, then detonates on ground impact via
+# CrashExplosionOnDeath (ScrinMothershipCrashExplosion, with a proper ImpactPosition).
+scrin_mothership.husk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: actor_scrin_mothership_husk.name
+		GenericName: actor_scrin_mothership_husk.name
+	Armor:
+		Type: Heavy
+	Aircraft:
+		CruiseAltitude: 2180
+		TurnSpeed: 8
+		Speed: 30
+		CanHover: true
+		VTOL: true
+		CanSlide: true
+		Repulsable: false
+	# Charred wreck tint + persistent fire/energy overlays (no dedicated crash art exists).
+	WithColoredOverlay@CrashChar:
+		Color: 3C2A20B4
+		Multiply: true
+	WithIdleOverlay@CrashFire1:
+		Image: fire
+		Sequence: 1
+		Palette: effect
+		Offset: -500,200,0
+		IsDecoration: true
+	WithIdleOverlay@CrashFire2:
+		Image: fire
+		Sequence: 2
+		Palette: effect
+		Offset: 450,-250,100
+		IsDecoration: true
+	WithIdleOverlay@CrashFire3:
+		Image: fire
+		Sequence: 3
+		Palette: effect
+		Offset: 0,0,-200
+		IsDecoration: true
+	WithIdleOverlay@CrashEnergy:
+		Image: scrin_fx_tiberium_splash
+		Sequence: idle
+		Palette: scrin_projectiles
+		Offset: 0,0,120
+		IsDecoration: true
+	LeavesTrails@SmokeLeft:
+		Image: smokey
+		Offsets: 0,-700,0
+		MovingInterval: 2
+		StationaryInterval: 2
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	LeavesTrails@SmokeRight:
+		Image: smokey
+		Offsets: 0,700,0
+		MovingInterval: 2
+		StationaryInterval: 2
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	LeavesTrails@Fire:
+		Image: fire
+		Sequences: 1
+		Palette: effect
+		Offsets: 0,0,-300
+		MovingInterval: 4
+		StationaryInterval: 4
+		SpawnAtLastPosition: false
+		TrailWhileStationary: true
+		Type: CenterPosition
+	FallsToEarth:
+		MaximumSpinSpeed: 8
+		Moves: false
+		# Matches Empress Station wreck (steel_inspect_husk) descent speed.
+		Velocity: 43
+		# Explosion is driven by CrashExplosionOnDeath so WarheadArgs carries the real
+		# ImpactPosition; FallsToEarth only invokes a no-op weapon instead of the blast.
+		Explosion: ScrinMothershipCrashNoOp
+	CrashExplosionOnDeath:
+		Explosion: ScrinMothershipCrashExplosion
+	ShakeOnDeath:
+		Duration: 30
+		Intensity: 8
+	-WithShadow:
+	RenderSprites:
+		Image: scrin_mothership
 		PlayerPalette: scrin_mothership_player

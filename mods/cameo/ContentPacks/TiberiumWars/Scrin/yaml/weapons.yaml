@@ -812,56 +812,155 @@ ScrinDevastatorDiscs:
 		ValidRelationships: Enemy, Neutral
 		InvalidTargets: Vehicle, Air
 
-ScrinMothershipDiscs:
-	Inherits: ScrinCapitalBeam
+# C&C3-style Catalyst Cannon: the Mothership flies directly over
+# target.CenterPosition (FlyOverAttack, gated by ChargeCenterRange 0c256) and
+# charges in place (AttackAircraftCharged, 200 ticks) before firing an
+# emerald-cyan vertical beam from its visual core at actor center (0,0,0) straight down to
+# the true terrain height directly below the Mothership. The beam catalyzes the
+# target; depth-0 targets detonate after InitialFuse ticks (5) and chain hops
+# after Fuse ticks (40), then spread the Catalyst Blast (CatalystChain world trait).
+#
+# Direct targeting accepts any ground unit or structure (Ground/Water target
+# types) and force-fire onto a ground point (TargetType.Terrain); the charge
+# lock has a generous 1c512 tracking leash, and firing Range is 1c0 so
+# Armament.CanFire succeeds when hovering over target.CenterPosition even when
+# HitShape TargetableOffsets are eccentric, matching the 1c0 Catalyst catch
+# radius around the beam impact point directly below the Mothership.
+ScrinCatalystCannon:
 	ReloadDelay: 160
-	Range: 10c0
+	Range: 1c0
+	TargetActorCenter: true
+	ValidTargets: Ground, Water
+	InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
+	ValidRelationships: Enemy, Neutral
 	Report: weapon-mothership-1.aud
-	-Projectile:
-	Projectile: Bullet
-		Image: scrin_fx_plasma_torpedo_small
-		Palette: scrin_projectiles
-		Speed: 280
-		LaunchAngle: 0
-		Inaccuracy: 0c512
-		Shadow: true
-		ShadowColor: 00000033
+	Projectile: CatalystVerticalBeam
+		Duration: 22
+		CenterBeam: true
+		CenterBeamWidth: 180
+		CenterBeamColor: B8FFF0FF
+		SecondaryCenterBeam: true
+		SecondaryCenterBeamWidth: 380
+		SecondaryCenterBeamColor: 33FFCCFF
+		Colors: 33FFCCEE, 00CC99EE
+		InnerLightness: 255
+		OuterLightness: 130
+		Radius: 4
+		ZOffset: 2047
 		Blockable: false
+	Warhead@1Catalyze: Catalyst
+		Range: 2c0
+		Fuse: 40
+		InitialFuse: 5
 	Warhead@2Eff: CreateEffect
-		Explosions: large_explosion
-		ImpactSounds: pbomb-hit1.aud, pbomb-hit2.aud
-	Warhead@1Dam:
-		Spread: 384
-		Damage: 42000
-		InvalidTargets: Building, Structure
-		ValidRelationships: Enemy, Neutral
-	# Keep mobile damage unchanged. The raw shield hit stays at 42,000.
-	Warhead@Structures: SpreadDamage
-		Spread: 700
-		Damage: 210000
+		Explosions: pulse_explosion
+		ExplosionPalette: effect
+		ValidTargets: Ground, Water
+		GlowColor: 32E8FF
+		GlowScale: 9.0
+		GlowFadeFrames: 210
+		GlowFadeInFrames: 6
+		ImpactSounds: weapon-mothership-1.aud
+	Warhead@3Shock: Shockwave
+		Scale: 2.0
+		FadeFrames: 45
+		FadeInFrames: 0
+
+# Finite, modifier-respecting Catalyst Blast. Unshielded damage is applied through
+# CatalystBlastWarhead -> InflictDamage(ignoreModifiers: false), so ArmorPlating,
+# Iron Curtain, Force Shield and invulnerability all apply. An active Shielded
+# energy shield absorbs the hit cleanly up to its remaining strength; if the hit
+# exceeds the shield, the shield is drained to zero and the exact excess damage is
+# applied to the hull as a shield-overflow hit (still respecting invulnerability,
+# Force Shield and ArmorPlating).
+# 600,000 x Versus 1.20-1.40 annihilates unshielded armored tanks and normal
+# buildings (375k Mammoth / 500k structures), while invulnerability still wins.
+ScrinCatalystBlast:
+	Warhead@1Dam: CatalystBlast
+		Spread: 512
+		Falloff: 100, 85, 55, 25, 0
+		Damage: 600000
 		Versus:
-			None: 70
-			Wood: 100
-			Light: 110
-			Medium: 120
-			Heavy: 130
-			Concrete: 100
-			CyborgLight: 88
-			AntiAirVehicle: 115
-			ShipLight: 105
-			ShipMedium: 110
-			AntiAirShip: 107
+			None: 110
+			Wood: 125
+			Light: 120
+			Medium: 130
+			Heavy: 135
+			Concrete: 140
+			Steel: 130
+			CyborgLight: 115
+			AntiAirVehicle: 120
+			ShipLight: 115
+			ShipMedium: 120
+			AntiAirShip: 115
 			SubmarineLight: 120
-			Flak: 86
-			Plate: 115
-			Heroic: 58
-			Scout: 86
-			Superheavy: 144
-			Steel: 88
-			Shield: 20
-		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
-		ValidTargets: Building, Structure
-		ValidRelationships: Enemy, Neutral
+			Flak: 110
+			Plate: 125
+			Heroic: 100
+			Scout: 115
+			Superheavy: 140
+			Shield: 150
+		DamageTypes: Catalyst, DefaultDeath
+		UpdatesUnitStatistics: false
+		ValidTargets: Ground, Water
+		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@2Eff: CreateEffect
+		Image: scrin_fx_tiberium_splash
+		Explosions: idle
+		ExplosionPalette: scrin_projectiles
+		ValidTargets: Ground, Water
+		GlowScale: 1.8
+		GlowColor: 66FFCC
+		GlowFadeFrames: 30
+		GlowFadeInFrames: 6
+		ImpactSounds: pbomb-hit1.aud, pbomb-hit2.aud
+
+# Harmless placeholder bound to FallsToEarth.Explosion; the real ground-impact
+# detonation is fired by CrashExplosionOnDeath with a fully populated WarheadArgs.
+ScrinMothershipCrashNoOp:
+	Projectile: InstantExplode
+	Warhead@1Dum: Dummy
+
+# Ground-impact detonation when the falling Mothership crash husk reaches the
+# ground (CrashExplosionOnDeath, with the real ImpactPosition; FallsToEarth.Explosion
+# points at ScrinMothershipCrashNoOp). Toned to Empress Station / KirovExplode scale:
+# 60,000 damage with Spread 1536 (down from 500,000 / 3072). Default ValidRelationships
+# (Ally|Neutral|Enemy) means the crash damages everyone at ground level, and
+# CatalystBlast keeps active Shielded shields clean.
+ScrinMothershipCrashExplosion:
+	ValidTargets: Ground, Water
+	Projectile: InstantExplode
+	Warhead@1Dam: CatalystBlast
+		Spread: 1536
+		Falloff: 100, 75, 50, 25, 0
+		Damage: 60000
+		Versus:
+			None: 110
+			Wood: 120
+			Light: 115
+			Medium: 125
+			Heavy: 135
+			Concrete: 140
+			Steel: 130
+			Superheavy: 140
+		DamageTypes: DefaultDeath, Prone50Percent, TriggerProne
+		ValidTargets: Ground, Water
+		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
+	Warhead@2Eff: CreateEffect
+		Image: scrin_fx_tiberium_splash
+		Explosions: idle
+		ExplosionPalette: scrin_projectiles
+		ValidTargets: Ground, Water
+		GlowScale: 4.5
+		GlowColor: 66FFCC
+		GlowFadeFrames: 60
+		GlowFadeInFrames: 4
+		ImpactSounds: pbomb-hit1.aud, pbomb-hit2.aud
+	Warhead@3Boom: CreateEffect
+		Explosions: large_explosion
+		ValidTargets: Ground, Water
+		ImpactSounds: xplobig6.aud
 
 # Combined-Arms-inspired Tripod beam behavior, independently tuned for Cameo.
 # Per-impact damage is applied over 19 ticks for each of the three beams.
