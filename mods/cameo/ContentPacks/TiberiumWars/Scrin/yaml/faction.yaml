@@ -33,7 +33,7 @@ World:
 		MaxChainDepth: 10
 		MaxChainTargets: 64
 		ImmuneDuration: 600
-		ChainRadius: 2c0
+		ChainRadius: 2c512
 		BlastWeapon: ScrinCatalystBlast
 		ValidTargets: Ground, Water
 		InvalidTargets: wall, Husk, Creep, Bridge, BridgeHut
