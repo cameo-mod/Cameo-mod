@@ -369,6 +369,10 @@ function Invoke-Utility([string[]] $utilityArguments)
 ###############################################################
 $script:interactive = ($args.Length -eq 0)
 
+# The build check reads the English summary line "N Error(s)". On a Windows in another language dotnet prints it translated,
+# so a good build was reported as failed and the mod dlls were never built. The engine script inherits this setting.
+$env:DOTNET_CLI_UI_LANGUAGE = "en"
+
 if ($PSVersionTable.PSVersion.Major -clt 3)
 {
     Write-Host "The makefile requires PowerShell version 3 or higher." -ForegroundColor Red
