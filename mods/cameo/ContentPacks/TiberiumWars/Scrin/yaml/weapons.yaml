@@ -849,7 +849,7 @@ ScrinCatalystCannon:
 		ZOffset: 2047
 		Blockable: false
 	Warhead@1Catalyze: Catalyst
-		Range: 3c512
+		Range: 2c0
 		Fuse: 40
 		InitialFuse: 5
 	Warhead@2Eff: CreateEffect
