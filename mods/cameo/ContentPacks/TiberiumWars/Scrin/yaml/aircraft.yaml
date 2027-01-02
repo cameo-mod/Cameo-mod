@@ -342,20 +342,20 @@ scrin_mothership:
 	Valued:
 		Cost: 7500
 	Health:
-		HP: 2250000
+		HP: 1500000
 	ChangesHealth@SelfHealing:
-		Step: 900
+		Step: 600
 	Shielded:
 		MaxPercentageStrength: 100
 		DamageRegenDelay: 125
-		RegenAmount: 1800
+		RegenAmount: 1200
 		RegenInterval: 1
 		ShieldsUpCondition: shielded
 		RequiresCondition: !disabled
 		SelectionBarColor: 8888FFFF
 	Aircraft:
 		CruiseAltitude: 2180
-		Speed: 24
+		Speed: 18
 		TurnSpeed: 8
 		# The charge anchor must never be shoved by friendly/enemy aircraft
 		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
@@ -385,9 +385,9 @@ scrin_mothership:
 		ChargeLockRange: 1c512
 		ChargeCenterRange: 0c256
 		ChargingCondition: catalyst-charging
-		# Played directly by AttackAircraftCharged when charging starts, from ground
-		# level at the Terran Battlecruiser yamatocharge.wav working volume (5).
-		ChargeSound: yamatocharge.wav
+		# Original C&C3 Scrin Mothership charge-up SFX (AUMothe_weaPowerupa, 7.0 s),
+		# played from ground level when charging starts.
+		ChargeSound: weapon-mothership-charge.wav
 		ChargeSoundVolume: 5
 		ChargeGlowImage: scrin_fx_catalyst_charge
 		ChargeGlowSequence: idle
