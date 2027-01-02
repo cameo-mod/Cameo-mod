@@ -1,0 +1,59 @@
+china_bunker:
+	idle-garrisoned:
+		Filename: china_bunker_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -3.02,-3.85
+		Scale: 1
+	damaged-idle-garrisoned:
+		Filename: china_bunker_damaged_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -3.02,-3.85
+		Scale: 1
+	critical-idle-garrisoned:
+		Filename: china_bunker_critical_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -2.02,-3.85
+		Scale: 1
+china_fortifiedbunker:
+	idle-garrisoned:
+		Filename: china_fortifiedbunker_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -3.96,-2.86
+		Scale: 1
+	damaged-idle-garrisoned:
+		Filename: china_fortifiedbunker_damaged_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -3.96,-2.86
+		Scale: 1
+	critical-idle-garrisoned:
+		Filename: china_fortifiedbunker_critical_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: -3.96,-2.86
+		Scale: 1
+gla_palace:
+	idle-garrisoned:
+		Filename: gla_palace_idle_garrisoned.png
+		Start: 0
+		Length: 16
+		Offset: 0.00,-17.00
+		Scale: 1
+		Tick: 248
+	damaged-idle-garrisoned:
+		Filename: gla_palace_damaged_idle_garrisoned.png
+		Start: 0
+		Length: 16
+		Offset: 5.48,-10.05
+		Scale: 1
+		Tick: 248
+	critical-idle-garrisoned:
+		Filename: gla_palace_critical_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: 5.48,-9.05
+		Scale: 1

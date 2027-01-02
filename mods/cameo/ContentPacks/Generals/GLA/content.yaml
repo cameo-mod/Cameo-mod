@@ -10,6 +10,7 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/husks.yaml
 	ContentPacks|Generals/GLA/yaml/misc.yaml
 	ContentPacks|Generals/GLA/yaml/rules_soft_units_1224.yaml
+	ContentPacks|Generals/GLA/yaml/rules_soldier_looks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml
@@ -17,6 +18,7 @@ Weapons:
 Sequences:
 	ContentPacks|Generals/GLA/yaml/sequences.yaml
 	ContentPacks|Generals/GLA/yaml/sequences_soft_units_1224.yaml
+	ContentPacks|Generals/GLA/yaml/sequences_soldier_looks_1226.yaml
 
 
 Voices:

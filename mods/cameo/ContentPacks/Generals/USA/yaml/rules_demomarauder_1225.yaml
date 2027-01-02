@@ -1,0 +1,25 @@
+gla_demolitionmaraudertank:
+	Turreted:
+		Offset: -25,0,0
+	Armament@Normal:
+		LocalOffset: 937,0,298
+	Armament@Toxin:
+		LocalOffset: 937,0,298
+	Armament@ToxinBeta:
+		LocalOffset: 937,0,298
+	Armament@NormalElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+	Armament@ToxinElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+	Armament@ToxinBetaElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+	Turreted@scrap1:
+		Offset: -114,0,0
+	Turreted@scrap2:
+		Offset: -204,0,0
+	Armament@NormalScrap1:
+		LocalOffset: 1022,0,255
+	Armament@ToxinScrap1:
+		LocalOffset: 1022,0,255
+	Armament@ToxinBetaScrap1:
+		LocalOffset: 1022,0,255

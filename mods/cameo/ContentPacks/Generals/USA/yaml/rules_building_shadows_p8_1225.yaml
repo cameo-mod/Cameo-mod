@@ -1,0 +1,659 @@
+# Shown when the lobby's Generated Shadows is on; not while a building goes up.
+china_airfield:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_barracks:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_bunker:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_bunker_e1:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_bunker_e2:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_bunker_e3:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_coldfusionreactor:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_commandcenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_commandcenterleang:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_fortifiedbunker:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_fortifiedbunker_e2:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_gattlingcannon:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+china_internetcenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_internetcenter_ai:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangairfield:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangbarracks:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangbunker:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leanggattlingcannon:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+china_leangnuclearsilo:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangpatriot:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+china_leangspeakertower:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangsupplycenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_leangtunnelnetwork:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+china_leangweaponsfactory:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_nuclearreactor:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_nuclearsilo:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_particlecannon:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_propagandacenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithIdleOverlay@buildingshadowloop:
+		Palette: shadow
+		Sequence: shadow-loop
+		RequiresCondition: buildingshadow && !build-incomplete
+		PauseOnCondition: build-incomplete
+		IsDecoration: true
+china_scudstorm:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_speakertower:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_supplycenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+china_tunnelnetwork:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+china_weaponsfactory:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_barracks:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_blackmarket:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_commandcenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_demotrap:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_fakeglaarmsdealer:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_fakeglabarracks:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_fakeglablackmarket:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_fakeglacommandcenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_fakeglasupplystash:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithIdleOverlay@buildingshadowloop:
+		Palette: shadow
+		Sequence: shadow-loop
+		RequiresCondition: buildingshadow && !build-incomplete
+		PauseOnCondition: build-incomplete
+		IsDecoration: true
+gla_palace:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_scudstorm:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_sneakattacktunnel:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+gla_sneakattacktunnelstart:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+gla_stingersite:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+gla_supplystash:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithIdleOverlay@buildingshadowloop:
+		Palette: shadow
+		Sequence: shadow-loop
+		RequiresCondition: buildingshadow && !build-incomplete
+		PauseOnCondition: build-incomplete
+		IsDecoration: true
+gla_tunnelnetwork:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+gla_weaponsdealer:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_airfield:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_barracks:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithIdleOverlay@buildingshadowloop:
+		Palette: shadow
+		Sequence: shadow-loop
+		RequiresCondition: buildingshadow && !build-incomplete
+		PauseOnCondition: build-incomplete
+		IsDecoration: true
+usa_coldfusionreactor:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_commandcenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_emppatriot:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+usa_firebase:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+usa_firebase_e1:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+usa_firebase_e3:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+usa_particlecannon:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_patriotdefensesystem:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+	WithSpriteTurret@buildingshadow:
+		Palette: shadow
+		Sequence: shadow-turret
+		RequiresCondition: buildingshadow && !build-incomplete
+usa_strategycenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_supplycenter:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_supplydropzone:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+usa_warfactory:
+	GrantConditionOnPrerequisite@buildingshadow:
+		Condition: buildingshadow
+		Prerequisites: enable-shadows
+	WithIdleOverlay@buildingshadow:
+		Palette: shadow
+		Sequence: shadow
+		RequiresCondition: buildingshadow && !build-incomplete
+		IsDecoration: true
+# No shadow cast for their pictures yet: the trait they inherit would ask for a sequence that is not there and end the game.
+china_advancednuclearplant:
+	-WithIdleOverlay@buildingshadow:
+gla_toxinnetwork:
+	-WithIdleOverlay@buildingshadow:
+	-WithSpriteTurret@buildingshadow:

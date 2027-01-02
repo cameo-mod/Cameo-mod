@@ -3100,7 +3100,7 @@
      "v": "Heavy"
     },
     "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/defenses.yaml#Buildable.BuildDuration",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_variant_icons_1222.yaml#Buildable.BuildDuration",
      "v": "1875"
     },
     "buildable": true,
