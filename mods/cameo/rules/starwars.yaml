@@ -4288,10 +4288,10 @@ swcloneplant:
 		Amount: -200
 	ProvidesPrerequisite@buildingname:
 	Production:
-		Produces: Clone.Soviets
+		Produces: Clone.Yuri
 	ClonesProducedUnits:
 		CloneableTypes: NormalInfantry
-		ProductionType: Clone.Soviets
+		ProductionType: Clone.Yuri
 	Exit:
 		ExitCell: -1, 0
 	Exit@2:
