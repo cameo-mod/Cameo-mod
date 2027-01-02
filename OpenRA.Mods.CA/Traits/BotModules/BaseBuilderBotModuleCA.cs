@@ -2433,6 +2433,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (a == null || a.IsDead || player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || a.Info.HasTraitInfo<HuskInfo>() || a.Info.HasTraitInfo<AircraftInfo>() || a.Info.HasTraitInfo<CarrierSlaveInfo>())
 				return false;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+				return false;
+
 			var targetTypes = a.GetEnabledTargetTypes();
 			return !targetTypes.IsEmpty && !targetTypes.Overlaps(Info.IgnoredUnitTargetTypes);
 		}

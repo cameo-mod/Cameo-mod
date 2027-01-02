@@ -251,6 +251,7 @@ namespace OpenRA.Mods.CA.Traits
 				capturer, new[] { capturer.Location }, loc => true, BlockedByActor.Stationary,
 				loc => world.FindActorsInCircle(world.Map.CenterOfCell(loc), Info.EnemyAvoidanceRadius)
 					.Where(u => !u.IsDead && capturer.Owner.RelationshipWith(u.Owner) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
+					.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, capturer.Owner.PlayerActor))
 					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(loc) - u.CenterPosition).Length)));
 #if CAMEO_DEV_LOGGING
 			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(capturer.Owner, "capture_manager", routeStart);

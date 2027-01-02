@@ -11,6 +11,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.CA;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -474,6 +475,9 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (actor == null || actor.IsDead || !actor.IsInWorld ||
 				player.RelationshipWith(actor.Owner) != PlayerRelationship.Enemy || actor.Info.HasTraitInfo<HuskInfo>())
+				return false;
+
+			if (SquadManagerBotModuleCA.DisguiseFools(actor, player.PlayerActor))
 				return false;
 
 			var targetTypes = actor.GetEnabledTargetTypes();

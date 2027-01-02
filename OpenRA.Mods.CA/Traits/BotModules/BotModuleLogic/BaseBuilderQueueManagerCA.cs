@@ -3580,6 +3580,7 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var a in world.FindActorsInCircle(yard.CenterPosition, radius))
 				{
 					if (!a.IsDead && a.IsInWorld && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
+						&& !SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor)
 						&& a.Info.HasTraitInfo<AttackBaseInfo>() && a.CanBeViewedByPlayer(player))
 						return defenceThreatSeen = true;
 				}
@@ -5936,6 +5937,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!enemy.IsInWorld || enemy.IsDead || player.RelationshipWith(enemy.Owner) != PlayerRelationship.Enemy
 					|| !enemy.CanBeViewedByPlayer(player) || !enemy.Info.HasTraitInfo<AttackBaseInfo>() || !enemy.Info.HasTraitInfo<MobileInfo>())
+					continue;
+
+				if (SquadManagerBotModuleCA.DisguiseFools(enemy, player.PlayerActor))
 					continue;
 
 				Actor nearest = null;

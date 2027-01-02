@@ -2882,6 +2882,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				if (world.FindActorsInCircle(world.Map.CenterOfCell(c), radius).Any(a => !a.IsDead && a.Owner != null
+						&& !SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor)
 						&& a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && a.Info.HasTraitInfo<AttackBaseInfo>() && a.CanBeViewedByPlayer(player)))
 					fieldGateThreatTick[c] = tick;
 			}
