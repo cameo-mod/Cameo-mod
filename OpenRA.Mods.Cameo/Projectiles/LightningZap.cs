@@ -126,9 +126,9 @@ namespace OpenRA.Mods.Cameo.Projectiles
 			damageDuration = info.DamageDuration > info.Duration ? info.Duration : info.DamageDuration;
 			target = args.PassiveTarget;
 
-			if (info.Inaccuracy.Length > 0)
+			if (info.Inaccuracy.Length > 0 && args.SourceActor != null)
 			{
-				var maxInaccuracyOffset = Util.GetProjectileInaccuracy(info.Inaccuracy.Length, info.InaccuracyType, args);
+				var maxInaccuracyOffset = OpenRA.Mods.Common.Util.GetProjectileInaccuracy(info.Inaccuracy.Length, info.InaccuracyType, args);
 				var inaccuracyOffset = WVec.FromPDF(args.SourceActor.World.SharedRandom, 2) * maxInaccuracyOffset / 1024;
 				target += inaccuracyOffset;
 			}
