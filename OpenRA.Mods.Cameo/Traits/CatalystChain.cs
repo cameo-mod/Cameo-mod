@@ -450,10 +450,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (detonation.Target != null && detonation.Target.OccupiesSpace != null)
 				immuneUntil[detonation.Target] = now + info.ImmuneDuration;
 
-			var target = detonation.Target;
-			var targetHealth = target != null && !target.Disposed ? target.TraitOrDefault<IHealth>() : null;
-			var hullBefore = targetHealth?.HP ?? 0;
-
 			var attacker = ResolveAttacker(detonation);
 			if (info.BlastWeaponInfo != null)
 			{
@@ -471,14 +467,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				info.BlastWeaponInfo.Impact(blastTarget, blastArgs);
 			}
 
-			// Shields and invulnerability can absorb the blast while leaving hull HP
-			// intact. Only continue the chain when the detonating actor died or its
-			// hull actually took damage; no IHealth trait preserves legacy propagation.
-			var shouldPropagate = targetHealth == null
-				|| target.IsDead
-				|| targetHealth.HP < hullBefore;
-
-			if (shouldPropagate)
+			// C&C3 authentic chain: only an actor that actually dies to the
+			// detonating blast passes the chain on. Survivors (shielded, invulnerable,
+			// no IHealth trait, or simply too high-HP) stop propagation.
+			if (detonation.Target != null && detonation.Target.IsDead)
 				Propagate(detonation, now);
 		}
 

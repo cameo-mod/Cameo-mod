@@ -865,11 +865,13 @@ ScrinCatalystCannon:
 		FadeFrames: 45
 		FadeInFrames: 0
 
-# Finite, modifier-respecting Catalyst Blast. Damage is applied through
+# Finite, modifier-respecting Catalyst Blast. Unshielded damage is applied through
 # CatalystBlastWarhead -> InflictDamage(ignoreModifiers: false), so ArmorPlating,
 # Iron Curtain, Force Shield and invulnerability all apply. An active Shielded
-# energy shield absorbs the hit cleanly up to its remaining strength and blocks
-# hull overflow (no 600k bleed through a standing shield).
+# energy shield absorbs the hit cleanly up to its remaining strength; if the hit
+# exceeds the shield, the shield is drained to zero and the exact excess damage is
+# applied to the hull as a shield-overflow hit (still respecting invulnerability,
+# Force Shield and ArmorPlating).
 # 600,000 x Versus 1.20-1.40 annihilates unshielded armored tanks and normal
 # buildings (375k Mammoth / 500k structures), while invulnerability still wins.
 ScrinCatalystBlast:

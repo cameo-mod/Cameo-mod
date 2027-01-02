@@ -9,7 +9,6 @@
  */
 #endregion
 
-using System;
 using System.Linq;
 using OpenRA.GameRules;
 using OpenRA.Mods.AS.Traits;
@@ -21,9 +20,11 @@ namespace OpenRA.Mods.Cameo.Warheads
 {
 	[Desc("SpreadDamage with shield-clean Catalyst Blast handling: an active Shielded energy",
 		"shield absorbs the hit up to its remaining strength (including falloff, versus, unified",
-		"balance and actor/player damage modifiers) and blocks hull overflow. Inactive shields,",
-		"ArmorPlating, Iron Curtain, Force Shield, invulnerability and unshielded damage keep",
-		"the standard modifier-respecting SpreadDamage behaviour.")]
+		"balance and actor/player damage modifiers). If the effective hit exceeds the shield,",
+		"the shield is drained to zero and the exact remaining damage is applied to the hull",
+		"as a single shield-overflow hit, so ArmorPlating and other downstream layers still",
+		"apply. Inactive shields, Iron Curtain, Force Shield, invulnerability and unshielded",
+		"damage keep the standard modifier-respecting SpreadDamage behaviour.")]
 	public class CatalystBlastWarhead : SpreadDamageWarhead
 	{
 		protected override void InflictDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
@@ -80,18 +81,29 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return;
 			}
 
-			// The blast exceeds the shield. Cap the raw damage so the shield drain lands
-			// at its remaining strength (rounded down) with zero overflow into the hull,
-			// then clear any sub-100 rounding remainder and revoke the shield condition.
-			var cappedDamage = factor > 0m
-				? (int)Math.Min(int.MaxValue, Math.Floor(shield.Strength / factor))
-				: 0;
-			if (cappedDamage <= 0)
+			// The blast exceeds the shield. Drain the shield cleanly to zero (no 1%
+			// passthrough step), then inflict the exact remaining effective damage on the
+			// hull as a single shield-overflow hit. Effective already includes falloff,
+			// versus, UnifiedBalance and every non-Shielded damage modifier, so the
+			// overflow bypasses IDamageModifier (no double modifiers) and carries the
+			// ShieldOverflow record so ArmorPlating absorbs it point for point before
+			// Health. Iron Curtain/Force Shield/invulnerability zeroed effective above
+			// and returned before touching the shield.
+			var shieldStrength = shield.Strength;
+			var overflow = effective - shieldStrength;
+			if (shieldStrength > 0)
+				shield.Regenerate(victim, -shieldStrength);
+
+			if (overflow <= 0 || shield.Info.BlockExcessDamage || victim.Disposed || victim.IsDead)
 				return;
 
-			victim.InflictDamage(firedBy, new Damage(cappedDamage, DamageTypes, GetProjectileType(args)));
-			if (!shield.IsTraitDisabled && shield.Strength > 0)
-				shield.Regenerate(victim, -shield.Strength);
+			var health = victim.TraitOrDefault<IHealth>();
+			if (health == null)
+				return;
+
+			var overflowRecord = new DamageRecord(null, true);
+			health.InflictDamage(victim, firedBy,
+				new Damage(overflow, DamageTypes, GetProjectileType(args), overflowRecord), true);
 		}
 	}
 }

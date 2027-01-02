@@ -391,7 +391,7 @@ scrin_mothership:
 		PersistentTargeting: false
 		ChargeTicks: 200
 		# Minimum delay after firing before a new charge may begin; 75 ticks = 3.0 s at
-		# 25 TPS, covering the 45-tick Catalyst fuse so a doomed target cannot start a
+		# 25 TPS, covering the 40-tick Catalyst fuse so a doomed target cannot start a
 		# second ghost charge/sound.
 		PostFireDelay: 75
 		# Charge is bound to one target identity; generous tracking leash lets a
