@@ -888,6 +888,8 @@ RA2GIRocketsG:
 		ContrailEndWidth: 1
 	Warhead@MissileAP_Light:
 		Damage: 24000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2GIRocketsG_elite:
 	Inherits@xRA2GIRocketsG0: ^Warhead_MissileAP_Light
 	Inherits@xRA2GIRocketsG1: ^Projectile_Missile_Light
@@ -916,6 +918,8 @@ RA2GIRocketsG_elite:
 
 	Warhead@MissileAP_Light:
 		Damage: 48000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2PrismBeam2:
 	ReloadDelay: 3
 	Range: 9630

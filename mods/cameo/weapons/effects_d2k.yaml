@@ -560,7 +560,7 @@
 		GlowScale: 1.5
 		ImpactActors: false
 		ImpactSounds: EXPLSML1.WAV
-		ValidTargets: Ground, Air
+		ValidTargets: Ground
 	Warhead@EffectWater: CreateEffect
 		Explosions: small_splash
 		ImpactSounds: splash9.aud
