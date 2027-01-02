@@ -3532,6 +3532,9 @@ namespace OpenRA.Mods.Common.Traits
 				player.RelationshipWith(threat.Owner) != PlayerRelationship.Enemy || !threat.CanBeViewedByPlayer(player))
 				return false;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(threat, player.PlayerActor))
+				return false;
+
 			foreach (var attackFollow in threat.TraitsImplementing<AttackFollow>())
 			{
 				if (attackFollow.RequestedTarget.Type == TargetType.Actor && attackFollow.RequestedTarget.Actor == engineer)
@@ -3557,6 +3560,7 @@ namespace OpenRA.Mods.Common.Traits
 				.Where(a => a != null && !a.Disposed && a.IsInWorld && !a.IsDead && a != mission.Target &&
 					a.Owner != null && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy &&
 					a.CanBeViewedByPlayer(player) && !a.Info.HasTraitInfo<BuildingInfo>() &&
+					!SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor) &&
 					a.TraitOrDefault<Mobile>() != null && a.Info.HasTraitInfo<AttackBaseInfo>() &&
 					IsActiveThreatAgainstEngineer(a, passenger))
 				.OrderBy(a => (a.Location - passenger.Location).LengthSquared)

@@ -2050,6 +2050,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// pressure do not establish a current breach of the construction-yard base.
 				var danger = bases.Length == 0 || actors.Any(a => a.Owner != player
 					&& player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
+					&& !SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor)
 					&& a.OccupiesSpace != null && a.CanBeViewedByPlayer(player) && IsCombatUnit(a)
 					&& bases.Any(b => (a.Location - b.Location).Length <= Info.PressureRadius));
 				var offensive = currentPersonality == "rush" || currentPersonality == "steamroller"

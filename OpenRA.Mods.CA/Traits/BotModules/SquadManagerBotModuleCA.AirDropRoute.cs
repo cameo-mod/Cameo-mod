@@ -89,6 +89,9 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					if (!obs.IsVisibleTo(unit, Player) || !unit.IsInWorld || unit.IsDead || Player.RelationshipWith(unit.Owner) != PlayerRelationship.Enemy)
 						continue;
+
+					if (DisguiseFools(unit, Player.PlayerActor))
+						continue;
 					var profile = BotUnitProfiles.Get(World.Map.Rules, unit.Info);
 					if (profile.Weapons.Any(w => w.CanTarget(AirTargetTypes)))
 						dropAA.Add((unit.Location, 1 + (profile.MaxRange.Length + 1023) / 1024));

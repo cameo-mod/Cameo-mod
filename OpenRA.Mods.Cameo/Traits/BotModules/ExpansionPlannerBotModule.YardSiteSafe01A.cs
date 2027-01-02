@@ -124,6 +124,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (a.IsDead || !a.IsInWorld || !a.Info.HasTraitInfo<AttackBaseInfo>())
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					continue;
+
 				if (a.Owner == player)
 				{
 					if (a.Info.HasTraitInfo<MobileInfo>() && !a.Info.HasTraitInfo<AircraftInfo>() && YardHitsGround(a.Info))

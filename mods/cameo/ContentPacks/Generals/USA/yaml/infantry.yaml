@@ -2151,6 +2151,7 @@ usa_pilot:
 	GeneralsConditionSound@ejectsnd:
 		Sounds: gejecta.wav
 		PlayAtSpawn: true
+		AudibleThroughFog: false
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2198,6 +2199,7 @@ usa_pilot_lvl2:
 	GeneralsConditionSound@ejectsnd:
 		Sounds: gejecta.wav
 		PlayAtSpawn: true
+		AudibleThroughFog: false
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2245,6 +2247,7 @@ usa_pilot_lvl3:
 	GeneralsConditionSound@ejectsnd:
 		Sounds: gejecta.wav
 		PlayAtSpawn: true
+		AudibleThroughFog: false
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2292,6 +2295,7 @@ usa_pilot_lvl4:
 	GeneralsConditionSound@ejectsnd:
 		Sounds: gejecta.wav
 		PlayAtSpawn: true
+		AudibleThroughFog: false
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:

@@ -1,0 +1,368 @@
+# fix-soldiers-1226: every soldier's colors come from his own sheets' table (tools/fix-soldiers-1226.py)
+
+
+china_tankhunter:
+	WithInfantryBody:
+		Palette: generals_china_tankhunter
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_china_tankhunter
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_tankhunter:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_tankhunter
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_tankhunter:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_leangtankhunter:
+	-WithFacingDeathAnimation@soldier_china_tankhunter:
+	-WithFacingDeathAnimation@shared_china_tankhunter:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_tankhunter:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_tankhunter
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_tankhunter:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_hacker:
+	WithInfantryBody:
+		Palette: generals_china_hacker
+		IsPlayerPalette: true
+	WithInfantryBody@Editor:
+		Palette: generals_china_hacker
+		IsPlayerPalette: true
+	WithSpriteBody:
+		Palette: generals_china_hacker
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_china_hacker
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_hacker:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_hacker
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_hacker:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_blacklotus:
+	WithInfantryBody:
+		Palette: generals_china_blacklotus
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_china_blacklotus
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_blacklotus:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_blacklotus
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_blacklotus:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_colonelburton:
+	-WithFacingDeathAnimation@soldier_usa_colonelburton:
+	-WithFacingDeathAnimation@shared_usa_colonelburton:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_colonelburton:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_colonelburton
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_colonelburton:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_leanghacker:
+	-WithFacingDeathAnimation@soldier_china_hacker:
+	-WithFacingDeathAnimation@shared_china_hacker:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_hacker:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_hacker
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_hacker:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_pathfinder:
+	-WithFacingDeathAnimation@soldier_usa_pathfinder:
+	-WithFacingDeathAnimation@shared_usa_pathfinder:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pathfinder:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pathfinder
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pathfinder:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_ranger:
+	-WithFacingDeathAnimation@soldier_usa_ranger:
+	-WithFacingDeathAnimation@shared_usa_ranger:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_ranger:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_ranger
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_ranger:
+		DeathSequencePalette: generals
+		DeathTypes:
+			TiberiumDeath: 4
+			RadiationDeath: 4
+
+china_redguard:
+	WithInfantryBody:
+		Palette: generals_china_redguard
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_china_redguard
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_redguard:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_redguard
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_redguard:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_cinder_comingsoon:
+	-WithFacingDeathAnimation@soldier_china_blacklotus:
+	-WithFacingDeathAnimation@shared_china_blacklotus:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_blacklotus:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_blacklotus
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_blacklotus:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_ironjaw_comingsoon:
+	-WithFacingDeathAnimation@soldier_china_blacklotus:
+	-WithFacingDeathAnimation@shared_china_blacklotus:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_blacklotus:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_blacklotus
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_blacklotus:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_jarmenkell:
+	-WithFacingDeathAnimation@soldier_gla_jarmenkell:
+	-WithFacingDeathAnimation@shared_gla_jarmenkell:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_gla_jarmenkell:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_gla_jarmenkell
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_gla_jarmenkell:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_leangblacklotus:
+	-WithFacingDeathAnimation@soldier_china_blacklotus:
+	-WithFacingDeathAnimation@shared_china_blacklotus:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_blacklotus:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_blacklotus
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_blacklotus:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_minigunner:
+	WithInfantryBody:
+		Palette: generals_china_minigunner
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_china_minigunner
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation@soldier_china_redguard:
+	-WithFacingDeathAnimation@shared_china_redguard:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_minigunner:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_minigunner
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_minigunner:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+china_redbanner_comingsoon:
+	-WithFacingDeathAnimation@soldier_china_blacklotus:
+	-WithFacingDeathAnimation@shared_china_blacklotus:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_china_blacklotus:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_china_blacklotus
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_china_blacklotus:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6

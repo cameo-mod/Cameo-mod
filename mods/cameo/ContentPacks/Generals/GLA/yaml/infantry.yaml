@@ -740,6 +740,7 @@ gla_worker:
 	GeneralsHealth:
 		HP: 10000
 	Inherits@EXT: ^ExternalConditions
+	-SpawnActorOnDeath:
 	-Health:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry

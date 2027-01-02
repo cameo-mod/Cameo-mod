@@ -80,6 +80,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (a.IsDead || !a.IsInWorld || !a.CanBeViewedByPlayer(Player) || a.Owner == null || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy)
 					continue;
 
+				if (DisguiseFools(a, Player.PlayerActor))
+					continue;
+
 				target = a.CenterPosition;
 				actorId = a.ActorID;
 				break;

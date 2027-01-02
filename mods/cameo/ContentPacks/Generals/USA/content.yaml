@@ -13,14 +13,27 @@ Rules:
 	ContentPacks|Generals/USA/yaml/generals_gap_gla_fake_buildings.yaml
 	ContentPacks|Generals/USA/yaml/rules_repair_near.yaml
 	ContentPacks|Generals/USA/yaml/rules_repair_hp_per_step.yaml
+	ContentPacks|Generals/USA/yaml/rules_stealth_holdfire_1222.yaml
 	ContentPacks|Generals/USA/yaml/rules_texts_1221.yaml
 	ContentPacks|Generals/USA/yaml/rules_cluster_mines_1223.yaml
 	ContentPacks|Generals/USA/yaml/rules_rods_look_1223.yaml
 	ContentPacks|Generals/USA/yaml/rules_battleship_guns_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_tunnel_room.yaml
 	ContentPacks|Generals/USA/yaml/rules_strategy_gun_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_strategy_autofire_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_screen_true_parts_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_crusader_gunpoint_1226.yaml
 	ContentPacks|Generals/USA/yaml/rules_chinook_blades_1229.yaml
 	ContentPacks|Generals/USA/yaml/rules_chinook_sound_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_voice_lines.yaml
+	ContentPacks|Generals/USA/yaml/rules_pool_loops_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_cycle_rider_gun_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_power_arrive_sounds_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_purchase_lines_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_hole_sale_sound_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_overlord_bunker_sound_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_quiet_booms_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_subweapon_sounds_1226.yaml
 	ContentPacks|Generals/USA/yaml/rules_carriers_1229.yaml
 	ContentPacks|Generals/USA/yaml/rules_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_tank_guns_1224.yaml
@@ -29,6 +42,16 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
 	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_variant_overlays_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_variant_icons_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_building_shadows_p8_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_occupied_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_fortpalace_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_demomarauder_1225.yaml
+	ContentPacks|Generals/USA/yaml/rules_truck_skid_1222.yaml
+	ContentPacks|Generals/USA/yaml/rules_firestorm_hum_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_soldier_looks_1226.yaml
+	ContentPacks|Generals/USA/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -39,6 +62,14 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/weapons_spectre_gun_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_cluster_mines_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_nuke_carpet_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_pool_loops_1222.yaml
+	ContentPacks|Generals/USA/yaml/weapons_blast_sounds_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_cycle_rider_gun_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_hit_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_quiet_booms_1225.yaml
+	ContentPacks|Generals/USA/yaml/weapons_charge_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_subweapon_sounds_1226.yaml
+	ContentPacks|Generals/USA/yaml/weapons_emp_sparks_1226.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
@@ -47,20 +78,32 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_roof_layers_1223.yaml
 	ContentPacks|Generals/USA/yaml/sequences_wreck_layers_1223.yaml
 	ContentPacks|Generals/USA/yaml/sequences_rods_look_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_vehicle_headings_1226.yaml
 	ContentPacks|Generals/USA/yaml/sequences_battleship_guns_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_wreck_roofs_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_strategy_gun_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_internet_dishes_1224.yaml
 	ContentPacks|Generals/USA/yaml/sequences_soft_units_1224.yaml
-
+	ContentPacks|Generals/USA/yaml/sequences_variant_overlays_1222.yaml
+	ContentPacks|Generals/USA/yaml/sequences_variant_icons_1222.yaml
+	ContentPacks|Generals/USA/yaml/sequences_building_shadows_p8_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_damage_jumps_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_occupied_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_fortpalace_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_demomarauder_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_nuke_overlord_heading_1225.yaml
+	ContentPacks|Generals/USA/yaml/sequences_emp_sparks_1226.yaml
 
 Notifications:
 	ContentPacks|Generals/USA/yaml/notifications.yaml
+	ContentPacks|Generals/USA/yaml/notifications_addon_press_1225.yaml
+	ContentPacks|Generals/USA/yaml/notifications_purchase_lines_1225.yaml
 
 Voices:
 	ContentPacks|Generals/USA/yaml/voices.yaml
-
+	ContentPacks|Generals/USA/yaml/voices_voice_lines.yaml
 # EVA-MOUNT begin
+
 FileSystem:
 	SystemPackages:
 		~cameo|bits/generals/eva: generals_eva

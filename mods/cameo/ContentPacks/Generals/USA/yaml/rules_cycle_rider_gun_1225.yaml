@@ -1,0 +1,37 @@
+# A Rebel's gun on a Combat Cycle has the original's own sound (GLAVehicle.ini RIDER2, FireSound CombatCycleRebelWeapon). Same weapon, other recordings.
+
+gla_rebel:
+	Armament@PRIMARY:
+		RequiresCondition: !oncycle
+	Armament@PRIMARYCYCLE:
+		Name: primary
+		Weapon: gla_rebelak47_cycle
+		RequiresCondition: oncycle
+		LocalOffset: 255, -112, 295
+		MuzzleSequence: field-muzzle
+	GarrisonPassenger:
+		CargoConditions:
+			china_combatcycle: oncycle
+			china_leangcombatcycleterror: oncycle
+			gla_combatcycle: oncycle
+			gla_combatcycle_e3: oncycle
+			gla_combatcycle_terror: oncycle
+			gla_combatcycle_toxin: oncycle
+
+gla_toxinrebel:
+	Armament@PRIMARY:
+		RequiresCondition: !oncycle
+	Armament@PRIMARYCYCLE:
+		Name: primary
+		Weapon: gla_rebeltoxin_genarm_cycle
+		RequiresCondition: oncycle
+		LocalOffset: 256,43,341
+		-MuzzleSequence:
+	GarrisonPassenger:
+		CargoConditions:
+			china_combatcycle: oncycle
+			china_leangcombatcycleterror: oncycle
+			gla_combatcycle: oncycle
+			gla_combatcycle_e3: oncycle
+			gla_combatcycle_terror: oncycle
+			gla_combatcycle_toxin: oncycle

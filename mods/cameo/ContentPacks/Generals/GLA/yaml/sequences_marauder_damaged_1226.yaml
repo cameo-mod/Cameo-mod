@@ -1,0 +1,17 @@
+# fix-marauder-damaged-1226: a salvaged Marauder below half health shows the damaged turret
+gla_maraudertank:
+	damaged-turret2:
+		Filename: gla_maraudertank_turret2_damaged.png
+	damaged-turret3:
+		Filename: gla_maraudertank_turret3_damaged.png
+gla_demolitionmaraudertank:
+	damaged-turret2:
+		Filename: gla_maraudertank_turret2_damaged.png
+		Offset: 0.0000,-11.8700
+		Scale: 1
+		UseClassicFacings: False
+	damaged-turret3:
+		Filename: gla_maraudertank_turret3_damaged.png
+		Offset: 0.0000,-10.8900
+		Scale: 1
+		UseClassicFacings: False

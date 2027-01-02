@@ -95,6 +95,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				|| !carrier.Info.HasTraitInfo<AircraftInfo>() || !AaNeedSeesBoth(passenger, carrier))
 				return;
 
+			if (SquadManagerBotModuleCA.DisguiseFools(passenger, viewer.PlayerActor))
+				return;
+
 			var value = passenger.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			if (value > 0)
 				aaNeedBoarded[passenger.ActorID] = (carrier.ActorID, value, viewer.World.WorldTick);

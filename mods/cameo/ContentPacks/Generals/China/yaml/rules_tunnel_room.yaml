@@ -1,0 +1,136 @@
+# own-files set-generals-tunnels-rel-1226 5d560da3df9bc46fca465170d55f9d65dd982a52
+# The original's Tunnel Network (ZeroHour TunnelContain): units stay inside, the room is shared over all of the player's tunnels
+# (GameData.ini MaxTunnelCapacity = 10) and they come out at any tunnel. The jump tunnel stays for other armies' units.
+china_blacklotus:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_colonelburton:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_hacker:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_jarmenkell:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangblacklotus:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leanghacker:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangranger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangtankhunter:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_minigunner:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_pathfinder:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_ranger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_redguard:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_tankhunter:
+	-SharedPassenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_assaulttroopcrawler:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_attackoutpost:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_avenger:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_battlemastertank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_combatcycle:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_dragontank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_ecmtank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_emperoroverlord:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_gattlingtank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_infernocannon:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangcombatcycleterror:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangdragontank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leanggattlingtank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangoverlordtank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangsentrydrone:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_leangsupplytruck:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_listeningoutpost:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_mobileconstructionvehicle:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_mobileconstructionvehicle_bot:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_mobileconstructionvehicleboss:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_mobileconstructionvehicleboss_bot:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_nuclearbattlemaster:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_nuclearoverlord:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_nukecannon:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_overlordtank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_paladintank:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_rocketbuggy:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_supplytruck:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_tomahawk:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel
+china_troopcrawler:
+	GeneralsTunnelPassenger:
+		CargoType: GeneralsTunnel

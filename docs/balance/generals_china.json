@@ -3140,7 +3140,7 @@
      "v": "Heavy"
     },
     "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Buildable.BuildDuration",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_variant_icons_1222.yaml#Buildable.BuildDuration",
      "v": "375"
     },
     "buildable": true,
@@ -11145,7 +11145,7 @@
    },
    "china_overlordbunker_plug": {
     "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Buildable.BuildDuration",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_purchase_lines_1225.yaml#Buildable.BuildDuration",
      "v": "750"
     },
     "buildable": true,
@@ -11172,7 +11172,7 @@
    },
    "china_overlordgattlingturret_plug": {
     "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Buildable.BuildDuration",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_purchase_lines_1225.yaml#Buildable.BuildDuration",
      "v": "1000"
     },
     "buildable": true,

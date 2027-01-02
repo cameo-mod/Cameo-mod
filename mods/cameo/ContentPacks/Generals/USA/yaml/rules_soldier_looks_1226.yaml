@@ -1,0 +1,467 @@
+# fix-soldiers-1226: every soldier's colors come from his own sheets' table (tools/fix-soldiers-1226.py)
+
+World:
+	PaletteFromEmbeddedSpritePalette@generals_china_blacklotus_base:
+		Name: generals_china_blacklotus_base
+		Filename: china_blacklotus.png
+	PlayerColorPalette@generals_china_blacklotus:
+		BaseName: generals_china_blacklotus
+		BasePalette: generals_china_blacklotus_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_china_hacker_base:
+		Name: generals_china_hacker_base
+		Filename: china_hacker.png
+	PlayerColorPalette@generals_china_hacker:
+		BaseName: generals_china_hacker
+		BasePalette: generals_china_hacker_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_china_minigunner_base:
+		Name: generals_china_minigunner_base
+		Filename: china_minigunner.png
+	PlayerColorPalette@generals_china_minigunner:
+		BaseName: generals_china_minigunner
+		BasePalette: generals_china_minigunner_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_china_redguard_base:
+		Name: generals_china_redguard_base
+		Filename: china_redguard.png
+	PlayerColorPalette@generals_china_redguard:
+		BaseName: generals_china_redguard
+		BasePalette: generals_china_redguard_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_china_tankhunter_base:
+		Name: generals_china_tankhunter_base
+		Filename: china_tankhunter.png
+	PlayerColorPalette@generals_china_tankhunter:
+		BaseName: generals_china_tankhunter
+		BasePalette: generals_china_tankhunter_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_angrymob_base:
+		Name: generals_gla_angrymob_base
+		Filename: gla_angrymob.png
+	PlayerColorPalette@generals_gla_angrymob:
+		BaseName: generals_gla_angrymob
+		BasePalette: generals_gla_angrymob_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_angrymobmolotov_base:
+		Name: generals_gla_angrymobmolotov_base
+		Filename: gla_angrymobmolotov.png
+	PlayerColorPalette@generals_gla_angrymobmolotov:
+		BaseName: generals_gla_angrymobmolotov
+		BasePalette: generals_gla_angrymobmolotov_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_hijacker_base:
+		Name: generals_gla_hijacker_base
+		Filename: gla_hijacker.png
+	PlayerColorPalette@generals_gla_hijacker:
+		BaseName: generals_gla_hijacker
+		BasePalette: generals_gla_hijacker_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_jarmenkell_base:
+		Name: generals_gla_jarmenkell_base
+		Filename: gla_jarmenkell.png
+	PlayerColorPalette@generals_gla_jarmenkell:
+		BaseName: generals_gla_jarmenkell
+		BasePalette: generals_gla_jarmenkell_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_rebel_base:
+		Name: generals_gla_rebel_base
+		Filename: gla_rebel.png
+	PlayerColorPalette@generals_gla_rebel:
+		BaseName: generals_gla_rebel
+		BasePalette: generals_gla_rebel_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_rpgtrooper_base:
+		Name: generals_gla_rpgtrooper_base
+		Filename: gla_rpgtrooper.png
+	PlayerColorPalette@generals_gla_rpgtrooper:
+		BaseName: generals_gla_rpgtrooper
+		BasePalette: generals_gla_rpgtrooper_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_saboteur_base:
+		Name: generals_gla_saboteur_base
+		Filename: gla_saboteur.png
+	PlayerColorPalette@generals_gla_saboteur:
+		BaseName: generals_gla_saboteur
+		BasePalette: generals_gla_saboteur_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_stingersoldier_base:
+		Name: generals_gla_stingersoldier_base
+		Filename: gla_stingersoldier.png
+	PlayerColorPalette@generals_gla_stingersoldier:
+		BaseName: generals_gla_stingersoldier
+		BasePalette: generals_gla_stingersoldier_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_terrorist_base:
+		Name: generals_gla_terrorist_base
+		Filename: gla_terrorist.png
+	PlayerColorPalette@generals_gla_terrorist:
+		BaseName: generals_gla_terrorist
+		BasePalette: generals_gla_terrorist_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_gla_toxinrebel_base:
+		Name: generals_gla_toxinrebel_base
+		Filename: gla_toxinrebel.png
+	PlayerColorPalette@generals_gla_toxinrebel:
+		BaseName: generals_gla_toxinrebel
+		BasePalette: generals_gla_toxinrebel_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_biohazardtech_base:
+		Name: generals_usa_biohazardtech_base
+		Filename: usa_biohazardtech.png
+	PlayerColorPalette@generals_usa_biohazardtech:
+		BaseName: generals_usa_biohazardtech
+		BasePalette: generals_usa_biohazardtech_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_colonelburton_base:
+		Name: generals_usa_colonelburton_base
+		Filename: usa_colonelburton.png
+	PlayerColorPalette@generals_usa_colonelburton:
+		BaseName: generals_usa_colonelburton
+		BasePalette: generals_usa_colonelburton_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_missiledefender_base:
+		Name: generals_usa_missiledefender_base
+		Filename: usa_missiledefender.png
+	PlayerColorPalette@generals_usa_missiledefender:
+		BaseName: generals_usa_missiledefender
+		BasePalette: generals_usa_missiledefender_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_pathfinder_base:
+		Name: generals_usa_pathfinder_base
+		Filename: usa_pathfinder.png
+	PlayerColorPalette@generals_usa_pathfinder:
+		BaseName: generals_usa_pathfinder
+		BasePalette: generals_usa_pathfinder_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_pilot_base:
+		Name: generals_usa_pilot_base
+		Filename: usa_pilot.png
+	PlayerColorPalette@generals_usa_pilot:
+		BaseName: generals_usa_pilot
+		BasePalette: generals_usa_pilot_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_yrslav_base:
+		Name: generals_yrslav_base
+		Filename: yrslav.png
+	PlayerColorPalette@generals_yrslav:
+		BaseName: generals_yrslav
+		BasePalette: generals_yrslav_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+	PaletteFromEmbeddedSpritePalette@generals_usa_ranger_base:
+		Name: generals_usa_ranger_base
+		Filename: usa_ranger.png
+	PlayerColorPalette@generals_usa_ranger:
+		BaseName: generals_usa_ranger
+		BasePalette: generals_usa_ranger_base
+		RemapIndex: 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191
+
+usa_missiledefender:
+	WithInfantryBody:
+		Palette: generals_usa_missiledefender
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_missiledefender
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_missiledefender:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_missiledefender
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_missiledefender:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_colonelburton:
+	WithInfantryBody:
+		Palette: generals_usa_colonelburton
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_colonelburton
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_colonelburton:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_colonelburton
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_colonelburton:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_pathfinder:
+	WithInfantryBody:
+		Palette: generals_usa_pathfinder
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_pathfinder
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pathfinder:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pathfinder
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pathfinder:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_pilot:
+	WithInfantryBody:
+		Palette: generals_usa_pilot
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_pilot
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pilot:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pilot
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pilot:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_ranger:
+	WithInfantryBody:
+		Palette: generals_usa_ranger
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_ranger
+		IsPlayerPalette: true
+	WithInfantryBody@RAPPEL:
+		Palette: generals_usa_ranger
+		IsPlayerPalette: true
+	WithInfantryBody@RAPPELLAND:
+		Palette: generals_usa_ranger
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_ranger:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_ranger
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_ranger:
+		DeathSequencePalette: generals
+		DeathTypes:
+			TiberiumDeath: 4
+			RadiationDeath: 4
+
+usa_biohazardtech:
+	WithInfantryBody:
+		Palette: generals_usa_biohazardtech
+		IsPlayerPalette: true
+	WithInfantryBody@PARACHUTE:
+		Palette: generals_usa_biohazardtech
+		IsPlayerPalette: true
+	WithShadow:
+		RequiresCondition: enable-shadows && !enable-shadows
+	WithInfantryBody@injured:
+		Palette: generals_usa_biohazardtech
+		IsPlayerPalette: true
+	-WithFacingDeathAnimation@soldier_usa_ranger:
+	-WithFacingDeathAnimation@shared_usa_ranger:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_biohazardtech:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_biohazardtech
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_biohazardtech:
+		DeathSequencePalette: generals
+		DeathTypes:
+			TiberiumDeath: 4
+			RadiationDeath: 4
+
+usa_colonelburton_bot:
+	-WithFacingDeathAnimation@soldier_usa_colonelburton:
+	-WithFacingDeathAnimation@shared_usa_colonelburton:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_colonelburton:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_colonelburton
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_colonelburton:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_halo_comingsoon:
+	-WithFacingDeathAnimation@soldier_usa_pathfinder:
+	-WithFacingDeathAnimation@shared_usa_pathfinder:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pathfinder:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pathfinder
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pathfinder:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_lodestar_comingsoon:
+	-WithFacingDeathAnimation@soldier_usa_pathfinder:
+	-WithFacingDeathAnimation@shared_usa_pathfinder:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pathfinder:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pathfinder
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pathfinder:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_pilot_lvl2:
+	-WithFacingDeathAnimation@soldier_usa_pilot:
+	-WithFacingDeathAnimation@shared_usa_pilot:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pilot:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pilot
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pilot:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_pilot_lvl3:
+	-WithFacingDeathAnimation@soldier_usa_pilot:
+	-WithFacingDeathAnimation@shared_usa_pilot:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pilot:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pilot
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pilot:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_pilot_lvl4:
+	-WithFacingDeathAnimation@soldier_usa_pilot:
+	-WithFacingDeathAnimation@shared_usa_pilot:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pilot:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pilot
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pilot:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+
+usa_rainmaker_comingsoon:
+	-WithFacingDeathAnimation@soldier_usa_pathfinder:
+	-WithFacingDeathAnimation@shared_usa_pathfinder:
+	-WithFacingDeathAnimation:
+	WithFacingDeathAnimation@soldier_usa_pathfinder:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals_usa_pathfinder
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithFacingDeathAnimation@shared_usa_pathfinder:
+		DeathSequencePalette: generals
+		DeathTypes:
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6

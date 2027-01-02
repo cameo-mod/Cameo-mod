@@ -1,5 +1,5 @@
 Speech:
-	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine, GenUpgradeHelixBunker, GenUpgradeHelixGattlingCannon, GenUpgradeHelixNapalmBomb, GenUpgradeHelixNukeBomb, GenUpgradeHelixSpeakerTower
+	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine, GenUpgradeHelixBunker, GenUpgradeHelixGattlingCannon, GenUpgradeHelixNapalmBomb, GenUpgradeHelixNukeBomb, GenUpgradeHelixSpeakerTower, GenUpgradeAmericaAdvancedTraining, GenUpgradeAmericaChemicalSuits, GenUpgradeAmericaCompositeArmor, GenUpgradeAmericaRangerFlashBangGrenade, GenUpgradeGLAAPRockets, GenUpgradeGLAArmTheMob, GenUpgradeGLABuggyAmmo, GenPressHelixBunker, GenPressHelixGattling, GenPressHelixSpeakerTower, GenPressHelixNapalmBomb, GenPressHelixNukeBomb, GenPressOverlordBunker, GenPressOverlordGattling, GenPressOverlordSpeakerTower, GenUpgradeChinaFanaticism, GenUpgradeOverlordBunker, GenUpgradeOverlordGattling, GenUpgradeOverlordSpeakerTower, GenUpgradeAmericaDrone
 	Notifications:
 		ScudStormReady: scudrea1
 			Priority: true

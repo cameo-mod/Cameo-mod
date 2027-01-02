@@ -181,6 +181,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					continue;
+
 				var range = McvWeaponRangeCells(a.Info);
 				if (range >= artilleryMin)
 					zones.Add(new McvThreatZone(a.Location, range + Math.Max(0, margin), now + interval * artilleryScans));
@@ -388,6 +391,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				if (a.IsDead || !a.IsInWorld || a.Owner == null || !a.Info.HasTraitInfo<AttackBaseInfo>() || a.Info.HasTraitInfo<HarvesterInfo>()
 					|| player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))
+					continue;
+
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
 					continue;
 
 				var d = (a.Location - mcv.Location).Length;

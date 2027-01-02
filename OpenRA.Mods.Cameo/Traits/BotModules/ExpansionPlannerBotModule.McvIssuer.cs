@@ -366,6 +366,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					|| player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.CanBeViewedByPlayer(player))
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(a, player.PlayerActor))
+					continue;
+
 				mcvThreatCells.Add(a.Location);
 			}
 

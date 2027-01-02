@@ -1,0 +1,91 @@
+# A GLA bomb blast plays the original's one explosion (TerroristSuicides; the booby trap its own), not other games' blasts on top of it.
+
+GLBlast1222_BikeBomb:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_BoobyTrap:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_DemoBike:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_DemoTerrorist:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_Destroyed:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_Detonate:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_DetonatePack:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_PlusFire:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:
+
+GLBlast1222_Terrorist:
+	Warhead@Effect1:
+		-ImpactSounds:
+	Warhead@Effect2:
+		-ImpactSounds:
+	Warhead@EffectWater:
+		-ImpactSounds:
+	Warhead@Effect:
+		-ImpactSounds:

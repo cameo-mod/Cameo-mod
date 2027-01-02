@@ -1191,6 +1191,9 @@ namespace OpenRA.Mods.Common.Traits
 			if (target == null || !target.IsInWorld || target.IsDead || target.OccupiesSpace == null ||
 				!target.CanBeViewedByPlayer(player) || !PlayerRelationship.Enemy.HasRelationship(player.RelationshipWith(target.Owner)))
 				return false;
+
+			if (SquadManagerBotModuleCA.DisguiseFools(target, player.PlayerActor))
+				return false;
 			var type = target.Info.Name;
 			return !target.Info.HasTraitInfo<HuskInfo>() &&
 				!type.EndsWith(".husk", StringComparison.OrdinalIgnoreCase) &&

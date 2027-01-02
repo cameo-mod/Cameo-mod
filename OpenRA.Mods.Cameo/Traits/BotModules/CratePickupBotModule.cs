@@ -342,8 +342,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				threatMemo.Clear();
 				threatField.Reset(Info.EnemyAvoidanceRadius);
 				foreach (var u in world.ActorsHavingTrait<IOccupySpace>())
+				{
+					if (SquadManagerBotModuleCA.DisguiseFools(u, player.PlayerActor))
+						continue;
+
 					if (u.IsInWorld && !u.IsDead && player.RelationshipWith(u.Owner) == PlayerRelationship.Enemy && u.CanBeViewedByPlayer(player))
 						threatField.Add(u.CenterPosition);
+				}
 			}
 
 			if (!threatMemo.TryGetValue(location, out var cost))
@@ -470,6 +475,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					reservedCrateCells.Add(cell);
 
 				var threatened = world.FindActorsInCircle(world.Map.CenterOfCell(cell), Info.EnemyAvoidanceRadius)
+					.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, player.PlayerActor))
 					.Any(u => !u.IsDead && u.CanBeViewedByPlayer(player) && player.RelationshipWith(u.Owner) == PlayerRelationship.Enemy && u.Info.HasTraitInfo<AttackBaseInfo>());
 				if (!cellReservations.ContainsKey(cell) && CrateReserveCA.Eligible(needMcv, reserved, threatened))
 					candidates.Add((cell, threatened));
@@ -766,6 +772,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				location => world.FindActorsInCircle(world.Map.CenterOfCell(location), Info.EnemyAvoidanceRadius)
 					.Where(u => !u.IsDead && u.CanBeViewedByPlayer(collector.Owner)
 						&& collector.Owner.RelationshipWith(u.Owner) == PlayerRelationship.Enemy)
+					.Where(u => !SquadManagerBotModuleCA.DisguiseFools(u, collector.Owner.PlayerActor))
 					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(location) - u.CenterPosition).Length))
 				// CRATE-RESERVE-01: avoid stepping on a reserved crate on the way (a unit entering a crate cell collects it).
 				+ (reservedCrateCells.Count > 0 && location != crateCell && reservedCrateCells.Contains(location) ? 10000 : 0));

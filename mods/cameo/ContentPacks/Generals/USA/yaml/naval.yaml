@@ -24,12 +24,12 @@ usa_battleship:
 		Type: Heavy
 	RevealsShroud:
 		Range: 40960
-	Turreted@PRIMARY:
+	GeneralsScreenTrueTurreted@PRIMARY:
 		Turret: primary
 		Offset: -950,0,390
 		TurnSpeed: 3
 		PauseOnCondition: disabled
-	Turreted@SECONDARY:
+	GeneralsScreenTrueTurreted@SECONDARY:
 		Turret: secondary
 		Offset: 800,0,390
 		TurnSpeed: 3

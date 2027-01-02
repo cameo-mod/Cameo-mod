@@ -1,0 +1,25 @@
+# Buying a Helix or Overlord add-on is answered by the unit, as the original's buttons do.
+china_helixbunker_plug:
+	Buildable:
+		QueuedAudio: GenPressHelixBunker
+china_helixgattlingturret_plug:
+	Buildable:
+		QueuedAudio: GenPressHelixGattling
+china_helixpropagandaspeaker_plug:
+	Buildable:
+		QueuedAudio: GenPressHelixSpeakerTower
+china_helixnapalmbomb_plug:
+	Buildable:
+		QueuedAudio: GenPressHelixNapalmBomb
+china_helixnukebomb_plug:
+	Buildable:
+		QueuedAudio: GenPressHelixNukeBomb
+china_overlordbunker_plug:
+	Buildable:
+		QueuedAudio: GenPressOverlordBunker
+china_overlordgattlingturret_plug:
+	Buildable:
+		QueuedAudio: GenPressOverlordGattling
+china_overlordpropagandatower_plug:
+	Buildable:
+		QueuedAudio: GenPressOverlordSpeakerTower

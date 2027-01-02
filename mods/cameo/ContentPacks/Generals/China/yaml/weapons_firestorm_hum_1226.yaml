@@ -1,0 +1,9 @@
+# Retail's firestorm hum (FireStormLoop) on our firestorms. Sound only.
+CHFirestorm:
+	Warhead@FirestormHum: SpawnActor
+		Actors: gen_poolsound_firestorm
+		Range: 0
+CHFirestormBlack:
+	Warhead@FirestormHum: SpawnActor
+		Actors: gen_poolsound_firestorm
+		Range: 0

@@ -1,0 +1,4 @@
+# The Battleships' guns: the shot starts where the barrel is drawn (see GeneralsScreenTrueMuzzles). China's inherits it.
+usa_battleship:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary, secondary

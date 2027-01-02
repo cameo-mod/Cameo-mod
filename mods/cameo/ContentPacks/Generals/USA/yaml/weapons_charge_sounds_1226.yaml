@@ -1,0 +1,13 @@
+# Planting sounds as in the original: the set-charge clip, the booby trap's own, and only the voice line for the Tank Hunter.
+usa_burtonattach:
+	Report: icolseta.wav
+gla_kellattach:
+	Report: icolseta.wav
+gla_rebelattach:
+	Report: gbooinst.wav
+gla_rebeltrap:
+	Report: gbooinst.wav
+china_tankhunterattach1:
+	-Report:
+china_tankhunterattach2:
+	-Report:

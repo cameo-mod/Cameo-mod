@@ -1273,6 +1273,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!IsEnabled || self.World.IsLoadingGameSave)
 				return;
 
+			// first, so that a unit coming into view is judged fresh by this tick's modules
+			NoteDisguisesInSight();
+
 			// BDL-HARDEN-03: the series scan advances one bounded slice per game tick, so the state dump never scans the whole world.
 			if (moduleLogOn)
 				StepSeriesScan();

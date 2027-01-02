@@ -177,6 +177,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!enemy.CanBeViewedByPlayer(player))
 					continue;
 
+				if (SquadManagerBotModuleCA.DisguiseFools(enemy, player.PlayerActor))
+					continue;
+
 				if (enemy.Info.TraitInfoOrDefault<AircraftInfo>() != null)
 					airCount++;
 				else if (enemy.Info.TraitInfos<ArmorInfo>().Any(a => Info.EnemyArmorTypes.Contains(a.Type)))

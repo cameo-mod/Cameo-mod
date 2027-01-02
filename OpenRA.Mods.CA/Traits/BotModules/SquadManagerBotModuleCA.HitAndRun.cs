@@ -92,6 +92,7 @@ namespace OpenRA.Mods.CA.Traits
 			var hp = -1;
 			BotUnitProfile profile = null;
 			if (visibleTarget != null && !visibleTarget.Disposed && visibleTarget.IsInWorld && !visibleTarget.IsDead && visibleTarget.CanBeViewedByPlayer(Player) &&
+				!DisguiseFools(visibleTarget, Player.PlayerActor) &&
 				Player.RelationshipWith(visibleTarget.Owner) == PlayerRelationship.Enemy)
 			{
 				hp = visibleTarget.TraitOrDefault<IHealth>()?.HP ?? -1;
@@ -127,6 +128,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (a == null || !a.IsInWorld || a.IsDead || !(obs != null ? obs.IsVisibleTo(a, Player) : a.CanBeViewedByPlayer(Player)) ||
 					Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || !a.Info.HasTraitInfo<AttackBaseInfo>())
+					continue;
+
+				if (DisguiseFools(a, Player.PlayerActor))
 					continue;
 
 				var enemy = BotUnitProfiles.Get(World.Map.Rules, a.Info);

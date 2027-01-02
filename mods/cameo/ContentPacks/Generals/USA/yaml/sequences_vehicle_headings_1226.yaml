@@ -1,0 +1,64 @@
+# fix-vehicle-headings-1226: these pictures are drawn at even screen angles
+
+usa_battleship:
+	idle:
+		UseClassicFacings: False
+	turret:
+		UseClassicFacings: False
+	damaged-idle:
+		UseClassicFacings: False
+	damaged-turret:
+		UseClassicFacings: False
+
+usa_chinook:
+	idle-body:
+		UseClassicFacings: False
+	rotor:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	rotor2:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	slow-rotor:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	slow-rotor2:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	idle:
+		UseClassicFacings: False
+	open:
+		UseClassicFacings: False
+	unload:
+		UseClassicFacings: False
+	harvest:
+		UseClassicFacings: False
+	damaged-harvest:
+		UseClassicFacings: False
+	damaged-idle:
+		UseClassicFacings: False
+	damaged-open:
+		UseClassicFacings: False
+	damaged-rotor:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	damaged-rotor2:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	damaged-slow-rotor:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	damaged-slow-rotor2:
+		UseClassicFacings: False
+		Offset: -0.1478,-22.16
+	damaged-unload:
+		UseClassicFacings: False
+	shadow:
+		UseClassicFacings: False
+		Offset: -0.148,-22.16
+
+usa_mobileconstructionvehicle:
+	idle:
+		UseClassicFacings: False
+	damaged-idle:
+		UseClassicFacings: False

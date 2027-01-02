@@ -1,0 +1,74 @@
+# The original's Bomb Truck copies a ground vehicle (ZeroHour SpecialAbilityDisguiseAsVehicle; StealthUpdate DisguisesAsTeam).
+gla_bombtruck:
+	-Tooltip:
+	GeneralsDisguiseTooltip:
+		Name: actor_gla_bombtruck.name
+		GenericName: Vehicle
+	# The selection box, bars and mouse area take the copied vehicle's size, so these two replace the plain traits with the same settings.
+	-Selectable:
+	GeneralsDisguisedSelectable:
+		Priority: 10
+		PriorityModifiers: Ctrl
+		Bounds: 1384, 1272
+	-AppearsOnRadar:
+	GeneralsDisguisedRadar:
+	-SelectionDecorations:
+	GeneralsDisguisedSelectionDecorations:
+		MinimumZoom: 0.5
+	Disguise:
+		DisguisedCondition: disguised
+		# None: the engine's own click-to-disguise is off, so a plain click still attacks, and GeneralsDisguise takes the disguise off.
+		ValidRelationships: None
+		TargetTypes: VehicleDisguise
+		RevealDisguiseOn: None
+	GeneralsDisguise:
+		Voice: Disguise
+	# A detector only takes the disguise off while it has the truck; putting it on again ends the attacks begun on the truck.
+	Targetable:
+		RequiresCondition: !parachute && !untargetable && !disguise-settling
+	# Two seconds at normal speed between setting the bomb off and the blast, with the Demo Trap's warning. A lit fuse stands.
+	GeneralsFuse:
+		Delay: 50
+		RequiresCondition: triggered
+		PauseOnCondition: disabled
+	# A person's attack order sets the bomb off on arrival, as in the original. Attack-move, guard and attacks the truck starts itself never do;
+	# a computer player's truck keeps its own rule below.
+	GeneralsDirectAttack:
+		Condition: triggered
+		RequiresCondition: !abilitybot && !disabled
+	KillsSelf:
+		RequiresCondition: (invulnerability || fuse-done) && !disabled
+	# A computer player's truck holds back while its own side stands in the blast (the warhead's 2218 edge); it keeps driving,
+	# and after 250 ticks of waiting at its target it turns to another one.
+	GeneralsOwnInBlast:
+		Condition: own-in-blast
+		RequiresCondition: abilitybot && !triggered
+		ClearRadius: 2c170
+		WaitTicks: 250
+	Armament@PRIMARY:
+		PauseOnCondition: !triggered && (!abilitybot || own-in-blast)
+	Mobile:
+		PauseOnCondition: disabled || blinded || fuse-lit
+	# The original's DisguiseStarted, one shot; its two reveal events are silent (SoundEffects.ini 3329-3344).
+	AmbientSound@disguise:
+		SoundFiles: vbomdisa.wav
+		Interval: 100000
+		RequiresCondition: disguised
+	GeneralsDisguisePower:
+		OrderName: disguise
+		AllowMultiple: True
+		Icons:
+			1: gla_bombtruckdisguise
+		Names:
+			1: Disguise as Vehicle
+		Descriptions:
+			1: Disguise the Bomb Truck as the targeted vehicle.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		ModeVoice: ModeDisguise
+		Prerequisites:
+			1: ~gla_side
+
+Player:
+	GeneralsDisguiseBotModule@generals:
+		RequiresCondition: genericbot && generalsbot

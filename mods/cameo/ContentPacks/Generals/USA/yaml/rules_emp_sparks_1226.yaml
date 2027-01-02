@@ -1,0 +1,1577 @@
+# fix-emp-sparks-1226: sparks on units disabled by an EMP
+
+a77base_patriotdefensesystem:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 576,-163,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 178,285,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -22,-99,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 178,-355,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_airfield:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 6654,-1280,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: 1079,-5184,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: 1676,2816,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 2174,-1472,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 4066,-3648,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 3269,768,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 1377,-3264,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 4464,-2048,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 4563,-512,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 1576,1472,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2871,-4672,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 2970,-2688,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_ambulance:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 461,-173,144
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -461,173,259
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -115,-230,144
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_aurora:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 243,0,203
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -567,0,203
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -162,-162,203
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_auroraalpha:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 237,0,197
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -631,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -237,-237,197
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_avenger:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 461,-173,144
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -461,173,144
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -115,-230,144
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_barracks:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3238,-352,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -48,2592,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -1342,-224,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 549,-2656,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 1047,864,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 948,-1056,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -546,1504,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: -646,-1504,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 1645,-96,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 1645,-1952,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 948,1824,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 2441,-1120,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_battleship:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 499,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -666,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -83,83,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -333,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 166,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_carrier:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 4467,1117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -7818,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -1117,-1117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -4467,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 1117,1117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_chinook:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 657,-82,205
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -657,164,205
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 0,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_coldfusionreactor:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3252,149,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -631,-619,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: 564,1365,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 1162,85,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 962,-1323,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: -431,469,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 2058,661,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 564,-619,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 863,725,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 166,-43,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2257,85,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 1460,-491,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_comanche:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 518,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -86,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 173,-86,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_commandcenter:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3684,-384,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: 0,3264,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -498,-1984,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: -199,640,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 1593,1856,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 1195,-768,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -1394,1920,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 1991,512,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -797,-640,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 1294,-2176,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2688,-1216,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 100,2240,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_crusadertank:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 192,-256,160
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -512,256,160
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -384,-256,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_emppatriot:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 576,-163,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 178,285,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -22,-99,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 178,-355,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_firebase:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 1245,-373,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: 348,1227,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -946,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 448,-1141,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 448,267,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 249,-309,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 747,843,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 747,-821,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 747,-117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 149,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: -747,203,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 647,75,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_firebase_e1:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 1245,-373,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: 348,1227,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -946,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 448,-1141,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 448,267,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 249,-309,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 747,843,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 747,-821,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 747,-117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 149,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: -747,203,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 647,75,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_firebase_e3:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 1245,-373,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: 348,1227,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -946,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 448,-1141,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 448,267,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 249,-309,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 747,843,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 747,-821,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 747,-117,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 149,11,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: -747,203,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 647,75,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_humvee:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 435,-109,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -435,218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -109,-218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_humvee_bot1:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 435,-109,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -435,218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -109,-218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_humvee_bot2:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 435,-109,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -435,218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -109,-218,136
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_kingraptor:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 311,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -467,-234,195
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -234,234,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_lasercrusader:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 192,-256,160
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -512,256,160
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -384,-256,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_lazrpatriotdefensesystem:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 744,-82,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: -53,174,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 47,-338,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 445,302,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_microwavetank:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 495,-186,155
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -495,186,155
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -124,-247,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_mobileconstructionvehicle:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 666,-166,208
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -666,250,208
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -83,-333,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_mobileconstructionvehicle_bot:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 666,-166,208
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -666,250,208
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -83,-333,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_paladintank:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 214,-286,179
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -572,214,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 71,286,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_particlecannon:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3136,-992,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -448,1760,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -149,-1120,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 1444,352,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -1245,288,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 1344,-2272,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 1444,-736,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 249,928,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 149,32,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 2539,-160,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2240,-1632,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: -1245,1120,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_patriotdefensesystem:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 576,-163,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 178,285,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -22,-99,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 178,-355,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_raptor:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 286,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -429,-214,179
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -286,214,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_raptor_slave:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 286,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -429,-214,179
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -286,214,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_sentrydrone:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 192,-128,80
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -256,96,80
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 32,128,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_stealthfighter:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 448,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -373,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 0,-224,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_strategycenter:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3153,-565,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -531,2443,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: -1029,-309,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 863,-2165,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 1361,971,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: -929,1099,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 1062,-757,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 2257,-1461,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 863,1931,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 365,139,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 1958,75,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: -33,-1333,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_supplycenter:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 3691,184,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -1387,-1032,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: 106,2232,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 704,376,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 1401,-1352,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 1998,1592,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 206,-2376,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 2098,-328,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 206,-648,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: -93,1208,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2297,632,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: -192,-1544,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_supplydropzone:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 1759,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -730,320,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: 365,-1280,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 564,1280,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 863,-704,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: -33,-896,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: -730,-64,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: 1361,256,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 763,-1024,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: -431,512,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 365,-1024,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: 963,-896,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_supportstealthfighter:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 448,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -373,0,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 0,-224,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_tomahawk:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 388,-166,139
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: -333,222,139
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: -111,-222,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+
+usa_warfactory:
+	ExternalCondition@EMPSPARKS:
+		Condition: empsparks
+	WithIdleOverlay@empspark1:
+		Image: generals_empsparks
+		Sequence: spark1
+		Offset: 4190,321,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark2:
+		Image: generals_empsparks
+		Sequence: spark2
+		Offset: -2083,513,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark3:
+		Image: generals_empsparks
+		Sequence: spark3
+		Offset: 904,-2303,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark4:
+		Image: generals_empsparks
+		Sequence: spark4
+		Offset: 605,3137,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark5:
+		Image: generals_empsparks
+		Sequence: spark5
+		Offset: 1103,1025,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark6:
+		Image: generals_empsparks
+		Sequence: spark6
+		Offset: 8,-639,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark7:
+		Image: generals_empsparks
+		Sequence: spark7
+		Offset: 2995,-1215,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark8:
+		Image: generals_empsparks
+		Sequence: spark8
+		Offset: -1087,1985,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark9:
+		Image: generals_empsparks
+		Sequence: spark9
+		Offset: 2099,-63,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark10:
+		Image: generals_empsparks
+		Sequence: spark10
+		Offset: 2099,2049,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark11:
+		Image: generals_empsparks
+		Sequence: spark11
+		Offset: 2796,897,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability
+	WithIdleOverlay@empspark12:
+		Image: generals_empsparks
+		Sequence: spark12
+		Offset: -589,961,0
+		IsDecoration: true
+		RequiresCondition: empsparks && empdisable && !invulnerability

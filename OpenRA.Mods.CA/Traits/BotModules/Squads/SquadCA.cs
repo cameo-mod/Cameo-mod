@@ -292,7 +292,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			set => Target = Target.FromActor(value);
 		}
 
-		public bool IsTargetValid => IsValid && Target.IsValidFor(Units[0].Actor);
+		public bool IsTargetValid => IsValid && Target.IsValidFor(Units[0].Actor)
+			&& !SquadManagerBotModuleCA.DisguiseFools(TargetActor, SquadManager.Player.PlayerActor);
 
 		// STALEMATE-01 finish mode: the hunt cell this squad was last sent to. It only counts while Target is still that terrain cell, so
 		// any later retarget (actor, frozen actor) ends the hunt without clearing it. Not saved: a loaded squad re-picks on its next visit.

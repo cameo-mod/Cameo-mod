@@ -4,20 +4,30 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/defenses.yaml
 	ContentPacks|Generals/GLA/yaml/infantry.yaml
 	ContentPacks|Generals/GLA/yaml/vehicles.yaml
+	ContentPacks|Generals/GLA/yaml/rules_bombtruck_disguise.yaml
 	ContentPacks|Generals/GLA/yaml/aircraft.yaml
 	ContentPacks|Generals/GLA/yaml/upgrades.yaml
 	ContentPacks|Generals/GLA/yaml/promotions.yaml
 	ContentPacks|Generals/GLA/yaml/husks.yaml
+	ContentPacks|Generals/GLA/yaml/rules_tunnel_room.yaml
 	ContentPacks|Generals/GLA/yaml/misc.yaml
 	ContentPacks|Generals/GLA/yaml/rules_soft_units_1224.yaml
+	ContentPacks|Generals/GLA/yaml/rules_truck_skid_1222.yaml
+	ContentPacks|Generals/GLA/yaml/rules_radarscan_once.yaml
+	ContentPacks|Generals/GLA/yaml/rules_soldier_looks_1226.yaml
+	ContentPacks|Generals/GLA/yaml/rules_emp_sparks_1226.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml
 
 Sequences:
 	ContentPacks|Generals/GLA/yaml/sequences.yaml
+	ContentPacks|Generals/GLA/yaml/sequences_bombtruck_disguise.yaml
+	ContentPacks|Generals/GLA/yaml/sequences_marauder_damaged_1226.yaml
 	ContentPacks|Generals/GLA/yaml/sequences_soft_units_1224.yaml
-
+	ContentPacks|Generals/GLA/yaml/sequences_soldier_looks_1226.yaml
+	ContentPacks|Generals/GLA/yaml/sequences_tunnel_room.yaml
 
 Voices:
+	ContentPacks|Generals/GLA/yaml/voices_bombtruck_disguise.yaml
 	ContentPacks|Generals/GLA/yaml/voices.yaml

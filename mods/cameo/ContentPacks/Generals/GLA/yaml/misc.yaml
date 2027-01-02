@@ -347,6 +347,11 @@ gla_sneakattacktunnelstart:
 	Inherits: gla_sneakattacktunnel
 	-TeleportNetwork:
 	-TeleportNetworkPrimaryExit:
+	# the network is joined when the tunnel has surfaced
+	-GeneralsTunnelCargo:
+	-WithSharedCargoPipsDecoration:
+	-GeneralsTunnel:
+	-GeneralsTunnelEvacuatePower:
 	GrantDelayedCondition@surface:
 		Condition: surfaced
 		Delay: 150
