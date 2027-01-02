@@ -316,6 +316,17 @@ scrin_mothership:
 	Inherits@ScrinRanks: ^ScrinRanks
 	Inherits@PreferDefence: ^PrioritizeDefence
 	Inherits@PreferBuilding: ^PrioritizeBuilding
+	# The inherited ^BasicUnit HitShape is a Circle of radius 426 centred on the
+	# actor origin, ~65 px below the visual core and shield bubble, so AA hits
+	# appear underneath the ship. Lift both the targetable point and the vertical
+	# bounds to the core bone (matching CatalystArmament LocalOffset and
+	# ChargeGlowOffset), preserving the radius and zero horizontal offset.
+	HitShape:
+		TargetableOffsets: 0,0,1387
+		Type: Circle
+			Radius: 426
+			VerticalTopOffset: 1387
+			VerticalBottomOffset: 1387
 	Voiced:
 		VoiceSet: ScrinMothershipVoice
 	WithIdleOverlay@shield1:

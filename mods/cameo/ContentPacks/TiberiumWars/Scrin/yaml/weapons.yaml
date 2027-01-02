@@ -852,15 +852,19 @@ ScrinCatalystCannon:
 		Range: 1c0
 		Fuse: 45
 	Warhead@2Eff: CreateEffect
-		Image: scrin_fx_tiberium_splash
+		Image: scrin_fx_catalyst_impact
 		Explosions: idle
-		ExplosionPalette: scrin_projectiles
+		ExplosionPalette: effect
 		ValidTargets: Ground, Water
-		GlowScale: 1.5
-		GlowColor: 66FFCC
-		GlowFadeFrames: 30
-		GlowFadeInFrames: 6
+		GlowColor: 32E8FF
+		GlowScale: 6.0
+		GlowFadeFrames: 45
+		GlowFadeInFrames: 4
 		ImpactSounds: weapon-mothership-1.aud
+	Warhead@3Shock: Shockwave
+		Scale: 1.0
+		FadeFrames: 45
+		FadeInFrames: 0
 
 # Finite, modifier-respecting Catalyst Blast. Damage is applied through
 # CatalystBlastWarhead -> InflictDamage(ignoreModifiers: false), so ArmorPlating,
