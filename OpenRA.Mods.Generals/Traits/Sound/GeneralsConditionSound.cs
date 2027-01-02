@@ -44,6 +44,9 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("Minimum ticks between two plays (0: none), so a condition that flickers does not repeat the sound.")]
 		public readonly int MinTicksBetween = 0;
 
+		[Desc("Is a world clip (Sounds) heard under shroud or fog.")]
+		public readonly bool AudibleThroughFog = true;
+
 		public override object Create(ActorInitializer init) { return new GeneralsConditionSound(this); }
 	}
 
@@ -94,6 +97,12 @@ namespace OpenRA.Mods.Generals.Traits
 			return sounds != null && sounds.Length > 0 ? "clip" : "none";
 		}
 
+		/// <summary>Whether the viewer of this machine hears a world clip at a spot. Only the sound asks.</summary>
+		public static bool Heard(bool audibleThroughFog, bool shrouded, bool fogged)
+		{
+			return audibleThroughFog || (!shrouded && !fogged);
+		}
+
 		protected override void TraitEnabled(Actor self)
 		{
 			var now = self.World.WorldTick;
@@ -106,11 +115,13 @@ namespace OpenRA.Mods.Generals.Traits
 					self.PlayVoice(Info.Voice);
 					break;
 				case "clip":
-					var clip = ChooseClip(Info.Sounds, self.World.SharedRandom.Next(Info.Sounds.Length));
+					// heard only, so the pick is this machine's own
+					var clip = ChooseClip(Info.Sounds, Game.CosmeticRandom.Next(Info.Sounds.Length));
+					var at = self.CenterPosition;
 					if (Info.Ui)
 						Game.Sound.Play(SoundType.UI, clip, Info.Volume);
-					else
-						Game.Sound.Play(SoundType.World, clip, self.CenterPosition, Info.Volume);
+					else if (Heard(Info.AudibleThroughFog, self.World.ShroudObscures(at), self.World.FogObscures(at)))
+						Game.Sound.Play(SoundType.World, clip, at, Info.Volume);
 					break;
 				default:
 					return;

@@ -2880,6 +2880,7 @@
       "pricing": true,
       "range": "3413",
       "reloaddelay": "21",
+      "requires": "!oncycle",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "M16"
@@ -2950,6 +2951,35 @@
        "^Warhead_Bullet_Light"
       ],
       "weapon": "gla_rebelak47",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "3",
+      "burstdelays": "3",
+      "damage_warheads": [
+       {
+        "damage": "600",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons_cycle_rider_gun_1225.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "3413",
+      "reloaddelay": "21",
+      "requires": "oncycle",
+      "slot": "Armament@PRIMARYCYCLE",
+      "versus_templates": [
+       "gla_rebelak47"
+      ],
+      "warheads": [
+       "^Warhead_Bullet_Light"
+      ],
+      "weapon": "gla_rebelak47_cycle",
       "weapon_class_source": "template"
      }
     ],
@@ -3611,6 +3641,7 @@
       "pricing": true,
       "range": "3413",
       "reloaddelay": "21",
+      "requires": "!oncycle",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "gla_rebel_toxin"
@@ -3650,6 +3681,40 @@
       ],
       "warheads": [],
       "weapon": "gla_rebeltoxin_genarm",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "primary",
+      "burst": "3",
+      "burstdelays": "3",
+      "damage_warheads": [
+       {
+        "damage": "960",
+        "falloff": null,
+        "spread": "200",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "500",
+        "falloff": null,
+        "spread": "0c512",
+        "tag": "Clear",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons_cycle_rider_gun_1225.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "3413",
+      "reloaddelay": "21",
+      "requires": "oncycle",
+      "slot": "Armament@PRIMARYCYCLE",
+      "versus_templates": [
+       "gla_rebeltoxin_genarm"
+      ],
+      "warheads": [],
+      "weapon": "gla_rebeltoxin_genarm_cycle",
       "weapon_class_source": "none"
      }
     ],

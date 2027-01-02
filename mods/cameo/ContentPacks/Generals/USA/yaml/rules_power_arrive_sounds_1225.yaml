@@ -1,0 +1,30 @@
+# Emergency Repair and Sneak Attack play the original's sound as they arrive (SpecialPower.ini InitiateAtLocationSound).
+
+usa_commandcenter:
+	DetonateWeaponPower@EmergencyRepair:
+		LaunchSound: srepaira.aud
+		IncomingSound: srepaira.aud
+
+gla_commandcenter:
+	DetonateWeaponPower@EmergencyRepair:
+		LaunchSound: srepaira.aud
+		IncomingSound: srepaira.aud
+	DetonateWeaponPower@GLSneakAttack:
+		LaunchSound: ssneakat.wav
+		IncomingSound: ssneakat.wav
+
+china_commandcenter:
+	DetonateWeaponPower@EmergencyRepair:
+		LaunchSound: srepaira.aud
+		IncomingSound: srepaira.aud
+	DetonateWeaponPower@GLSneakAttack:
+		LaunchSound: ssneakat.wav
+		IncomingSound: ssneakat.wav
+
+china_commandcenterleang:
+	DetonateWeaponPower@EmergencyRepair:
+		LaunchSound: srepaira.aud
+		IncomingSound: srepaira.aud
+	DetonateWeaponPower@GLSneakAttack:
+		LaunchSound: ssneakat.wav
+		IncomingSound: ssneakat.wav

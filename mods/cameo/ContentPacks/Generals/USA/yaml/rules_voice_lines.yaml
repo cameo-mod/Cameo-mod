@@ -1,0 +1,70 @@
+# Recorded lines of the original that no order or event asked for.
+usa_battleship:
+	AttackTurreted:
+		Voice: Attack
+china_battleship:
+	AttackTurreted:
+		Voice: Attack
+usa_carrier:
+	AttackTurreted:
+		Voice: Attack
+usa_stealthfighter:
+	GeneralsAttackAirVoice:
+		AttackVoice: Attack
+usa_supportstealthfighter:
+	GeneralsAttackAirVoice:
+		AttackVoice: Attack
+china_tacticalnukemig:
+	Voiced:
+		VoiceSet: Generals_CHNukeMiGVoice
+china_blacklotus:
+	Captures@DRIVER_KILL:
+		Voice: Capture
+	Captures@CAPTURES:
+		Voice: Capture
+china_leangblacklotus:
+	Captures@DRIVER_KILL:
+		Voice: Capture
+	Captures@CAPTURES:
+		Voice: Capture
+china_cinder_comingsoon:
+	Captures@DRIVER_KILL:
+		Voice: Capture
+	Captures@CAPTURES:
+		Voice: Capture
+china_ironjaw_comingsoon:
+	Captures@DRIVER_KILL:
+		Voice: Capture
+	Captures@CAPTURES:
+		Voice: Capture
+china_redbanner_comingsoon:
+	Captures@DRIVER_KILL:
+		Voice: Capture
+	Captures@CAPTURES:
+		Voice: Capture
+china_supplycenter:
+	GrantExternalConditionToProduced:
+		Condition: produced
+china_leangsupplycenter:
+	GrantExternalConditionToProduced:
+		Condition: produced
+china_supplytruck:
+	ExternalCondition@PRODUCED:
+		Condition: produced
+	VoiceAnnouncement:
+		RequiresCondition: produced
+		Voice: Build
+		ValidRelationships: None
+china_leangsupplytruck:
+	ExternalCondition@PRODUCED:
+		Condition: produced
+	VoiceAnnouncement:
+		RequiresCondition: produced
+		Voice: Build
+		ValidRelationships: None
+usa_colonelburton:
+	Armament@c4:
+		Voice: PlantTimedCharge
+china_colonelburton:
+	Armament@c4:
+		Voice: PlantTimedCharge

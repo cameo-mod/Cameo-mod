@@ -1,0 +1,11 @@
+# Buying a Helix or Overlord add-on is answered by the unit, as the original's buttons do.
+Speech:
+	Notifications:
+		GenPressHelixBunker: vhelu1a
+		GenPressHelixGattling: vhelu1c
+		GenPressHelixSpeakerTower: vhelu1b
+		GenPressHelixNapalmBomb: vhelu1d
+		GenPressHelixNukeBomb: vhelu1e
+		GenPressOverlordBunker: voveu1a
+		GenPressOverlordGattling: voveu3a
+		GenPressOverlordSpeakerTower: voveu2a
