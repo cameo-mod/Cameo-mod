@@ -403,6 +403,7 @@ corrino_niab_tank_zap:
 
 corrino_guild_maker_arc:
 	Inherits@wh: ^Warhead_Tesla_Heavy
+	Inherits@proj: ^Projectile_Lightning_Heavy
 	Inherits@fx: ^Effect_Tesla_Heavy
 	ReloadDelay: 65
 	Range: 6c512
@@ -410,24 +411,11 @@ corrino_guild_maker_arc:
 	BurstDelays: 3
 	TargetActorCenter: false
 	Report: d2k_corrino_sounds|guild_maker_attack_1.wav
-	Projectile: PlasmaBeam
-		Duration: 6
-		Colors: 96D8FFEE, 6EB4FFEE
-		Distortion: 256
-		DistortionAnimation: 128
-		SegmentLength: 512
-		Radius: 3
+	Projectile: LightningZap
+		Duration: 5
+		TrackTarget: false
 		Inaccuracy: 2c0
 		InaccuracyType: Maximum
-		CenterBeam: true
-		CenterBeamWidth: 36
-		CenterBeamColor: FFFFFFFF
-		SecondaryCenterBeam: true
-		SecondaryCenterBeamWidth: 90
-		SecondaryCenterBeamColor: 6EB4FFCC
-		Blockable: false
-		TrackTarget: false
-		ZOffset: 2047
 	Warhead@Tesla_Heavy:
 		ValidRelationships: Enemy, Neutral
 		FriendlyFireDamage: 0
