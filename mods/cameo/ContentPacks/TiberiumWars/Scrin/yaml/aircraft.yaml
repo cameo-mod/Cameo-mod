@@ -360,16 +360,16 @@ scrin_mothership:
 		# The charge anchor must never be shoved by friendly/enemy aircraft
 		# repulsion; repulsion nudges cancelled the 8 s charge every tick.
 		Repulsable: false
-	Armament:
+	CatalystArmament:
 		Weapon: ScrinCatalystCannon
 		# No weapon bone in KW (AlienMothership defines none): the catalyst
 		# charge glow and orbital beam leave the CENTER core bone. The sprite's
 		# central pod centre sits ~65 px (0.85 scale) above the actor origin,
 		# which is 1387 world units up (65 * 1024 / 48) at the Cameo 48 px tile.
 		LocalOffset: 0,0,1387
-	# Flies directly over the target (weapon Range 0c128), stops/hovers in place
-	# and charges for 200 ticks (8 s @ 25 TPS) before the vertical beam fires at
-	# any ground unit/structure or a force-fired ground point.
+	# Flies directly over target.CenterPosition (FlyOverAttack), stops/hovers in
+	# place and charges for 200 ticks (8 s @ 25 TPS) before the vertical beam
+	# fires at any ground unit/structure or a force-fired ground point.
 	-AttackAircraft:
 	AttackAircraftCharged:
 		PauseOnCondition: disabled || blinded
@@ -380,8 +380,10 @@ scrin_mothership:
 		PersistentTargeting: false
 		ChargeTicks: 200
 		# Charge is bound to one target identity; generous tracking leash lets a
-		# moving target stay locked while the aircraft closes to firing Range 0c128.
+		# moving target stay locked while the aircraft closes to the overhead
+		# firing position (weapon Range 1c0, center gate 0c256).
 		ChargeLockRange: 1c512
+		ChargeCenterRange: 0c256
 		ChargingCondition: catalyst-charging
 		# Played directly by AttackAircraftCharged when charging starts, from ground
 		# level at the Terran Battlecruiser yamatocharge.wav working volume (5).
@@ -390,7 +392,7 @@ scrin_mothership:
 		ChargeGlowImage: scrin_fx_catalyst_charge
 		ChargeGlowSequence: idle
 		ChargeGlowPalette: scrin_projectiles
-		# Matches Armament LocalOffset so the glow is centred on the visual core.
+		# Matches CatalystArmament LocalOffset so the glow is centred on the visual core.
 		ChargeGlowOffset: 0,0,1387
 		ChargeGlowTint: 66FFCC
 		ChargeGlowMinAlpha: 0.2

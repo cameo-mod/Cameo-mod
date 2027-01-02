@@ -10,7 +10,9 @@
 #endregion
 
 using System;
+using OpenRA.Activities;
 using OpenRA.GameRules;
+using OpenRA.Mods.Cameo.Activities;
 using OpenRA.Mods.Cameo.Effects;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
@@ -19,10 +21,12 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
-	[Desc("Aircraft attack that must hover near a locked target and charge before firing.",
+	[Desc("Aircraft attack that must hover over a locked target and charge before firing.",
 		"Charge progress is deterministic and tick-based. It is bound to one target identity,",
 		"continues while tracking within ChargeLockRange, and is reset by explicit Move/Land/",
-		"ReturnToBase orders, Stop, disabling, target loss or target switching.")]
+		"ReturnToBase orders, Stop, disabling, target loss or target switching.",
+		"The aircraft flies to target.CenterPosition instead of stopping at weapon range, and",
+		"only charges/fires while within ChargeCenterRange of that center.")]
 	public class AttackAircraftChargedInfo : AttackAircraftInfo
 	{
 		[Desc("Number of ticks of charging required before firing.")]
@@ -31,6 +35,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("Horizontal lock radius around the locked target within which charging continues.",
 			"Allows small drift/tracking while the aircraft closes to firing range.")]
 		public readonly WDist ChargeLockRange = new(1024);
+
+		[Desc("Maximum horizontal distance from the locked target's CenterPosition within which",
+			"the aircraft may charge and fire. The aircraft always flies to target.CenterPosition,",
+			"so targets whose only TargetableOffsets lie far from their center still fire cleanly.")]
+		public readonly WDist ChargeCenterRange = new(256);
 
 		[Desc("One-shot charge-up sound played at the aircraft when charging starts. Leave empty to disable.")]
 		public readonly string ChargeSound = null;
@@ -76,6 +85,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (ChargeSoundVolume < 0f)
 				throw new YamlException("AttackAircraftCharged ChargeSoundVolume must not be negative.");
+
+			if (ChargeCenterRange.Length <= 0)
+				throw new YamlException("AttackAircraftCharged ChargeCenterRange must be positive.");
 		}
 	}
 
@@ -108,11 +120,58 @@ namespace OpenRA.Mods.Cameo.Traits
 			base.Tick(self);
 		}
 
+		public override Activity GetAttackActivity(Actor self, AttackSource source, in Target newTarget,
+			bool allowMove, bool forceAttack, Color? targetLineColor = null)
+		{
+			return new FlyOverAttack(self, source, newTarget, forceAttack, targetLineColor);
+		}
+
 		protected override bool CanAttack(Actor self, in Target target)
 		{
 			return chargeLevel >= info.ChargeTicks
 				&& SameTarget(lockedTarget, target)
+				&& IsOverTargetCenter(self, target)
 				&& base.CanAttack(self, target);
+		}
+
+		protected override void FinishAttackTick(Actor self)
+		{
+			// AttackFollow's CanAimAtTarget range check uses the target's HitShape targetable
+			// positions. A structure whose only targetable offset is farther from its center than
+			// the weapon range cannot be aimed at even when the aircraft is directly overhead.
+			// Allow the normal firing path once the lock/charge/overhead gates have passed.
+			if (!IsAiming && chargeLevel >= info.ChargeTicks)
+			{
+				var target = Target.Invalid;
+				if (RequestedTarget.IsValidFor(self) && SameTarget(lockedTarget, RequestedTarget))
+					target = RequestedTarget;
+				else if (OpportunityTarget.IsValidFor(self) && SameTarget(lockedTarget, OpportunityTarget))
+					target = OpportunityTarget;
+
+				if (target.Type != TargetType.Invalid && CanAttack(self, target))
+				{
+					IsAiming = true;
+					DoAttack(self, target);
+				}
+			}
+
+			base.FinishAttackTick(self);
+		}
+
+		public bool CanFireOverhead(Actor self, in Target target)
+		{
+			return chargeLevel >= info.ChargeTicks
+				&& SameTarget(lockedTarget, target)
+				&& IsOverTargetCenter(self, target);
+		}
+
+		bool IsOverTargetCenter(Actor self, in Target target)
+		{
+			if (target.Type == TargetType.Invalid)
+				return false;
+
+			var range = info.ChargeCenterRange.Length;
+			return (target.CenterPosition - self.CenterPosition).HorizontalLengthSquared <= (long)range * range;
 		}
 
 		protected override void Created(Actor self)
@@ -174,6 +233,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var lockValid = HasAnyValidWeapons(target)
 				&& target.IsInRange(self.CenterPosition, info.ChargeLockRange)
+				&& IsOverTargetCenter(self, target)
 				&& TargetInFiringArc(self, target, info.FacingTolerance);
 
 			if (!lockValid)

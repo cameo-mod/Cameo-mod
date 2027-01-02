@@ -305,17 +305,27 @@ namespace OpenRA.Mods.Cameo.Projectiles
 
 		public void Tick(World world)
 		{
+			var actor = args.SourceActor;
+			if (actor == null || actor.IsDead || actor.Disposed || !actor.IsInWorld)
+			{
+				world.AddFrameEndTask(w => w.Remove(this));
+				return;
+			}
+
 			UpdateVerticalEndpoints();
 
 			if (info.MaxFacingDeviation.Angle < 512 && !OpenRA.Mods.Common.Util.FacingWithinTolerance(args.CurrentMuzzleFacing(), initialMuzzleFacing, info.MaxFacingDeviation))
+			{
 				world.AddFrameEndTask(w => w.Remove(this));
+				return;
+			}
 
 			var direction = target - source;
 
 			CheckBlocked();
 			CalculateColors(direction);
 
-			if (++ticks >= info.Duration || args.SourceActor.IsDead)
+			if (++ticks >= info.Duration)
 			{
 				world.AddFrameEndTask(w => w.Remove(this));
 				return;
