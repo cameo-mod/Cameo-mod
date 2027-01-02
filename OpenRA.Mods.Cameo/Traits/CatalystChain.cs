@@ -182,7 +182,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		public CatalystChainInfo Info => info;
 
 		/// <summary>Catalyzes a directly hit actor (if within reach) and valid enemy or neutral actors around an impact position.</summary>
-		public void CatalyzeArea(WPos pos, WDist range, Actor firedBy, int fuseTicks, Actor directTarget = null)
+		public void CatalyzeArea(WPos pos, WDist range, Actor firedBy, int initialFuseTicks, int chainFuseTicks, Actor directTarget = null)
 		{
 			// Graceful no-op when the blast weapon is absent from the active ruleset.
 			if (info.BlastWeaponInfo == null)
@@ -195,10 +195,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			var now = world.WorldTick;
 
 			if (directTarget != null && IsWithinCatalystRange(directTarget, pos, range))
-				TryCreateFuse(directTarget, firedBy.Owner, firedBy, fuseTicks, chain, 0, now);
+				TryCreateFuse(directTarget, firedBy.Owner, firedBy, initialFuseTicks, chainFuseTicks, chain, 0, now);
 
 			foreach (var a in FindTargetsInRange(pos, range))
-				TryCreateFuse(a, firedBy.Owner, firedBy, fuseTicks, chain, 0, now);
+				TryCreateFuse(a, firedBy.Owner, firedBy, initialFuseTicks, chainFuseTicks, chain, 0, now);
 		}
 
 		public static bool IsWithinCatalystRange(Actor actor, WPos pos, WDist range)
@@ -307,7 +307,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			return IsValidCatalystTarget(target) && IsHostileOrNeutral(fuse.Owner, target.Owner);
 		}
 
-		bool TryCreateFuse(Actor target, OpenRA.Player owner, Actor instigator, int fuseTicks, CatalystChainState chain, int depth, int now)
+		bool TryCreateFuse(Actor target, OpenRA.Player owner, Actor instigator, int fuseTicks, int chainFuseTicks, CatalystChainState chain, int depth, int now)
 		{
 			if (info.BlastWeaponInfo == null)
 				return false;
@@ -331,13 +331,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				return false;
 
 			fuseTicks = Math.Max(1, fuseTicks);
+			chainFuseTicks = Math.Max(1, chainFuseTicks);
 			var fuse = new CatalystFuse
 			{
 				Target = target,
 				Owner = owner,
 				Instigator = instigator,
 				Chain = chain,
-				FuseTicks = fuseTicks,
+				FuseTicks = chainFuseTicks,
 				DetonateTick = now + fuseTicks,
 				Depth = depth,
 				Active = true
@@ -509,7 +510,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (parent.Chain.Catalyzed >= info.MaxChainTargets)
 					break;
 
-				TryCreateFuse(a, parent.Owner, parent.Instigator, parent.FuseTicks, parent.Chain, parent.Depth + 1, now);
+				TryCreateFuse(a, parent.Owner, parent.Instigator, parent.FuseTicks, parent.FuseTicks, parent.Chain, parent.Depth + 1, now);
 			}
 		}
 	}

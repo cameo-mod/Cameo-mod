@@ -28,6 +28,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 		[Desc("Number of ticks between being catalyzed and detonating. Must be at least 1.")]
 		public readonly int Fuse = 45;
 
+		[Desc("Optional ticks between being catalyzed and detonating for depth-0 targets hit by this warhead.",
+			"Values <= 0 fall back to Fuse; depth>=1 chain hops always use Fuse.")]
+		public readonly int InitialFuse = 0;
+
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
 			if (args == null)
@@ -53,7 +57,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 					directTarget = candidate;
 			}
 
-			chain.CatalyzeArea(pos, Range, firedBy, Fuse, directTarget);
+			var initialFuseTicks = InitialFuse > 0 ? InitialFuse : Fuse;
+			var chainFuseTicks = Fuse;
+			chain.CatalyzeArea(pos, Range, firedBy, initialFuseTicks, chainFuseTicks, directTarget);
 		}
 
 		static bool IsWithinImpactReach(Actor actor, WPos pos, WDist range)

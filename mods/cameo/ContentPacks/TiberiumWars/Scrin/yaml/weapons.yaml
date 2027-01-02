@@ -817,8 +817,8 @@ ScrinDevastatorDiscs:
 # charges in place (AttackAircraftCharged, 200 ticks) before firing an
 # emerald-cyan vertical beam from its visual core at actor center (0,0,0) straight down to
 # the true terrain height directly below the Mothership. The beam catalyzes the
-# target; after Fuse ticks it detonates and spreads the Catalyst Blast
-# (CatalystChain world trait).
+# target; depth-0 targets detonate after InitialFuse ticks (5) and chain hops
+# after Fuse ticks (40), then spread the Catalyst Blast (CatalystChain world trait).
 #
 # Direct targeting accepts any ground unit or structure (Ground/Water target
 # types) and force-fire onto a ground point (TargetType.Terrain); the charge
@@ -851,6 +851,7 @@ ScrinCatalystCannon:
 	Warhead@1Catalyze: Catalyst
 		Range: 3c512
 		Fuse: 40
+		InitialFuse: 5
 	Warhead@2Eff: CreateEffect
 		Explosions: pulse_explosion
 		ExplosionPalette: effect
