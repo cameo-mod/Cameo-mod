@@ -284,7 +284,7 @@ corrino_ixresearchcenter:
 	BotRoles:
 		Roles: tech
 	-WithDeathAnimation:
-	Inherits@shape: ^2x2Shape
+	Inherits@shape: ^3x3Shape
 	Valued:
 		Cost: 5000
 	Health:
@@ -302,10 +302,10 @@ corrino_ixresearchcenter:
 		IconPalette: chrome
 		IconPaletteIsPlayerPalette: false
 	Tooltip:
-		Name: Corrino Research Centre
+		Name: Corrino Research Center
 	Building:
-		Footprint: xx xx ==
-		Dimensions: 2,3
+		Footprint: _x_ xxx XXX ===
+		Dimensions: 3,4
 		LocalCenterOffset: 0,-512,0
 	RenderSprites:
 		Image: corrino_ixresearchcenter
