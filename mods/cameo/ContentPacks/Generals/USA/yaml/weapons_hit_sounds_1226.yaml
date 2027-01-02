@@ -1,0 +1,277 @@
+# Hits sound as the original's weapons do (nothing where the original plays nothing), not as other games' explosions.
+
+GLASCUDTOXIN_Anthrax:
+	Warhead@Effect:
+		ImpactSounds: gexpscu1.wav
+
+GLASCUDTOXIN_Gamma:
+	Warhead@Effect:
+		ImpactSounds: gexpscu1.wav
+
+GLASCUD_Gen_AP:
+	Warhead@Effect:
+		ImpactSounds: gexpscu1.wav
+
+GLBlast1222_NoHarm_BuildingExplode:
+	Warhead@Effect:
+		-ImpactSounds:
+
+USAComancheATMissile:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+USAComanchePods:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_atomictankexplode2_gendeath_nucleartankdeathweapon:
+	Warhead@2Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_atomictankexplode_gendeath_nucleartankdeathweapon:
+	Warhead@2Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon:
+	Warhead@2Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_atomicweapon_gendeath_chinapowerplantdeathweapon:
+	Warhead@2Eff:
+		ImpactSounds: gexpnuka.wav
+
+china_badger:
+	Warhead@3Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+	Warhead@Effect:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_dragonfirestormb:
+	Warhead@Effect:
+		-ImpactSounds:
+
+china_dragonflamer:
+	Warhead@Effect:
+		-ImpactSounds:
+
+china_dragonflamerblue_gen:
+	Warhead@Effect:
+		-ImpactSounds:
+
+china_mignuke:
+	Warhead@2Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_migweapon2:
+	Warhead@3Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_nukecannon:
+	Warhead@Effect:
+		ImpactSounds: gexpnuka.wav
+	Warhead@2Eff:
+		ImpactSounds: gexpnuka.wav
+
+china_nukecannonneutron:
+	Warhead@2Eff:
+		ImpactSounds: gexpnuka.wav
+
+gla_buildingexplode_gendeath_stingersitedeathconcussion:
+	Warhead@Effect:
+		-ImpactSounds:
+
+gla_maraudershell:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_maraudershell_maraudertankgunupgradeone:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_maraudershelltoxin_gen_maraudertankgun:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_maraudershelltoxin_gen_maraudertankgunupgradeone:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_maraudershelltoxin_gen_redmaraudertankgun:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_maraudershelltoxin_gen_redmaraudertankgunupgradeone:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_quadcannonground:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@EffectAir:
+		-ImpactSounds:
+
+gla_scorpionmissile_gen:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_scorpionmissiletoxin:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_scorpionmissiletoxintwin:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_scorpionmissiletwin_gen:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_scorpionshell:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@EffectAir:
+		-ImpactSounds:
+
+gla_scud_gen:
+	Warhead@Effect:
+		ImpactSounds: gexpscu1.wav
+
+gla_scudtoxin:
+	Warhead@Effect:
+		ImpactSounds: gexpscu1.wav
+
+gla_stingersite_missile:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_stingersite_missile_toxin:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_technicalmissile_gen:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_technicalshell_gen:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_twinmaraudershell:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_twinmaraudershelltoxin:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_twinmaraudershelltoxin_redmaraudertankgunupgradetwo:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_twinmaraudershelltoxinbeta:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+gla_twinmaraudershelltoxinbeta_redmaraudertankgunupgradetwo:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_a10miss:
+	Warhead@3Eff:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+
+usa_avengerlaser:
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@EffectAir:
+		-ImpactSounds:
+
+usa_battleshipcannon:
+	Warhead@Effect:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_bunkerbuster:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_hellfiremissile:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_missileaurora:
+	Warhead@4EffAir:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+
+usa_missileaurora2:
+	Warhead@4EffAir:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+
+usa_missilestealth:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_raptormissile_aa:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_raptormissileag:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_raptormissileag_raptorjetmissileweapon:
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+usa_stryker:
+	Warhead@Effect:
+		-ImpactSounds:
+
+usa_tomahawk:
+	Warhead@4EffAir:
+		ImpactSounds: gexpscu1.wav
+
+china_infernocannon:
+	Warhead@Effect:
+		-ImpactSounds:

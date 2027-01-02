@@ -1,0 +1,9 @@
+# A Rebel's gun on a Combat Cycle has the original's own sound (GLAVehicle.ini RIDER2, FireSound CombatCycleRebelWeapon). Same weapon, other recordings.
+
+gla_rebelak47_cycle:
+	Inherits: gla_rebelak47
+	Report: vcycweaa.wav, vcycweab.wav, vcycweac.wav, vcycwead.wav, vcycweae.wav
+
+gla_rebeltoxin_genarm_cycle:
+	Inherits: gla_rebeltoxin_genarm
+	Report: vcycweaa.wav, vcycweab.wav, vcycweac.wav, vcycwead.wav, vcycweae.wav

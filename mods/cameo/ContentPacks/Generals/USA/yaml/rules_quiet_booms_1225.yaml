@@ -1,0 +1,213 @@
+# A vehicle that plays the original's death sound fires a quiet copy of its boom weapon, so it is heard once.
+
+china_assaulttroopcrawler:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_attackoutpost:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_battlemastertank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_combatcycle:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+china_dragontank:
+	FireWarheadsOnDeath:
+		Weapon: china_flametankexplode_gendeath0_quiet
+		EmptyWeapon: china_flametankexplode_gendeath0_quiet
+
+china_ecmtank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_emperoroverlord:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_gattlingtank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_helix:
+	FireWarheadsOnDeath:
+		Weapon: generals_heliexplode_gendeath0_quiet
+		EmptyWeapon: generals_heliexplode_gendeath0_quiet
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0_quiet
+		EmptyWeapon: UnitExplode_quiet
+
+china_leangcombatcycleterror:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+china_leangdragontank:
+	FireWarheadsOnDeath:
+		Weapon: china_flametankexplode_gendeath0_quiet
+		EmptyWeapon: china_flametankexplode_gendeath0_quiet
+
+china_leanggattlingtank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_leanghelix:
+	FireWarheadsOnDeath:
+		Weapon: generals_heliexplode_gendeath0_quiet
+		EmptyWeapon: generals_heliexplode_gendeath0_quiet
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0_quiet
+		EmptyWeapon: UnitExplode_quiet
+
+china_leangoverlordtank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_leangsupplytruck:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_listeningoutpost:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_nuclearbattlemaster:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_nuclearoverlord:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_overlordtank:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_rocketbuggy:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: gla_buggyhuskcluster_gendeath0_quiet
+
+china_supplytruck:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+china_troopcrawler:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_battlebus:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_battlebus_e1:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_battlebus_e2:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_battlebus_toxin:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_bombtruck:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_combatcycle:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+gla_combatcycle_e3:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+gla_combatcycle_terror:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+gla_combatcycle_toxin:
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster_quiet
+		EmptyWeapon: gla_bikehuskcluster_quiet
+
+gla_quadcannon:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+gla_radarvan:
+	FireWarheadsOnDeath:
+		Weapon: gla_radarvanhuskcluster_gendeath0_quiet
+		EmptyWeapon: gla_radarvanhuskcluster_gendeath0_quiet
+
+gla_rocketbuggy:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: gla_buggyhuskcluster_gendeath0_quiet
+
+usa_carrier:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodeship_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodeship_gendeath0_quiet
+
+usa_chinook:
+	FireWarheadsOnDeath:
+		Weapon: generals_heliexplode_gendeath0_quiet
+		EmptyWeapon: generals_heliexplode_gendeath0_quiet
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0_quiet
+		EmptyWeapon: UnitExplode_quiet
+
+usa_comanche:
+	FireWarheadsOnDeath:
+		Weapon: generals_heliexplode_gendeath0_quiet
+		EmptyWeapon: generals_heliexplode_gendeath0_quiet
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0_quiet
+		EmptyWeapon: UnitExplode_quiet
+
+usa_humvee:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+usa_humvee_bot1:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet
+
+usa_humvee_bot2:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0_quiet
+		EmptyWeapon: generals_unitexplodesmall_gendeath0_quiet

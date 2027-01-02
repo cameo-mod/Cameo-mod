@@ -1,0 +1,54 @@
+# A vehicle that plays the original's death sound fires a quiet copy of its boom weapon, so it is heard once.
+
+china_flametankexplode_gendeath0_quiet:
+	Inherits: china_flametankexplode_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_heliexplode_gendeath0_quiet:
+	Inherits: generals_heliexplode_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@EffectAir:
+		-ImpactSounds:
+
+generals_unitexplode_gendeath0_quiet:
+	Inherits: generals_unitexplode_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_unitexplodeship_gendeath0_quiet:
+	Inherits: generals_unitexplodeship_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+
+generals_unitexplodesmall_gendeath0_quiet:
+	Inherits: generals_unitexplodesmall_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+
+UnitExplode_quiet:
+	Inherits: UnitExplode
+	Warhead@Effect:
+		-ImpactSounds:
+
+gla_bikehuskcluster_quiet:
+	Inherits: gla_bikehuskcluster
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		-ImpactSounds:
+
+gla_buggyhuskcluster_gendeath0_quiet:
+	Inherits: gla_buggyhuskcluster_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		-ImpactSounds:
+
+gla_radarvanhuskcluster_gendeath0_quiet:
+	Inherits: gla_radarvanhuskcluster_gendeath0
+	Warhead@Effect:
+		-ImpactSounds:
+	Warhead@2Eff:
+		-ImpactSounds:

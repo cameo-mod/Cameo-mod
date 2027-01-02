@@ -10,6 +10,8 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/husks.yaml
 	ContentPacks|Generals/GLA/yaml/misc.yaml
 	ContentPacks|Generals/GLA/yaml/rules_soft_units_1224.yaml
+	ContentPacks|Generals/GLA/yaml/rules_truck_skid_1222.yaml
+	ContentPacks|Generals/GLA/yaml/rules_radarscan_once.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml

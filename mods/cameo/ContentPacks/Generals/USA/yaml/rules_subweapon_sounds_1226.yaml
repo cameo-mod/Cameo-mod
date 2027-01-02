@@ -1,0 +1,11 @@
+# What these set off sounds as in the original (nothing where the original plays nothing). Only sounds.
+
+usa_missile:
+	SpawnedExplodes:
+		Weapon: generals_ownsound_gla_terroristexplosive_genwh
+		EmptyWeapon: generals_ownsound_gla_terroristexplosive_genwh
+
+gla_stingersite_soldier:
+	FireWarheadsOnDeath@demolition:
+		Weapon: generals_ownsound_gldemolitiondestroyed
+		EmptyWeapon: generals_ownsound_gldemolitiondestroyed

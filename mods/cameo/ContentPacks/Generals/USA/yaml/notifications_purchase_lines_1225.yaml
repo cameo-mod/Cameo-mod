@@ -1,0 +1,8 @@
+# A finished purchase is answered with the unit's own line (Upgrade.ini ResearchSound).
+Speech:
+	Notifications:
+		GenUpgradeChinaFanaticism: iredu3c
+		GenUpgradeOverlordBunker: voveu1b
+		GenUpgradeOverlordGattling: voveu3b
+		GenUpgradeOverlordSpeakerTower: voveu2b
+		GenUpgradeAmericaDrone: vdrocrea, vdrocreb

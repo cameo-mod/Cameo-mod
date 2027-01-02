@@ -1,0 +1,184 @@
+GLAnthraxGreen:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLMarauderShellToxin_Gen_MarauderTankGun:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLMarauderShellToxin_Gen_MarauderTankGunUpgradeOne:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLMarauderShellToxin_Gen_REDMarauderTankGun:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLMarauderShellToxin_Gen_REDMarauderTankGunUpgradeOne:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLRocketBuggyMissilesToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLScorpionShellToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLTractorToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLTwinMarauderShellToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLTwinMarauderShellToxin_REDMarauderTankGunUpgradeTwo:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+gla_tractortoxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_250
+		Range: 0
+GLAnthraxLarge:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_400
+		Range: 0
+GLToxinClusterSmall:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_400
+		Range: 0
+GLTractorContaminate:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_600
+		Range: 0
+gla_tractorcontaminate:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_toxin_600
+		Range: 0
+GLAnthraxBlue:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLScorpionShellToxinBeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLStingerSiteMissileToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLTractorToxinBeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLTrooperRPGMissileGToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLTrooperRPGMissileToxin_GenArm:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLTwinMarauderShellToxinBeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLTwinMarauderShellToxinBeta_REDMarauderTankGunUpgradeTwo:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GlScorpionMissileToxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GlScorpionMissileToxinTwin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+gla_tractortoxinbeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+gla_stingersite_missile_toxin:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+gla_trooperrpgmissiletoxin_genarm:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_300
+		Range: 0
+GLAnthraxPurple:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+GLRebelToxin_GenArm:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+GLTractorToxinGamma:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+GLTunnelToxinWeapon:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+gla_tractortoxingamma:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+gla_rebeltoxin_genarm:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+gla_tunneltoxinweapon:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_350
+		Range: 0
+GLAnthraxBlueLarge:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_450
+		Range: 0
+GLToxinClusterSmallBlue:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_450
+		Range: 0
+GLAnthraxPurpleLarge:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_500
+		Range: 0
+GLToxinClusterSmallPurple:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_500
+		Range: 0
+GLTractorContaminateBeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_600
+		Range: 0
+GLTractorContaminateGamma:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_600
+		Range: 0
+gla_tractorcontaminatebeta:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_600
+		Range: 0
+gla_tractorcontaminategamma:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_anthrax_600
+		Range: 0
+CHBigAtomicWeapon:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_radiation_900
+		Range: 0
+CHHelixNuke:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_radiation_900
+		Range: 0
+CHMIGNuke:
+	Warhead@PoolSound: SpawnActor
+		Actors: gen_poolsound_radiation_900
+		Range: 0
