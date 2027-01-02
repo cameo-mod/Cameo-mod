@@ -1,0 +1,21 @@
+gla_palace:
+	fortified-idle-garrisoned:
+		Filename: gla_palace_fortified_idle_garrisoned.png
+		Start: 0
+		Length: 16
+		Offset: 0.00,-17.00
+		Scale: 1.0000
+		Tick: 248
+	damaged-fortified-idle-garrisoned:
+		Filename: gla_palace_fortified_damaged_idle_garrisoned.png
+		Start: 0
+		Length: 16
+		Offset: -2.49,-12.01
+		Scale: 1.0000
+		Tick: 248
+	critical-fortified-idle-garrisoned:
+		Filename: gla_palace_fortified_critical_idle_garrisoned.png
+		Start: 0
+		Length: 1
+		Offset: 0.78,-9.11
+		Scale: 0.9939

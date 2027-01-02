@@ -1662,7 +1662,7 @@ china_nuclearbattlemaster:
 		Facings: -32
 		UseClassicFacings: True
 	icon:
-		Filename: generals_cameo_snbattlemaster.png
+		Filename: chbattleicon_icon.png
 
 china_nuclearoverlord:
 	idle:
@@ -1690,7 +1690,7 @@ china_nuclearoverlord:
 
 china_badger:
 	idle:
-		Filename: china_jetmignapalmstriker_damaged_idle.png
+		Filename: china_mig_damaged_idle.png
 		Facings: 32
 		Length: 1
 		Offset: 0.0000, -6.0000
@@ -1702,7 +1702,7 @@ china_radiationsuits:
 	Defaults:
 		Filename: chradiationsuits.shp
 	icon:
-		Filename: generals_cameo_sachemsuit.png
+		Filename: usachemsuiticon_icon.png
 
 china_weapongradeuraniumshells:
 	Defaults:
@@ -1874,7 +1874,7 @@ china_airfield:
 
 china_assaulttroopcrawler:
 	damaged-idle:
-		Filename: china_assaulttroopcrawler_damaged_idle.png
+		Filename: china_troopcrawler_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-10.0000
@@ -1884,7 +1884,7 @@ china_assaulttroopcrawler:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: china_assaulttroopcrawler.png
+		Filename: china_troopcrawler.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-10.0000
@@ -2463,7 +2463,7 @@ china_ecmtank:
 
 china_emperoroverlord:
 	damaged-idle:
-		Filename: china_emperoroverlord_damaged_idle.png
+		Filename: china_overlordtank_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-12.0000
@@ -2473,7 +2473,7 @@ china_emperoroverlord:
 		ShadowStart: -1
 		Stride: 1
 	damaged-turret:
-		Filename: china_emperoroverlord_damaged_turret.png
+		Filename: china_overlordtank_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: False
 		Offset: 0.0000,-17.4700
@@ -2483,7 +2483,7 @@ china_emperoroverlord:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: china_emperoroverlord.png
+		Filename: china_overlordtank.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-12.0000
@@ -2493,7 +2493,7 @@ china_emperoroverlord:
 		ShadowStart: -1
 		Stride: 1
 	turret:
-		Filename: china_emperoroverlord_turret.png
+		Filename: china_overlordtank_turret.png
 		Facings: 32
 		UseClassicFacings: False
 		Offset: 0.0000,-17.4700
@@ -2941,7 +2941,7 @@ china_helix:
 		ShadowStart: -1
 		Stride: 4
 	damaged-slow-rotor:
-		Filename: china_helix_slow_rotor.png
+		Filename: china_helix_rotor.png
 		Length: 4
 		Facings: 32
 		UseClassicFacings: True
@@ -2951,7 +2951,7 @@ china_helix:
 		ShadowStart: -1
 		Stride: 4
 	damaged-slow-rotor2:
-		Filename: china_helix_slow_rotor2.png
+		Filename: china_helix_rotor2.png
 		Length: 4
 		Facings: 32
 		UseClassicFacings: True
@@ -2991,7 +2991,7 @@ china_helix:
 		ShadowStart: -1
 		Stride: 4
 	slow-rotor:
-		Filename: china_helix_slow_rotor.png
+		Filename: china_helix_rotor.png
 		Length: 4
 		Facings: 32
 		UseClassicFacings: True
@@ -3001,7 +3001,7 @@ china_helix:
 		ShadowStart: -1
 		Stride: 4
 	slow-rotor2:
-		Filename: china_helix_slow_rotor2.png
+		Filename: china_helix_rotor2.png
 		Length: 4
 		Facings: 32
 		UseClassicFacings: True
@@ -3539,7 +3539,7 @@ china_minigunner:
 
 china_nuclearbattlemaster:
 	damaged-idle:
-		Filename: china_nuclearbattlemaster_damaged_idle.png
+		Filename: china_battlemastertank_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-8.0000
@@ -3549,7 +3549,7 @@ china_nuclearbattlemaster:
 		ShadowStart: -1
 		Stride: 1
 	damaged-turret:
-		Filename: china_nuclearbattlemaster_damaged_turret.png
+		Filename: china_battlemastertank_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: False
 		Offset: 0.0000,-12.4900
@@ -3559,7 +3559,7 @@ china_nuclearbattlemaster:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: china_nuclearbattlemaster.png
+		Filename: china_battlemastertank.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-7.0000
@@ -3569,7 +3569,7 @@ china_nuclearbattlemaster:
 		ShadowStart: -1
 		Stride: 1
 	turret:
-		Filename: china_nuclearbattlemaster_turret.png
+		Filename: china_battlemastertank_turret.png
 		Facings: 32
 		UseClassicFacings: False
 		Offset: 0.0000,-12.3300
@@ -3581,7 +3581,7 @@ china_nuclearbattlemaster:
 
 china_nuclearoverlord:
 	damaged-idle:
-		Filename: china_nuclearoverlord_damaged_idle.png
+		Filename: china_overlordtank_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0,-10.0959
@@ -3591,7 +3591,7 @@ china_nuclearoverlord:
 		ShadowStart: -1
 		Stride: 1
 	damaged-turret:
-		Filename: china_nuclearoverlord_damaged_turret.png
+		Filename: china_overlordtank_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: False
 		Offset: 0.0000,-17.4700
@@ -3601,7 +3601,7 @@ china_nuclearoverlord:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		Filename: china_nuclearoverlord.png
+		Filename: china_overlordtank.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0,-10.0959
@@ -3611,7 +3611,7 @@ china_nuclearoverlord:
 		ShadowStart: -1
 		Stride: 1
 	turret:
-		Filename: china_nuclearoverlord_turret.png
+		Filename: china_overlordtank_turret.png
 		Length: 1
 		Start: 0
 		Facings: 32
@@ -5349,7 +5349,7 @@ china_mcv:
 
 china_jetmignapalmstriker:
 	idle:
-		Filename: china_jetmignapalmstriker.png
+		Filename: china_mig.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-6.0000
@@ -5357,7 +5357,7 @@ china_jetmignapalmstriker:
 		Length: 1
 		Start: 0
 	damaged-idle:
-		Filename: china_jetmignapalmstriker_damaged_idle.png
+		Filename: china_mig_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0.0000,-6.0000
@@ -5969,7 +5969,7 @@ china_propagandacenter:
 
 china_advancednuclearplant:
 	idle:
-		Filename: china_advancednuclearplant_a84_idle.png
+		Filename: china_nuclearreactor_a84_idle.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 1
@@ -5978,7 +5978,7 @@ china_advancednuclearplant:
 		Stride: 1
 		ShadowStart: -1
 	damaged-idle:
-		Filename: china_advancednuclearplant_a84_damaged.png
+		Filename: china_nuclearreactor_a84_damaged.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 1
@@ -5996,7 +5996,7 @@ china_advancednuclearplant:
 		Stride: 1
 		ShadowStart: -1
 	make:
-		Filename: china_advancednuclearplant_a84_make.png
+		Filename: china_nuclearreactor_a84_make.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 44
@@ -6007,7 +6007,7 @@ china_advancednuclearplant:
 		Tick: 100
 		FlipX: false
 	damaged-make:
-		Filename: china_advancednuclearplant_a84_make.png
+		Filename: china_nuclearreactor_a84_make.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 44
@@ -6018,7 +6018,7 @@ china_advancednuclearplant:
 		Tick: 100
 		FlipX: false
 	critical-idle:
-		Filename: china_advancednuclearplant_critical_idle.png
+		Filename: china_nuclearreactor_critical_idle.png
 		Offset: 0.3216, -38.6481
 		Scale: 0.5565
 		Length: 1
@@ -6085,7 +6085,7 @@ china_internetcenter:
 		Stride: 1
 		ShadowStart: -1
 	damaged-idle:
-		Filename: china_internetcenter_a84_damaged.png
+		Filename: china_internetcenter_a84_dead.png
 		Offset: -7.78,-13.94
 		Scale: 1
 		Length: 1
@@ -6471,7 +6471,7 @@ china_fusionreactor:
 
 china_promotion_cashhack:
 	icon:
-		Filename: china_promotion_cashhack_icon.png
+		Filename: generals_cameo_sscashhack.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -6499,21 +6499,21 @@ china_upgrade_satellitehack2:
 
 china_tankdrop1_icon:
 	icon:
-		Filename: chinatankdrop1icon_icon.png
+		Filename: gentankdrop1icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
 
 china_tankdrop2_icon:
 	icon:
-		Filename: chinatankdrop2icon_icon.png
+		Filename: gentankdrop2icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
 
 china_tankdrop3_icon:
 	icon:
-		Filename: chinatankdrop3icon_icon.png
+		Filename: gentankdrop3icon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -6541,7 +6541,7 @@ china_nuketank_icon:
 
 china_overlordaddon2:
 	icon:
-		Filename: choverlordaddon2_icon.png
+		Filename: chbunkericon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -6569,7 +6569,7 @@ china_uraniumshell_icon:
 
 china_weapongradeuraniumshells:
 	icon:
-		Filename: chweapongradeuraniumshells_icon.png
+		Filename: churaniumshellicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -6796,12 +6796,12 @@ china_hacker:
 
 china_helix:
 	bunkericon:
-		Filename: helixbunkericon_icon.png
+		Filename: chhelixicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
 	gatlingicon:
-		Filename: helixgatlingicon_icon.png
+		Filename: chhelixicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -6811,12 +6811,12 @@ china_helix:
 		Start: 0
 		Facings: 1
 	napalmicon:
-		Filename: helixbombicon_icon.png
+		Filename: chhelixicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
 	speakericon:
-		Filename: helixspeakericon_icon.png
+		Filename: chhelixicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -7844,9 +7844,9 @@ china_nukereactor:
 		Length: *
 		Offset: 0, -16
 	icon:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 	iconadv:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 	idle-anim2:
 		Scale: 1.7872
 		Filename: eden_smelter_common_glstructuresmoke.shp
@@ -7916,7 +7916,7 @@ china_nukereactor:
 		Tick: 100
 		FlipX: false
 	generals_cameo_snadvreactor:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 
 china_tacticalnukemig:
 	Inherits: china_mig

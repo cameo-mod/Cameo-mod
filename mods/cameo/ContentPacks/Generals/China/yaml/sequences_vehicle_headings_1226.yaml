@@ -1,0 +1,7 @@
+# fix-vehicle-headings-1226: these pictures are drawn at even screen angles
+
+china_mcv:
+	idle:
+		UseClassicFacings: False
+	damaged-idle:
+		UseClassicFacings: False

@@ -1,0 +1,4 @@
+# The Fortified Bunker has its own model.
+china_fortifiedbunker:
+	RenderSprites:
+		Image: china_fortifiedbunker

@@ -1,0 +1,56 @@
+china_bunker:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_bunker_e1:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_bunker_e2:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_bunker_e3:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_fortifiedbunker:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_fortifiedbunker_e2:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+china_leangbunker:
+	WithSpriteBody:
+		RequiresCondition: !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded
+gla_palace:
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade && !loaded
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: idle-garrisoned
+		RequiresCondition: loaded && !fortupgrade

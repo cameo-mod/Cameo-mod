@@ -1,0 +1,11 @@
+# Variant menu icon references. No gameplay fields.
+china_fortifiedbunker:
+	Buildable:
+		Icon: generals_variant_china_fortifiedbunker_snsuperbunk
+usa_emppatriot:
+	Buildable:
+		Icon: generals_variant_usa_emppatriot_samicropat
+gla_commandcenter:
+	DetonateWeaponPower@ToxinAmbush:
+		Icons:
+			1: generals_variant_gla_commandcenter_sutoxambsh1

@@ -1,0 +1,45 @@
+# Drawn like the plain Marauder.
+gla_demolitionmaraudertank:
+	idle:
+		Scale: 1
+		Filename: gla_maraudertank.png
+		Offset: 0.0000,-11.0000
+		UseClassicFacings: False
+	damaged-idle:
+		Filename: gla_maraudertank_damaged_idle.png
+		Offset: 0.0000,-11.0000
+		Scale: 1
+		UseClassicFacings: False
+	turret:
+		Filename: gla_maraudertank_turret.png
+		Scale: 1
+		Offset: 0.0000,-13.9500
+		UseClassicFacings: False
+	turret2:
+		Filename: gla_maraudertank_turret2.png
+		Scale: 1
+		Offset: 0.0000,-11.8700
+		UseClassicFacings: False
+	turret3:
+		Filename: gla_maraudertank_turret3.png
+		Scale: 1
+		Offset: 0.0000,-10.8900
+		UseClassicFacings: False
+	damaged-turret:
+		Filename: gla_maraudertank_damaged_turret.png
+		Offset: 0.0000,-14.0700
+		Scale: 1
+		UseClassicFacings: False
+	damaged-turret2:
+		Filename: gla_maraudertank_turret2.png
+		Offset: 0.0000,-11.8700
+		Scale: 1
+		UseClassicFacings: False
+	damaged-turret3:
+		Filename: gla_maraudertank_turret3.png
+		Offset: 0.0000,-10.8900
+		Scale: 1
+		UseClassicFacings: False
+	muzzle:
+		Filename: gunfire2.shp
+		Scale: 0.55

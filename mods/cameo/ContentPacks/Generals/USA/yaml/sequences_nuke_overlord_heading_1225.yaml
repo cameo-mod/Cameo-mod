@@ -1,0 +1,29 @@
+# Each picture read by the table it was drawn for.
+china_nuclearoverlord:
+	turretgat:
+		UseClassicFacings: False
+	turretbun:
+		UseClassicFacings: False
+	turretpro:
+		UseClassicFacings: False
+	damaged-turretbun:
+		UseClassicFacings: False
+	damaged-turretgat:
+		UseClassicFacings: False
+	damaged-turretpro:
+		UseClassicFacings: False
+	idle:
+		Scale: 1
+		Filename: china_overlordtank.png
+		Offset: 0.0000,-12.0000
+		UseClassicFacings: False
+	damaged-idle:
+		Filename: china_overlordtank_damaged_idle.png
+		Offset: 0.0000,-12.0000
+		Scale: 1
+		UseClassicFacings: False
+gla_radarvan:
+	idle:
+		UseClassicFacings: True
+	damaged-idle:
+		UseClassicFacings: True
