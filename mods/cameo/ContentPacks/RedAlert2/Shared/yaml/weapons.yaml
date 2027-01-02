@@ -910,8 +910,6 @@ RA2GIRocketsG_elite:
 		ContrailStartWidth: 25
 		ContrailEndWidth: 1
 		Shadow: true
-	Warhead@EffectAir:
-		ImpactSounds: gexp14a.wav
 		TrailImage: red_smokey
 		ContrailColor: E60000
 		ContrailStartColor: E60000
@@ -920,6 +918,8 @@ RA2GIRocketsG_elite:
 
 	Warhead@MissileAP_Light:
 		Damage: 48000
+	Warhead@EffectAir:
+		ImpactSounds: gexp14a.wav
 RA2PrismBeam2:
 	ReloadDelay: 3
 	Range: 9630
