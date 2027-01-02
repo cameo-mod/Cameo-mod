@@ -899,10 +899,10 @@ ordos_fleshvat:
 		Name: actor_ordos_fleshvat.name
 	ProvidesPrerequisite@buildingname:
 	Production:
-		Produces: Clone.Ordos
+		Produces: Clone.Yuri
 	ClonesProducedUnits:
 		CloneableTypes: NormalInfantry
-		ProductionType: Clone.Ordos
+		ProductionType: Clone.Yuri
 	Exit:
 		ExitCell: -1, 0
 	Exit@2:

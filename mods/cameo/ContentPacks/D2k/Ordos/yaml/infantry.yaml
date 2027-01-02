@@ -788,6 +788,7 @@ ordos_contaminator:
 
 ordos_leech:
 	Inherits: ^D2KInfantry
+	-Cloneable:
 	Inherits@corr: ^Corrodible
 	Inherits@Template: ^ScoutVehicleTemplate
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
