@@ -37,7 +37,7 @@ namespace OpenRA.Mods.Cameo.Effects
 		WPos pos;
 		bool initialized;
 		bool removed;
-		int lastBloomTick = int.MinValue;
+		int lastBloomTick = -BloomIntervalTicks;
 
 		public CatalystChargeGlow(World world, Actor actor, AttackAircraftCharged attack, AttackAircraftChargedInfo info, int serial)
 		{
@@ -106,9 +106,10 @@ namespace OpenRA.Mods.Cameo.Effects
 				? Math.Clamp((chargeLevel - (totalTicks - 75)) / 75f, 0f, 1f)
 				: 1f;
 
-			// Deterministic, sim-tick-driven pulse that speeds up over the final 2 seconds.
+			// Deterministic, charge-level-integrated pulse that speeds up smoothly over the final 2 seconds.
 			var tick = world.WorldTick;
-			var pulsePhase = tick * (0.35f + 0.55f * final2s);
+			var final2sTicks = Math.Max(0, chargeLevel - (totalTicks - 50));
+			var pulsePhase = chargeLevel * 0.35f + 0.55f * final2sTicks * final2sTicks / 100f;
 			var pulse = MathF.Sin(pulsePhase);
 			var flicker = (tick / 3) % 2 == 0 ? 1.08f : 0.96f;
 
@@ -121,7 +122,7 @@ namespace OpenRA.Mods.Cameo.Effects
 
 			// (c) Dynamic GlowRenderer bloom at the core lights the surrounding Mothership hull.
 			// Register at most once per few ticks so overlapping fades stay smooth.
-			if (Game.Settings.Graphics.LaserGlow && tick != lastBloomTick && tick % BloomIntervalTicks == 0)
+			if (Game.Settings.Graphics.LaserGlow && tick - lastBloomTick >= BloomIntervalTicks)
 			{
 				lastBloomTick = tick;
 				var glowRenderer = world.WorldActor?.TraitOrDefault<GlowRenderer>();

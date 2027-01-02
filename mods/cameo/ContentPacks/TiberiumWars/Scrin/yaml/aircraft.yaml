@@ -318,15 +318,19 @@ scrin_mothership:
 	Inherits@PreferBuilding: ^PrioritizeBuilding
 	# The inherited ^BasicUnit HitShape is a Circle of radius 426 centred on the
 	# actor origin, ~65 px below the visual core and shield bubble, so AA hits
-	# appear underneath the ship. Lift both the targetable point and the vertical
-	# bounds to the core bone (matching CatalystArmament LocalOffset and
-	# ChargeGlowOffset), preserving the radius and zero horizontal offset.
+	# appear underneath the ship. Move the targetable point to the core bone
+	# (matching CatalystArmament LocalOffset and ChargeGlowOffset) and make the
+	# circle a vertical cylinder from the actor origin plane (VerticalBottomOffset 0)
+	# up to the core (VerticalTopOffset 1387). Both TargetActorCenter AA impacts at
+	# the origin and TargetableOffsets impacts at the core then take CircleShape's
+	# horizontal-distance branch (zero vertical falloff), preserving the 426 radius
+	# and zero horizontal offset.
 	HitShape:
 		TargetableOffsets: 0,0,1387
 		Type: Circle
 			Radius: 426
 			VerticalTopOffset: 1387
-			VerticalBottomOffset: 1387
+			VerticalBottomOffset: 0
 	Voiced:
 		VoiceSet: ScrinMothershipVoice
 	WithIdleOverlay@shield1:
