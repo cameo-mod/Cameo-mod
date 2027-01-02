@@ -608,7 +608,6 @@ Debris:
 	Inherits@fx: ^Effect_Demolition_Light_D2K
 	ReloadDelay: 60
 	Range: 2816
-	-Report:
 	Warhead@Effect:
 		-ImpactSounds:
 	Warhead@Demolition_Light:
@@ -642,7 +641,6 @@ Debris:
 
 	ReloadDelay: 60  # W7MAT order-pin
 	Range: 2816  # W7MAT order-pin
-	-Report:
 Debris2:
 	Inherits@finalmain: ^Warhead_Demolition_Light_Flat
 	Inherits@w81: ^Warhead_Flame_Light  # W7MAT covering-edge
@@ -655,7 +653,6 @@ Debris2:
 		TrailPalette: effect75alpha
 		TrailInterval: 1
 		Image: shrapnel2
-	-Report:
 	ReloadDelay: 60  # W7MAT w8-repin
 	Range: 2816  # W7MAT w8-repin
 	Warhead@Effect:
