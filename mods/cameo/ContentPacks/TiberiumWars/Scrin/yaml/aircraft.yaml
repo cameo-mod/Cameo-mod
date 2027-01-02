@@ -359,11 +359,11 @@ scrin_mothership:
 	Health:
 		HP: 2000000
 	ChangesHealth@SelfHealing:
-		Step: 300
+		Step: 200
 	Shielded:
 		MaxPercentageStrength: 100
 		DamageRegenDelay: 125
-		RegenAmount: 1200
+		RegenAmount: 800
 		RegenInterval: 1
 		ShieldsUpCondition: shielded
 		RequiresCondition: !disabled
