@@ -58,7 +58,7 @@
 		SmudgeType: SandCrater, RockCrater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect: CreateEffect
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@Concrete: DamagesConcrete
 		Damage: 750
 	Warhead@EffectAir:
@@ -77,7 +77,7 @@
 		SmudgeType: SandCrater, RockCrater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect: CreateEffect
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@Concrete: DamagesConcrete
 		Damage: 750
 	Warhead@EffectAir:
@@ -97,7 +97,7 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@Concrete: DamagesConcrete
 		Damage: 240
 	Warhead@EffectAir:
@@ -120,7 +120,7 @@
 		ImpactSounds: EXPLSML2.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@EffectAir:
 		ImpactSounds: EXPLSML2.WAV
 
@@ -312,7 +312,7 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@Concrete: DamagesConcrete
 		Damage: 720
 	Warhead@EffectAir:
@@ -445,7 +445,7 @@
 		ImpactSounds: EXPLSML1.WAV
 		ExplosionPalette: effect75alpha
 		ImpactActors: false
-		ValidTargets: Ground, Water
+		ValidTargets: Ground
 	Warhead@Concrete: DamagesConcrete
 		Damage: 240
 	Warhead@EffectAir:
