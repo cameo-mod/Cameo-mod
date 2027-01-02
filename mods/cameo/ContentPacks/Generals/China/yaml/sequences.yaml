@@ -5969,7 +5969,7 @@ china_propagandacenter:
 
 china_advancednuclearplant:
 	idle:
-		Filename: china_advancednuclearplant_a84_idle.png
+		Filename: china_nuclearreactor_a84_idle.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 1
@@ -5978,7 +5978,7 @@ china_advancednuclearplant:
 		Stride: 1
 		ShadowStart: -1
 	damaged-idle:
-		Filename: china_advancednuclearplant_a84_damaged.png
+		Filename: china_nuclearreactor_a84_damaged.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 1
@@ -5996,7 +5996,7 @@ china_advancednuclearplant:
 		Stride: 1
 		ShadowStart: -1
 	make:
-		Filename: china_advancednuclearplant_a84_make.png
+		Filename: china_nuclearreactor_a84_make.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 44
@@ -6007,7 +6007,7 @@ china_advancednuclearplant:
 		Tick: 100
 		FlipX: false
 	damaged-make:
-		Filename: china_advancednuclearplant_a84_make.png
+		Filename: china_nuclearreactor_a84_make.png
 		Offset: 1.55,-4.34
 		Scale: 1
 		Length: 44
@@ -6018,7 +6018,7 @@ china_advancednuclearplant:
 		Tick: 100
 		FlipX: false
 	critical-idle:
-		Filename: china_advancednuclearplant_critical_idle.png
+		Filename: china_nuclearreactor_critical_idle.png
 		Offset: 0.3216, -38.6481
 		Scale: 0.5565
 		Length: 1
@@ -6085,7 +6085,7 @@ china_internetcenter:
 		Stride: 1
 		ShadowStart: -1
 	damaged-idle:
-		Filename: china_internetcenter_a84_damaged.png
+		Filename: china_internetcenter_a84_dead.png
 		Offset: -7.78,-13.94
 		Scale: 1
 		Length: 1
@@ -7844,9 +7844,9 @@ china_nukereactor:
 		Length: *
 		Offset: 0, -16
 	icon:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 	iconadv:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 	idle-anim2:
 		Scale: 1.7872
 		Filename: eden_smelter_common_glstructuresmoke.shp
@@ -7916,7 +7916,7 @@ china_nukereactor:
 		Tick: 100
 		FlipX: false
 	generals_cameo_snadvreactor:
-		Filename: generals_cameo_snadvreactor.png
+		Filename: chfusionreactor_icon.png
 
 china_tacticalnukemig:
 	Inherits: china_mig

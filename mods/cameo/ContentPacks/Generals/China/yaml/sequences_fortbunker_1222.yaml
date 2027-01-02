@@ -1,0 +1,27 @@
+# The Fortified Bunker has its own model.
+china_fortifiedbunker:
+	Inherits: china_bunker
+	idle:
+		Filename: china_fortifiedbunker-a84-idle.png
+		Offset: -3.96,-2.86
+		Scale: 1
+	damaged-idle:
+		Filename: china_fortifiedbunker-a84-damaged.png
+		Offset: -3.96,-2.86
+		Scale: 1
+	make:
+		Filename: china_fortifiedbunker-a84-make.png
+		Offset: -3.96,-2.86
+		Scale: 1
+	damaged-make:
+		Filename: china_fortifiedbunker-a84-make.png
+		Offset: -3.96,-2.86
+		Scale: 1
+	dead:
+		Filename: china_fortifiedbunker-a84-dead.png
+		Offset: -3.96,-2.86
+		Scale: 1
+	critical-idle:
+		Filename: china_fortifiedbunker-a84-dead.png
+		Offset: -3.96,-2.86
+		Scale: 1

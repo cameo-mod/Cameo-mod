@@ -7669,7 +7669,7 @@ usa_controlrod_icon:
 
 usa_controlrod2_icon:
 	icon:
-		Filename: usacontrolrodicon2_icon.png
+		Filename: usacontrolrodicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
@@ -7919,7 +7919,7 @@ usa_particlecannon:
 		Start: 0
 		Facings: 1
 	icon_super:
-		Filename: usacannon2icon_icon.png
+		Filename: usacannonicon_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1
