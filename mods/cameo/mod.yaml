@@ -156,6 +156,7 @@ FileSystem: CameoRemasterFileSystem
 		~cameo|ContentPacks/D2k/Harkonnen/files/sounds: d2k_harkonnen_sounds
 		~cameo|ContentPacks/D2k/Corrino/files/icons: d2k_corrino_icons
 		~cameo|ContentPacks/D2k/Corrino/files/sprites: d2k_corrino_sprites
+		~cameo|ContentPacks/D2k/Corrino/files/sounds: d2k_corrino_sounds
 		~cameo|ContentPacks/D2k/Ordos/files/icons: d2k_ordos_icons
 		~cameo|ContentPacks/D2k/Ordos/files/sprites: d2k_ordos_sprites
 		~cameo|ContentPacks/D2k/Ordos/files/sounds: d2k_ordos_sounds

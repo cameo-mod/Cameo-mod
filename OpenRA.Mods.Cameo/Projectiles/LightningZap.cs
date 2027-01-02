@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using OpenRA.GameRules;
 using OpenRA.Graphics;
 using OpenRA.Mods.Cameo.Graphics;
+using OpenRA.Mods.Common;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -98,6 +99,12 @@ namespace OpenRA.Mods.Cameo.Projectiles
 			"is built from several overlapping segments along the path that accumulate.")]
 		public readonly float GlowIntensity = 1.2f;
 
+		[Desc("The maximum/constant/incremental inaccuracy used in conjunction with the InaccuracyType property.")]
+		public readonly WDist Inaccuracy = WDist.Zero;
+
+		[Desc("Controls the way inaccuracy is calculated: Maximum (scale with range), PerCellIncrement, or Absolute.")]
+		public readonly InaccuracyType InaccuracyType = InaccuracyType.Maximum;
+
 		public IProjectile Create(ProjectileArgs args) { return new LightningZap(this, args); }
 	}
 
@@ -118,6 +125,13 @@ namespace OpenRA.Mods.Cameo.Projectiles
 			ticksUntilRemove = info.Duration;
 			damageDuration = info.DamageDuration > info.Duration ? info.Duration : info.DamageDuration;
 			target = args.PassiveTarget;
+
+			if (info.Inaccuracy.Length > 0 && args.SourceActor != null)
+			{
+				var maxInaccuracyOffset = OpenRA.Mods.Common.Util.GetProjectileInaccuracy(info.Inaccuracy.Length, info.InaccuracyType, args);
+				var inaccuracyOffset = WVec.FromPDF(args.SourceActor.World.SharedRandom, 2) * maxInaccuracyOffset / 1024;
+				target += inaccuracyOffset;
+			}
 		}
 
 		public void Tick(World world)

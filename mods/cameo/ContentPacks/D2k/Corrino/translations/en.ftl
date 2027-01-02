@@ -108,3 +108,20 @@ actor_corrino_trooper =
    .description = Imperial anti-tank and anti-air infantry armed with rockets.
       Strong vs Vehicles, Aircraft
       Weak vs Infantry
+
+actor_corrino_guild_palace =
+   .name = Spacing Guild Palace
+   .description = Spacing Guild vehicle factory.
+      Produces Guild NIAB Tanks and Guild Makers.
+
+actor_corrino_niab_tank =
+   .name = Guild NIAB Tank
+   .description = Heavy Spacing Guild hover tank with foldspace teleport and lightning cannon.
+      Strong vs Vehicles, Buildings
+      Weak vs Aircraft
+
+actor_corrino_guild_maker =
+   .name = Guild Maker
+   .description = Spacing Guild hover vehicle firing bursts of frontal lightning arcs (no friendly fire).
+      Strong vs Infantry, Vehicles
+      Weak vs Aircraft
