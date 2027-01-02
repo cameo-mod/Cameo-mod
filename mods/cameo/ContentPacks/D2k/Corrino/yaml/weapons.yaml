@@ -412,6 +412,12 @@ corrino_guild_maker_arc:
 	TargetActorCenter: false
 	Report: d2k_corrino_sounds|guild_maker_attack_1.wav
 	Projectile: LightningZap
+		CoreWidth: 16
+		GlowWidth: 32
+		GlowAlpha: 80
+		GlowScale: 0
+		Branches: 0
+		NodeRadius: 0
 		Duration: 5
 		TrackTarget: false
 		Inaccuracy: 2c0
