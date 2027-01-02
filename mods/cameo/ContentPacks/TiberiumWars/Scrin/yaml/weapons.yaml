@@ -898,7 +898,7 @@ ScrinCatalystBlast:
 			Heroic: 100
 			Scout: 115
 			Superheavy: 140
-			Shield: 50
+			Shield: 150
 		DamageTypes: Catalyst, DefaultDeath
 		UpdatesUnitStatistics: false
 		ValidTargets: Ground, Water
