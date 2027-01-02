@@ -1546,7 +1546,10 @@ scrin_mothership:
 		Facings: 32
 		ShadowStart: 32
 		ShadowZOffset: -5
-		Offset: 4.000,-32.000
+		# Frame-0 central pod continuous alpha centroid is (200.041,131.347) in
+		# the 408x352 frame. With Scale 0.85 and integer half-size truncation
+		# (173,149), this offset renders the pod core at actor.CenterPosition.
+		Offset: 3.488,43.947
 		Scale: 0.85
 	icon:
 		Filename: scrin_sprites|scrin_mothership_icon.png

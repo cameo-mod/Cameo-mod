@@ -316,30 +316,27 @@ scrin_mothership:
 	Inherits@ScrinRanks: ^ScrinRanks
 	Inherits@PreferDefence: ^PrioritizeDefence
 	Inherits@PreferBuilding: ^PrioritizeBuilding
-	# The inherited ^BasicUnit HitShape is a Circle of radius 426 centred on the
-	# actor origin, ~65 px below the visual core and shield bubble, so AA hits
-	# appear underneath the ship. Move the targetable point to the core bone
-	# (matching CatalystArmament LocalOffset and ChargeGlowOffset) and make the
-	# circle a vertical cylinder from the actor origin plane (VerticalBottomOffset 0)
-	# up to the core (VerticalTopOffset 1387). Both TargetActorCenter AA impacts at
-	# the origin and TargetableOffsets impacts at the core then take CircleShape's
-	# horizontal-distance branch (zero vertical falloff), preserving the 426 radius
-	# and zero horizontal offset.
+	# The idle sequence Offset puts the measured central pod core at
+	# actor.CenterPosition, so the targetable HitShape, shield overlays,
+	# CatalystArmament LocalOffset and ChargeGlowOffset all share that same
+	# zero-offset center instead of stacking a vertical core offset.
 	HitShape:
-		TargetableOffsets: 0,0,1387
+		TargetableOffsets: 0,0,0
 		Type: Circle
-			Radius: 426
-			VerticalTopOffset: 1387
+			Radius: 512
+			VerticalTopOffset: 0
 			VerticalBottomOffset: 0
 	Voiced:
 		VoiceSet: ScrinMothershipVoice
 	WithIdleOverlay@shield1:
 		Sequence: capital-mobile-standard
 		StartSequence: capital-mobile-standard
-		Offset: 0,0,853
+		FollowBodySpriteOffset: false
+		Offset: 0,0,0
 	WithIdleOverlay@shield_damage:
 		Sequence: capital-mobile-standard
-		Offset: 0,0,853
+		FollowBodySpriteOffset: false
+		Offset: 0,0,0
 	RevealsShroud:
 		Range: 10c0
 	Tooltip:
@@ -378,10 +375,9 @@ scrin_mothership:
 	CatalystArmament:
 		Weapon: ScrinCatalystCannon
 		# No weapon bone in KW (AlienMothership defines none): the catalyst
-		# charge glow and orbital beam leave the CENTER core bone. The sprite's
-		# central pod centre sits ~65 px (0.85 scale) above the actor origin,
-		# which is 1387 world units up (65 * 1024 / 48) at the Cameo 48 px tile.
-		LocalOffset: 0,0,1387
+		# charge glow and orbital beam leave actor.CenterPosition, which the
+		# idle sequence Offset aligns with the measured visual core.
+		LocalOffset: 0,0,0
 	# Flies directly over target.CenterPosition (FlyOverAttack), stops/hovers in
 	# place and charges for 200 ticks (8 s @ 25 TPS) before the vertical beam
 	# fires at any ground unit/structure or a force-fired ground point.
@@ -412,7 +408,7 @@ scrin_mothership:
 		ChargeGlowSequence: idle
 		ChargeGlowPalette: scrin_projectiles
 		# Matches CatalystArmament LocalOffset so the glow is centred on the visual core.
-		ChargeGlowOffset: 0,0,1387
+		ChargeGlowOffset: 0,0,0
 		ChargeGlowTint: 66FFCC
 		ChargeGlowMinAlpha: 0.2
 	# Crash husk replaces the removed generic aircraft death spawn.
@@ -420,7 +416,7 @@ scrin_mothership:
 		RequiresCondition: airborne
 		Actor: scrin_mothership.husk
 	Selectable:
-		Bounds: 3072, 3072, 0, -1280
+		Bounds: 3072, 3072, 0, 0
 	RenderSprites:
 		PlayerPalette: scrin_mothership_player
 

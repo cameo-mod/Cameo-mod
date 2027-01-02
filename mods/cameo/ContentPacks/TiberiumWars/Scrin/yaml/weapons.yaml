@@ -815,7 +815,7 @@ ScrinDevastatorDiscs:
 # C&C3-style Catalyst Cannon: the Mothership flies directly over
 # target.CenterPosition (FlyOverAttack, gated by ChargeCenterRange 0c256) and
 # charges in place (AttackAircraftCharged, 200 ticks) before firing an
-# emerald-cyan vertical beam from its visual core (0,0,1387) straight down to
+# emerald-cyan vertical beam from its visual core at actor center (0,0,0) straight down to
 # the true terrain height directly below the Mothership. The beam catalyzes the
 # target; after Fuse ticks it detonates and spreads the Catalyst Blast
 # (CatalystChain world trait).
@@ -850,7 +850,7 @@ ScrinCatalystCannon:
 		Blockable: false
 	Warhead@1Catalyze: Catalyst
 		Range: 2c0
-		Fuse: 45
+		Fuse: 40
 	Warhead@2Eff: CreateEffect
 		Explosions: pulse_explosion
 		ExplosionPalette: effect
@@ -861,7 +861,7 @@ ScrinCatalystCannon:
 		GlowFadeInFrames: 6
 		ImpactSounds: weapon-mothership-1.aud
 	Warhead@3Shock: Shockwave
-		Scale: 1.0
+		Scale: 2.0
 		FadeFrames: 45
 		FadeInFrames: 0
 
