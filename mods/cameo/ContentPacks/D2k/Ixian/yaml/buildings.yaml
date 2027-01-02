@@ -5,7 +5,15 @@ ixian_constructionyard:
 	Transforms:
 		IntoActor: ixian_mobileconstructionvehicle
 	RenderSprites:
-		Image: atreides_conyard
+		Image: ixian_constructionyard
+		PlayerPalette: player_rgba
+	Buildable:
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
+	WithBuildingPlacedOverlay:
+		Sequence: crane-overlay
+		Palette: player_rgba
+		IsPlayerPalette: true
 
 ixian_windtrap:
 	Inherits: ^WindTrap
@@ -14,8 +22,11 @@ ixian_windtrap:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard
 		Description: Provides power to the base.
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	RenderSprites:
-		Image: atreides_power
+		Image: ixian_windtrap
+		PlayerPalette: player_rgba
 
 ixian_barracks:
 	Inherits: ^D2KBuilding
@@ -72,6 +83,8 @@ ixian_refineryixian:
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_windtrap
 		Description: Processes ore into credits.
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	FreeActor:
 		Actor: ixian_spiceharvester
 		SpawnOffset: 0,2
@@ -87,15 +100,19 @@ ixian_refineryixian:
 	# 	DeliveringActor: carryall.reinforce
 	# 	Facing: 160
 	RenderSprites:
-		Image: atreides_refinery
+		Image: ixian_refineryixian
+		PlayerPalette: player_rgba
 
 ixian_storagesilo:
 	Inherits: ^D2KSilo
 	Buildable:
 		Prerequisites: ~ixian_constructionyard, ixian_refineryixian
 		Description: Stores excess resources.
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	RenderSprites:
-		Image: atreides_silo
+		Image: ixian_storagesilo
+		PlayerPalette: player_rgba
 
 ixian_munitionssilo:
 	Inherits: ^D2KBuilding
@@ -106,7 +123,8 @@ ixian_munitionssilo:
 		Queue: Defence, RADefence
 		BuildPaletteOrder: 310
 		Description: actor_d2k_munitions.description
-		IconPalette: player
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	D2kActorPreviewPlaceBuildingPreview:
 		TilesetPalettes:
 			VOLCANIC: ra_temperat
@@ -124,7 +142,8 @@ ixian_munitionssilo:
 	RevealsShroud:
 		Range: 4c0
 	RenderSprites:
-		Image: atreides_d2k_munitions
+		Image: ixian_munitionssilo
+		PlayerPalette: player_rgba
 	WithSpriteBody:
 	Power:
 		Amount: -10
