@@ -1,0 +1,86 @@
+# fix-emp-sparks-1226: the original's EMP sparks, one sheet for every unit
+generals_empsparks:
+	spark1:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 0, 1, 2, 3, 4, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark2:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 5, 6, 7, 8, 9, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark3:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 10, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark4:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 0, 1, 2, 3, 4, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark5:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 5, 6, 7, 8, 9, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark6:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 10, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15
+	spark7:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 0, 1, 2, 3, 4, 15, 15, 15, 15, 15, 15, 15, 15
+	spark8:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 5, 6, 7, 8, 9, 15, 15, 15, 15, 15, 15
+	spark9:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 10, 11, 12, 13, 14, 15, 15, 15, 15
+	spark10:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 0, 1, 2, 3, 4, 15, 15
+	spark11:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 5, 6, 7, 8, 9
+	spark12:
+		Filename: generals_empsparks.png
+		Length: 25
+		Tick: 40
+		BlendMode: Additive
+		ZOffset: 2047
+		Frames: 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 10, 11, 12

@@ -1,0 +1,33 @@
+# fix-emp-sparks-1226: the EMP weapons also call for sparks
+
+usa_emp_patriotmissaa:
+	Warhead@empsparks: GrantExternalCondition
+		Condition: empsparks
+		ValidTargets: Air
+		InvalidTargets: OrganicAircraft
+		Duration: 60
+		Range: 768
+
+usa_emp_patriotmissag:
+	Warhead@empsparks: GrantExternalCondition
+		Condition: empsparks
+		ValidTargets: Vehicle
+		Duration: 60
+		Range: 768
+		AffectsParent: true
+
+USA_EMP_PatriotAssistAA:
+	Warhead@empsparks: GrantExternalCondition
+		Condition: empsparks
+		ValidTargets: Air
+		InvalidTargets: OrganicAircraft
+		Duration: 60
+		Range: 768
+
+USA_EMP_PatriotAssistAG:
+	Warhead@empsparks: GrantExternalCondition
+		Condition: empsparks
+		ValidTargets: Vehicle
+		Duration: 60
+		Range: 768
+		AffectsParent: true
