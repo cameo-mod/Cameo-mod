@@ -525,16 +525,20 @@ harkonnen_devastatorturret:
 	Inherits@EMP: ^DefenseTurretedEMP
 	Inherits@D2KSprite: ^D2KPaletteRender
 	Inherits@AntiBuil: ^PrioritizeBuilding
-	Inherits@shape: ^1x1Shape
+	Inherits@shape: ^2x2Shape
 	Inherits@Armor: ^D2K_GeneralPurposeArmor
 	Armor:
 		Type: Concrete
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
 	Buildable:
 		Queue: Defence, RADefence
 		Prerequisites: ~harkonnen_constructionyard, harkonnen_ixresearchcenter
 		BuildPaletteOrder: 580
 		Description: Heavy devastator turret.\n  Strong vs Buildings, Vehicles\n  Weak vs Infantry
-		IconPalette: cameo
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
 	Valued:
 		Cost: 1500
 	Tooltip:
@@ -551,16 +555,13 @@ harkonnen_devastatorturret:
 		InitialFacing: 2048
 	AttackTurreted:
 		RequiresCondition: !build-incomplete
-	WithWallSpriteBody:
-		RequiresCondition: !build-incomplete
+	WithSpriteBody:
 	WithSpriteTurret:
 		RequiresCondition: !build-incomplete
-	WithSpriteBody:
-		Name: make
-		Sequence: invisible
 	WithMakeAnimation:
 		Condition: build-incomplete
-		BodyNames: make
+	-WithWallSpriteBody:
+	-WithCrumbleOverlay:
 	Replacement:
 		ReplaceableTypes: Tower
 	-WithDeathAnimation:
@@ -578,6 +579,7 @@ harkonnen_devastatorturret:
 		Range: 5342
 	RenderSprites:
 		Image: harkonnen_devastatorturret
+		PlayerPalette: player_rgba
 
 harkonnen_hightechfactory:
 	BotFragile:

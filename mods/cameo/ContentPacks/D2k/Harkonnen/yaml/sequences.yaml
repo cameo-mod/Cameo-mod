@@ -59,39 +59,29 @@ harkonnen_combat_tank_husk:
 
 harkonnen_devastatorturret:
 	Defaults:
-		Scale: 0.5
-		Offset: 0,-24
-	invisible:
-		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret.png
-		Start: 0
-		Length: 1
+		Scale: 1
+		Offset: 0,0
 	idle:
-		Filename: DATA.R16
-		Scale: 1.5
-		Remap: 54F94B
-		Start: 38
-		Length: 1
-		Facings: 1
-	make:
-		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret.png
+		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_base.png
 		Start: 0
-		Length: 16
-		Tick: 80
+		Length: 1
+	damaged-idle:
+		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_base_damaged.png
+		Start: 0
+		Length: 1
+	make:
+		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_make.png
+		Start: 0
+		Length: 8
+		Tick: 100
 	turret:
-		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret.png
-		Start: 16
+		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_turret.png
+		Start: 0
 		Facings: 64
-	crumble-overlay:
-		Filename: DATA.R16
-		Scale: 1.5
-		Remap: 54F94B
-		Start: 4584
-		Length: 7
-		Offset: -16,16
-		Tick: 200
-		ZOffset: 1024
 	icon:
 		Filename: d2k_harkonnen_icons|harkonnen_devastatorturret_build_icon.png
+		Start: 0
+		Length: 1
 		Offset: 0,0
 
 harkonnen_rockettank:
