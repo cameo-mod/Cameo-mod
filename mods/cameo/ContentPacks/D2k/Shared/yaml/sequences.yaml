@@ -520,9 +520,9 @@ harkonnen_flameturret:
 		ZOffset: 1024
 	turret:
 		Filename: d2k_harkonnen_sprites|harkonnen_flameturret_head.png
-		Scale: 1.5
+		Scale: 1.15
 		Facings: -16
-		Offset: 0,-16
+		Offset: 0,-12
 	icon:
 		Filename: d2k_harkonnen_icons|harkonnen_flameturret_icon.png
 

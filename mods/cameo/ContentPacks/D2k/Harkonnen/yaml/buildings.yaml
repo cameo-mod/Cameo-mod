@@ -543,10 +543,10 @@ harkonnen_devastatorturret:
 	Health:
 		HP: 150000
 	BodyOrientation:
-		QuantizedFacings: 64
+		QuantizedFacings: 32
 	Armament:
 		Weapon: harkonnen_devastatorturret
-		LocalOffset: 256,0,768
+		LocalOffset: 460,0,260
 	Turreted:
 		TurnSpeed: 16
 		InitialFacing: 2048

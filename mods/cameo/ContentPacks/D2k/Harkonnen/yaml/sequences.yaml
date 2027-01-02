@@ -77,7 +77,8 @@ harkonnen_devastatorturret:
 	turret:
 		Filename: d2k_harkonnen_sprites|harkonnen_devastatorturret_turret.png
 		Start: 0
-		Facings: 64
+		Facings: 32
+		Scale: 1.65
 	icon:
 		Filename: d2k_harkonnen_icons|harkonnen_devastatorturret_build_icon.png
 		Start: 0
