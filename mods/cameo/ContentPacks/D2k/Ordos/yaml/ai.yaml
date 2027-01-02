@@ -61,7 +61,9 @@ Player:
 			ordos_artilleryplatform: 15
 			ordos_laserturret: 10
 			ordos_chemturret: 10
+			ordos_livingturret: 10
 			ordos_palace: 1
+			ordos_fleshvat: 1
 	UnitBuilderBotModuleCA@generic:
 		ProdTransfer: true
 		UnitsToBuild:
@@ -102,7 +104,7 @@ Player:
 			ordos_upgrade_rapidfirearmorpiercingbelts: 1
 			ordos_promotion_chemicaltrooper: 1
 			ordos_promotion_contaminator: 1
-			ordos_promotion_leecher: 1
+			ordos_promotion_tleilaxustructures: 1
 			ordos_promotion_laboratorycrawler: 1
 			ordos_promotion_dustdrone: 1
 			ordos_promotion_stealthraider: 1

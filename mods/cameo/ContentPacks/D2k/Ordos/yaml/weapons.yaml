@@ -4782,6 +4782,47 @@ ordos_chemturret:
 		PercentageScale: 0
 		DamageTypes: Prone75Percent, TriggerProne, ToxicDeath
 
+ordos_livingturret:
+	Inherits: td_gdi_advancedguardtower_towermissile
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 63
+	Burst: 1
+	-BurstDelays:
+	Range: 9649
+	Report: d2k_ordos_sounds|ChemTurretAttack.wav
+	-Projectile:
+	Projectile: Bullet
+		Speed: 1800
+		Blockable: false
+		ProjectileStreakLength: 840
+		ProjectileStreakLengthVariation: 80
+		ProjectileStreakWidth: 42
+		ProjectileStreakHeadWidth: 26
+		ProjectileStreakHeadTaperLength: 200
+		ProjectileStreakTailWidth: 8
+		ProjectileStreakColor: B8FF66
+		ProjectileStreakTailColor: 44AA22
+		ProjectileStreakTailColorAlpha: 190
+		ContrailLength: 0
+	Warhead@TankDestroyerCannonPercentage:
+		Damage: 2
+	Warhead@GrenadePercentage:
+		Damage: 2
+	Warhead@ShrapnelWeaponPercentage:
+		Damage: 2
+	Warhead@FlakWeaponPercentage:
+		Damage: 2
+	Warhead@HeavyAAWeaponPercentage:
+		Damage: 2
+	Warhead@HeavyMissilePercentage:
+		Damage: 2
+	Warhead@MediumMissilePercentage:
+		Damage: 2
+	Warhead@MissileAP_Heavy:
+		Damage: 61200
+		Spread: 256
+		DamageTypes: Prone75Percent, TriggerProne, ToxicDeath
+
 # Migrated from legacy mods/cameo/weapons/d2k.yaml (Ruling 9)
 # These weapons are only used by Ordos actors.
 
@@ -6628,3 +6669,8 @@ OrdosCartridgePortAir:
 	Inherits: light_inf_lmg
 	ValidTargets: Air
 	InvalidTargets: Ground, Water
+
+OrdosChaosSuperweapon:
+	Inherits: AsianChaosSuperweapon
+	Warhead@3: GrantExternalCondition
+		Duration: 625

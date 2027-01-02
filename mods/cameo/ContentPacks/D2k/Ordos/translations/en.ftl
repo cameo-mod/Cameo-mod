@@ -229,3 +229,17 @@ actor_ordos_chemturret =
    .description = Ballistic toxic-gas defense.
       Strong vs Infantry
       Weak vs Vehicles
+
+actor_ordos_livingturret =
+   .name = Tleilaxu Living Turret
+   .description = Bio-engineered regenerative acid defense.
+      Detects cloaked units
+      Regenerates health over time
+      Strong vs Infantry, Light Vehicles
+      Weak vs Heavy Armor, Siege
+
+actor_ordos_fleshvat =
+   .name = Tleilaxu Flesh Vat
+   .description = Clones produced infantry.
+      Regenerates health over time
+      Limit 1 per player

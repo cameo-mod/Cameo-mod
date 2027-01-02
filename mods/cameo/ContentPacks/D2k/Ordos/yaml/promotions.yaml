@@ -16,31 +16,32 @@ ordos_promotion_chemicaltrooper:
 ordos_promotion_contaminator:
 	Inherits: ^PromotionUpgradeTemplate
 	Tooltip:
-		Name: Unlock Contaminator
+		Name: Unlock Contaminator & Leecher
 	Buildable:
 		Factions: ordos
 		BuildPaletteOrder: 112
 		Queue: Promotions
 		IconPalette: player
-		Description: Allows training of Contaminators.
+		Description: Allows training of Contaminators and Leechers.
 		Prerequisites: ~ordos_constructionyard, !ordos_promotion_contaminator, ordos_promotion_chemicaltrooper, rank1
 	RenderSprites:
 		Image: ordos_contaminator
 	ProvidesPrerequisite:
 
-ordos_promotion_leecher:
+ordos_promotion_tleilaxustructures:
 	Inherits: ^PromotionUpgradeTemplate
 	Tooltip:
-		Name: Unlock Leecher
+		Name: Unlock Flesh Vat & Living Turret
 	Buildable:
 		Factions: ordos
 		BuildPaletteOrder: 115
 		Queue: Promotions
-		IconPalette: player
-		Description: Enables construction of Leechers.
-		Prerequisites: ~ordos_constructionyard, !ordos_promotion_leecher, ordos_promotion_contaminator, rank1
+		IconPalette: chrome
+		IconPaletteIsPlayerPalette: false
+		Description: Enables construction of the Tleilaxu Living Turret (requires Barracks) and Flesh Vat (requires Palace).
+		Prerequisites: ~ordos_constructionyard, !ordos_promotion_tleilaxustructures, ordos_promotion_contaminator, rank1
 	RenderSprites:
-		Image: ordos_leech
+		Image: ordos_fleshvat
 	ProvidesPrerequisite:
 
 ordos_promotion_laboratorycrawler:
@@ -53,7 +54,7 @@ ordos_promotion_laboratorycrawler:
 		Queue: Promotions
 		IconPalette: player
 		Description: Enables construction of Laboratory Crawlers.
-		Prerequisites: ~ordos_constructionyard, !ordos_promotion_laboratorycrawler, ordos_promotion_leecher, rank1
+		Prerequisites: ~ordos_constructionyard, !ordos_promotion_laboratorycrawler, ordos_promotion_tleilaxustructures, rank1
 	RenderSprites:
 		Image: ordos_laboratorycrawler
 	ProvidesPrerequisite:

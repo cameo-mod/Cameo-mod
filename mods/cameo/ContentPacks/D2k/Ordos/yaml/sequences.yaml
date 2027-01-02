@@ -1940,3 +1940,54 @@ oneblastbullet:
 		Filename: oneblastbullet.shp
 		BlendMode: Additive
 		ZOffset: 1023
+
+ordos_livingturret:
+	Defaults:
+	invisible:
+		Filename: DATA.R16
+		Scale: 1.5
+		Remap: 54F94B
+		Start: 38
+	idle:
+		Filename: shared_sprites|invisibleitem.shp
+	turret:
+		Filename: d2k_ordos_sprites|ordos_livingturret_idle.png
+		Facings: -16
+		Scale: 1.5
+		Offset: 0,-8
+	damaged-turret:
+		Filename: d2k_ordos_sprites|ordos_livingturret_damaged.png
+		Facings: -16
+		Scale: 1.5
+		Offset: 0,-8
+	make:
+		Filename: d2k_ordos_sprites|ordos_livingturret_make.png
+		Length: 8
+		Tick: 100
+		Scale: 1.5
+		Offset: 0,-8
+	icon:
+		Filename: d2k_ordos_icons|ordos_livingturret_icon.png
+		Offset: 0,0
+
+ordos_fleshvat:
+	Defaults:
+	idle:
+		Filename: d2k_ordos_sprites|ordos_fleshvat_idle.png
+		Length: 8
+		Tick: 180
+		Scale: 1.5
+		Offset: 0,-16
+	damaged-idle:
+		Filename: d2k_ordos_sprites|ordos_fleshvat_damaged.png
+		Scale: 1.5
+		Offset: 0,-16
+	make:
+		Filename: d2k_ordos_sprites|ordos_fleshvat_make.png
+		Length: 8
+		Tick: 100
+		Scale: 1.5
+		Offset: 0,-16
+	icon:
+		Filename: d2k_ordos_icons|ordos_fleshvat_icon.png
+		Offset: 0,0

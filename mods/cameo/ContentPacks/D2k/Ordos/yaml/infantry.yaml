@@ -788,6 +788,7 @@ ordos_contaminator:
 
 ordos_leech:
 	Inherits: ^D2KInfantry
+	-Cloneable:
 	Inherits@corr: ^Corrodible
 	Inherits@Template: ^ScoutVehicleTemplate
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
@@ -801,7 +802,7 @@ ordos_leech:
 		Factions: ordos
 		Queue: Infantry, RAInfantry
 		BuildPaletteOrder: 130
-		Prerequisites: ~ordos_barracks, ~ordos_promotion_leecher
+		Prerequisites: ~ordos_barracks, ~ordos_promotion_contaminator
 		Description: actor_ordos_leech.description
 		IconPalette: player
 	Selectable:
