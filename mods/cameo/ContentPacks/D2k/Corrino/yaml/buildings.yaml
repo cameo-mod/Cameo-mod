@@ -480,7 +480,7 @@ corrino_guild_arcspire:
 		HP: 140000
 	Armament:
 		Weapon: corrino_guild_arcspire_bolt
-		LocalOffset: 0,0,1024
+		LocalOffset: 0,0,650
 	AttackOmni:
 		RequiresCondition: !build-incomplete
 	WithSpriteBody:

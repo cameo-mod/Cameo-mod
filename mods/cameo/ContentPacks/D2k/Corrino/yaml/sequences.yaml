@@ -447,7 +447,7 @@ corrino_guild_maker:
 corrino_guild_arcspire:
 	Defaults:
 		Scale: 1
-		Offset: 0,-18
+		Offset: 6,-18
 	idle:
 		Filename: d2k_corrino_sprites|corrino_guild_arcspire_idle.png
 		Start: 0
